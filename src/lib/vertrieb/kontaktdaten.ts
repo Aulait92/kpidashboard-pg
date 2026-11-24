@@ -9,7 +9,7 @@ import { FREEMAIL, insurerRoot, phoneE164, phoneKey, phoneKind, type PhoneKind }
 
 // ─── Quellen ────────────────────────────────────────────────────────────
 
-export type ContactDataSource = "BUCHUNG" | "CALENDLY" | "MAIL" | "FORMULAR" | "INSTANTLY" | "VERLAUF" | "ZUSAMMENGEFUEHRT" | "HAUPT" | "MANUELL";
+export type ContactDataSource = "BUCHUNG" | "CALENDLY" | "MAIL" | "FORMULAR" | "INSTANTLY" | "VERLAUF" | "ZUSAMMENGEFUEHRT" | "HAUPT" | "MANUELL" | "WEBSEITE";
 
 const SOURCE_TEXT: Record<ContactDataSource, { phone: string; email: string }> = {
   BUCHUNG: { phone: "aus Buchung", email: "aus Buchung" },
@@ -21,6 +21,7 @@ const SOURCE_TEXT: Record<ContactDataSource, { phone: string; email: string }> =
   ZUSAMMENGEFUEHRT: { phone: "aus Zusammenführen", email: "aus Zusammenführen" },
   HAUPT: { phone: "frühere Hauptnummer", email: "frühere Hauptadresse" },
   MANUELL: { phone: "von Hand", email: "von Hand" },
+  WEBSEITE: { phone: "von der Agentur-Webseite", email: "von der Agentur-Webseite" },
 };
 
 const dayMonth = (d: Date | string) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit" }).format(new Date(d));
