@@ -45,6 +45,10 @@ export const SPLITTEST_HYPOTHESE: Record<string, string> = {
   // lib/vertrieb/nicht-erreicht.ts, Auswertung Diagnose q=vertrieb-nicht-erreicht)
   vertrieb_nicht_erreicht:
     "Eine Entweder-oder-Frage („Erreiche ich Sie besser vormittags oder nachmittags?“) lässt sich mit einem Wort beantworten und holt mehr Antworten bzw. Termine binnen 72 Stunden als die offene Bitte, eine passende Zeit zu nennen.",
+  // Vertriebs-CRM „Nachfassen je Lage“ (Auftrag Ole 24.11.2026, Texte je Lage sind Standard; lib/vertrieb/lage.ts,
+  // Auswertung Diagnose q=vertrieb-nachfassen-lage)
+  vertrieb_nachfassen_lage:
+    "Steht der Bezug (Video, Angebot, Termin) als erster Satz statt „Ich habe Sie gerade nicht erreicht“, erkennt der Kontakt sofort, worum es geht, und antwortet bzw. bucht öfter binnen 72 Stunden; der Anrufversuch steht nur als Satz am Ende.",
   // Ole 23.11.2026 (lib/experimente.ts absage_nachfassen, Texte lib/absage-nachfassen.ts)
   absage_nachfassen:
     "Wer nach einer Absage gleich zwei konkrete neue Zeiten sieht, muss nichts überlegen und bucht öfter neu als nach der offenen Frage nach einem neuen Termin.",

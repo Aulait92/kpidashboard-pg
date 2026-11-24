@@ -8,7 +8,8 @@
 export const CRM_PLATZHALTER = ["{anrede}", "{vorname}", "{nachname}", "{firma}", "{angebotslink}", "{ole}"] as const;
 type Key = (typeof CRM_PLATZHALTER)[number] extends `{${infer K}}` ? K : never;
 
-export type CrmVorlage = { id: string; name: string; subject: string; body: string; bodyDu: string | null };
+/** subjectDu: eigener Betreff in Du-Form (nur der Vorschlag zur Lage, lib/vertrieb/lage.ts; gespeicherte Vorlagen haben keinen) */
+export type CrmVorlage = { id: string; name: string; subject: string; body: string; bodyDu: string | null; subjectDu?: string | null };
 export type CrmWerte = Record<Key, string>;
 export type CrmKontakt = { name: string; salutation: string | null; firstName: string | null; lastName: string | null };
 
@@ -70,7 +71,7 @@ export function fuelleCrm(text: string, w: CrmWerte): string {
 
 /** Betreff und Text einer Vorlage für diesen Kontakt (Du-Fassung, wenn gewählt und vorhanden). */
 export function vorlageFuellen(v: CrmVorlage, w: CrmWerte, du: boolean): { subject: string; body: string } {
-  return { subject: fuelleCrm(v.subject, w).trim(), body: fuelleCrm(du && v.bodyDu?.trim() ? v.bodyDu : v.body, w) };
+  return { subject: fuelleCrm(du && v.subjectDu?.trim() ? v.subjectDu : v.subject, w).trim(), body: fuelleCrm(du && v.bodyDu?.trim() ? v.bodyDu : v.body, w) };
 }
 
 /** Noch ungefüllte Platzhalter im Text (z. B. von Hand eingetippt). */

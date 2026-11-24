@@ -156,7 +156,8 @@ export function ActivityForm({
 
 /**
  * Vorschau der automatischen Nachricht nach „Nicht erreicht“, je Kanal mit Häkchen (gesendet wird nur Angehaktes).
- * Du/Sie umschaltbar, Mail bearbeitbar (Ole, 23.11.2026); WhatsApp ist eine Meta-Vorlage und bleibt fest.
+ * Du/Sie umschaltbar, Mail bearbeitbar (Ole, 23.11.2026); WhatsApp ist eine Meta-Vorlage und bleibt fest. Darüber eine
+ * Zeile „Erkannt: …“ (Ole, 24.11.2026), damit klar ist, warum der Text so lautet (Lage aus dem Verlauf).
  */
 function NichtErreichtNachricht({ vorschau, laedt }: { vorschau: NichtErreichtVorschau | null; laedt: boolean }) {
   if (laedt || !vorschau) return <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">Nachricht an den Kontakt wird vorbereitet …</p>;
@@ -193,7 +194,13 @@ function NichtErreichtEntwurf({ vorschau }: { vorschau: Exclude<NichtErreichtVor
       <input type="hidden" name="neWahl" value="1" />
       <input type="hidden" name="neDu" value={du ? "1" : "0"} />
       <div className="flex items-center justify-between gap-2">
-        <div className="text-sm font-medium">Nachricht an den Kontakt</div>
+        <div className="min-w-0">
+          <div className="text-sm font-medium">Nachricht an den Kontakt</div>
+          {/* Warum dieser Text (Lage aus dem Verlauf, lib/vertrieb/lage.ts) */}
+          <p className="text-xs text-slate-500" data-ne-lage={vorschau.lage.art}>
+            Erkannt: {vorschau.lage.hinweis}
+          </p>
+        </div>
         <div className="inline-flex rounded-md border border-slate-200 bg-white p-0.5" role="group" aria-label="Anrede" data-ne-anrede>
           {([false, true] as const).map((d) => (
             <button
@@ -270,7 +277,11 @@ function NichtErreichtEntwurf({ vorschau }: { vorschau: Exclude<NichtErreichtVor
             {waText}
           </div>
           <p className="mt-1 text-xs text-slate-500" data-ne-wa-hinweis>
-            {du && !wa.du ? "WhatsApp-Vorlage, nicht änderbar. Du-Fassung noch nicht freigegeben, geht in Sie-Form raus." : "WhatsApp-Vorlage, nicht änderbar."}
+            {wa.freitext
+              ? "Freitext passend zur Lage (Kontakt hat in den letzten 24 Stunden geschrieben)."
+              : du && !wa.du
+                ? "WhatsApp-Vorlage, nicht änderbar. Du-Fassung noch nicht freigegeben, geht in Sie-Form raus."
+                : "WhatsApp-Vorlage, nicht änderbar."}
           </p>
         </div>
       ) : (

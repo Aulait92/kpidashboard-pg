@@ -2,6 +2,13 @@
 
 Neueste oben. Je Eintrag: Datum, Beschluss, Stufe, wer, Begründung, Quelle. Freigaben von Ole wörtlich oder sinngemäß.
 
+## 24.11.2026
+- **BESCHLOSSEN (Ole, 24.11.2026): Nachfass-Mails und -WhatsApps richten sich nach dem bisherigen Verlauf.** „Das Tool
+  muss anhand des bisherigen Verlaufs erkennen, was der nächste Schritt ist und die Mail entsprechend anpassen.“ Umsetzung:
+  feste Regeln ohne KI (`lib/vertrieb/lage.ts`), Hinweis „Erkannt: …“ im Fenster „Nicht erreicht“ und im E-Mail-Fenster
+  der Kontaktakte, WhatsApp außerhalb des 24-Stunden-Fensters nur mit freigegebenen Vorlagen. Texte zur Lage sind
+  Standard, B-Fassung „Bezug zuerst“ läuft als Test `vertrieb_nachfassen_lage` (docs/firma/ab-tests.md).
+
 ## 23.11.2026
 - **BESCHLOSSEN (Ole, 23.11.2026, Stufe A, ersetzt den vorläufigen Beschluss unten): Partner-Ltd. erhält eine virtuelle
   Beteiligung statt echter Anteile; Vergütung im Gleichlauf mit dem GF-Gehalt, Start erst ab fester Liquiditäts- und

@@ -95,6 +95,7 @@ export default async function KontaktaktePage({ params, searchParams }: { params
     vorlagen: mailKontext.vorlagen,
     werte: mailKontext.werte,
     gesperrt: mailKontext.gesperrt,
+    lage: mailKontext.lage,
     anbieter: crmAnbieterVerfuegbar(),
     freigabeUrl: microsoftAdminConsentUrl(a.appUrl || undefined),
   };

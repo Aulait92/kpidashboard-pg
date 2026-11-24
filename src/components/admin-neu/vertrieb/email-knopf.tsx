@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 // Aufbau: Vorlage und Sie/Du in einer Zeile, An (Auswahl nur bei mehreren Adressen), Betreff, Text, unten „Senden“.
 // Ohne verbundenes Postfach: leerer Zustand mit „Mit Microsoft verbinden“ (Google, wenn eingerichtet), dazu der alte
 // Weg übers Mailprogramm als Link. Rücksprung nach dem Verbinden öffnet das Fenster wieder (?postfach=verbunden).
+// Lage erkennen (Ole, 24.11.2026): Passt ein Text zum Verlauf (Video geschickt, Angebot offen …), ist „Passend zur Lage“
+// vorausgewählt und eingefüllt; eine Zeile „Erkannt: …“ unter der Vorlage sagt, warum (lib/vertrieb/lage.ts).
 
 export type EmailKnopfDaten = {
   postfach: { provider: string; email: string; status: string } | null;
@@ -21,6 +23,8 @@ export type EmailKnopfDaten = {
   vorlagen: CrmVorlage[];
   werte: { sie: CrmWerte; du: CrmWerte };
   gesperrt: string | null;
+  /** Erkannte Lage: Hinweis und vorausgewählte Vorlage (Vorschlag zur Lage), sonst null */
+  lage?: { hinweis: string; vorlageId: string } | null;
   anbieter: ("microsoft" | "google")[];
   freigabeUrl: string | null;
 };
@@ -64,15 +68,20 @@ export function EmailKnopf({
 
 function EmailFenster({ contactId, daten, meldung, onClose, mailto }: { contactId: string; daten: EmailKnopfDaten; meldung: { ok: boolean; text: string } | null; onClose: () => void; mailto: string | null }) {
   const toast = useToast();
-  const [vorlageId, setVorlageId] = useState("");
+  // Vorschlag zur Lage vorausgewählt und eingefüllt (Sie-Form, wie bisher Standard)
+  const anfang = (() => {
+    const v = daten.lage ? daten.vorlagen.find((x) => x.id === daten.lage!.vorlageId) : null;
+    return v ? { id: v.id, ...vorlageFuellen(v, daten.werte.sie, false) } : { id: "", subject: "", body: "" };
+  })();
+  const [vorlageId, setVorlageId] = useState(anfang.id);
   const [du, setDu] = useState(false);
   const [to, setTo] = useState(daten.empfaenger[0] ?? "");
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
+  const [subject, setSubject] = useState(anfang.subject);
+  const [body, setBody] = useState(anfang.body);
   const [fehler, setFehler] = useState<string | null>(meldung && !meldung.ok ? meldung.text : null);
   const [pending, start] = useTransition();
   // Zuletzt automatisch gefüllter Text: nur den überschreibt ein Wechsel von Sie/Du, eigene Änderungen bleiben
-  const auto = useRef({ subject: "", body: "" });
+  const auto = useRef({ subject: anfang.subject, body: anfang.body });
 
   function fuellen(id: string, alsDu: boolean, immer: boolean) {
     const v = daten.vorlagen.find((x) => x.id === id);
@@ -204,6 +213,11 @@ function EmailFenster({ contactId, daten, meldung, onClose, mailto }: { contactI
             ))}
           </div>
         </div>
+        {daten.lage && vorlageId === daten.lage.vorlageId ? (
+          <p className="-mt-1 text-xs text-[color:var(--muted)]" data-email-lage>
+            Erkannt: {daten.lage.hinweis}
+          </p>
+        ) : null}
         <label className="block">
           <span className="label">An</span>
           {daten.empfaenger.length > 1 ? (
