@@ -334,6 +334,30 @@ async function antwortZiel(contactId: string, fallId: string | null): Promise<Zi
   return e?.instantlyEmailId && e.postfach ? { replyToUuid: e.instantlyEmailId, eaccount: e.postfach, threadId: null } : null;
 }
 
+/** Akte für die Auskunft (Art. 15) aus der Diagnose lib/ops/vertrieb-auskunft.ts, null ohne Kontakt bzw. bei einer Hülle. */
+export async function auskunftAkteLaden(contactId: string): Promise<AuskunftAkte | null> {
+  const { vertriebAuskunftDiagnose } = await import("@/lib/ops/vertrieb-auskunft");
+  const d = (await vertriebAuskunftDiagnose(new URLSearchParams({ id: contactId }))) as Record<string, unknown>;
+  if (!d.gefunden || d.geloeschtAufVerlangen) return null;
+  return {
+    felder: (d.felder ?? {}) as Record<string, unknown>,
+    herkunft: d.herkunft as AuskunftAkte["herkunft"],
+    weitereEmpfaenger: (d.empfaengerArten ?? []) as AuskunftAkte["weitereEmpfaenger"],
+    mailsAnIhn: (d.mailsAnIhn ?? []) as AuskunftAkte["mailsAnIhn"],
+    antwortenVonIhm: (d.antwortenVonIhm ?? []) as AuskunftAkte["antwortenVonIhm"],
+    gesperrtSeit: (d.sperre as { seit?: string | null } | null)?.seit ?? null,
+  };
+}
+
+/** Antwortziel in Instantly für eine bestimmte Antwort (Antwortvorschlag) bzw. die passende Mail des Kontakts. */
+export async function instantlyAntwortZiel(contactId: string, emailId?: string | null): Promise<Ziel | null> {
+  if (emailId) {
+    const m = await prisma.salesEmail.findFirst({ where: { id: emailId, contactId, direction: "IN" }, select: { instantlyId: true, eaccount: true, threadId: true } });
+    if (m?.instantlyId && m.eaccount) return { replyToUuid: m.instantlyId, eaccount: m.eaccount, threadId: m.threadId };
+  }
+  return antwortZiel(contactId, null);
+}
+
 /** Entwurf einer Antwortvorlage aus der Akte (nichts wird gesendet). */
 export async function rechtsVorlageEntwurf(contactId: string, vorlage: VorlagenArt): Promise<Entwurf> {
   const c = await prisma.salesContact.findUnique({ where: { id: contactId }, select: { salutation: true, firstName: true, lastName: true, art17GeloeschtAt: true } });
@@ -347,18 +371,9 @@ export async function rechtsVorlageEntwurf(contactId: string, vorlage: VorlagenA
     return { ok: true, ...vorlageLoeschung(anrede, c.art17GeloeschtAt), hinweis: null, sendbar };
   }
   if (c.art17GeloeschtAt) return { ok: false, fehler: "Die Daten sind schon gelöscht, eine Auskunft ist nicht mehr möglich. Stattdessen die Löschung bestätigen." };
-  const { vertriebAuskunftDiagnose } = await import("@/lib/ops/vertrieb-auskunft");
-  const d = (await vertriebAuskunftDiagnose(new URLSearchParams({ id: contactId }))) as Record<string, unknown>;
-  if (!d.gefunden) return { ok: false, fehler: "Kontakt nicht gefunden." };
-  const herkunft = d.herkunft as AuskunftAkte["herkunft"];
-  const akte: AuskunftAkte = {
-    felder: (d.felder ?? {}) as Record<string, unknown>,
-    herkunft,
-    weitereEmpfaenger: (d.empfaengerArten ?? []) as AuskunftAkte["weitereEmpfaenger"],
-    mailsAnIhn: (d.mailsAnIhn ?? []) as AuskunftAkte["mailsAnIhn"],
-    antwortenVonIhm: (d.antwortenVonIhm ?? []) as AuskunftAkte["antwortenVonIhm"],
-    gesperrtSeit: (d.sperre as { seit?: string | null } | null)?.seit ?? null,
-  };
+  const akte = await auskunftAkteLaden(contactId);
+  if (!akte) return { ok: false, fehler: "Kontakt nicht gefunden." };
+  const herkunft = akte.herkunft;
   return {
     ok: true,
     ...vorlageAuskunft(anrede, akte),

@@ -2,6 +2,12 @@
 
 Neueste oben. Je Eintrag: Datum, Beschluss, Stufe, wer, Begründung, Quelle. Freigaben von Ole wörtlich oder sinngemäß.
 
+## 24.11.2026
+- **UMGESETZT (Auftrag Ole, 24.11.2026): Antwortvorschläge auf Cold-Mail-Antworten mit „Senden und erledigen“.** „Auf
+  diese Mails brauche ich automatische Antwortvorschläge, die ich direkt raussenden kann und wo dann die nötigen Aktionen
+  (Löschung etc.) vollzogen werden.“ Einordnung nur nach Regeln (keine KI), Versand nur von Hand, Löschung nach dem
+  Senden, Abmahnung ohne Vorschlag. Geprüfte Texte und Auflagen: docs/recht/2026-11-24-antwortvorschlaege.md.
+
 ## 23.11.2026
 - **BESCHLOSSEN (Ole, 23.11.2026, Stufe A, ersetzt den vorläufigen Beschluss unten): Partner-Ltd. erhält eine virtuelle
   Beteiligung statt echter Anteile; Vergütung im Gleichlauf mit dem GF-Gehalt, Start erst ab fester Liquiditäts- und

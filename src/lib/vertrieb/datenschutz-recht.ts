@@ -65,7 +65,7 @@ export const ABMAHNUNG_LOESCHUNG = "Löschung erst nach Prüfung per Knopf (Bele
 
 /** Notiz der Aufgabe (ohne Inhalte der Mail). */
 export function rechtsAufgabeNotiz(art: RechtsArt): string {
-  const vorlage = "Kontaktakte → Datenschutz und Recht: Vorlage prüfen und senden.";
+  const vorlage = "Kontaktakte → Cold Mails → Antwortvorschlag: prüfen und „Senden und erledigen“ (oder unter Datenschutz und Recht).";
   switch (art) {
     case "abmahnung":
       return `${ABMAHNUNG_HINWEIS} ${ABMAHNUNG_LOESCHUNG} Nicht selbst antworten, keine Zahlung zusagen. Der Kontakt ist gesperrt (App und Instantly).`;
@@ -128,30 +128,44 @@ export type VorlagenArt = (typeof VORLAGEN)[number];
 export const VORLAGE_LABEL: Record<VorlagenArt, string> = { widerspruch: "Widerspruch bestätigen", loeschung: "Löschung bestätigen", auskunft: "Auskunft (Art. 15)" };
 export const istVorlagenArt = (a: unknown): a is VorlagenArt => typeof a === "string" && (VORLAGEN as readonly string[]).includes(a);
 
-const GRUSS = `Freundliche Grüße\n${PROVIDER.manager}\n${PROVIDER.name}\n${PROVIDER.street}, ${PROVIDER.city}`;
+export const GRUSS = `Freundliche Grüße\n${PROVIDER.manager}\n${PROVIDER.name}\n${PROVIDER.street}, ${PROVIDER.city}`;
+
+/** Sie- oder Du-Fassung eines Satzes (Antwortvorschlag, lib/vertrieb/antwortvorschlag.ts: Ansprache wie in der Anfrage). */
+const sd = (du: boolean | undefined) => (sie: string, duText: string) => (du ? duText : sie);
 
 /** (a) Widerspruch: keine Werbung mehr, Adresse gesperrt. `anrede` z. B. „Guten Tag Herr Muster,“. */
-export function vorlageWiderspruch(anrede: string): Vorlage {
+export function vorlageWiderspruch(anrede: string, opts: { du?: boolean } = {}): Vorlage {
+  const t = sd(opts.du);
   return {
-    betreff: "Ihr Widerspruch: keine Werbung mehr",
+    betreff: t("Ihr Widerspruch: keine Werbung mehr", "Dein Widerspruch: keine Werbung mehr"),
     text: [
       anrede,
-      "Ihren Widerspruch haben wir erhalten und sofort umgesetzt. Ihre E-Mail-Adresse ist bei uns gesperrt, Sie erhalten von uns keine Werbung mehr.",
-      "Bitte entschuldigen Sie die Störung.",
+      t(
+        "Ihren Widerspruch haben wir erhalten und sofort umgesetzt. Ihre E-Mail-Adresse ist bei uns gesperrt, Sie erhalten von uns keine Werbung mehr.",
+        "Deinen Widerspruch haben wir erhalten und sofort umgesetzt. Deine E-Mail-Adresse ist bei uns gesperrt, du erhältst von uns keine Werbung mehr.",
+      ),
+      t("Bitte entschuldigen Sie die Störung.", "Bitte entschuldige die Störung."),
       GRUSS,
     ].join("\n\n"),
   };
 }
 
 /** (b) Löschung: Löschdatum und Sperrvermerk (verschlüsselter Abgleichwert), damit nie wieder Werbung kommt. */
-export function vorlageLoeschung(anrede: string, geloeschtAm: Date): Vorlage {
+export function vorlageLoeschung(anrede: string, geloeschtAm: Date, opts: { du?: boolean } = {}): Vorlage {
+  const t = sd(opts.du);
   return {
-    betreff: "Ihre Daten sind gelöscht",
+    betreff: t("Ihre Daten sind gelöscht", "Deine Daten sind gelöscht"),
     text: [
       anrede,
-      `Ihre Daten haben wir am ${datumDe(geloeschtAm)} gelöscht. Sie erhalten von uns keine Werbung mehr.`,
-      "Gespeichert bleibt nur ein Sperrvermerk: ein verschlüsselter Abgleichwert Ihrer E-Mail-Adresse, nicht die Adresse selbst. Er dient allein dazu, dass Sie nie wieder Werbung von uns erhalten.",
-      "Bitte entschuldigen Sie die Störung.",
+      t(
+        `Ihre Daten haben wir am ${datumDe(geloeschtAm)} gelöscht. Sie erhalten von uns keine Werbung mehr.`,
+        `Deine Daten haben wir am ${datumDe(geloeschtAm)} gelöscht. Du erhältst von uns keine Werbung mehr.`,
+      ),
+      t(
+        "Gespeichert bleibt nur ein Sperrvermerk: ein verschlüsselter Abgleichwert Ihrer E-Mail-Adresse, nicht die Adresse selbst. Er dient allein dazu, dass Sie nie wieder Werbung von uns erhalten.",
+        "Gespeichert bleibt nur ein Sperrvermerk: ein verschlüsselter Abgleichwert deiner E-Mail-Adresse, nicht die Adresse selbst. Er dient allein dazu, dass du nie wieder Werbung von uns erhältst.",
+      ),
+      t("Bitte entschuldigen Sie die Störung.", "Bitte entschuldige die Störung."),
       GRUSS,
     ].join("\n\n"),
   };
@@ -202,7 +216,8 @@ const EMPFAENGER_TEXT: Record<AuskunftAkte["weitereEmpfaenger"][number], string>
 };
 
 /** Herkunft in einem Satz: Quelle, Quell-URL, Abrufdatum. */
-export function herkunftSatz(h: AuskunftAkte["herkunft"]): string {
+export function herkunftSatz(h: AuskunftAkte["herkunft"], opts: { du?: boolean } = {}): string {
+  const t = sd(opts.du);
   if (h.art === "öffentliche Vermittlerliste") {
     const teile = [
       h.quelle ? `Quelle: ${wert(h.quelle)}` : null,
@@ -211,12 +226,12 @@ export function herkunftSatz(h: AuskunftAkte["herkunft"]): string {
       h.quelleUrl ? `Quell-URL: ${wert(h.quelleUrl)}` : null,
       h.abgerufenAm ? `abgerufen am ${iso(h.abgerufenAm) ?? wert(h.abgerufenAm)}` : null,
     ].filter(Boolean);
-    return `Ihre Daten stammen aus einem öffentlich zugänglichen Vermittlerverzeichnis (${teile.join("; ")}).`;
+    return `${t("Ihre", "Deine")} Daten stammen aus einem öffentlich zugänglichen Vermittlerverzeichnis (${teile.join("; ")}).`;
   }
   const seit = iso(h.angelegt);
   const notizen = (h.verlauf ?? []).map((v) => v.notiz?.trim()).filter(Boolean);
   const art = h.art.startsWith("Instantly") ? "Adressliste, übernommen in unser Versandsystem (Instantly)" : h.art === "laut Verlauf" ? "Import" : h.art;
-  return `Ihre Daten sind bei uns${seit ? ` seit ${seit}` : ""} gespeichert. Herkunft laut unseren Unterlagen: ${art}${notizen.length ? ` (${notizen.join("; ")})` : ""}.`;
+  return `${t("Ihre", "Deine")} Daten sind bei uns${seit ? ` seit ${seit}` : ""} gespeichert. Herkunft laut unseren Unterlagen: ${art}${notizen.length ? ` (${notizen.join("; ")})` : ""}.`;
 }
 
 /** Herkunft mit Quelle bzw. Quell-URL und Abrufdatum? Sonst muss Ole sie vor dem Senden ergänzen (Art. 15 Abs. 1 g). */
@@ -224,14 +239,30 @@ export function herkunftVollstaendig(h: AuskunftAkte["herkunft"]): boolean {
   return h.art === "öffentliche Vermittlerliste" && !!(h.quelleUrl || h.quelle) && !!h.abgerufenAm;
 }
 
+export type AuskunftOpts = {
+  /** Du-Fassung (Anfrage per Du) */
+  du?: boolean;
+  /**
+   * Kurze Antwort vorab auf die typischen Fragen („Hatten wir Kontakt? Woher haben Sie meine Adresse? Warum schreiben
+   * Sie mich an?“), Antwortvorschlag in den Cold Mails (Ole, 24.11.2026).
+   */
+  fragen?: boolean;
+  /** Die Anfrage verlangt auch Löschung: Daten werden direkt nach dem Senden gelöscht (Art. 17). */
+  loeschenDanach?: boolean;
+  /** Persönlicher Kontakt außer Mails (Anrufe, Termine) laut Akte */
+  persoenlicherKontakt?: boolean;
+};
+
 /** (c) Auskunft nach Art. 15 DSGVO, vollständig aus der Akte. */
-export function vorlageAuskunft(anrede: string, akte: AuskunftAkte): Vorlage {
+export function vorlageAuskunft(anrede: string, akte: AuskunftAkte, opts: AuskunftOpts = {}): Vorlage {
+  const t = sd(opts.du);
   const felder = Object.entries(akte.felder).map(([k, v]) => `- ${k}: ${wert(v)}`);
   const mails = akte.mailsAnIhn.filter((m) => m.datum);
+  const mailDaten = [...new Set(mails.map((m) => iso(m.datum)))];
   const daten = [
     ...felder,
-    mails.length ? `- E-Mails von uns an Sie: ${mails.length} (${[...new Set(mails.map((m) => iso(m.datum)))].join(", ")})` : null,
-    akte.antwortenVonIhm.length ? `- Ihre Antworten an uns: ${akte.antwortenVonIhm.length} (${akte.antwortenVonIhm.map(iso).join(", ")})` : null,
+    mails.length ? `- E-Mails von uns an ${t("Sie", "dich")}: ${mails.length} (${mailDaten.join(", ")})` : null,
+    akte.antwortenVonIhm.length ? `- ${t("Ihre", "Deine")} Antworten an uns: ${akte.antwortenVonIhm.length} (${akte.antwortenVonIhm.map(iso).join(", ")})` : null,
     akte.gesperrtSeit ? `- Sperrvermerk (keine Werbung mehr) seit ${iso(akte.gesperrtSeit)}` : null,
   ].filter(Boolean);
   const empfaenger = [
@@ -239,18 +270,57 @@ export function vorlageAuskunft(anrede: string, akte: AuskunftAkte): Vorlage {
     "- Railway (Betrieb unserer Anwendung und Datenbank, Speicherort in der EU)",
     ...akte.weitereEmpfaenger.map((e) => `- ${EMPFAENGER_TEXT[e]}`),
   ];
+  const vorab = opts.fragen
+    ? [
+        t("Kurz vorab zu Ihren Fragen:", "Kurz vorab zu deinen Fragen:"),
+        `- Wer wir sind: ${PROVIDER.name} aus ${PROVIDER.city.replace(/^\d{5}\s*/, "")}. Wir gewinnen Kunden für Versicherungsvermittler.`,
+        `- Bisheriger Kontakt: ${[
+          mails.length
+            ? t(
+                `Wir haben Ihnen ${mailDaten.length === 1 ? "eine E-Mail" : "E-Mails"} geschrieben (am ${mailDaten.join(", ")}).`,
+                `Wir haben dir ${mailDaten.length === 1 ? "eine E-Mail" : "E-Mails"} geschrieben (am ${mailDaten.join(", ")}).`,
+              )
+            : t("Wir haben Ihnen eine E-Mail geschrieben.", "Wir haben dir eine E-Mail geschrieben."),
+          opts.persoenlicherKontakt ? "Außerdem gab es laut unseren Unterlagen ein Telefonat bzw. einen Termin." : "Persönlichen Kontakt hatten wir nicht.",
+        ].join(" ")}`,
+        `- Woher die Adresse stammt: siehe unten unter 2.`,
+        t(
+          "- Warum wir Sie angeschrieben haben: Sie sind als Versicherungsvermittler tätig, und wir wollten Ihnen unsere Leistung für Vermittler vorstellen.",
+          "- Warum wir dich angeschrieben haben: Du bist als Versicherungsvermittler tätig, und wir wollten dir unsere Leistung für Vermittler vorstellen.",
+        ),
+      ].join("\n")
+    : null;
+  const speicherdauer = opts.loeschenDanach
+    ? t(
+        "6. Speicherdauer\nWie von Ihnen verlangt, löschen wir Ihre Daten direkt nach dieser Auskunft (Art. 17 DSGVO). Dauerhaft bleibt nur ein Sperrvermerk: ein verschlüsselter Abgleichwert Ihrer E-Mail-Adresse, damit Sie keine Werbung mehr von uns erhalten.",
+        "6. Speicherdauer\nWie von dir verlangt, löschen wir deine Daten direkt nach dieser Auskunft (Art. 17 DSGVO). Dauerhaft bleibt nur ein Sperrvermerk: ein verschlüsselter Abgleichwert deiner E-Mail-Adresse, damit du keine Werbung mehr von uns erhältst.",
+      )
+    : t(
+        "6. Speicherdauer\nWir speichern die Daten, bis Sie widersprechen oder bis sie nach unserem Löschkonzept gelöscht werden. Nach einem Widerspruch oder einer Löschung bleibt dauerhaft nur ein Sperrvermerk, damit Sie keine Werbung mehr von uns erhalten.",
+        "6. Speicherdauer\nWir speichern die Daten, bis du widersprichst oder bis sie nach unserem Löschkonzept gelöscht werden. Nach einem Widerspruch oder einer Löschung bleibt dauerhaft nur ein Sperrvermerk, damit du keine Werbung mehr von uns erhältst.",
+      );
   const text = [
     anrede,
-    "Sie haben Auskunft über Ihre bei uns gespeicherten Daten verlangt (Art. 15 DSGVO). Hier ist sie.",
+    t("Sie haben Auskunft über Ihre bei uns gespeicherten Daten verlangt (Art. 15 DSGVO). Hier ist sie.", "Du hast Auskunft über deine bei uns gespeicherten Daten verlangt (Art. 15 DSGVO). Hier ist sie."),
+    t(
+      "Ihre E-Mail-Adresse ist bei uns gesperrt, Sie erhalten von uns keine weiteren Werbe-E-Mails.",
+      "Deine E-Mail-Adresse ist bei uns gesperrt, du erhältst von uns keine weiteren Werbe-E-Mails.",
+    ),
+    vorab,
     `1. Gespeicherte Daten\n${daten.join("\n")}`,
-    `2. Herkunft\n${herkunftSatz(akte.herkunft)}`,
+    `2. Herkunft\n${herkunftSatz(akte.herkunft, { du: opts.du })}`,
     "3. Zweck\nGeschäftliche Ansprache für unsere eigene Dienstleistung (Gewinnung von Kunden für unsere Leistungen für Versicherungsvermittler).",
     "4. Rechtsgrundlage\nArt. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der geschäftlichen Ansprache).",
     `5. Empfänger\n${empfaenger.join("\n")}`,
-    "6. Speicherdauer\nWir speichern die Daten, bis Sie widersprechen oder bis sie nach unserem Löschkonzept gelöscht werden. Nach einem Widerspruch oder einer Löschung bleibt dauerhaft nur ein Sperrvermerk, damit Sie keine Werbung mehr von uns erhalten.",
-    "7. Ihre Rechte\nSie können Berichtigung (Art. 16), Löschung (Art. 17) und Einschränkung der Verarbeitung (Art. 18) verlangen und der Verarbeitung widersprechen (Art. 21 DSGVO). Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Eine automatisierte Entscheidungsfindung findet nicht statt.",
+    speicherdauer,
+    t(
+      "7. Ihre Rechte\nSie können Berichtigung (Art. 16), Löschung (Art. 17) und Einschränkung der Verarbeitung (Art. 18) verlangen und der Verarbeitung widersprechen (Art. 21 DSGVO). Dafür genügt eine kurze Antwort auf diese E-Mail. Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Eine automatisierte Entscheidungsfindung findet nicht statt.",
+      "7. Deine Rechte\nDu kannst Berichtigung (Art. 16), Löschung (Art. 17) und Einschränkung der Verarbeitung (Art. 18) verlangen und der Verarbeitung widersprechen (Art. 21 DSGVO). Dafür genügt eine kurze Antwort auf diese E-Mail. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Eine automatisierte Entscheidungsfindung findet nicht statt.",
+    ),
     `8. Verantwortlicher\n${PROVIDER.name}, ${PROVIDER.street}, ${PROVIDER.city}, ${PROVIDER.email}\nWir haben keinen Datenschutzbeauftragten bestellt. Ansprechpartner: ${PROVIDER.manager}`,
     GRUSS,
-  ].join("\n\n");
+  ]
+    .filter((x): x is string => !!x)
+    .join("\n\n");
   return { betreff: "Auskunft nach Art. 15 DSGVO", text: ohneStriche(text) };
 }

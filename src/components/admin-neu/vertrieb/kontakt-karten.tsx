@@ -27,6 +27,7 @@ import { enrichedLine, waConfirmLabel, type Kontakt, type ladeKontaktakte } from
 import { cn } from "@/lib/utils";
 import { TaskRow } from "@/components/vertrieb/ui";
 import { Klappe } from "./klappe";
+import { AntwortVorschlag } from "./antwort-vorschlag";
 
 // Karten der Kontaktakte im neuen Admin (src/app/admin/neu/vertrieb/kontakte/[id]/page.tsx). Daten aus
 // lib/vertrieb/kontaktakte.ts, Server Actions und Bausteine aus der alten Kontaktakte (app/admin/vertrieb, components/vertrieb).
@@ -257,8 +258,19 @@ export function ColdMails({ c }: { c: Kontakt }) {
   );
 }
 
-/** Cold Mails: Kampagnen (geöffnet, bounced, abgemeldet), Antworten mit Einordnung, Antwort von Hand einfügen. */
+/**
+ * Offene Antwort für den Antwortvorschlag (Ole, 24.11.2026): die neueste echte Antwort ohne Mail von uns danach. Nur eine,
+ * damit die Karte kompakt bleibt (ältere Antworten sind durch die neueste überholt).
+ */
+export function offeneAntwortId(emails: { id: string; direction: string; isAutoReply: boolean; sentAt: Date }[]): string | null {
+  const neueste = emails.filter((e) => e.direction === "IN" && !e.isAutoReply).sort((a, b) => b.sentAt.getTime() - a.sentAt.getTime())[0];
+  if (!neueste) return null;
+  return emails.some((e) => e.direction === "OUT" && e.sentAt > neueste.sentAt) ? null : neueste.id;
+}
+
+/** Cold Mails: Kampagnen (geöffnet, bounced, abgemeldet), Antworten mit Einordnung, Antwortvorschlag, Antwort von Hand einfügen. */
 function ColdMailsInhalt({ c }: { c: Kontakt }) {
+  const offen = c.art17GeloeschtAt ? null : offeneAntwortId(c.emails);
   return (
     <>
       {c.campaigns.length ? (
@@ -305,6 +317,7 @@ function ColdMailsInhalt({ c }: { c: Kontakt }) {
                   {e.campaign ? ` · Kampagne: ${e.campaign}` : ""}
                 </div>
                 <p className="mt-2 whitespace-pre-wrap">{main || "(kein Text)"}</p>
+                {e.id === offen ? <AntwortVorschlag contactId={c.id} emailId={e.id} /> : null}
                 {/* Datenschutz/Recht bleibt so eingeordnet (nie „neutral“), Fall und Vorlagen oben in der Akte */}
                 {e.direction === "IN" && !e.rechtsArt ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1 text-xs text-[color:var(--muted)]">

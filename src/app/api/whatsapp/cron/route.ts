@@ -438,6 +438,10 @@ async function handle(req: Request): Promise<Response> {
       } catch (e) {
         reportError(e, "cron-instantly");
       }
+      // Unbeantwortete Datenschutz- bzw. Rechtsantworten haben immer eine Rechtsaufgabe („Zuerst erledigen“, 24.11.2026)
+      await import("@/lib/vertrieb/antwortvorschlag-server")
+        .then((m) => m.rechtsAufgabenSicherstellen(now))
+        .catch((e: unknown) => reportError(e, "cron-rechtsaufgaben"));
       // „Nie kontaktieren“: offene bzw. fehlgeschlagene Sperren in Instantly (Blocklist, Kampagnen) wiederholen
       await import("@/lib/vertrieb/nie-kontaktieren-server")
         .then((m) => m.instantlySperrenNachholen())
