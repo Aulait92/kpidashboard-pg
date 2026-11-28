@@ -72,3 +72,17 @@ Wiederkehrende Säulen:
 ## Regel von Ole (28.11.)
 
 Nichts schreiben, was uns abwertet: keine Schwächen, Unsicherheiten oder Einschränkungen von performancegrowth betonen (z. B. „weniger Erfahrung bei anderen Sparten“, „unsere KI kann sich irren“, „kostet uns einen Termin“, „man kann uns auseinandernehmen“). Rechtlich nötige Vorsicht positiv formulieren („rechne ich gern mit Ihnen durch“ statt „kann ich nicht versprechen“).
+
+## Wochenablauf ab Dezember 2026 („Interview zuerst“)
+
+Grundlage: Recherche vom 28.11. Reine KI-Posts bekommen deutlich weniger Interaktion, von Menschen überarbeitete KI-Entwürfe nicht. Deshalb kommt der Rohstoff immer von Ole.
+
+| Wann | Was | Zeit Ole |
+|---|---|---|
+| Montag früh | Automatische Erinnerung: Orchestrator schickt Ole 5 Fragen | 0 |
+| bis Dienstag | Ole antwortet per Sprachnachricht | 15 bis 20 Min |
+| Dienstag | Transkript, Themen extrahieren, 5 Posts plus 1 Sprechtext nach `stilvorlage-ole.md`, Kritiker-Panel | 0 |
+| Mittwoch | Ole gibt in der Vorschau frei und nimmt das Handyvideo auf | 20 Min |
+| Do bis Mi | Veröffentlichung, höchstens 1 Post pro Tag, Antwortvorschläge für Kommentare | 0 |
+
+Fragen pro Woche: 1 Geschichte, 1 Einwand aus Erstgesprächen, 1 Kunde, 1 Meinung zum Markt, 1 Blick hinter die Kulissen. Keine Frage zweimal; gestellte Fragen stehen in `wochenfragen.md`.
