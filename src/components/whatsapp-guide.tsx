@@ -270,11 +270,11 @@ export function WhatsAppGuide({
 
           {/* Details hinter „Mehr anzeigen“ (Usability-Check 25.11.2026, U7: am Handy vorher über 3.000 px lang) */}
           {showSteps ? (
-            <details className="group rounded-[var(--radius-md)] border border-[color:var(--border)] [&>summary::-webkit-details-marker]:hidden" data-whatsapp-mehr>
+            <details className="group/mehr rounded-[var(--radius-md)] border border-[color:var(--border)] [&>summary::-webkit-details-marker]:hidden" data-whatsapp-mehr>
               <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-[15px] font-medium text-[color:var(--brand)]">
-                <span className="group-open:hidden">Mehr anzeigen: Video, Details und alle Schritte</span>
-                <span className="hidden group-open:inline">Weniger anzeigen</span>
-                <ChevronDown className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
+                <span className="group-open/mehr:hidden">Mehr anzeigen: Video, Details und alle Schritte</span>
+                <span className="hidden group-open/mehr:inline">Weniger anzeigen</span>
+                <ChevronDown className="h-4 w-4 shrink-0 transition group-open/mehr:rotate-180" />
               </summary>
               <div className="space-y-5 border-t border-[color:var(--border)] p-4">
                 <ul className="space-y-2 text-sm text-[color:var(--muted)]" data-wa-checklist-details>
