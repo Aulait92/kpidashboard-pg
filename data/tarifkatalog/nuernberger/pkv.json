@@ -2,7 +2,7 @@
   "gesellschaft": "NÜRNBERGER",
   "sparte": "pkv",
   "produkt": "Private Krankenversicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Zahnbehandlung 100 %",
     "Erfolgsabhängige BRE"
@@ -27,13 +27,13 @@
         "ktg": "optional"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/private-krankenversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Komforttarife TOP3/TOP6",
       "kurz": "TOP3/TOP6",
       "stufe": 2,
-      "empfohlen": true,
+      "empfohlen": false,
       "werte": {
         "ambulant": "100 %, freie Arztwahl",
         "stationaer": "Mehrbett (opt. S1/S2)",
@@ -48,13 +48,13 @@
         "ktg": "optional"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/private-krankenversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Premiumtarif MAX6+",
       "kurz": "MAX6+",
       "stufe": 3,
-      "empfohlen": false,
+      "empfohlen": true,
       "werte": {
         "ambulant": "100 %, über Höchstsatz",
         "stationaer": "1-/2-Bett, Chefarzt",
@@ -69,14 +69,14 @@
         "ktg": "optional"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/private-krankenversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
     "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/private-krankenversicherung/"
   ],
   "offen": [
-    "Werte aus dem Tarifvergleich der Produktseite auf nuernberger.de (Abruf 17.11.2026). Keine Stufe markiert; Komforttarife als mittlere Stufe.",
+    "Werte aus dem Tarifvergleich der Produktseite auf nuernberger.de (Abruf 17.11.2026, erneut 29.11.2026). Premiumtarif MAX6+ ist als „Unsere Empfehlung“ markiert.",
     "Stationär HAT6 und TOP: Stationsarzt und Mehrbettzimmer; Chefarzt und Ein-/Zweibettzimmer über die Zusatztarife S1, S2 bzw. SZU (nur Unfall). Selbstbehalt Kinder jeweils halb.",
     "Beitragsrückerstattung erfolgsabhängig in allen Tarifen; garantiert 4 Monatsbeiträge in TOP3+/TOP6+, im MAX6+ Gesundheitsplus 1.500 € im Jahr ab 21 Jahren. Zahnstaffel 1.000 bis 5.000 € in den ersten Jahren.",
     "Krankentagegeld als eigener Tarif wählbar (Krankentagegeld für vollversicherte Arbeitnehmer). Hilfsmittel, Psychotherapie und Ausland nicht ausgewertet.",

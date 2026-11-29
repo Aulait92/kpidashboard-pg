@@ -25,7 +25,7 @@
         "zahn": "schmerzstillend"
       },
       "quelle": "https://www.da-direkt.de/katzenkrankenversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Katzekrankenversicherung Premium",
@@ -43,7 +43,7 @@
         "zahn": "schmerzstillend"
       },
       "quelle": "https://www.da-direkt.de/katzenkrankenversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Katzekrankenversicherung Premium Plus",
@@ -61,12 +61,12 @@
         "zahn": "schmerzstillend"
       },
       "quelle": "https://www.da-direkt.de/katzenkrankenversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
     "https://www.da-direkt.de/katzenkrankenversicherung",
-    "https://www.da-direkt.de/zurichinsur200c-zwpdadd1dc-prodf075-c74a/media/project/zurich-headless/dadirekt/website/dateien-pdf/versicherungen-pds/tier/da-direkt_tkv_atb_tarifblatt_katze_08.pdf",
+    "https://www.da-direkt.de/zurichinsur200c-zwpdadd1dc-prodf075-c74a/media/project/zurich-headless/dadirekt/website/dateien-pdf/versicherungen-pds/tier/da-direkt_tkv_atb_tarifblatt_katze_08.pdf?sc_lang=de-de",
     "https://www.da-direkt.de/zurichinsur200c-zwpdadd1dc-prodf075-c74a/media/project/zurich-headless/dadirekt/website/dateien-pdf/versicherungen-pds/tier/dadirekt_tierkrankenversicherung_einfacheuebersicht_126_0625.pdf"
   ],
   "offen": [
@@ -75,6 +75,6 @@
     "Höchstleistung im 1. Versicherungsjahr: Komfort 500 €, Premium 1.000 €, Premium Plus 1.500 €; ab dem 2. Jahr unbegrenzt.",
     "Gesundheitsbudget (Vorsorge, Impfungen, Kastration, Zahnprophylaxe) 80, 100 oder 120 € je Jahr; SOS-Budget 160, 200 oder 240 €.",
     "Rassespezifische Erkrankungen bis 2.500 €. Selbstbeteiligung laut Ratgebertext 40 % oder keine; Zuordnung zu den Tarifen nicht eindeutig.",
-    "Geprüft am 18.11.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
+    "Geprüft am 29.11.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
   ]
 }

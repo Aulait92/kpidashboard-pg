@@ -31,7 +31,7 @@
         "pflege": "nein"
       },
       "quelle": "https://www.ruv.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Berufsunfähigkeitsversicherung comfort",
@@ -55,7 +55,7 @@
         "pflege": "nein"
       },
       "quelle": "https://www.ruv.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Berufsunfähigkeitsversicherung premium",
@@ -79,7 +79,7 @@
         "pflege": "inklusive"
       },
       "quelle": "https://www.ruv.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

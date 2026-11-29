@@ -22,7 +22,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.ruv.de/risikolebensversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Risikolebensversicherung comfort",
@@ -37,7 +37,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.ruv.de/risikolebensversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Risikolebensversicherung premium",
@@ -52,7 +52,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.ruv.de/risikolebensversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

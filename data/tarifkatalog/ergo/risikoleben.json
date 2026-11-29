@@ -24,7 +24,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.ergo.de/fragments/produkttabelle/leben/master",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "ERGO Risikolebensversicherung Komfort",
@@ -41,7 +41,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.ergo.de/fragments/produkttabelle/leben/master",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "ERGO Risikolebensversicherung Premium",
@@ -58,7 +58,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.ergo.de/fragments/produkttabelle/leben/master",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -73,6 +73,6 @@
     "Vorgezogene Leistung: volle Summe bei Lebenserwartung unter einem Jahr (alle Stufen); Dread Disease (10 % der Summe, max. 30.000 €, bei Krebs, Herzinfarkt, Schlaganfall) in allen Stufen wählbar. Nachversicherung ohne Risikoprüfung bis 50 Jahre bei Heirat, Geburt, Immobilienkauf u. a.; Komfort und Premium zusätzlich erweitert (z. B. Scheidung, Einkommen über Beitragsbemessungsgrenze) und vorübergehend +50.000 € bei wichtigen Ereignissen.",
     "Premium zusätzlich: Waisenschutz 250 € (Vollwaise 500 €) monatlich je Kind bis 18, Pflegebonus bis 10 % der Summe (max. 15.000 €), Soforthilfe 10 % (max. 10.000 €), Zweitmeinung. „Sicherheit Plus“ (konstante Beiträge) wählbar in Komfort und Premium.",
     "Versicherungssumme online 50.000 bis 500.000 €; Höchstsumme ohne Zusatzprüfung und höchstes Endalter nicht genannt. Fallende Summe (linear oder annuitätisch) wählbar; verbundene Leben nicht genannt. ERGO kennzeichnet keine Empfehlung; Komfort als mittlere Stufe.",
-    "Geprüft am 17.11.2026 an der Produkttabelle auf ergo.de."
+    "Geprüft am 17.11.2026 und 29.11.2026 an der Produkttabelle auf ergo.de."
   ]
 }

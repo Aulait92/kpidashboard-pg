@@ -27,7 +27,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/vorsorgekonzept/perspektive/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "PrivatRente IndexSelect",
@@ -47,7 +47,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/vorsorgekonzept/indexselect/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "PrivatRente KomfortDynamik",
@@ -67,7 +67,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/vorsorgekonzept/komfortdynamik/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "PrivatRente InvestFlex",
@@ -86,7 +86,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/vorsorgekonzept/invest-flex/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -104,6 +104,6 @@
     "Effektivkosten nicht auf der Produktseite (Basisinformationsblätter nicht ausgewertet).",
     "Zusatzbausteine Hinterbliebenen- und BU-Vorsorge nur bei Abschluss vor Ort, nicht online. Dynamik nicht genannt.",
     "Allianz markiert kein Konzept; KomfortDynamik als dritte von vier Stufen gesetzt.",
-    "Geprüft am 17.11.2026 an den Seiten der vier Vorsorgekonzepte und der Produktseite PrivatRente auf allianz.de."
+    "Geprüft am 29.11.2026 an den Seiten der vier Vorsorgekonzepte und der Produktseite PrivatRente auf allianz.de."
   ]
 }

@@ -27,7 +27,7 @@
         "sehhilfen": "inklusive"
       },
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/krankenversicherung/krankenzusatzversicherung/ambulante-zusatzversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Ambulante Zusatzversicherung AZpremium",
@@ -48,7 +48,7 @@
         "sehhilfen": "inklusive"
       },
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/krankenversicherung/krankenzusatzversicherung/ambulante-zusatzversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -60,6 +60,6 @@
     "Gesetzliche Zuzahlungen für Arznei-, Verbands-, Heil- und Hilfsmittel sowie Fahrtkosten bis 500 € im Jahr. OTC-Arzneimittel 80 % bis 160 € im Jahr (laut Tabelle in AZpremium nur teilweise, bitte prüfen). AZpremium zusätzlich Prävention bis 100 € im Jahr.",
     "Hörgeräte nicht genannt. Wartezeit 3 Monate, entfällt bei Unfall und für die Auslandsreise.",
     "Keine Empfehlung markiert (zwei Tarife).",
-    "Geprüft am 17.11.2026 an der Tariftabelle auf huk.de (Spalten dort: Premium, Plus). Korrigiert: Vorsorge bei AZplus nicht mehr „nein“, die Tabelle zeigt nur einen Strich (Screenreader „keine Angabe“)."
+    "Geprüft am 17.11.2026 (erneut am 29.11.2026) an der Tariftabelle auf huk.de (Spalten dort: Premium, Plus). Korrigiert: Vorsorge bei AZplus nicht mehr „nein“, die Tabelle zeigt nur einen Strich (Screenreader „keine Angabe“)."
   ]
 }

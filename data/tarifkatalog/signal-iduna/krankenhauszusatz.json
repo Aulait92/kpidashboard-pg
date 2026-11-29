@@ -25,7 +25,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.signal-iduna.de/produkte/krankenhauszusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "KlinikSTART",
@@ -43,7 +43,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.signal-iduna.de/produkte/krankenhauszusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "KlinikPLUS",
@@ -61,7 +61,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.signal-iduna.de/produkte/krankenhauszusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "KlinikTOP1",
@@ -81,7 +81,7 @@
         "einbett": "inklusive"
       },
       "quelle": "https://www.signal-iduna.de/produkte/krankenhauszusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -93,6 +93,6 @@
     "Zimmer und freie Krankenhauswahl gelten nur im jeweils versicherten Fall. KlinikTOP1pur hat eine Selbstbeteiligung für das Einbettzimmer (abdeckbar mit EKH 45).",
     "Ersatz-Krankenhaustagegeld TOP: 25 € bei Verzicht auf Chefarzt und freie Wahl, 15 € bei Verzicht auf Ein- oder Zweibettzimmer.",
     "Krankenhaustagegeld ist ein eigenes Produkt, kein Baustein; nicht aufgenommen.",
-    "Geprüft am 17.11.2026 an der Tariftabelle auf signal-iduna.de."
+    "Geprüft am 29.11.2026 an der Tariftabelle auf signal-iduna.de."
   ]
 }

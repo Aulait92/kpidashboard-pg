@@ -24,7 +24,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/gesundheit/krankenzusatzversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "MeinKrankenhausschutz Plus",
@@ -42,7 +42,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/gesundheit/krankenzusatzversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "MeinKrankenhausschutz Best",
@@ -60,7 +60,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/gesundheit/krankenzusatzversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -73,6 +73,6 @@
     "Krankenhaustagegeld als eigener Baustein auf der Seite nicht genannt.",
     "Anschlussheilbehandlung in Smart und Plus nur bei Vorleistung der Kasse; Kur und Reha nur in Best.",
     "Allianz markiert keinen Tarif; Plus als mittlere Stufe gesetzt.",
-    "Geprüft am 17.11.2026 an der Produktvergleichstabelle auf allianz.de."
+    "Geprüft am 29.11.2026 an der Produktvergleichstabelle auf allianz.de."
   ]
 }

@@ -27,7 +27,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.universa.de/produkte/private-zusatzversicherung/krankentagegeld/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "uni-KT 92",
@@ -47,7 +47,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.universa.de/produkte/private-zusatzversicherung/krankentagegeld/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "uni-KT 183",
@@ -67,7 +67,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.universa.de/produkte/private-zusatzversicherung/krankentagegeld/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -82,6 +82,6 @@
     "bu-ende: Vertrag endet bei Berufsunfähigkeit, Leistung höchstens noch 3 Monate danach (Bedingungen § 15).",
     "Ausland: Europa auch ambulant, außerhalb Europas nur bei stationärer Behandlung.",
     "Dynamik: alle zwei Jahre Anpassung an die Einkommensentwicklung ohne Gesundheitsprüfung (als inklusive erfasst).",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 18.11.2026 und 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

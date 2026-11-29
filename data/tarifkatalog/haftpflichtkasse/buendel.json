@@ -1,14 +1,28 @@
 {
   "gesellschaft": "Die Haftpflichtkasse",
-  "name": null,
+  "name": "Nachlass Unfall bei Bestandsvertrag",
   "linien": [],
   "mindestLaufzeitJahre": null,
-  "sparten": [],
-  "staffel": [],
-  "quelle": "https://www.haftpflichtkasse.de/service-kontakt/wissen/dokumentencenter/",
-  "stand": "2026-11-16",
+  "sparten": [
+    "haftpflicht",
+    "hausrat",
+    "unfall"
+  ],
+  "staffel": [
+    {
+      "anzahl": 2,
+      "prozent": 5
+    },
+    {
+      "anzahl": 3,
+      "prozent": 10
+    }
+  ],
+  "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/229/tarif_2025-07-01.pdf?reController=search&reAction=index&showInView=true",
+  "stand": "2026-11-29",
   "offen": [
-    "Auf haftpflichtkasse.de ist kein Bündel- oder Kombirabatt mit Staffel veröffentlicht (Produktseiten Privathaftpflicht, Hausrat, Unfall, Tierhalter und Deckungsübersichten geprüft).",
+    "Nur für die Unfallversicherung belegt (Tarifunterlagen Unfall 07/2025): 5 % Nachlass, wenn bei Abschluss bereits eine Privathaftpflicht oder Hausrat bei der Haftpflichtkasse besteht, 10 % bei Privathaftpflicht und Hausrat.",
+    "Für Privathaftpflicht, Hausrat und Tierhalter ist kein Bündelnachlass veröffentlicht (Produktseiten und Deckungsübersichten geprüft).",
     "Die Haftpflichtkasse bietet keine Wohngebäude- und keine eigenständige Privat-Rechtsschutzversicherung an (nur Bausteine StrafrechtPlus und Internet-Rechtsschutz JurCyber)."
   ]
 }

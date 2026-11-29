@@ -24,7 +24,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vpv.de/produkte/vorsorge-vermoegen/private-klassische-rentenversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "VPV Zukunftsplan Komfort",
@@ -42,7 +42,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/vorsorge-vermoegen/zukunftsplan/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "VPV Zukunftsplan Plus",
@@ -59,7 +59,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/vorsorge-vermoegen/zukunftsplan/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "VPV Go Invest",
@@ -75,7 +75,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/vorsorge-vermoegen/go-invest/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

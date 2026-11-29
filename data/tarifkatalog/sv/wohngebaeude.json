@@ -32,7 +32,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:0d1133e4-7c48-447f-9fe0-c98457d479fb/leistungs%C3%BCbersicht-wohngeb%C3%A4ude.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude Komfort",
@@ -57,7 +57,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:0d1133e4-7c48-447f-9fe0-c98457d479fb/leistungs%C3%BCbersicht-wohngeb%C3%A4ude.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude Top",
@@ -83,7 +83,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:0d1133e4-7c48-447f-9fe0-c98457d479fb/leistungs%C3%BCbersicht-wohngeb%C3%A4ude.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

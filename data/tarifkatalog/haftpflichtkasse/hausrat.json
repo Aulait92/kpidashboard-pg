@@ -33,7 +33,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/87/deckungsuebersicht_2025-02-24.pdf?reController=search&reAction=index&showInView=true",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     },
     {
@@ -60,7 +60,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/87/deckungsuebersicht_2025-02-24.pdf?reController=search&reAction=index&showInView=true",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     }
   ],
@@ -72,7 +72,7 @@
   "offen": [
     "Quelle: Deckungsübersicht Hausratversicherung (Stand 25.02.2025, Dokumentencenter haftpflichtkasse.de).",
     "Zwei Stufen (Einfach Besser, Einfach Komplett), keine Empfehlung markiert.",
-    "Die Deckungsübersicht kennzeichnet enthaltene Leistungen mit einem Bildsymbol und nicht enthaltene mit einem Strich; Zellen ohne Betrag und ohne Strich sind als „ja“ erfasst.",
+    "Die Deckungsübersicht kennzeichnet enthaltene Leistungen mit einem Haken; am 29.11.2026 als Bild gegengeprüft.",
     "Einfacher Diebstahl in der Wohnung nicht als Leistung genannt; Trickdiebstahl auf dem Versicherungsgrundstück 3 % der VS, Taschendiebstahl bis 1.000 €.",
     "Garten: Diebstahl von Wäsche, Gartenmöbeln, Gartengeräten, Mährobotern, Spielgeräten 5 % der VS.",
     "Online-Betrug: Phishing und Pharming nur Komplett bis 3.500 €, Skimming bis 5.000 €.",

@@ -14,6 +14,7 @@
       "kurz": "OP",
       "stufe": 1,
       "werte": {
+        "erstattung": "bis 100 %",
         "got": "2-fach + Notdienst",
         "jhl": "15.000 €",
         "nachbehandlung": "bis 14 Tage",
@@ -27,13 +28,14 @@
         "reha": "optional"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/tier-krankenversicherung/pferd/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Pferde-Operationsversicherung mit Plus-Baustein",
       "kurz": "OP mit Plus",
       "stufe": 2,
       "werte": {
+        "erstattung": "bis 100 %",
         "got": "2-fach + Notdienst",
         "jhl": "unbegrenzt",
         "nachbehandlung": "bis 14 Tage",
@@ -47,7 +49,7 @@
         "reha": "inklusive"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/tier-krankenversicherung/pferd/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -56,7 +58,7 @@
   "offen": [
     "Ein Tarif (TierVital-Schutz) mit wählbarem Plus-Baustein; Stufe 2 zeigt den Tarif mit Plus-Baustein. Keine Empfehlung markiert. Werte aus der Leistungsübersicht der Produktseite (Abruf 17.11.2026).",
     "Plus-Baustein: keine Jahreshöchstentschädigung, Physiotherapie/Osteopathie und regenerative Therapien je 1.000 € im Jahr, Kastration bei medizinischer Notwendigkeit, Kaiserschnitt einmalig. Zahn-Baustein für Zahnoperationen wählbar.",
-    "Erstattungssatz in Prozent und Gelenk-Chips nicht genannt. Stationäre Unterbringung bis 14 Tage. Wartezeit allgemein nicht genannt (Kolik und Unfall 5 Tage). Neuabschluss bis 20 Jahre. Keine Krankenvollversicherung für Pferde.",
-    "Geprüft am 18.11.2026 an Produktseite und verlinkten Übersichten der Concordia."
+    "Erstattung bis 100 % laut Produktseite (ergänzt am 29.11.2026); Gelenk-Chips nur als Beispiel einer Operation genannt, nicht als Leistung. Stationäre Unterbringung bis 14 Tage. Wartezeit allgemein nicht genannt (Kolik und Unfall 5 Tage). Neuabschluss bis 20 Jahre. Keine Krankenvollversicherung für Pferde.",
+    "Geprüft am 29.11.2026 an Produktseite und verlinkten Übersichten der Concordia."
   ]
 }

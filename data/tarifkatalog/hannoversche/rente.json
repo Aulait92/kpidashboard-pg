@@ -25,7 +25,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.hannoversche.de/altersvorsorge/private-rentenversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Fondsgebundene Rentenversicherung (Fondsrente)",
@@ -43,7 +43,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/altersvorsorge/fondsgebundene-rentenversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -58,6 +58,6 @@
     "Hinterbliebene: Bausteinrente mit Rentengarantiezeit oder zusätzlicher Hinterbliebenenrente; Fondsrente vor Rentenbeginn Fondsguthaben, mindestens die gezahlten Beiträge, danach Rentengarantiezeit.",
     "Bausteinrente: Rentenbeginn 62 bis 80 Jahre, Beitragsfreistellung bis 2 Jahre, BU-Beitragsübernahme als Zusatzbaustein. Fondsrente: Teilentnahmen, Beitragspause bis 3 Jahre, Beitragsdynamik; 5 Musterportfolios (auch reines ETF-Portfolio) oder bis zu 5 Fonds frei.",
     "BU-Zusatz bei der Fondsrente und Kosten (Effektivkosten) nicht belegt; Kosten stehen in den Basisinformationsblättern.",
-    "Geprüft am 18.11.2026 an Produktseite und Bedingungen bzw. Leistungsübersicht."
+    "Geprüft am 29.11.2026 an Produktseite und Produktübersicht bzw. Broschüre."
   ]
 }

@@ -18,7 +18,7 @@
         "gf": "ja",
         "elementar": "optional",
         "ableitung": "nein",
-        "pv": "ja",
+        "pv": "nur Grunddeckung",
         "kosten": "Aufräumen 300.000 €",
         "ueberspannung": "bis 25.000 €",
         "fugen": "ja",
@@ -29,8 +29,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/gebauedeversicherung/BAS_3117_Wohngebaeude_LUE_2026_10_05.pdf",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude Ambiente Top",
@@ -41,7 +40,7 @@
         "gf": "ja",
         "elementar": "optional",
         "ableitung": "bis 20.000 €",
-        "pv": "ja",
+        "pv": "ja, Allgefahr optional",
         "kosten": "ja, Hotel 150 €/Tag",
         "ueberspannung": "ja",
         "fugen": "ja",
@@ -54,8 +53,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/gebauedeversicherung/BAS_3117_Wohngebaeude_LUE_2026_10_05.pdf",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -64,10 +62,11 @@
     "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/gebauedeversicherung/BAS_0112_Wohngebaeude_PRO_2026_10_06.pdf"
   ],
   "offen": [
-    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Sachversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Gleiche Werte wie in der Helvetia-Datei.",
+    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Sachversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Werte am 29.11.2026 an den Quellen geprüft; die Helvetia-Datei kann abweichen.",
     "Werte aus der Leistungsübersicht BAS 3117 (10.26); Zuordnung nach Spaltenposition. Ableitungsrohre in Top bis 20.000 € mit 1.000 € SB; unbenannte Gefahren (u. a. Vandalismus, Tierbiss, Diebstahl außen angebrachter Sachen) in Top mit 750 € SB.",
     "Kosten: Ambiente Aufräum-, Abbruch- und Schutzkosten bis 300.000 €, Top bis zur VS; Hotelkosten (150 €, max. 365 Tage) nur Top.",
-    "Optional: Elementar (2.500 € SB), Photovoltaik-Allgefahren, Smarthome/Haustechnik, Sofortschutzbrief, Notfallschutz bzw. Top Select mit hoher SB; Zuordnung zu den Stufen nicht eindeutig, daher nur Elementar als Baustein erfasst. Gleitender Neuwert nicht ausdrücklich genannt.",
+    "Optional: Elementar (2.500 € SB), Photovoltaik-Allgefahren (nur Top, bis 15 kWp, max. 60.000 €, 250 € SB), Smarthome/Haustechnik, Sofortschutzbrief, Notfallschutz bzw. Top Select mit hoher SB; PV gegen die Wohngebäudegefahren in beiden Stufen. Nur Elementar als Baustein erfasst. Gleitender Neuwert nicht ausdrücklich genannt.",
+    "Die Produktseite (29.11.2026) nennt noch ältere Grenzen (Überspannung Ambiente 20.000 €, Aufräumkosten 200.000 €); übernommen sind die Werte der Leistungsübersicht 10.26.",
     "Zwei Stufen ohne Markierung, daher keine Empfehlung gesetzt."
   ]
 }

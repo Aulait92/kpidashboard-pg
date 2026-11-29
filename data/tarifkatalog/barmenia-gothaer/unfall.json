@@ -2,7 +2,7 @@
   "gesellschaft": "BarmeniaGothaer",
   "sparte": "unfall",
   "produkt": "Privat Kompakt Unfallversicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Leistungsarten frei kombinierbar",
     "Reha- und Kurbeihilfe",
@@ -13,13 +13,13 @@
       "name": "Unfall Klassik",
       "kurz": "Klassik",
       "stufe": 1,
-      "empfohlen": false,
+      "empfohlen": true,
       "werte": {
         "grundsumme": "wählbar",
         "progression": "wählbar 225 bis 600 %",
         "unfallrente": "optional, ab 50 %",
         "khtg": "optional",
-        "sofort": "optional",
+        "sofort": "30 %, mind. 10.000 €",
         "kosmetik": "bis 50.000 €",
         "bergung": "bis 50.000 €",
         "gliedertaxe": "wählbar M, L, XL"
@@ -29,19 +29,19 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfall Plus",
       "kurz": "Plus",
       "stufe": 2,
-      "empfohlen": true,
+      "empfohlen": false,
       "werte": {
         "grundsumme": "wählbar",
         "progression": "wählbar 225 bis 600 %",
         "unfallrente": "optional, ab 50 %",
         "khtg": "optional",
-        "sofort": "optional",
+        "sofort": "40 %, mind. 10.000 €",
         "kosmetik": "bis 100.000 €",
         "bergung": "bis 100.000 €",
         "gliedertaxe": "wählbar L, XL"
@@ -51,7 +51,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfall Premium",
@@ -63,7 +63,7 @@
         "progression": "wählbar 225 bis 600 %",
         "unfallrente": "optional, ab 50 %",
         "khtg": "optional",
-        "sofort": "optional",
+        "sofort": "40 %, mind. 15.000 €",
         "kosmetik": "bis 1 Mio. €",
         "bergung": "bis 1 Mio. €",
         "gliedertaxe": "wählbar XL, XXL"
@@ -73,7 +73,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -85,10 +85,11 @@
     "Produkte der Marke BarmeniaGothaer (barmenia.de und gothaer.de leiten auf barmeniagothaer.de um); Versicherer laut Bedingungen: Gothaer Allgemeine Versicherung AG.",
     "Quelle: Leistungsübersicht in den Bedingungen Privat Kompakt Unfallversicherung Klassik, Plus, Premium (Stand 07/2023).",
     "Die Produktseite vergleicht Basis, Klassik und Premium; Spar und Basis haben eigene Bedingungen (Druckstück 216888) und sind hier nicht erfasst.",
-    "Keine Empfehlung markiert; Plus als mittlere Stufe gesetzt.",
+    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Klassik mit dem Hinweis „Empfehlung“ (Abruf 29.11.2026).",
     "Invaliditätssumme, Todesfallleistung, Unfallrente (ab 50 % Invalidität, bis 70 Jahre oder lebenslang) und Tagegelder werden einzeln vereinbart; Höhe nicht in der Übersicht.",
     "Progression 225, 350, 500 oder 600 % (Klassik zusätzlich 500 % Plus). Sofortleistung bei Knochenbrüchen über den Knochen-Zusatzschutz.",
     "Leistung ab Invaliditätsgrad und Zeckenstich nicht ausdrücklich belegt; bestimmte Infektionskrankheiten über die IMMUN-Klausel in allen Stufen.",
-    "Produktseite: ab der zweiten versicherten Person 10 % Mehrpersonennachlass."
+    "Produktseite: ab der zweiten versicherten Person 10 % Mehrpersonennachlass.",
+    "Sofortleistung bei schweren Verletzungen ohne Mehrbeitrag in allen drei Stufen (Leistungsübersicht 07/2023): Klassik 30 %, Plus 40 % (mind. 10.000 €), Premium 40 % (mind. 15.000 €) der erwarteten Invaliditätsleistung."
   ]
 }

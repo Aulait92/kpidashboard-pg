@@ -29,7 +29,7 @@
         "kfo": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/Zahnzusatzversicherung/zahnersatz",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Dental-Schutz 90 (DS75 + DS90)",
@@ -51,7 +51,7 @@
         "kfo": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/Zahnzusatzversicherung/zahnersatz",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Dental-Schutz 100 (DS75 + DS90 + DS100)",
@@ -73,7 +73,7 @@
         "kfo": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/Zahnzusatzversicherung/zahnersatz",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -86,6 +86,6 @@
     "Erstattung jeweils inklusive Vorleistung der Krankenkasse; bei Regelversorgung oder Unfall leisten DS75 und DS90 100 %. Ohne Festzuschuss der Kasse (Privatzahnarzt) werden pauschal 35 % angerechnet.",
     "Zahnstaffel: Summe in den ersten 4 Versicherungsjahren (DS75 500/1.000/1.500/2.000 €, DS90 750/1.500/2.250/3.000 €, DS100 1.000/2.000/3.000/4.000 €); entfällt bei Unfall.",
     "Weitere ERGO Zahntarife (Verdoppelter Festzuschuss ZEF, Zahnersatz mit Implantaten ZZP, Zahnzusatz Sofort ZEK) und der DKV-Tarif „Rundumschutz Zahn“ sind nicht als Stufen geführt. ERGO markiert keine Empfehlung; DS 90 als mittlere Stufe.",
-    "Geprüft am 17.11.2026 an Produktseite und Zahn-Broschüre auf ergo.de. Korrigiert: „Weltweit bei Auslandsreisen“ war nicht belegt und wurde durch „100 % bei Regelversorgung und Unfall“ ersetzt."
+    "Geprüft am 17.11.2026 und 29.11.2026 an Produktseite und Zahn-Broschüre auf ergo.de. Korrigiert: „Weltweit bei Auslandsreisen“ war nicht belegt und wurde durch „100 % bei Regelversorgung und Unfall“ ersetzt."
   ]
 }

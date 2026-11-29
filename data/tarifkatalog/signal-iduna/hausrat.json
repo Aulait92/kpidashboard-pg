@@ -19,7 +19,7 @@
         "wert": "75 €/m²",
         "fahrrad": "optional",
         "elementar": "optional",
-        "online": "optional",
+        "online": "nur Baustein Cyber",
         "vs": "unbegrenzt bei m²-Angabe",
         "bargeld": "500 €",
         "garten": "nein",
@@ -37,7 +37,7 @@
         "smarthome": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/hausratversicherung/",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat Basis",
@@ -49,7 +49,7 @@
         "wert": "150 €/m²",
         "fahrrad": "optional",
         "elementar": "optional",
-        "online": "optional",
+        "online": "bis 500 €",
         "vs": "unbegrenzt bei m²-Angabe",
         "bargeld": "2.000 €",
         "garten": "nein",
@@ -67,7 +67,7 @@
         "smarthome": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/hausratversicherung/",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat Premium",
@@ -79,7 +79,7 @@
         "wert": "500 €/m²",
         "fahrrad": "optional",
         "elementar": "optional",
-        "online": "optional",
+        "online": "bis 1.000 €",
         "vs": "unbegrenzt bei m²-Angabe",
         "bargeld": "4.000 €",
         "garten": "bis 5.000 €",
@@ -97,7 +97,7 @@
         "smarthome": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/hausratversicherung/",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -107,7 +107,7 @@
     "Versicherungssumme: unbegrenzter Schutz zum Neuwert bei korrekter Angabe der Wohnfläche.",
     "Wertsachen: Entschädigungsgrenze insgesamt je m² Wohnfläche; Schmuck außerhalb Tresor 5.000 € / 30.000 € / 40.000 €.",
     "Einfacher Diebstahl in der Wohnung nicht als eigene Zeile; Taschen- und Trickdiebstahl nur Premium bis 1.000 €.",
-    "Online-Betrug über den Baustein Cyberrisiken; Diebstahl aus dem Auto im Premium zusammen mit Arbeitsplatz und Krankenzimmer bis 1.000 €.",
+    "Vermögensschaden durch Phishing und Pharming laut Tarifvergleich: Pur nicht enthalten, Basis 500 €, Premium 1.000 €; erweiterter Schutz über den Baustein Cyberrisiken; Diebstahl aus dem Auto im Premium zusammen mit Arbeitsplatz und Krankenzimmer bis 1.000 €.",
     "Selbstbeteiligung nicht im Tarifvergleich.",
     "SIGNAL IDUNA kennzeichnet keine Empfehlung; Basis als mittlere Stufe gesetzt."
   ]

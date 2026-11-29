@@ -32,7 +32,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.europa.de/versicherungen/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Komfort-Schutz",
@@ -57,7 +57,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.europa.de/versicherungen/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Premium-Schutz",
@@ -82,7 +82,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.europa.de/versicherungen/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -96,6 +96,6 @@
     "Leistung ab Invaliditätsgrad nicht genannt.",
     "Unfallrente, Sofortleistung, Todesfallleistung, kosmetische OP und Krankenhaustagegeld Plus optional in allen Tarifen; Unfall-Schutzbrief im Premium enthalten.",
     "Mitwirkung von Krankheiten: Abzug ab 25 % (Basis) bzw. 50 %.",
-    "Geprüft am 18.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
+    "Geprüft am 29.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
   ]
 }

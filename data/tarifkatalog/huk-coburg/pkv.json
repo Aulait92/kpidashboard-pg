@@ -27,7 +27,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/krankenversicherung/krankenvollversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "SelectPro-Tarif",
@@ -48,7 +48,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/krankenversicherung/krankenvollversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Komfort-Tarif",
@@ -69,7 +69,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/krankenversicherung/krankenvollversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -83,6 +83,6 @@
     "Ausland: europaweit, weltweit bis 2 Monate; Krankenrücktransport nur Komfort und SelectPro, nicht im E-Tarif.",
     "Hilfsmittel: Komfort 100 % bis 1.200 € (Partner), SelectPro/E 80 %; ob offener Katalog, nicht belegt.",
     "Krankentagegeld und Pflegezusatz als Ergänzung nicht je Tarif beschrieben. HUK markiert keinen Tarif; SelectPro als mittlere Stufe.",
-    "Geprüft am 17.11.2026 an der Tariftabelle auf huk.de (Spalten dort: Komfort, SelectPro, E). Korrigiert: Heilpraktiker im E-Tarif nicht mehr „nein“, die Tabelle zeigt nur einen Strich (Screenreader „keine Angabe“)."
+    "Geprüft am 17.11.2026 (erneut am 29.11.2026) an der Tariftabelle auf huk.de (Spalten dort: Komfort, SelectPro, E). Korrigiert: Heilpraktiker im E-Tarif nicht mehr „nein“, die Tabelle zeigt nur einen Strich (Screenreader „keine Angabe“)."
   ]
 }

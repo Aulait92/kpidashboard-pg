@@ -22,17 +22,19 @@
         "geliehen": "ja",
         "miete": "ja",
         "gefaelligkeit": "ja",
-        "neuwert": "optional",
+        "neuwert": "nein",
         "mallorca": "ja",
+        "rabattretter": "nein",
         "drohne": "bis 500 g",
-        "nebenberuf": "bis 12.000 € Umsatz",
-        "ehrenamt": "ja"
+        "nebenberuf": "nein",
+        "ehrenamt": "ja",
+        "sb": "ohne oder 150 €"
       },
       "bausteine": {
         "dienst": "optional"
       },
       "quelle": "https://www.vhv.de/ds/102.0031.91.pdf",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     },
     {
@@ -53,13 +55,14 @@
         "rabattretter": "ja",
         "drohne": "bis 5 kg",
         "nebenberuf": "bis 12.000 € Umsatz",
-        "ehrenamt": "ja"
+        "ehrenamt": "ja",
+        "sb": "ohne oder 150 €"
       },
       "bausteine": {
         "dienst": "optional"
       },
       "quelle": "https://www.vhv.de/ds/102.0031.91.pdf",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     }
   ],
@@ -70,10 +73,10 @@
   "offen": [
     "Quelle: Produktübersicht Privathaftpflicht (Stand 09.2024, PDF auf vhv.de) und Tarifvergleich der Produktseite.",
     "Zwei Stufen: Grundtarif KLASSIK-GARANT und KLASSIK-GARANT mit Zusatzpaket EXKLUSIV. Keine Empfehlung markiert.",
-    "Die Produktübersicht (PDF) kennzeichnet enthalten, optional und nicht enthalten mit Symbolen, die sich nicht automatisch auslesen lassen. Erfasst sind nur Zeilen mit Beträgen in den Spalten sowie Angaben der Produktseite; Zeilen ohne Betrag sind nur übernommen, wenn die Produktseite sie bestätigt.",
+    "Symbole der Produktübersicht am 29.11.2026 am gerenderten Bild abgelesen (gefüllter Punkt enthalten, leerer Kreis optional, Strich nicht enthalten); alle Werte gegengeprüft.",
     "Schlüssel: private fremde Schlüssel in beiden Stufen; berufliche Schlüssel 30.000 € ohne SB (KLASSIK-GARANT) bzw. bis zur Versicherungssumme (EXKLUSIV); Folgekosten privater Schlüssel in EXKLUSIV bis 10.000 € (250 € SB).",
     "Rabattretter: Ausgleich Rabattrückstufung und Selbstbehalt (max. 5 Jahre) bei geliehenen Kfz laut Produktseite in EXKLUSIV.",
-    "Neuwert bis 10.000 € und Diensthaftpflicht nur über den Baustein BEST-LEISTUNGS-GARANTIE.",
-    "Selbstbeteiligung: Tarifvariante mit 150 € SB bei Sachschäden; ob wählbar oder fest, nicht eindeutig belegt."
+    "Neuwert bis 10.000 € nur über den Baustein BEST-LEISTUNGS-GARANTIE, der nur zu EXKLUSIV wählbar ist (KLASSIK-GARANT nicht enthalten). Diensthaftpflicht für Beamte und Angestellte des öffentlichen Dienstes in beiden Stufen als Baustein wählbar.",
+    "Selbstständige nebenberufliche Tätigkeit bis 12.000 € Jahresumsatz nur in EXKLUSIV. Tarifvariante mit 150 € SB bei Sachschäden in beiden Stufen wählbar."
   ]
 }

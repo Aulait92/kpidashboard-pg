@@ -26,7 +26,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.mecklenburgische.de/pdfs/produkte/kundeninformationen/privat/vorsorge-vermoegen/rentenversicherung_kundeninfo.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Privat-Rente Flex",
@@ -44,7 +44,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.mecklenburgische.de/pdfs/produkte/kundeninformationen/privat/vorsorge-vermoegen/kundeninfo_privat-rente-flex_bf.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -56,6 +56,6 @@
     "Zwei Vorsorgekonzepte statt Leistungsstufen: Privat-Rente Garant (klassische Anlage, garantierte Leistungen bei Abschluss bekannt) und Privat-Rente Flex (Mix aus Fonds und klassischem Guthaben in 10-%-Schritten, bis 5 Fonds). Keine Empfehlung der Gesellschaft.",
     "Flex: Beitragsgarantie und garantierter Rentenfaktor nicht genannt; An- und Ablaufmanagement und Sicherungsumschichtung gegen Kursschwankungen. Garant: Dynamik nicht ausdrücklich genannt.",
     "Hinterbliebene: Todesfallabsicherung vor und nach Rentenbeginn wählbar (Beitragsrückgewähr oder 50, 75 bzw. 100 % der Beiträge). Kosten nicht genannt.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen; Widersprüche zwischen Quellen siehe oben."
+    "Geprüft am 18.11.2026 und 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen; Widersprüche zwischen Quellen siehe oben."
   ]
 }

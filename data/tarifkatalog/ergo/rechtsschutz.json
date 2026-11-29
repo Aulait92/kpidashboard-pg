@@ -5,24 +5,25 @@
   "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Bereiche Privat, Beruf, Wohnen, Verkehr kombinierbar",
-    "Freie Anwaltswahl, Anwaltshotline",
-    "Opfer von Gewaltstraftaten, Cyber-Mobbing"
+    "Freie Anwaltswahl, telefonische Erstberatung",
+    "Straf-Rechtsschutz, auch aktiv (Cyber)"
   ],
   "tarife": [
     {
-      "name": "Rechtsschutz Smart",
-      "kurz": "Smart",
+      "name": "Rechtsschutz Basic",
+      "kurz": "Basic",
       "stufe": 1,
       "empfohlen": false,
       "werte": {
-        "vs": "2 Mio. €",
+        "vs": "1 Mio. €",
         "beruf": "optional",
         "verkehr": "optional",
         "wohnen": "optional",
-        "privat": "ja",
-        "sb": "150 oder 250 €",
+        "kaution": "1 Mio. €",
+        "privat": "ja, ab Gericht",
+        "vsWelt": "100.000 €",
         "wartezeit": "teils 3 Monate",
-        "opfer": "ja",
+        "opfer": "ab Gericht",
         "straf": "ja",
         "mediation": "ja",
         "telefon": "ja"
@@ -33,12 +34,40 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/Rechtsschutzversicherung",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
+    },
+    {
+      "name": "Rechtsschutz Smart",
+      "kurz": "Smart",
+      "stufe": 2,
+      "empfohlen": false,
+      "werte": {
+        "vs": "unbegrenzt",
+        "beruf": "optional",
+        "verkehr": "optional",
+        "wohnen": "optional",
+        "kaution": "unbegrenzt",
+        "privat": "ja",
+        "privatPlus": "Familie/Erbe bis 1.000 €",
+        "vsWelt": "unbegrenzt",
+        "wartezeit": "teils 3 Monate",
+        "opfer": "ja",
+        "straf": "ja",
+        "mediation": "ja",
+        "telefon": "ja, erweitert"
+      },
+      "bausteine": {
+        "beruf": "optional",
+        "verkehr": "optional",
+        "wohnen": "optional"
+      },
+      "quelle": "https://www.ergo.de/de/Produkte/Rechtsschutzversicherung",
+      "stand": "2026-11-29"
     },
     {
       "name": "Rechtsschutz Best",
       "kurz": "Best",
-      "stufe": 2,
+      "stufe": 3,
       "empfohlen": true,
       "werte": {
         "vs": "unbegrenzt",
@@ -48,13 +77,12 @@
         "kaution": "unbegrenzt",
         "privat": "ja",
         "privatPlus": "ja",
-        "vsWelt": "bis 200.000 €",
-        "sb": "150, 250 oder 500 €",
+        "vsWelt": "unbegrenzt",
         "wartezeit": "teils 3 Monate",
         "opfer": "ja",
         "straf": "ja, erweitert",
         "mediation": "ja",
-        "telefon": "ja"
+        "telefon": "ja, erweitert"
       },
       "bausteine": {
         "beruf": "optional",
@@ -62,7 +90,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/Rechtsschutzversicherung",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -70,12 +98,14 @@
   ],
   "offen": [
     "Versicherer: ERGO Rechtsschutz; laut ergo.de ist die D.A.S. Rechtsschutzversicherung seit 2019 die ERGO Rechtsschutzversicherung. Ein Partnerversicherer ist nicht nötig.",
-    "Aufbau: Privat ist die Grundlage, Beruf und Wohnen nur zusammen mit Privat, Verkehr auch allein. Beruf, Wohnen und Verkehr daher als zuwählbar erfasst.",
-    "Strafkaution: Best unbegrenzt als zinsloses Darlehen, außerhalb Europas wie die Versicherungssumme bis 200.000 €. Für Smart nicht belegt.",
-    "Versicherungssumme weltweit für Smart nicht belegt.",
-    "Best zusätzlich u. a.: Spezial-Straf-Rechtsschutz, Kapitalanlagestreitigkeiten bis 50.000 €, Vorsorgeverfügungen und Testament, Phishing, Mobiler Anwalt, Nachhaftung; Steuer-, Sozial- und Verwaltungsrecht schon ab dem Widerspruchsverfahren.",
-    "Selbstbeteiligung: mindestens 150 €, auch 250 €, in Best auch 500 €; andere Beträge über den Berater. Halbiert sich nach 3 und entfällt nach 5 schadenfreien Jahren.",
-    "Wartezeit: grundsätzlich keine, 3 Monate z. B. im Arbeits-, Vertrags- sowie Wohnungs- und Grundstücksrecht; entfällt bei nahtlosem Wechsel.",
+    "Neue Tarifgeneration (Produktseite, Stand November 2026; geprüft 29.11.2026): drei Stufen Basic, Smart, Best statt bisher Smart und Best. Best ist als Bestseller markiert.",
+    "Aufbau: Privat ist die Grundlage, Beruf und Immobilie (Wohnen) nur zusammen mit Privat, Verkehr auch allein. Beruf, Wohnen und Verkehr daher als zuwählbar erfasst.",
+    "Basic leistet nur, wenn der Fall vor Gericht kommt (weltweit); außergerichtlich nur Mediation, telefonische Rechtsberatung und Straf-Rechtsschutz ab Ermittlungsverfahren.",
+    "Strafkaution laut Vergleich: Basic 1 Mio. €, Smart und Best unbegrenzt; weltweit Basic 100.000 €, Smart und Best 1 Mio. €. Versicherungssumme weltweit Basic 100.000 €, Smart und Best unbegrenzt.",
+    "Smart: Beratungs-Rechtsschutz Familien-, Lebenspartnerschafts- und Erbrecht über die Erstberatung hinaus bis 1.000 €, Best bis 2.000 €. Aufhebungsvertrag Smart bis 1.000 €, Best bis 5.000 €.",
+    "Best zusätzlich u. a.: Erweiterter Straf-Rechtsschutz, risikobehaftete Kapitalanlagen bis 100.000 € Anlagebetrag, Anstellungsvertrags-Rechtsschutz, Bauherren-Rechtsschutz bis 5.000 €, Studienplatzklage, Rechtsdienst- und Serviceleistungen.",
+    "Selbstbeteiligung laut Seite fest 0, 150, 250 oder 500 € oder Vario (0/150, 150/300, 250/400 €); welche Stufe je Tarif wählbar ist, steht nicht dabei, daher je Tarif nicht eingetragen.",
+    "Wartezeit: grundsätzlich keine, 3 Monate z. B. im Arbeits-, Vertrags-, Verwaltungs- sowie Wohnungs- und Grundstücksrecht, 6 Monate für Studienplatzklage und Bausachen.",
     "Für Senioren gibt es den Tarif Vital mit eingeschränktem Arbeits-Rechtsschutz (nicht erfasst)."
   ]
 }

@@ -34,8 +34,7 @@
         "tiere": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/privathaftpflicht/Baloise-Privathaftpflicht-Leistungen",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     },
     {
       "name": "Privathaftpflicht Ambiente Top",
@@ -62,8 +61,7 @@
         "tiere": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/privathaftpflicht/Baloise-Privathaftpflicht-Leistungen",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     },
     {
       "name": "Privathaftpflicht Ambiente Top mit All-in+",
@@ -90,8 +88,7 @@
         "tiere": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/privathaftpflicht/Baloise-Privathaftpflicht-Leistungen",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -101,7 +98,7 @@
   ],
   "offen": [
     "Auf helvetia.de angeboten (Marke Helvetia seit der Fusion zur Helvetia Baloise Gruppe), Risikoträger laut Unterlage aber die Baloise Sachversicherung AG Deutschland (früher Basler). Gleiche Werte wie in der Basler-Datei.",
-    "Werte aus der Leistungsübersicht BAS 3112 (05.26); Zuordnung zu Ambiente bzw. Ambiente Top nach der Spaltenposition der Punkte. Die Produktseite listet die meisten Leistungen (z. B. deliktunfähige Kinder, Gefälligkeit, Mallorca, Forderungsausfall) für alle Tarife; das widerspricht der Leistungsübersicht und ist zu prüfen.",
+    "Werte aus der Leistungsübersicht BAS 3112 (05.26); Zuordnung zu Ambiente bzw. Ambiente Top nach der Spaltenposition der Punkte. Die Produktseite markiert am 29.11.2026 im HTML dieselben Leistungen (z. B. deliktunfähige Kinder, Gefälligkeit, Mallorca, Forderungsausfall) für Ambiente als nicht enthalten; kein Widerspruch.",
     "All-in+ ist ein Zusatzbaustein zu Ambiente Top (Bestands- und Marktinnovationsgarantie, Neuwert bis 5.000 €, Kasko-Rabattretter, Opferschutz). Selbstbeteiligung nicht genannt.",
     "Markierungen der Gesellschaft: Ambiente „empfohlener Basisschutz“, Top „bestes Preis-Leistungs-Verhältnis“, All-in+ „Maximalschutz“; Top als mittlere Stufe gesetzt."
   ]

@@ -28,7 +28,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.inter.de/vorsorge-vermoegen/existenzvorsorge/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Exklusiv",
@@ -49,7 +49,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.inter.de/vorsorge-vermoegen/existenzvorsorge/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Premium",
@@ -70,7 +70,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.inter.de/vorsorge-vermoegen/existenzvorsorge/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -80,6 +80,6 @@
     "Grundsumme und Progression nicht genannt (Schutz wird individuell aus Bausteinen zusammengestellt: Invaliditätsleistung, Unfall-Rente, Schmerzensgeld, Notfallkapital, Krankenhaustagegeld, PlusCare).",
     "Unfall-Rente und Notfallkapital in der Plus-Variante ab 90 % Invalidität doppelt. Herzinfarkt, Schlaganfall und Medikamente ab Exklusiv; Impfschäden und K.-o.-Tropfen nur Premium.",
     "Reha-Management Exklusiv bis 10.000 €, Premium bis 15.000 €. Keine Empfehlung markiert; Exklusiv als mittlere Stufe.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
+    "Geprüft am 29.11.2026 an der Tarifübersicht der Produktseite (Tabelle mit Haken und Kreuzen)."
   ]
 }

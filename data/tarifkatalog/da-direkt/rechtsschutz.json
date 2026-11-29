@@ -31,7 +31,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.da-direkt.de/rechtsschutzversicherung/privat-und-berufsrechtsschutz",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Privat- und Berufs-Rechtsschutz Komfort",
@@ -55,7 +55,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.da-direkt.de/rechtsschutzversicherung/privat-und-berufsrechtsschutz",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Privat- und Berufs-Rechtsschutz Top",
@@ -79,7 +79,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.da-direkt.de/rechtsschutzversicherung/privat-und-berufsrechtsschutz",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -94,6 +94,6 @@
     "Arbeits-Rechtsschutz ausschließbar. Selbstbeteiligung je Fall wählbar, geringer bei von DA Direkt vermitteltem Anwalt.",
     "Wartezeit 3 Monate für Arbeits-, Vertrags-, Steuer- und Sozial-Rechtsschutz; entfällt bei lückenloser Vorversicherung.",
     "Weltweit: Basis 6 Wochen privat, Komfort 3 Monate, Top 2 Jahre (auch beruflich).",
-    "Geprüft am 18.11.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
+    "Geprüft am 29.11.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
   ]
 }
