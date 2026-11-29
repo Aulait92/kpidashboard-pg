@@ -53,10 +53,12 @@ const A={
  card_intro: async p=>{await p.goto(CARDS+'wa_intro.html');await p.evaluate(()=>sessionStorage.clear());},
  card_outro: async p=>{await p.goto(CARDS+'wa_outro.html');await p.evaluate(()=>{sessionStorage.clear();const c=document.getElementById('__cap');if(c)c.classList.remove('on')});},
  bereit: async p=>{await mock(p,'bereit');await p.mouse.move(-50,-50);},
- // Stand 24.11.2026: „Vorher kurz prüfen“ mit erstem Punkt „bei keinem anderen Anbieter“ steht im Guide über der Nummernwahl
+ // Stand 29.11.2026: „Vorher kurz prüfen“ entfällt; erst Nummer wählen (letzter Punkt: anderer Anbieter), danach nur die
+ // gewählte Nummer und „Halten Sie bereit“ (data-wa-bereit), Video und alle Schritte hinter „Mehr anzeigen“
  app_open: async p=>{state('neu');await go(p,'/buyer/einrichtung?schritt=whatsapp#whatsapp');await scrollTo(p,'#whatsapp',20,10);await sleep(900);
-   await hover(p,p.locator('[data-wa-pruefpunkt-anbieter]').first(),1000);await sleep(3200);
-   await clickLoc(p,p.locator('[data-weg="neu"]').first(),1100);await sleep(900);await scrollBy(p,330,1500);},
+   await hover(p,p.locator('[data-weg="anbieter"]').first(),1000);await sleep(3600);
+   await clickLoc(p,p.locator('[data-weg="neu"]').first(),1100);await sleep(900);await scrollTo(p,'[data-wa-bereit]',200,1300);await sleep(300);
+   await hover(p,p.locator('[data-wa-bereit] li').first(),900);},
  // Stand 24.11.2026: über dem Knopf steht, an welche E-Mail die Einladung von 360dialog geht (data-wa-einladung-email)
  app_start: async p=>{await scrollTo(p,'a[href^="/buyer/whatsapp-verbinden"]',560,1300);await sleep(500);
    await hover(p,p.locator('[data-wa-einladung-email] b, [data-wa-einladung-email] input').first(),1000);await sleep(5200);
