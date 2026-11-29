@@ -7,7 +7,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Block = { type: "text"; text: string } | { type: "tool_use"; id: string; name: string; input: unknown };
-const st: { ai: number; queue: Block[][]; reqs: unknown[] } = { ai: 0, queue: [], reqs: [] };
+// bremse: der nächste KI-Aufruf wartet darauf (langsamer Zug, Fall Zosel)
+const st: { ai: number; queue: Block[][]; reqs: unknown[]; bremse: Promise<void> | null } = { ai: 0, queue: [], reqs: [], bremse: null };
 const waSend = vi.fn();
 vi.mock("@/lib/whatsapp/dialog360", async (orig) => {
   const real = await orig<typeof import("@/lib/whatsapp/dialog360")>();
@@ -30,7 +31,13 @@ vi.mock("@anthropic-ai/sdk", () => ({
       create: async (req: unknown) => {
         st.ai++;
         st.reqs.push(req);
-        return { content: st.queue.shift() ?? [{ type: "text", text: "Alles klar." }], stop_reason: "end_turn" };
+        const content = st.queue.shift() ?? [{ type: "text", text: "Alles klar." }];
+        if (st.bremse) {
+          const b = st.bremse;
+          st.bremse = null;
+          await b;
+        }
+        return { content, stop_reason: "end_turn" };
       },
     };
   },
@@ -115,7 +122,7 @@ vi.mock("@/lib/calendar", async (orig) => {
 
 import { prisma } from "@/lib/prisma";
 import { encryptSecret } from "@/lib/encryption";
-import { handleInboundPayload } from "@/lib/whatsapp/gateway";
+import { handleInboundPayload, sendWhatsAppMessage } from "@/lib/whatsapp/gateway";
 import { runBotStumm } from "@/lib/whatsapp/bot-stumm";
 import { runStreckeAbschliessen } from "@/lib/whatsapp/termin-strecke";
 import { KOMPLETTCHECK_RE } from "@/lib/whatsapp/gespraech";
@@ -169,6 +176,7 @@ describe("Freitext auf den Komplettcheck am Sonntag (Fall Lohmann, 29.11.2026)",
     vi.setSystemTime(SONNTAG_0923);
     st.ai = 0;
     st.queue = [];
+    st.bremse = null;
     cal.base = Date.now();
     policenModul.an = true;
     waSend.mockReset();
@@ -287,5 +295,126 @@ describe("Freitext auf den Komplettcheck am Sonntag (Fall Lohmann, 29.11.2026)",
     vi.setSystemTime(new Date(Date.now() + 61 * MIN));
     expect((await runStreckeAbschliessen()).gesendet).toBe(0);
     expect(gesendet().slice(ab)).toEqual([]);
+  });
+
+  // Fall Zosel (Ole, 29.11.2026): „Der Bot hat dann doch noch geantwortet. Am Ende aber wieder 2x das gleiche
+  // geschrieben.“ Der erste Zug brauchte länger als 2 Min., der Nachholer (bot-stumm) startete einen zweiten.
+  describe("höchstens eine Antwort je Lead-Nachricht", () => {
+    const bremsen = () => {
+      let los!: () => void;
+      st.bremse = new Promise<void>((r) => (los = r));
+      return () => los();
+    };
+    const bisKiAufruf = async (n: number) => {
+      for (let i = 0; i < 400 && st.ai < n; i++) await new Promise((r) => setTimeout(r, 10));
+      expect(st.ai).toBe(n);
+    };
+
+    it("langsamer erster Zug: der Nachholer wartet, genau eine Antwort", async () => {
+      const { phone } = await gebuchtKomplettcheckOffen();
+      st.ai = 0;
+      const los = bremsen();
+      st.queue.push([{ type: "text", text: "Etwa eine halbe Stunde. Soll Herr Kannapinn dabei auch über Ihre anderen Versicherungen schauen?" }]);
+      const ab = gesendet().length;
+      const zug = text(phone, "Wie lange geht das?");
+      await bisKiAufruf(1);
+      vi.setSystemTime(new Date(Date.now() + 3 * MIN));
+      await runBotStumm();
+      expect(st.ai).toBe(1); // kein zweiter Zug, solange der erste läuft
+      expect(gesendet().slice(ab)).toEqual([]);
+      los();
+      await zug;
+      expect(gesendet().slice(ab)).toHaveLength(1);
+      vi.setSystemTime(new Date(Date.now() + 3 * MIN));
+      await runBotStumm();
+      expect(gesendet().slice(ab)).toHaveLength(1);
+    });
+
+    it("erster Zug hängt über 5 Min.: der Nachholer antwortet, der späte erste Zug schickt nichts mehr", async () => {
+      const { phone } = await gebuchtKomplettcheckOffen();
+      st.ai = 0;
+      const los = bremsen();
+      st.queue.push([{ type: "text", text: "Antwort aus dem ersten Zug" }], [{ type: "text", text: "Antwort aus dem zweiten Versuch" }]);
+      const ab = gesendet().length;
+      const zug = text(phone, "Wie lange geht das?");
+      await bisKiAufruf(1);
+      vi.setSystemTime(new Date(Date.now() + 6 * MIN));
+      await runBotStumm();
+      expect(gesendet().slice(ab)).toEqual(["Antwort aus dem zweiten Versuch"]);
+      los();
+      await zug;
+      expect(gesendet().slice(ab)).toEqual(["Antwort aus dem zweiten Versuch"]);
+    });
+
+    it("gleicher Text wie eine der letzten 3 ausgehenden Nachrichten: nicht noch einmal, auch nach einer Nachricht des Leads", async () => {
+      const { phone } = await gebuchtKomplettcheckOffen();
+      const ab = gesendet().length;
+      const body = "Danke, ich habe es notiert. Herr Kannapinn meldet sich dazu.";
+      await sendWhatsAppMessage({ customerId, to: phone, body, sentBy: "bot" });
+      const zweite = await sendWhatsAppMessage({ customerId, to: phone, body: `${body} `, sentBy: "bot" });
+      expect(zweite.messageId).toBeNull();
+      await sendWhatsAppMessage({ customerId, to: phone, body: "Bis morgen!", sentBy: "bot" });
+      vi.setSystemTime(new Date(Date.now() + MIN));
+      await prisma.message.create({ data: { conversation: { connect: { customerId_contactPhone: { customerId, contactPhone: phone } } }, direction: "inbound", body: "Ok" } });
+      vi.setSystemTime(new Date(Date.now() + MIN));
+      expect((await sendWhatsAppMessage({ customerId, to: phone, body, sentBy: "system" })).messageId).toBeNull();
+      expect(gesendet().slice(ab)).toEqual([body, "Bis morgen!"]);
+      // von Hand (Vermittler) immer
+      await sendWhatsAppMessage({ customerId, to: phone, body, sentBy: "agent" });
+      expect(gesendet().slice(ab)).toHaveLength(3);
+    });
+  });
+
+  // Fall Zosel, Korrektur Ole: Bot antwortete, Lead schrieb „Danke“, der Bot wiederholte seine vorige Nachricht.
+  describe("„Danke“ nach der Antwort: nie dieselbe Nachricht noch einmal", () => {
+    const antwort = "Kein Problem, das schaut sich Herr Kannapinn im Termin mit Ihnen an. Soll er dabei auch kurz über Ihre anderen Versicherungen schauen?";
+
+    it("Assistent antwortet frei, Lead „Danke“, Assistent wiederholt sich: nichts geht raus, kein Sicherheitsnetz", async () => {
+      const { phone } = await gebuchtKomplettcheckOffen();
+      st.queue.push([{ type: "text", text: antwort }]);
+      const ab = gesendet().length;
+      await text(phone, FREITEXT);
+      expect(gesendet().slice(ab)).toEqual([antwort]);
+      for (const dank of ["Danke", "Danke!", "ok danke", "👍"]) {
+        st.queue.push([{ type: "text", text: antwort }]);
+        vi.setSystemTime(new Date(Date.now() + MIN));
+        await text(phone, dank);
+      }
+      vi.setSystemTime(new Date(Date.now() + 6 * MIN));
+      await runBotStumm();
+      expect(gesendet().slice(ab)).toEqual([antwort]);
+    });
+
+    it("Nachfrage der App mit Knöpfen, dann „Danke!“: keine zweite Nachfrage, keine kurze Antwort, Ruhe", async () => {
+      const { phone } = await gebuchtKomplettcheckOffen();
+      st.queue.push([{ type: "text", text: "" }], [{ type: "text", text: "" }]);
+      const ab = gesendet().length;
+      await text(phone, FREITEXT);
+      expect(gesendet().slice(ab)).toHaveLength(1);
+      expect(gesendet()[ab]).toMatch(KOMPLETTCHECK_RE);
+      st.queue.push([{ type: "text", text: "" }]);
+      vi.setSystemTime(new Date(Date.now() + MIN));
+      await text(phone, "Danke!");
+      vi.setSystemTime(new Date(Date.now() + 6 * MIN));
+      await runBotStumm();
+      expect(gesendet().slice(ab)).toHaveLength(1);
+    });
+
+    it("Assistent stellt auf „Danke“ eine (umformulierte) Frage: entfällt; ein kurzes „Gern!“ geht einmal raus", async () => {
+      const { phone } = await gebuchtKomplettcheckOffen();
+      st.queue.push([{ type: "text", text: antwort }]);
+      const ab = gesendet().length;
+      await text(phone, FREITEXT);
+      st.queue.push([{ type: "text", text: "Gern! Darf Herr Kannapinn auch Ihre übrigen Verträge anschauen?" }]);
+      vi.setSystemTime(new Date(Date.now() + MIN));
+      await text(phone, "Danke");
+      st.queue.push([{ type: "text", text: "Gern!" }]);
+      vi.setSystemTime(new Date(Date.now() + MIN));
+      await text(phone, "ok");
+      st.queue.push([{ type: "text", text: "Gern!" }]);
+      vi.setSystemTime(new Date(Date.now() + MIN));
+      await text(phone, "Danke nochmal");
+      expect(gesendet().slice(ab)).toEqual([antwort, "Gern!"]);
+    });
   });
 });

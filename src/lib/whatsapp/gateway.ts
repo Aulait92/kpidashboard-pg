@@ -667,6 +667,36 @@ async function applyStatus(s: StatusUpdate): Promise<void> {
  * Lädt das verbundene WhatsApp-Konto des Kunden, entschlüsselt den API-Key und
  * ruft 360dialog auf. (Freitext — nur innerhalb des 24h-Fensters erlaubt.)
  */
+/** Merker: Nachricht nicht gesendet, weil sie eine der letzten 3 wiederholt hätte */
+export const DOPPELT_MERKER = "antwort_doppelt";
+
+/** Text vergleichbar machen (Leerraum, Groß-/Kleinschreibung). */
+const vergleichstext = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * Gleicher Text wie eine der letzten 3 ausgehenden Nachrichten im Chat (Fall Zosel, Ole 29.11.2026: nach „Danke“ kam die
+ * vorige Nachricht noch einmal; dazu langsamer Zug und Nachholer)? Dann nicht senden.
+ */
+export async function schonGesendet(customerId: string, phone: string, body: string, footer?: string | null): Promise<boolean> {
+  const conv = await prisma.conversation.findUnique({ where: { customerId_contactPhone: { customerId, contactPhone: phone } }, select: { id: true } });
+  if (!conv) return false;
+  const letzte = await prisma.message.findMany({ where: { conversationId: conv.id, direction: "outbound" }, orderBy: { createdAt: "desc" }, select: { body: true, createdAt: true }, take: 3 });
+  const t = vergleichstext(body);
+  if (!t) return false;
+  // gespeichert ggf. mit Fußzeile („Text\n\nFußzeile“)
+  const mitFuss = footer ? vergleichstext(`${body} ${footer}`) : null;
+  const gleich = letzte.find((m) => {
+    const v = vergleichstext(m.body ?? "");
+    return v === t || v === mitFuss;
+  });
+  if (!gleich) return false;
+  // Ausnahme: Hat der Kontakt seitdem etwas mit Inhalt geschrieben (Rückfrage, Knopf), darf die offene Frage einmal
+  // wiederkommen (z. B. Tierfrage nach der Antwort des Assistenten); nach bloßem „Danke“, „ok“ bzw. ohne Nachricht nie.
+  const danach = await prisma.message.findMany({ where: { conversationId: conv.id, direction: "inbound", createdAt: { gt: gleich.createdAt } }, select: { body: true }, take: 20 });
+  const { istNurDank } = await import("@/lib/whatsapp/gespraech");
+  return !danach.some((m) => !istNurDank(m.body));
+}
+
 export async function sendWhatsAppMessage(opts: {
   customerId: string;
   to: string;
@@ -704,6 +734,15 @@ export async function sendWhatsAppMessage(opts: {
   const apiKey = decryptSecret(account.apiKeyEnc);
   // Keine Gedankenstriche an Leads (auch KI-Antworten des Assistenten)
   opts = { ...opts, body: ohneGedankenstriche(opts.body) };
+  // Nie dieselbe Nachricht noch einmal (Fall Zosel, 29.11.2026): gleicher Text wie eine der letzten 3 ausgehenden im Chat
+  // geht nicht raus. Nur für Assistent und App (nicht von Hand), nicht für Vorlagen (Erinnerungen) und Formulare.
+  if (opts.sentBy !== "agent" && !opts.vorlage && !opts.flow && (await schonGesendet(opts.customerId, opts.to, opts.body, opts.footer ? ohneGedankenstriche(opts.footer) : null))) {
+    console.warn("[whatsapp] doppelte Antwort unterdrückt");
+    // Merker: gilt als Antwort für die Sicherheitsnetze (bot-stumm.ts), sonst folgte statt der Wiederholung eine Nachfrage
+    const c = await prisma.conversation.findUnique({ where: { customerId_contactPhone: { customerId: opts.customerId, contactPhone: opts.to } }, select: { id: true } });
+    if (c) await prisma.message.create({ data: { conversationId: c.id, direction: "internal", kind: DOPPELT_MERKER, body: opts.body.slice(0, 300), sentBy: opts.sentBy ?? "system" } });
+    return { messageId: null, raw: { uebersprungen: "doppelt" } };
+  }
   const knoepfe = opts.buttons?.length && opts.buttons.length <= 3 && opts.buttons.every((b) => b.title.length <= 20) ? opts.buttons : null;
   const footer = (knoepfe || opts.flow || opts.vorlage) && opts.footer ? ohneGedankenstriche(opts.footer) : null;
   const result = opts.vorlage

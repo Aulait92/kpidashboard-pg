@@ -67,6 +67,7 @@ import {
   wiedervorlageText,
   type Knopf,
   type VermittlerName,
+  istNurDank,
 } from "@/lib/whatsapp/gespraech";
 import { fernerTerminwunsch, mehrAls7Tage, wiedervorlageAm } from "@/lib/whatsapp/termin-vorschlaege";
 import { lehntZeitenAb } from "@/lib/whatsapp/buchungslink";
@@ -617,7 +618,12 @@ type BotTurnOpts = {
   knopfZeit?: string | null;
   /** Frage „Entscheidet noch jemand mit?“ vor dem Terminvorschlag ohne Antwort: jetzt den Terminvorschlag (Cron, termin-strecke.ts) */
   partnerNachholen?: boolean;
+  /** Zweiter Versuch des Nachholers (bot-stumm.ts) für dieselbe Lead-Nachricht */
+  nachholversuch?: boolean;
 };
+
+/** Steuerung eines Zugs: Antwort erwartet, auslösende Lead-Nachricht und Versuch (Merker „Zug läuft“, bot-stumm.ts). */
+type ZugKontrolle = { antwortErwartet: boolean; eingangId: string | null; versuch: 1 | 2; beansprucht: boolean };
 
 /**
  * Zug des Assistenten. Sicherheitsnetz (Fall Lohmann, 29.11.2026: Freitext auf den Komplettcheck, danach Schweigen ohne
@@ -626,14 +632,22 @@ type BotTurnOpts = {
  * (bot-stumm) ab.
  */
 export async function runBotTurn(conversationId: string, opts: BotTurnOpts = {}): Promise<void> {
-  const ctl = { antwortErwartet: false };
-  await botTurn(conversationId, opts, ctl);
-  if (!ctl.antwortErwartet) return;
-  const { antwortSicherstellen } = await import("@/lib/whatsapp/bot-stumm");
-  await antwortSicherstellen(conversationId);
+  const ctl: ZugKontrolle = { antwortErwartet: false, eingangId: null, versuch: opts.nachholversuch ? 2 : 1, beansprucht: false };
+  const zug = await import("@/lib/whatsapp/bot-stumm");
+  let fehler = false;
+  try {
+    await botTurn(conversationId, opts, ctl);
+    // Nur wenn dieser Zug die Lead-Nachricht beansprucht hat, nicht abgelöst wurde und nichts rausging (Doppel vermeiden)
+    if (ctl.antwortErwartet && ctl.beansprucht && ctl.eingangId && !(await zug.zugAbgeloest(ctl.eingangId, ctl.versuch))) await zug.antwortSicherstellen(conversationId);
+  } catch (e) {
+    fehler = true;
+    throw e;
+  } finally {
+    if (ctl.beansprucht && ctl.eingangId) await zug.zugBeenden(conversationId, ctl.eingangId, ctl.versuch, fehler).catch(() => undefined);
+  }
 }
 
-async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwortErwartet: boolean }): Promise<void> {
+async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: ZugKontrolle): Promise<void> {
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     select: {
@@ -686,7 +700,7 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwort
       where: { conversationId, direction: { in: ["inbound", "outbound"] } },
       orderBy: { createdAt: "desc" },
       take: HISTORY_LIMIT,
-      select: { direction: true, body: true, createdAt: true },
+      select: { id: true, direction: true, body: true, createdAt: true },
     })
   ).reverse();
 
@@ -731,6 +745,19 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwort
   const latest = history[history.length - 1];
   // Ab hier antwortet der Assistent auf die Nachricht des Leads (nicht bei Anstoß der App bzw. Nachholen im Cron)
   ctl.antwortErwartet = latest?.direction === "inbound" && !opts.anstoss && !opts.partnerNachholen;
+  // Höchstens eine Antwort-Runde je Lead-Nachricht (Fall Zosel, 29.11.2026: langsamer Zug und Nachholer schrieben beide):
+  // Merker mit eindeutigem Schlüssel; läuft bzw. lief schon ein Zug dafür, endet dieser hier ohne Antwort.
+  if (ctl.antwortErwartet && latest) {
+    const { zugBeginnen } = await import("@/lib/whatsapp/bot-stumm");
+    ctl.eingangId = latest.id;
+    if (!(await zugBeginnen(conversation.id, latest.id, ctl.versuch))) {
+      ctl.antwortErwartet = false;
+      return;
+    }
+    ctl.beansprucht = true;
+    // Zweiter Versuch: Ist inzwischen doch eine Antwort raus (erster Zug war nur langsam), nichts mehr tun
+    if (ctl.versuch === 2 && (await prisma.message.count({ where: { conversationId, direction: "outbound", createdAt: { gte: latest.createdAt } } }))) return;
+  }
   const previousAt = history.length >= 2 ? history[history.length - 2].createdAt : null;
   // Nicht zugestellte Nachrichten (Status „failed“, z. B. ein Erstanschreiben, das Meta nicht ausgeliefert hat) zählen
   // für die KI-Kennzeichnung nicht: Der Kontakt hat sie nie gesehen (wie templates.ts kiKennzeichnungOffen)
@@ -1048,7 +1075,9 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwort
   }
   if (messages.length === 0) return;
 
-  const client = new Anthropic();
+  // Kurze Zeitgrenze je Anfrage (Standard des SDK: 10 Min. mit Wiederholungen): ein hängender Aufruf soll den Zug nicht
+  // minutenlang aufhalten (Fall Zosel, 29.11.2026); scheitert er, fängt der Nachholer (bot-stumm) ab.
+  const client = new Anthropic({ timeout: 60_000, maxRetries: 2 });
   let finalText = "";
   // Gebucht in diesem Zug: die App schickt die Buchungsnachricht (und die erste Angebotsfrage) selbst
   const zug: {
@@ -1595,7 +1624,10 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwort
   // Iterationslimit erreicht, aber noch keine Antwort (z. B. nach mehreren
   // Tool-Aufrufen): einmal ohne Tool-Nutzung nachfragen, damit der Lead
   // garantiert eine Antwort/Bestätigung bekommt.
-  if (!finalText && !zug.gebucht && !zug.vorschlag && !zug.partnerVor && !zug.recall && !zug.kalenderVoll && zug.komplett === null && !zug.zusage) {
+  // Nur „Danke“, „ok“, 👍 (Fall Zosel, Ole 29.11.2026: danach kam die vorige Nachricht noch einmal): keine Frage und keine
+  // Wiederholung; schreibt der Assistent nichts, bleibt es dabei (kein Rückfall-Aufruf, kein Sicherheitsnetz)
+  const nurDank = latest?.direction === "inbound" && !opts.anstoss && istNurDank(latest.body);
+  if (!finalText && !nurDank && !zug.gebucht && !zug.vorschlag && !zug.partnerVor && !zug.recall && !zug.kalenderVoll && zug.komplett === null && !zug.zusage) {
     const resp = await client.messages.create({
       model: MODEL,
       max_tokens: 1024,
@@ -1609,6 +1641,11 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwort
       .map((b) => b.text)
       .join("\n")
       .trim();
+  }
+
+  if (nurDank && finalText.includes("?")) {
+    await persistInternal(conversation.id, "dank_frage_entfernt", { original: finalText.slice(0, 300) });
+    finalText = "";
   }
 
   // Geburtsdatum unbrauchbar: die App fragt wörtlich nach, statt den Assistenten frei formulieren zu lassen; als offen
@@ -1732,7 +1769,7 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwort
         finalText = schritt.text;
         knoepfe = schritt.buttons;
       }
-    } else if (offen?.length && !finalText.includes("?")) {
+    } else if (offen?.length && !finalText.includes("?") && !nurDank) {
       // Angebotsfrage offen, der Assistent fragt nichts (schweigt bzw. schließt ab): die App stellt sie selbst, damit die
       // Strecke nicht stehen bleibt (Fall Lohmann, 27.11.2026)
       const frage = ansprache === "du" ? offen[0].du : offen[0].sie;
@@ -1824,6 +1861,11 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwort
           knoepfe = alt.buttons;
         } else knoepfe = null;
       }
+    }
+    // Abgelöst (der Nachholer hat für diese Nachricht übernommen, weil dieser Zug zu lange lief): nicht doppelt antworten
+    if (!flowSent && ctl.eingangId && (await import("@/lib/whatsapp/bot-stumm").then((m) => m.zugAbgeloest(ctl.eingangId!, ctl.versuch)))) {
+      logTestLead(lead, "zug abgeloest, keine antwort");
+      return;
     }
     const sent = flowSent ?? (await sendWhatsAppMessage({
       customerId: conversation.customerId,

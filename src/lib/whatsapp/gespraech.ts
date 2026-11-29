@@ -437,6 +437,22 @@ export function komplettcheckBeispiele(source?: string | null): string {
   return `${liste.slice(0, -1).join(", ")} oder ${liste.at(-1)}`;
 }
 
+/**
+ * Nur ein Dank bzw. eine kurze Bestätigung ohne Inhalt („Danke“, „Danke!“, „ok danke“, „Alles klar“, 👍): braucht keine
+ * Antwort, nie eine Wiederholung der letzten Nachricht (Fall Zosel, Ole 29.11.2026).
+ */
+export function istNurDank(text: string | null | undefined): boolean {
+  const t = (text ?? "")
+    .toLowerCase()
+    .replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200d\ufe0f]/gu, " ")
+    .replace(/[.!,;:)(]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!t) return !!(text ?? "").trim(); // nur Emojis
+  const wort = "(danke|dankeschön|danke schön|dankeschoen|vielen dank|danke sehr|danke dir|danke ihnen|vielen lieben dank|merci|thx|thanks|ok|okay|oki|okey|alles klar|super|top|prima|perfekt|gut|sehr gut|passt|jo|jep|👍)";
+  return new RegExp(`^${wort}( ${wort}| (nochmal|nochmals|auch|euch|ihnen|dir|sehr|vielmals|schon mal|im voraus))*$`).test(t);
+}
+
 /** Erkennt die Komplettcheck-Frage (beide Fassungen) in einer Nachricht von uns. */
 export const KOMPLETTCHECK_RE = /im Termin auch kurz schauen, ob .+ insgesamt gut abgesichert|im Termin kurz drüberschauen, \*?wo .+ doppelt zahl|im Termin auch kurz \*?über .*anderen Versicherungen/;
 
@@ -930,6 +946,7 @@ export function nachBuchungRegel(o: {
     o.zugesagt ? "- Die Adresse für die Einladung ist bestätigt: frag nicht mehr danach." : "- Frag nicht selbst nach der E-Mail-Adresse oder dem Kalendereintrag: Das macht die App am Schluss.",
     "- Nennt der Lead eine (andere) E-Mail-Adresse: nutze update_email, die Einladung geht dann (neu) raus.",
     `- ${o.person.nom} hält sich die Zeit nur für den Lead frei. Kommt etwas dazwischen, lieber verschieben als ausfallen lassen. Keine erfundene Knappheit.`,
+    "- Schreibt der Lead nur „Danke“, „ok“ oder ein Emoji: wiederhole keine frühere Nachricht und keine offene Frage. Höchstens ein kurzes „Gern!“, sonst nichts.",
     "- Nenne nie eine konkrete Dauer des Termins in Minuten (z. B. „45 Minuten“, „60 statt 30 Minuten“): Die Dauer passt die App nur im Kalender an.",
   );
   return lines.join("\n");
