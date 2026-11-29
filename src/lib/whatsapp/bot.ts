@@ -611,16 +611,29 @@ async function recentMailsFor(c: { id: string; leadId: string | null }) {
  * `anstoss`: Kontext-Nachricht der App (kein Text des Leads), nach der der Assistent von sich aus schreibt, z. B. nach
  * einem Telefonat die offenen Punkte abfragen (lib/telefonat-server.ts runOffeneFragen).
  */
-export async function runBotTurn(
-  conversationId: string,
-  opts: {
-    hint?: string | null;
-    anstoss?: string | null;
-    knopfZeit?: string | null;
-    /** Frage „Entscheidet noch jemand mit?“ vor dem Terminvorschlag ohne Antwort: jetzt den Terminvorschlag (Cron, termin-strecke.ts) */
-    partnerNachholen?: boolean;
-  } = {},
-): Promise<void> {
+type BotTurnOpts = {
+  hint?: string | null;
+  anstoss?: string | null;
+  knopfZeit?: string | null;
+  /** Frage „Entscheidet noch jemand mit?“ vor dem Terminvorschlag ohne Antwort: jetzt den Terminvorschlag (Cron, termin-strecke.ts) */
+  partnerNachholen?: boolean;
+};
+
+/**
+ * Zug des Assistenten. Sicherheitsnetz (Fall Lohmann, 29.11.2026: Freitext auf den Komplettcheck, danach Schweigen ohne
+ * Fehler): Hat der Lead geschrieben und durfte der Assistent antworten, endet der Zug nie ohne ausgehende Nachricht
+ * (lib/whatsapp/bot-stumm.ts antwortSicherstellen), sofort und ohne Versandruhe. Fehler im Zug fängt weiter der Cron
+ * (bot-stumm) ab.
+ */
+export async function runBotTurn(conversationId: string, opts: BotTurnOpts = {}): Promise<void> {
+  const ctl = { antwortErwartet: false };
+  await botTurn(conversationId, opts, ctl);
+  if (!ctl.antwortErwartet) return;
+  const { antwortSicherstellen } = await import("@/lib/whatsapp/bot-stumm");
+  await antwortSicherstellen(conversationId);
+}
+
+async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: { antwortErwartet: boolean }): Promise<void> {
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     select: {
@@ -716,6 +729,8 @@ export async function runBotTurn(
     select: { body: true, kind: true, direction: true, purpose: true, status: true },
   });
   const latest = history[history.length - 1];
+  // Ab hier antwortet der Assistent auf die Nachricht des Leads (nicht bei Anstoß der App bzw. Nachholen im Cron)
+  ctl.antwortErwartet = latest?.direction === "inbound" && !opts.anstoss && !opts.partnerNachholen;
   const previousAt = history.length >= 2 ? history[history.length - 2].createdAt : null;
   // Nicht zugestellte Nachrichten (Status „failed“, z. B. ein Erstanschreiben, das Meta nicht ausgeliefert hat) zählen
   // für die KI-Kennzeichnung nicht: Der Kontakt hat sie nie gesehen (wie templates.ts kiKennzeichnungOffen)

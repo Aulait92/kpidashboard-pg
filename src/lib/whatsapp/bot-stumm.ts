@@ -10,7 +10,8 @@
 // Ausnahmen (der Assistent sollte gar nicht antworten): Support-Nummer, Chat ohne Lead, Assistent pausiert bzw. Mensch
 // hat übernommen (botActive aus, Hinweis „braucht dich“ schon gesetzt), „Stopp“, gelöschter Lead, Assistent nicht
 // eingerichtet bzw. aus, ruhendes Konto, laufendes Telefonat, Nachrichten ohne Antwortbedarf (Reaktionen, Sticker).
-// Läuft im Minuten-Cron (api/mail-strecke/cron) und als Rückfall im WhatsApp-Cron (alle 5 Minuten).
+// Läuft im Minuten-Cron (api/mail-strecke/cron) und als Rückfall im WhatsApp-Cron (alle 5 Minuten). Endet ein Zug des
+// Assistenten ohne Fehler, aber ohne Nachricht, antwortet die App schon im Zug selbst (antwortSicherstellen, unten).
 // Diagnose: /api/ops/diagnose?q=bot-stumm&tage=7[&aufgaben=1].
 
 import { prisma } from "@/lib/prisma";
@@ -132,7 +133,8 @@ async function abfangen(conversationId: string, m: { id: string; createdAt: Date
   // Jüngere eingehende Nachricht innerhalb der Grenze: dann wird diese geprüft (nächster Lauf)
   const juenger = await prisma.message.count({ where: { conversationId, direction: "inbound", createdAt: { gt: m.createdAt } } });
   if (juenger) return false;
-  const antwort = await prisma.message.count({ where: { conversationId, direction: "outbound", createdAt: { gt: m.createdAt } } });
+  // gte: Antwort in derselben Millisekunde zählt (Zug ohne messbaren Abstand)
+  const antwort = await prisma.message.count({ where: { conversationId, direction: "outbound", createdAt: { gte: m.createdAt } } });
   if (antwort) return false;
   const schon = await prisma.message.count({ where: { conversationId, direction: "internal", kind: BOT_STUMM_MERKER, body: { contains: m.id } } });
   if (schon) return false;
@@ -177,16 +179,7 @@ async function abfangen(conversationId: string, m: { id: string; createdAt: Date
   let geantwortet = false;
   if (conv.windowExpiresAt && conv.windowExpiresAt.getTime() > now.getTime()) {
     try {
-      const customer = await prisma.customer.findUnique({ where: { id: conv.customerId }, select: { name: true, leadAddress: true } });
-      const an = asAnsprache(customer?.leadAddress);
-      const { ansprechpartner } = await import("@/lib/lead-anrede");
-      const { vermittlerName } = await import("@/lib/vermittler-nennung");
-      const { advisorDisplayName } = await import("@/lib/advisor-name");
-      const who = await ansprechpartner({ customerId: conv.customerId, leadId: conv.leadId, phone: conv.contactPhone, name: conv.contactName });
-      const fallback = who.advisor || advisorDisplayName(customer?.name) || (an === "du" ? "dein Berater" : "Ihr Berater");
-      const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback });
-      const { sendWhatsAppMessage } = await import("@/lib/whatsapp/gateway");
-      await sendWhatsAppMessage({ customerId: conv.customerId, to: conv.contactPhone, body: stummAntwort(an, person), sentBy: "bot" });
+      await sendeStummAntwort(conv);
       geantwortet = true;
     } catch (e) {
       reportError(e, "bot-stumm-antwort", { conversation: conversationId });
@@ -201,6 +194,62 @@ async function abfangen(conversationId: string, m: { id: string; createdAt: Date
   const { flagAttention } = await import("@/lib/whatsapp/attention");
   await flagAttention(conversationId, text).catch((e) => reportError(e, "bot-stumm-push", { conversation: conversationId }));
   return geantwortet ? "mit_antwort" : "ohne_antwort";
+}
+
+type Chat = { customerId: string; contactPhone: string; contactName: string | null; leadId: string | null };
+
+/** Kurze Antwort an den Lead („Danke, ich habe es notiert. Herr Kannapinn meldet sich dazu.“), freie Nachricht. */
+async function sendeStummAntwort(conv: Chat): Promise<void> {
+  const customer = await prisma.customer.findUnique({ where: { id: conv.customerId }, select: { name: true, leadAddress: true } });
+  const an = asAnsprache(customer?.leadAddress);
+  const { ansprechpartner } = await import("@/lib/lead-anrede");
+  const { vermittlerName } = await import("@/lib/vermittler-nennung");
+  const { advisorDisplayName } = await import("@/lib/advisor-name");
+  const who = await ansprechpartner({ customerId: conv.customerId, leadId: conv.leadId, phone: conv.contactPhone, name: conv.contactName });
+  const fallback = who.advisor || advisorDisplayName(customer?.name) || (an === "du" ? "dein Berater" : "Ihr Berater");
+  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback });
+  const { sendWhatsAppMessage } = await import("@/lib/whatsapp/gateway");
+  await sendWhatsAppMessage({ customerId: conv.customerId, to: conv.contactPhone, body: stummAntwort(an, person), sentBy: "bot" });
+}
+
+/** Merker: Zug des Assistenten endete ohne Nachricht, die App hat sofort selbst geantwortet (body.messageId) */
+export const BOT_LEER_MERKER = "bot_leer";
+
+/**
+ * Direkt nach dem Zug des Assistenten (bot.ts runBotTurn, Fall Lohmann 29.11.2026): Hat der Lead geschrieben und ging
+ * seitdem keine Nachricht raus, obwohl der Zug ohne Fehler endete (z. B. getippte, unklare Antwort auf den
+ * Komplettcheck, der Assistent schrieb nichts), antwortet die App sofort, auch sonntags und nachts (24-Std.-Fenster offen):
+ *   1. Komplettcheck offen: einmal je Termin kurz nachfragen, mit Knöpfen (termin-strecke.ts komplettcheckNachfragen)
+ *   2. sonst: kurze Antwort („Danke, ich habe es notiert. … meldet sich dazu.“), Aufgabe und Hinweis „braucht dich“ an den
+ *      Vermittler, Sentry-Event. Der Assistent bleibt aktiv.
+ * Genau einmal je eingehender Nachricht. Rückgabe: was passiert ist (false = nichts nötig bzw. nicht erlaubt).
+ */
+export async function antwortSicherstellen(conversationId: string, now = new Date()): Promise<"nachfrage" | "kurz" | false> {
+  const eingang = await prisma.message.findFirst({ where: { conversationId, direction: "inbound" }, orderBy: { createdAt: "desc" }, select: { id: true, kind: true, createdAt: true } });
+  if (!eingang || OHNE_ANTWORT_ARTEN.includes(eingang.kind)) return false;
+  const antwort = await prisma.message.count({ where: { conversationId, direction: "outbound", createdAt: { gte: eingang.createdAt } } });
+  if (antwort) return false;
+  const conv = await prisma.conversation.findUnique({
+    where: { id: conversationId },
+    select: { customerId: true, contactPhone: true, contactName: true, leadId: true, botActive: true, optedOutAt: true, windowExpiresAt: true, lead: { select: { name: true, isTest: true } } },
+  });
+  if (!conv?.botActive || conv.optedOutAt || !conv.windowExpiresAt || conv.windowExpiresAt.getTime() <= now.getTime()) return false;
+  const schon = await prisma.message.count({ where: { conversationId, direction: "internal", kind: { in: [BOT_LEER_MERKER, BOT_STUMM_MERKER] }, body: { contains: eingang.id } } });
+  if (schon) return false;
+
+  const strecke = await import("@/lib/whatsapp/termin-strecke");
+  if (await strecke.komplettcheckNachfragen(conversationId, now)) return "nachfrage";
+
+  await prisma.message.create({ data: { conversationId, direction: "internal", kind: BOT_LEER_MERKER, body: JSON.stringify({ messageId: eingang.id, at: now.toISOString() }), sentBy: "system" } });
+  reportError(new Error("Assistent hat nichts geschrieben"), "bot-leer", { conversation: conversationId, message: eingang.id, test: conv.lead?.isTest ?? false });
+  await sendeStummAntwort(conv);
+  if (conv.leadId) {
+    const name = conv.lead?.name ?? conv.contactName;
+    await stummAufgabeAnlegen({ leadId: conv.leadId, customerId: conv.customerId, messageId: eingang.id, leadName: name }, now).catch((e) => reportError(e, "bot-leer-aufgabe", { conversation: conversationId }));
+    const { flagAttention } = await import("@/lib/whatsapp/attention");
+    await flagAttention(conversationId, stummAufgabe(name)).catch((e) => reportError(e, "bot-leer-push", { conversation: conversationId }));
+  }
+  return "kurz";
 }
 
 /**

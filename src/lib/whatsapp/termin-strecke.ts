@@ -32,6 +32,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { jsonAusAntwort, jsonAusgabe } from "@/lib/ki-json";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { istRuhetag } from "@/lib/versandruhe";
 import { advisorDisplayName } from "@/lib/advisor-name";
 import { a, asAnsprache, type Ansprache } from "@/lib/ansprache";
 import type { Variante } from "@/lib/experimente";
@@ -135,6 +136,8 @@ export const STRECKE = {
   emailOk: "email_ok",
   komplettFrage: "komplettcheck_frage",
   komplett: "komplettcheck",
+  /** Einmalige Nachfrage, wenn eine getippte Antwort auf den Komplettcheck unklar blieb (Fall Lohmann, 29.11.2026) */
+  komplettNachfrage: "komplettcheck_nachfrage",
   /** Komplettcheck „Ja“, Zeit danach belegt: zwei andere Zeiten mit 45 Min. angeboten */
   langAngebot: "komplett_zeiten",
   langAntwort: "komplett_zeiten_antwort",
@@ -294,12 +297,14 @@ async function policenBitteSchritt(k: StreckenKontext, einleitung: string | null
   };
 }
 
-/** Mo bis Sa 8 bis 20 Uhr (deutsche Zeit): Nachrichten der App ohne Anstoß des Leads. */
+/**
+ * Mo bis Sa 8 bis 20 Uhr (deutsche Zeit), keine bundesweiten Feiertage (lib/versandruhe.ts): Nachrichten der App ohne
+ * Anstoß des Leads. Nie für Antworten auf eine Nachricht des Leads (Fall Lohmann, 29.11.2026).
+ */
 export function inStreckenFenster(now: Date): boolean {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
-  const wd = parts.find((p) => p.type === "weekday")?.value;
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
   const hour = Number(parts.find((p) => p.type === "hour")?.value);
-  return wd !== "Sun" && hour >= 8 && hour < 20;
+  return !istRuhetag(now) && hour >= 8 && hour < 20;
 }
 
 function formAnswers(raw: unknown): { label: string; value: string }[] {
@@ -1175,6 +1180,32 @@ export async function komplettcheckAntwort(conversationId: string, ja: boolean, 
 }
 
 /**
+ * Getippte Antwort auf den Komplettcheck blieb unklar und der Assistent hat nichts geschrieben (Fall Lohmann,
+ * 29.11.2026: „Ich kenne mich aber nicht so aus …“, danach Schweigen): einmal je Termin kurz mit Knöpfen nachfragen.
+ * Antwort ohne Anstoß-Regeln (der Lead hat gerade geschrieben). false = nicht offen bzw. schon nachgefragt.
+ */
+export async function komplettcheckNachfragen(conversationId: string, now = new Date()): Promise<boolean> {
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin) return false;
+  const stand = await streckenStand(conversationId, k.termin.id);
+  if (!stand.komplettFrageAt || komplettcheckErledigt(stand) || stand.abschlussAt) return false;
+  const schon = await prisma.message.count({ where: { conversationId, direction: "internal", kind: STRECKE.komplettNachfrage, body: { contains: k.termin.id } } });
+  if (schon) return false;
+  await merke(conversationId, STRECKE.komplettNachfrage, { appointmentId: k.termin.id });
+  await sende(k, komplettcheckNachfrageText(k.an, k.person), KOMPLETTCHECK_KNOEPFE);
+  return true;
+}
+
+/** Text der Nachfrage (erkennbar als Komplettcheck-Frage, KOMPLETTCHECK_RE). */
+export function komplettcheckNachfrageText(an: Ansprache, person: Pick<VermittlerName, "nom">): string {
+  return a(
+    an,
+    `Danke dir! Damit ich es richtig notiere: Soll ${person.nom} im Termin auch kurz über deine anderen Versicherungen schauen? Kostenlos und nur ein paar Minuten länger.`,
+    `Vielen Dank! Damit ich es richtig notiere: Soll ${person.nom} im Termin auch kurz über Ihre anderen Versicherungen schauen? Kostenlos und nur ein paar Minuten länger.`,
+  );
+}
+
+/**
  * Antwort auf das Angebot längerer Zeiten: gewählte Zeit (derselbe Termin wird verlegt, wenn noch frei) bzw. „Zeit
  * behalten“ (Hinweis an den Vermittler), dann weiter wie nach dem Komplettcheck.
  */
@@ -1553,7 +1584,10 @@ export async function kalenderAntwort(conversationId: string, art: "ja" | "gleic
  * 24-h-Fenster, Mo bis Sa 8 bis 20 Uhr, nicht nach „Stopp“ und nicht, wenn der Assistent pausiert ist.
  */
 export async function runStreckeAbschliessen(now = new Date()): Promise<{ gesendet: number }> {
-  if (!inStreckenFenster(now)) return { gesendet: 0 };
+  // Versandruhe (Sonntag, Feiertag, nachts) nur für unaufgeforderte Schritte; hat der Lead seit der Frage geschrieben
+  // (Rückfrage, die der Assistent beantwortet hat), ist der nächste Schritt die Fortsetzung seines Gesprächs
+  // (Fall Lohmann, 29.11.2026: sonst wartete er von Sonntag bis Montag 8 Uhr)
+  const fenster = inStreckenFenster(now);
   const offen = await prisma.message.findMany({
     where: {
       direction: "internal",
@@ -1580,7 +1614,7 @@ export async function runStreckeAbschliessen(now = new Date()): Promise<{ gesend
       if (zusageOffen(stand)) {
         const letzte = await prisma.message.findFirst({ where: { conversationId: m.conversationId, direction: "inbound", createdAt: { gt: stand.zusageFrageAt! } }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
         const seit = letzte?.createdAt ?? stand.zusageFrageAt!;
-        if (seit.getTime() > now.getTime() - HOUR) continue;
+        if (seit.getTime() > now.getTime() - HOUR || (!fenster && !letzte)) continue;
         const k = await streckenKontext(m.conversationId, now);
         if (!k?.termin || k.termin.id !== appointmentId) continue;
         await merke(m.conversationId, STRECKE.zusageAntwort, { appointmentId, art: "ohne_antwort" });
@@ -1591,11 +1625,12 @@ export async function runStreckeAbschliessen(now = new Date()): Promise<{ gesend
       // (eine Rückfrage hat der Assistent beantwortet) weiter mit der ersten Angebotsfrage bzw. dem nächsten Schritt
       if (partnerFrageOffen(stand)) {
         const letzte = await prisma.message.findFirst({ where: { conversationId: m.conversationId, direction: "inbound", createdAt: { gt: stand.partnerFrageAt! } }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
-        if ((letzte?.createdAt ?? stand.partnerFrageAt!).getTime() > now.getTime() - HOUR) continue;
+        if ((letzte?.createdAt ?? stand.partnerFrageAt!).getTime() > now.getTime() - HOUR || (!fenster && !letzte)) continue;
         if (await partnerAntwort(m.conversationId, "ohne_antwort", now)) gesendet++;
         continue;
       }
-      // offen ist der jüngste Schritt
+      // offen ist der jüngste Schritt (weiter nur ohne Antwort des Leads, also unaufgefordert: nur im Fenster)
+      if (!fenster) continue;
       const schritt: { art: "policen" | "vertraege" | "lang" | "komplett" | "tier"; seit: Date } | null = tierFrageOffen(stand)
         ? { art: "tier", seit: stand.tierFrageLetzte!.at }
         : policenBitteOffen(stand)

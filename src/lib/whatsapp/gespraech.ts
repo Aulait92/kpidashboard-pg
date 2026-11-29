@@ -911,7 +911,7 @@ export function nachBuchungRegel(o: {
     lines.push("- Die App schickt gleich selbst die nächste Frage. Beantworte nur kurz, was der Lead geschrieben hat, und stell keine eigene Frage.");
   } else if (o.komplettcheckOffen) {
     lines.push(
-      `- Offen ist die Frage, ob ${o.person.nom} im Termin auch kurz über die übrigen Versicherungen schauen soll (Komplettcheck: wo der Lead vielleicht doppelt zahlt und sparen kann). Antwortet er darauf (ja oder nein, auch frei formuliert), nutze komplettcheck mit ja=true bzw. ja=false. Die App schickt dann die nächste Nachricht selbst: schreib nichts dazu.`,
+      `- Offen ist die Frage, ob ${o.person.nom} im Termin auch kurz über die übrigen Versicherungen schauen soll (Komplettcheck: wo der Lead vielleicht doppelt zahlt und sparen kann). Antwortet er darauf eindeutig (ja oder nein, auch frei formuliert), nutze komplettcheck mit ja=true bzw. ja=false. Die App schickt dann die nächste Nachricht selbst: schreib nichts dazu. Ist die Antwort nicht eindeutig (Rückfrage, Unsicherheit, andere Angaben), nutze das Werkzeug nicht, sondern antworte selbst kurz auf das, was er geschrieben hat, und frag freundlich noch einmal, ob ${o.person.nom} auch über die übrigen Versicherungen schauen soll. Schweig nie.`,
     );
   } else if (o.fragen.length) {
     lines.push(
