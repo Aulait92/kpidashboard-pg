@@ -18,14 +18,15 @@
         "ruecktransport": "medizinisch sinnvoll",
         "selbstbeteiligung": "keine",
         "zahn": "schmerzstillend 100 %",
-        "dauer": "bis 56 Tage"
+        "dauer": "bis 56 Tage",
+        "usa": "ja"
       },
       "bausteine": {
         "familie": "optional",
         "lang": "optional"
       },
       "quelle": "https://www.allianz.de/reise-und-freizeit/auslandskrankenversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Reise-Krankenschutz",
@@ -36,22 +37,23 @@
         "ruecktransport": "medizinisch sinnvoll",
         "selbstbeteiligung": "keine",
         "zahn": "schmerzstillend 100 %",
-        "dauer": "1 bis 365 Tage"
+        "dauer": "1 bis 365 Tage",
+        "usa": "ja, Geltung wählbar"
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/reise-und-freizeit/auslandskrankenversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
     "https://www.allianz.de/reise-und-freizeit/auslandskrankenversicherung/"
   ],
   "offen": [
-    "USA und Kanada nicht ausdrücklich genannt; die Seite spricht von weltweitem Schutz.",
+    "USA und Kanada laut Länderübersicht der Produktseite versichert; beim Reise-Krankenschutz ist der Geltungsbereich wählbar.",
     "Bekannte Erkrankungen und Schwangerschaft nicht im Tarifvergleich.",
     "Familie: Jahres-Reise-Krankenschutz als Familien- oder Paartarif, Kinder bis 21 beitragsfrei. Längere Reisen über die Kombination mit dem Reise-Krankenschutz (bis 365 Tage).",
     "Zahn: schmerzstillende Behandlung, einfache Füllungen, provisorischer Zahnersatz.",
     "Allianz markiert keinen Tarif; zwei Stufen, keine Empfehlung gesetzt.",
-    "Geprüft am 17.11.2026 an der Produktvergleichstabelle auf allianz.de."
+    "Geprüft am 29.11.2026 an der Produktvergleichstabelle auf allianz.de."
   ]
 }

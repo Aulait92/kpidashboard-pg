@@ -28,7 +28,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://www.concordia.de/produkte/fahrzeuge-verkehr/auto/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Kfz-Tarif Premium Partner",
@@ -52,7 +52,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://www.concordia.de/produkte/fahrzeuge-verkehr/auto/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Kfz-Tarif Premium",
@@ -76,7 +76,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://www.concordia.de/produkte/fahrzeuge-verkehr/auto/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -89,6 +89,6 @@
     "Neuwert Premium: Neuwert bis 36 Monate nach Erstzulassung, Kaufpreis bis 36 Monate nach Kauf; Classic Neuwert 6 Monate. Tierbiss ohne Innenraum.",
     "Schutzbrief MobilPlus, Rabattschutz (ab SF 4), Fahrerschutz, ElektroDrive und VollkaskoPlus sind Zusatzbausteine; Zuordnung je Tarif nur für Rabattschutz belegt. Concordia markiert keinen Tarif; Premium Partner als mittlere Stufe.",
     "Classic: Mallorca-Deckung, GAP-Deckung und ElektroDrive stehen in der Übersicht K-8021 (am Bild geprüft) ohne Symbol, also weder enthalten noch zuwählbar ausgewiesen; daher kein Wert. Kurzschluss-Folgeschäden Premium bis 10.000 €.",
-    "Geprüft am 18.11.2026 an Produktseite und verlinkten Übersichten der Concordia."
+    "Geprüft am 29.11.2026 an Produktseite und verlinkten Übersichten der Concordia."
   ]
 }

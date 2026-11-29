@@ -25,8 +25,8 @@
         "ausland": "inklusive",
         "sehhilfen": "inklusive"
       },
-      "quelle": "https://www.continentale.de/zusatzversicherung-ambulant",
-      "stand": "2026-11-18"
+      "quelle": "https://www.continentale.de/krankenzusatzversicherung",
+      "stand": "2026-11-29"
     },
     {
       "name": "Basis-Schutz CEB-PLUS-U",
@@ -44,8 +44,8 @@
         "ausland": "inklusive",
         "sehhilfen": "inklusive"
       },
-      "quelle": "https://www.continentale.de/zusatzversicherung-ambulant",
-      "stand": "2026-11-18"
+      "quelle": "https://www.continentale.de/krankenzusatzversicherung",
+      "stand": "2026-11-29"
     },
     {
       "name": "Komfort-Schutz CEK-PLUS-U",
@@ -65,12 +65,12 @@
         "ausland": "inklusive",
         "sehhilfen": "inklusive"
       },
-      "quelle": "https://www.continentale.de/zusatzversicherung-ambulant",
-      "stand": "2026-11-18"
+      "quelle": "https://www.continentale.de/krankenzusatzversicherung",
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
-    "https://www.continentale.de/zusatzversicherung-ambulant",
+    "https://www.continentale.de/krankenzusatzversicherung",
     "https://www.continentale.de/documents/39054/16670191/continentale-kv-avb-zusatzversicherte-versicherungsbedingungen-2106.pdf/33481af8-ae36-c93f-1793-e8a73ddad364?version=6.4&t=1776843588444&download=true",
     "https://www.continentale.de/documents/39054/16670191/Versicherungsbedingungen+f%C3%BCr+Zusatzversicherte.pdf/71308ae8-ca9b-550a-8e09-877027d815ad?version=3.3&t=1767602243027&download=true"
   ],

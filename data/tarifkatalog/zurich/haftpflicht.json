@@ -35,7 +35,7 @@
         "hausbesitz": "optional"
       },
       "quelle": "https://www.zurich.de/-/media-assets/project/zurich-headless/germany/docs/downloads/zas/zurich-leistungsuebersicht-privathaftpflicht_2025_04.pdf",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "PrivatSchutz Top",
@@ -63,7 +63,7 @@
         "hausbesitz": "optional"
       },
       "quelle": "https://www.zurich.de/-/media-assets/project/zurich-headless/germany/docs/downloads/zas/zurich-leistungsuebersicht-privathaftpflicht_2025_04.pdf",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

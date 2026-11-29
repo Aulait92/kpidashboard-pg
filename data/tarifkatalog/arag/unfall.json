@@ -30,7 +30,7 @@
         "tagegeld": "nein"
       },
       "quelle": "https://www.arag.de/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "ARAG Unfall Basis",
@@ -52,7 +52,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.arag.de/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "ARAG Unfall Komfort",
@@ -74,7 +74,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.arag.de/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "ARAG Unfall Premium",
@@ -96,7 +96,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.arag.de/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

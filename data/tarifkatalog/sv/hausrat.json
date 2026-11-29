@@ -35,7 +35,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:8f003417-6e11-4958-9b8e-68882589a367/leistungs%C3%BCbersicht-hausrat.pdf?view",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat Komfort",
@@ -63,7 +63,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:8f003417-6e11-4958-9b8e-68882589a367/leistungs%C3%BCbersicht-hausrat.pdf?view",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat Top",
@@ -91,7 +91,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:8f003417-6e11-4958-9b8e-68882589a367/leistungs%C3%BCbersicht-hausrat.pdf?view",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

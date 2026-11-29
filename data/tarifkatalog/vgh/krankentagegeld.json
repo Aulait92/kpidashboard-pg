@@ -2,7 +2,7 @@
   "gesellschaft": "VGH",
   "sparte": "krankentagegeld",
   "produkt": "Krankentagegeld",
-  "empfehlung": "keine",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Leistung bei Schwangerschaft",
     "Höhe nach Einkommen",
@@ -13,6 +13,7 @@
       "name": "Krankentagegeld KTG-G",
       "kurz": "KTG-G",
       "stufe": 1,
+      "empfohlen": true,
       "werte": {
         "ab-tag": "nach 6, 13 oder 26 Wo.",
         "hoehe": "individuell",
@@ -22,12 +23,13 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.vgh.de/de/gesundheit-versicherung/krankentagegeld",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Krankentagegeld KTG-S (Selbstständige)",
       "kurz": "KTG-S",
       "stufe": 2,
+      "empfohlen": false,
       "werte": {
         "ab-tag": "wählbar",
         "hoehe": "individuell",
@@ -38,12 +40,13 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.vgh.de/de/gesundheit-versicherung/krankentagegeld",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Krankentagegeld SKG (gesetzlich Versicherte)",
       "kurz": "SKG",
       "stufe": 3,
+      "empfohlen": false,
       "werte": {
         "ab-tag": "nach 6 Wochen",
         "hoehe": "5, 10 oder 15 €",
@@ -53,7 +56,7 @@
         "dynamik": "nein"
       },
       "quelle": "https://www.vgh.de/de/gesundheit-versicherung/krankentagegeld",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -62,8 +65,8 @@
   "offen": [
     "Risikoträger: Provinzial Krankenversicherung Hannover AG (VGH Versicherungen). Abruf 17.11.2026.",
     "In den Tarifvergleichen steht ein Strich für „nicht enthalten“; so erfasst.",
-    "Drei Tarife für Zielgruppen: KTG-G, KTG-S nur für Selbstständige (auch bei Teil-Arbeitsunfähigkeit), SKG nur für gesetzlich versicherte Arbeitnehmer. Keine Empfehlung.",
+    "Drei Tarife für Zielgruppen: KTG-G, KTG-S nur für Selbstständige (auch bei Teil-Arbeitsunfähigkeit), SKG nur für gesetzlich versicherte Arbeitnehmer. Die Produktseite stellt KTG-G (KTG-G6/5) unter „Unsere Empfehlung“ heraus (29.11.2026).",
     "Dynamik ab 30 €/Tag. Ende bei Berufsunfähigkeit laut FAQ (auch bei Bezug einer privaten BU-Rente). Wartezeit und Leistungsdauer nicht beziffert.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

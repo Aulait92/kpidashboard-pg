@@ -33,7 +33,7 @@
         "hausHaftpflicht": "optional"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/einfamilienhaus/leistungsuebersicht_efh.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Komfort-Schutz",
@@ -59,7 +59,7 @@
         "hausHaftpflicht": "optional"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/einfamilienhaus/leistungsuebersicht_efh.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Top-Schutz",
@@ -85,7 +85,7 @@
         "hausHaftpflicht": "optional"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/einfamilienhaus/leistungsuebersicht_efh.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Exklusiv-Schutz",
@@ -111,7 +111,7 @@
         "hausHaftpflicht": "optional"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/einfamilienhaus/leistungsuebersicht_efh.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -124,6 +124,6 @@
     "Photovoltaik ist in allen Stufen mitversichert; „optional“ bezieht sich auf die Allgefahren-Deckung für erneuerbare Energien.",
     "Elementar mit SB 10 %, mind. 500 €, max. 5.000 €; Starkregen zusätzlich wählbar.",
     "Domcura markiert keinen Tarif; Top als mittlere Stufe (bei 4 Stufen die dritte).",
-    "Geprüft am 18.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
+    "Geprüft am 29.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
   ]
 }

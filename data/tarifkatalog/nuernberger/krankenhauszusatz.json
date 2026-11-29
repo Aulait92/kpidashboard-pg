@@ -20,7 +20,7 @@
         "ambulant-op": "nur im Krankenhaus"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Komfort (SG2)",
@@ -34,7 +34,7 @@
         "ambulant-op": "nur im Krankenhaus"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Premium (SG1)",
@@ -48,7 +48,7 @@
         "ambulant-op": "ja"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

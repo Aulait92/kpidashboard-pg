@@ -21,8 +21,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.helvetia.de/de/privatkunden/tierhalterhaftpflicht.html",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     },
     {
       "name": "Tierhalterhaftpflicht Ambiente Top",
@@ -36,15 +35,14 @@
       },
       "bausteine": {},
       "quelle": "https://www.helvetia.de/de/privatkunden/tierhalterhaftpflicht.html",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
     "https://www.helvetia.de/de/privatkunden/tierhalterhaftpflicht.html"
   ],
   "offen": [
-    "Zwei Stufen laut Produktseite (Abruf 17.11.2026 per Textabruf; Leistungsübersicht ohne abrufbare Adresse). Keine Stufe markiert; Ambiente Top als \"Unser stärkster Schutz\" beworben.",
+    "Zwei Stufen laut Produktseite (geprüft 29.11.2026 im HTML der Produktseite; Leistungsübersicht ohne abrufbare Adresse). Keine Stufe markiert; Ambiente Top als \"Unser stärkster Schutz\" beworben.",
     "Selbstbeteiligung, Welpen/Fohlen, geliehene Sachen und Deckschäden: auf der Produktseite nicht genannt.",
     "Forderungsausfall: bis 10.000 € für Kosten tierärztlicher Behandlung (wenn ein Schädiger ohne Haftpflicht das eigene Tier verletzt).",
     "Fremde Hüter: Personen, die gelegentlich auf das Tier aufpassen, sind laut Seite mitversichert.",

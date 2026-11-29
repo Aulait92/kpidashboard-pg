@@ -14,6 +14,7 @@
       "kurz": "OP",
       "stufe": 1,
       "werte": {
+        "erstattung": "bis 100 %",
         "got": "3-fach + Notdienst",
         "jhl": "4.000 € (OP)",
         "vorsorge": "nein",
@@ -24,13 +25,14 @@
         "vorsorge": "nein"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/tier-krankenversicherung/katze/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Katzen-OP-Versicherung mit Plus-Baustein",
       "kurz": "OP mit Plus",
       "stufe": 2,
       "werte": {
+        "erstattung": "bis 100 %",
         "got": "4-fach + Notdienst",
         "jhl": "4.000 € (OP)",
         "vorsorge": "nein",
@@ -41,7 +43,7 @@
         "vorsorge": "nein"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/tier-krankenversicherung/katze/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -49,9 +51,9 @@
   ],
   "offen": [
     "Ein Tarif (TierVital-Schutz) mit wählbarem Plus-Baustein; Stufe 2 zeigt den Tarif mit Plus-Baustein. Keine Empfehlung markiert. Werte aus der Leistungsübersicht der Produktseite (Abruf 17.11.2026).",
-    "Erstattungssatz in Prozent nicht genannt (Selbstbeteiligung wählbar, Höhe nicht genannt). Nachbehandlung: Vor- und Nachsorge der OP versichert, Dauer nicht genannt.",
+    "Erstattung bis 100 % laut Produktseite (ergänzt am 29.11.2026); Selbstbeteiligung wählbar, Höhe nicht genannt. Nachbehandlung: Vor- und Nachsorge der OP versichert, Dauer nicht genannt.",
     "Plus-Baustein: 4-facher GOT-Satz, Prothesen, Implantate, Orthesen, regenerative Therapien, Physiotherapie und Osteopathie nach OP. Zahn-Baustein (Zahn- und Kieferbehandlung) zusätzlich wählbar.",
     "Neuabschluss bis 10 Jahre. Wartezeit nicht genannt. Laut Seite lebenslanger Schutz durch Kündigungsverzicht im OP-Tarif.",
-    "Geprüft am 18.11.2026 an Produktseite und verlinkten Übersichten der Concordia."
+    "Geprüft am 29.11.2026 an Produktseite und verlinkten Übersichten der Concordia."
   ]
 }

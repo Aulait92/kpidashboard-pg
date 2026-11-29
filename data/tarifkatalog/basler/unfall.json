@@ -19,7 +19,6 @@
         "khtg": "optional",
         "kosmetik": "bis 10.000 €",
         "bergung": "bis 10.000 €",
-        "zecken": "nein",
         "gliedertaxe": "GDV-Standard"
       },
       "bausteine": {
@@ -27,8 +26,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/kinder-unfallversicherung/Baloise-Unfallversicherung-Leistungen",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Gold",
@@ -49,8 +47,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/kinder-unfallversicherung/Baloise-Unfallversicherung-Leistungen",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -60,10 +57,10 @@
     "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/unfallversicherung/Vertragsgrundlagen-zur-Unfallversicherung---Gold--BAU-8157-.pdf"
   ],
   "offen": [
-    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Sachversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Gleiche Werte wie in der Helvetia-Datei.",
+    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Sachversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Werte am 29.11.2026 an den Quellen geprüft; die Helvetia-Datei kann abweichen.",
     "Invaliditätssumme und Progression werden individuell vereinbart; Progression Plus (Höchstleistung ab 75 %) und Gliedertaxe 100 gegen Mehrprämie. Leistung ab Invaliditätsgrad nur mit optionaler Integralfranchise (ab 20 %).",
     "Unfallrente (linear ab 50 % oder progressiv ab 40 %) und Krankenhaustagegeld sind wählbare Leistungsarten, Beträge individuell. Gold: Krankenhaustagegeld bis 5 Jahre, Silber 2 Jahre.",
-    "Infektionen: Silber nur Wundstarrkrampf und Tollwut, Gold 29 Infektionskrankheiten (z. B. Borreliose). Sofortleistung bei Schwerverletzungen (20.000 €) nach Spaltenposition nur Gold.",
+    "Infektionen: Silber nur Wundstarrkrampf und Tollwut aus der Liste der 29 Infektionskrankheiten, Gold alle 29 (z. B. Borreliose). Infektionen durch Bisse oder Stiche von Tieren und Insekten sind in beiden Stufen versichert; ob das Zeckenstiche in Silber abdeckt, ist nicht eindeutig, daher dort kein Wert. Sofortleistung bei Schwerverletzungen (20.000 €) nur Gold.",
     "Zwei Stufen ohne Markierung, daher keine Empfehlung gesetzt."
   ]
 }

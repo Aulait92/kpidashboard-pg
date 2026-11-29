@@ -31,7 +31,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.nuernberger.de/beruf-vorsorge/existenzsicherung/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Komfort",
@@ -55,7 +55,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.nuernberger.de/beruf-vorsorge/existenzsicherung/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Premium",
@@ -79,7 +79,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.nuernberger.de/beruf-vorsorge/existenzsicherung/unfallversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

@@ -24,11 +24,12 @@
         "geliehen": "bis 50.000 €",
         "neuwert": "nein",
         "tiergefahr": "nein",
-        "nebenberuf": "nein"
+        "nebenberuf": "nein",
+        "ausland": "vorübergehend, weltweit"
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/recht-und-eigentum/pferdehaftpflichtversicherung/",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     },
     {
       "name": "Tierhalter-Haftpflicht Komfort",
@@ -45,11 +46,12 @@
         "geliehen": "bis 75.000 €",
         "neuwert": "bis 7.500 €, 1 Jahr alt",
         "tiergefahr": "nein",
-        "nebenberuf": "ja"
+        "nebenberuf": "ja",
+        "ausland": "vorübergehend, weltweit"
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/recht-und-eigentum/pferdehaftpflichtversicherung/",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     },
     {
       "name": "Tierhalter-Haftpflicht Premium",
@@ -66,11 +68,12 @@
         "geliehen": "ja",
         "neuwert": "ja, bis 2 Jahre alt",
         "tiergefahr": "ja",
-        "nebenberuf": "ja"
+        "nebenberuf": "ja",
+        "ausland": "vorübergehend, weltweit"
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/recht-und-eigentum/pferdehaftpflichtversicherung/",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -79,7 +82,7 @@
   ],
   "offen": [
     "Allianz bietet drei Stufen (Smart, Komfort, Premium), keine Basis-Stufe.",
-    "Fohlen und Auslandsschutz für Pferde nicht belegt.",
+    "Fohlen für Pferde nicht belegt; Auslandsschutz laut Produktseite weltweit bei vorübergehenden Aufenthalten.",
     "Ob die Selbstbeteiligung ganz abwählbar ist (Ohne SB), ist für Pferde nicht belegt; Produktseite nennt Selbstbeteiligung frei wählbar.",
     "Allianz kennzeichnet keine Empfehlung; Komfort als mittlere Stufe gesetzt."
   ]

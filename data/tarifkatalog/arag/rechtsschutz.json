@@ -2,7 +2,7 @@
   "gesellschaft": "ARAG",
   "sparte": "rechtsschutz",
   "produkt": "ARAG Rechtsschutzversicherung (Privat)",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Versicherungssumme in Europa unbegrenzt",
     "Erweiterter Straf-Rechtsschutz bis 300.000 €",
@@ -33,7 +33,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.arag.de/rechtsschutzversicherung/",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "ARAG Rechtsschutz Komfort",
@@ -59,7 +59,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.arag.de/rechtsschutzversicherung/",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "ARAG Rechtsschutz Premium",
@@ -85,7 +85,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.arag.de/rechtsschutzversicherung/",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -94,7 +94,7 @@
   ],
   "offen": [
     "Quelle: Tarifvergleich der Produktseite arag.de (Abruf 16.11.2026); Versicherungsbedingungen (ARB) als PDF verlinkt, nicht ausgewertet.",
-    "Drei Stufen (Kompakt, Komfort, Premium), keine Empfehlung markiert; Komfort als mittlere Stufe gesetzt.",
+    "Drei Stufen (Kompakt, Komfort, Premium), Komfort ist im Tarifvergleich als Bestseller markiert (29.11.2026).",
     "Privat ist der Grundbaustein; Beruf, Verkehr und Wohnen sind wählbar, Zuordnung je Stufe nicht angegeben.",
     "Strafkaution in Europa: Kompakt 300.000 €, Komfort und Premium unbegrenzt; weltweit 300.000 €, 500.000 € bzw. 1 Mio. €.",
     "Versicherungssumme weltweit bei Auslandsaufenthalt bis 12 Monate: Kompakt 350.000 €, Komfort und Premium unbegrenzt.",

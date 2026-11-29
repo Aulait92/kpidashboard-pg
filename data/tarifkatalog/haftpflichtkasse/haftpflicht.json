@@ -31,7 +31,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/2/deckungsuebersicht_2025-02-05.pdf?reController=search&reAction=index&showInView=true",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     },
     {
@@ -56,7 +56,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/2/deckungsuebersicht_2025-02-05.pdf?reController=search&reAction=index&showInView=true",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     },
     {
@@ -81,7 +81,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/2/deckungsuebersicht_2025-02-05.pdf?reController=search&reAction=index&showInView=true",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     }
   ],
@@ -93,10 +93,10 @@
   "offen": [
     "Quelle: Deckungsübersicht PHV Einfach Gut, Besser, Komplett (Stand 01.01.2025, Dokumentencenter haftpflichtkasse.de).",
     "Keine Empfehlung markiert; Einfach Besser als mittlere Stufe gesetzt.",
-    "Die Deckungsübersicht kennzeichnet enthaltene Leistungen mit einem Bildsymbol und nicht enthaltene mit einem Strich; Zellen ohne Betrag und ohne Strich sind als „ja“ erfasst.",
+    "Die Deckungsübersicht kennzeichnet enthaltene Leistungen mit einem Haken und nicht enthaltene mit einem Strich; am 29.11.2026 als Bild gegengeprüft.",
     "Deliktunfähige Personen und Kinder: Personenschäden bis zur Versicherungssumme, Sach- und Vermögensschäden bis 10.000 € (Gut) bzw. 500.000 € (Besser), Komplett bis zur Versicherungssumme.",
     "Schlüssel: Gut privat 100.000 €, beruflich 5.000 €; Besser je 500.000 €; Komplett bis zur Versicherungssumme, Folgeschäden 5.000 €. Rechtsschutz zur Ausfalldeckung ab Besser.",
-    "Neuwert (GAP-Deckung) nur Komplett: bis 5.000 €, zusätzlich 20 % bei nachhaltiger Neuanschaffung. Rabattretter nur Komplett (Mehrbeitrag 5 Jahre, Vollkasko-SB bis 250 €).",
+    "Neuwert (GAP-Deckung) nur Komplett: bis 5.000 €, zusätzlich 20 % bei nachhaltiger Neuanschaffung. Rabattretter nur Komplett (Mehrbeitrag 5 Jahre, Vollkasko-SB max. 300 €).",
     "Tarifvariante mit Selbstbehalt genannt; Höhe nicht belegt. Bausteine StrafrechtPlus Privat und Internet-Rechtsschutz JurCyber Privat laut Produktseite."
   ]
 }

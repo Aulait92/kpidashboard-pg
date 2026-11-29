@@ -25,7 +25,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/hausratversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "HausratPlusProtect",
@@ -43,7 +43,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/hausratversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "HausratPremium",
@@ -62,7 +62,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/hausratversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

@@ -28,7 +28,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://assets.ctfassets.net/4b9zk5bbf1ft/1ilIyfP2nQuN9zJjlv65Zv/ef92341f0a4f633f8af8357af5dd87d1/Autoversicherung_Leistungsvergleich.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "AutoPlusProtect",
@@ -49,7 +49,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://assets.ctfassets.net/4b9zk5bbf1ft/1ilIyfP2nQuN9zJjlv65Zv/ef92341f0a4f633f8af8357af5dd87d1/Autoversicherung_Leistungsvergleich.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "AutoPremium",
@@ -70,7 +70,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://assets.ctfassets.net/4b9zk5bbf1ft/1ilIyfP2nQuN9zJjlv65Zv/ef92341f0a4f633f8af8357af5dd87d1/Autoversicherung_Leistungsvergleich.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

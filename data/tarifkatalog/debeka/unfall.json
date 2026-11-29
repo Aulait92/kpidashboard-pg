@@ -16,6 +16,7 @@
       "empfohlen": false,
       "werte": {
         "grundsumme": "wählbar",
+        "progression": "225/500/1.000 % wählbar",
         "abGrad": "ab unter 1 %",
         "unfallrente": "vereinbar, ab 50 %",
         "khtg": "wählbar",
@@ -28,7 +29,7 @@
         "rente": "optional"
       },
       "quelle": "https://www.debeka.de/privatkunden/gesundheitarbeitskraft/uv/unfallversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfall Comfort Plus",
@@ -37,6 +38,7 @@
       "empfohlen": false,
       "werte": {
         "grundsumme": "wählbar",
+        "progression": "225/500/1.000 % wählbar",
         "abGrad": "ab unter 1 %",
         "unfallrente": "vereinbar, ab 50 %",
         "khtg": "wählbar",
@@ -49,7 +51,7 @@
         "rente": "optional"
       },
       "quelle": "https://www.debeka.de/privatkunden/gesundheitarbeitskraft/uv/unfallversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -58,10 +60,10 @@
   ],
   "offen": [
     "Quelle: Leistungstabelle der Produktseite debeka.de (Comfort und Comfort Plus); Unfallrente ab 50 % laut Seite Kinder-Unfallversicherung, sofern vereinbart.",
-    "Progression und Höchstleistung bei Invalidität nicht genannt.",
+    "Progression laut Produktseite in drei Staffeln wählbar (bei Vollinvalidität bis 225, 500 oder 1.000 %); Höchstleistung bei Invalidität in Euro nicht genannt.",
     "Krankenhaustagegeld und Genesungsgeld laut Seite für stationäre Behandlungen, Höhe vereinbar; ambulante OP 3 Tage.",
     "Comfort Plus zusätzlich: Einmalzahlung bei Knochenbruch bis 2.000 €, Koma-Tagegeld bis 50.000 €, Bewusstseinsstörungen u. a. durch Herzinfarkt und Schlaganfall.",
     "Debeka markiert keine Stufe.",
-    "Geprüft am 17.11.2026 an der Produktseite auf debeka.de."
+    "Geprüft am 29.11.2026 an der Produktseite auf debeka.de."
   ]
 }

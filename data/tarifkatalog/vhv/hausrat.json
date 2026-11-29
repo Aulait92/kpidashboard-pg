@@ -5,7 +5,7 @@
   "empfehlung": "keine",
   "inAllenTarifen": [
     "Versicherungssumme 650 € je m²",
-    "Überspannung und Kurzschluss",
+    "Leistungs-Update-Garantie",
     "Garten bis 5 % der Versicherungssumme"
   ],
   "tarife": [
@@ -15,9 +15,11 @@
       "stufe": 1,
       "empfohlen": false,
       "werte": {
+        "gf": "ja",
         "wert": "30 % der VS",
         "fahrrad": "optional",
         "elementar": "optional",
+        "online": "optional",
         "vs": "650 €/m²",
         "bargeld": "bis 3.000 €",
         "garten": "5 % der VS",
@@ -33,7 +35,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vhv.de/ds/650.0031.15.pdf",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     },
     {
@@ -42,9 +44,11 @@
       "stufe": 2,
       "empfohlen": false,
       "werte": {
+        "gf": "ja",
         "wert": "bis Versicherungssumme",
         "fahrrad": "optional",
         "elementar": "optional",
+        "online": "bis 300 €",
         "vs": "650 €/m²",
         "bargeld": "bis 3.500 €",
         "garten": "5 % der VS",
@@ -60,7 +64,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vhv.de/ds/650.0031.15.pdf",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     }
   ],
@@ -71,10 +75,10 @@
   "offen": [
     "Quelle: Produktübersicht Hausrat (Stand 09.2025, PDF auf vhv.de) und Produktseite.",
     "Zwei Stufen: Grundtarif KLASSIK-GARANT und KLASSIK-GARANT mit Zusatzpaket EXKLUSIV. Keine Empfehlung markiert.",
-    "Die Produktübersicht (PDF) kennzeichnet enthalten, optional und nicht enthalten mit Symbolen, die sich nicht automatisch auslesen lassen. Erfasst sind nur Zeilen mit Beträgen in den Spalten sowie Angaben der Produktseite; Zeilen ohne Betrag sind nur übernommen, wenn die Produktseite sie bestätigt.",
-    "Grobe Fahrlässigkeit: Die Produktseite sagt, die VHV zahle auch bei grober Fahrlässigkeit; die Zuordnung je Stufe ist nicht lesbar, daher nicht erfasst.",
-    "Einfacher Diebstahl nicht als Leistung genannt; Trickdiebstahl außerhalb des Versicherungsortes bis 1.000 € (SB 250 €) mit unklarer Stufenzuordnung.",
-    "Phishing, Pharming, Skimming: Grundschutz bis 300 € (Stufe nicht lesbar), Baustein Online- und Digitalschutz bis 10.000 €.",
+    "Symbole der Produktübersicht am 29.11.2026 am gerenderten Bild abgelesen (gefüllter Punkt enthalten, leerer Kreis optional, Strich nicht enthalten); alle Werte gegengeprüft.",
+    "Grobe Fahrlässigkeit bei Herbeiführung in beiden Stufen, bei Obliegenheitsverletzungen nur EXKLUSIV. Schäden durch Stromschwankungen oder Kurzschluss nur EXKLUSIV; Überspannung durch Blitz nicht eigens genannt.",
+    "Einfacher Diebstahl nicht als Leistung genannt; Trickdiebstahl außerhalb des Versicherungsortes nur EXKLUSIV bis 1.000 € (SB 250 €).",
+    "Phishing, Pharming, Skimming: EXKLUSIV bis 300 €, KLASSIK-GARANT nicht enthalten; Baustein Online- und Digitalschutz in beiden Stufen bis 10.000 €.",
     "Diebstahl aus dem Kfz nachts (22 bis 6 Uhr) bis 600 €. Hotelkosten je Tag als Promille der Versicherungssumme.",
     "Fahrraddiebstahl als Baustein bis 15.000 € je Fahrrad; Elementar als ELEMENTAR 1 oder 2; Bausteine Glasbruch, Unbenannte Gefahren, BEST-LEISTUNGS-GARANTIE.",
     "Selbstbeteiligung nicht belegt."

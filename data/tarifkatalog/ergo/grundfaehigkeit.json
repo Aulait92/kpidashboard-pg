@@ -23,7 +23,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/grundfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "ERGO Body Protect Komfort",
@@ -39,7 +39,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/grundfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "ERGO Body Protect Premium",
@@ -55,7 +55,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/grundfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -70,6 +70,6 @@
     "Prognosezeitraum und Nachversicherung nicht genannt. Laut Produktseite lassen sich Beiträge und Leistungen erhöhen, reduzieren oder pausieren; der Kinder-Flyer (9.2023) nennt Erhöhungen ohne Gesundheitsfragen mit 10 und 18 Jahren und den Wechsel in die BU.",
     "Erste 12 Monatsrenten auf Wunsch als Einmalbetrag. Versicherbar: Erwachsene bis 62 Jahre, Kinder ab 6 Jahren. Risikoträger ERGO Vorsorge Lebensversicherung AG.",
     "ERGO hebt keine Variante als Empfehlung hervor (nur Testurteil für Premium); Komfort als mittlere Stufe.",
-    "Geprüft am 17.11.2026 an der Produkttabelle auf ergo.de."
+    "Geprüft am 17.11.2026 und 29.11.2026 an der Produkttabelle auf ergo.de."
   ]
 }

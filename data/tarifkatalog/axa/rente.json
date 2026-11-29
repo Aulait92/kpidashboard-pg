@@ -25,7 +25,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.axa.de/pk/altersvorsorge/p/relax-rente",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Relax Rente Chance",
@@ -43,7 +43,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.axa.de/pk/altersvorsorge/p/relax-rente",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "JustInvest Fonds-Rente",
@@ -59,7 +59,7 @@
         "beitragspause": "bis 3 Jahre"
       },
       "quelle": "https://www.axa.de/pk/altersvorsorge/p/fondsrente",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

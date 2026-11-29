@@ -2,7 +2,7 @@
   "gesellschaft": "BarmeniaGothaer",
   "sparte": "hund-op",
   "produkt": "Hunde-OP-Versicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Freie Tierarzt- und Klinikwahl",
     "Keine Wartezeit bei Unfällen",
@@ -31,7 +31,7 @@
         "sb0": "nein"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "OP-Schutz Premium",
@@ -55,7 +55,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "OP-Schutz Premium Plus",
@@ -79,7 +79,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -87,6 +87,7 @@
     "https://media.barmenia.de/media/global_media/dokumente/dokumentencenter/ba/verkaufshilfen/WS1281.pdf"
   ],
   "offen": [
+    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Premium mit dem Hinweis „Empfehlung“ (Abruf 29.11.2026).",
     "Risikoträger ist die Barmenia Allgemeine Versicherungs-AG (Marke BarmeniaGothaer); Quelle die Leistungsübersichten 01/2026 und barmeniagothaer.de.",
     "Selbstbeteiligung wählbar: 20 %, höchstens 250 € je Einreichung; sonst 100 % Erstattung.",
     "Besondere Operationen (z. B. HD, ED, Patellaluxation): Wartezeit 18 Monate, im Premium Plus 6 Monate.",
