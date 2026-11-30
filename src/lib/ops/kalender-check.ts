@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { adapterFor, bookingKeys, suggestSlots } from "@/lib/calendar";
 import { loadLeadTimes } from "@/lib/calendar/lead-times";
 import { decodeAllianzCalendar, fetchFreeSlots } from "@/lib/calendar/allianz-online";
+import { verbundenVon } from "@/lib/calendar/agentur-kalender-recht";
 
 const fmt = (d: Date) => d.toLocaleString("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
@@ -14,7 +15,7 @@ export async function kalenderCheckDiagnose(p: URLSearchParams) {
   const now = new Date();
   const max = new Date(now.getTime() + 14 * 86_400_000);
   const [conn, agent, keys] = await Promise.all([
-    prisma.calendarConnection.findUnique({ where: { customerId }, select: { provider: true, status: true } }),
+    prisma.calendarConnection.findUnique({ where: { customerId }, select: { provider: true, status: true, accountEmail: true, connectedByUserId: true } }),
     prisma.agentConfig.findUnique({
       where: { customerId },
       select: { allianzCalendarEnc: true, allianzConsentAt: true, allianzLastOkAt: true, allianzLastError: true, availabilityIcsUrlEnc: true },
@@ -60,8 +61,10 @@ export async function kalenderCheckDiagnose(p: URLSearchParams) {
   } catch (e) {
     vorschlaege = { fehler: e instanceof Error ? e.message : String(e) };
   }
+  // Über wessen Konto läuft der Agentur-Kalender (Ole, 30.11.2026)? inhaber | berater:<Name> | unbekannt, ohne Adressen
+  const teamFuerKalender = conn ? await prisma.user.findMany({ where: { customerId }, select: { id: true, email: true, displayName: true, teamRole: true } }) : [];
   return {
-    verbindung: conn,
+    verbindung: conn ? { provider: conn.provider, status: conn.status, verbundenVon: verbundenVon(conn, teamFuerKalender) } : null,
     allianz: cal
       ? {
           zustimmung: !!agent?.allianzConsentAt,

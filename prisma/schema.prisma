@@ -1361,6 +1361,9 @@ model CalendarConnection {
   customerId      String    @unique
   provider        String    @default("google") // google | microsoft
   accountEmail    String? // verbundenes Kalender-Konto (Anzeige)
+  // Login, über den der Kalender verbunden bzw. zuletzt getrennt wurde (Ole, 30.11.2026): Dieser Berater darf ihn
+  // selbst trennen und neu verbinden (lib/calendar/agentur-kalender-recht.ts). Null = Admin oder alte Verbindung.
+  connectedByUserId String?
   calendarId      String    @default("primary")
   accessTokenEnc  String? // app-seitig verschlüsselt
   refreshTokenEnc String? // app-seitig verschlüsselt

@@ -13,6 +13,7 @@ import { vertriebFuer } from "@/lib/tarifauswahl-server";
 import { disconnectOwnCalendarAction } from "./actions";
 import { BeraterAllianzForm, BlockTimes, LeadTimesForm, RemindButton, SourcePicker, VideoRaumForm } from "@/components/calendar-sources";
 import { loadBeraterPersonen } from "@/lib/calendar/berater-allianz";
+import { darfAgenturKalenderWechseln } from "@/lib/calendar/agentur-kalender-recht";
 import { userCalendarKey } from "@/lib/calendar/tokens";
 import { loadCalendarSetup } from "@/lib/calendar/setup-view";
 import { loadTeamCalendars, providerLabel } from "@/lib/calendar/team";
@@ -45,7 +46,7 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
   const { gcal } = await searchParams;
   const ro = ctx.preview;
   const owner = ctx.teamRole === "owner" || !ctx.userId;
-  const [own, customer, team, personen] = await Promise.all([
+  const [own, customer, team, personen, agenturConn] = await Promise.all([
     ctx.userId
       ? prisma.advisorCalendar.findUnique({ where: { userId: ctx.userId }, select: { status: true, provider: true, accountEmail: true, allianzResourceId: true } })
       : null,
@@ -53,7 +54,13 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
     owner ? loadTeamCalendars(ctx.customerId) : null,
     // Berater einer Agentur mit Allianz-Online-Kalender: Termine per Einladung an die Allianz-Adresse (21.11.2026)
     owner ? null : loadBeraterPersonen(ctx.customerId),
+    // Berater: Agentur-Kalender, der über sein Konto läuft, selbst trennen und wechseln (Ole, 30.11.2026)
+    owner
+      ? null
+      : prisma.calendarConnection.findUnique({ where: { customerId: ctx.customerId }, select: { provider: true, status: true, accountEmail: true, connectedByUserId: true } }),
   ]);
+  const agentur = agenturConn && darfAgenturKalenderWechseln({ teamRole: ctx.teamRole, userId: ctx.userId, email: ctx.email, preview: ro }, agenturConn) ? agenturConn : null;
+  const agenturVerbunden = agentur?.status === "connected";
   const ownConnected = own?.status === "connected";
   const ownApp = own?.provider === "app";
   const person = ownApp ? (personen?.resources.find((r) => r.id === own?.allianzResourceId) ?? null) : null;
@@ -65,7 +72,7 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
   // Inhaber: Kalender des Kundenkontos. Berater: eigener (nur wenn verbunden gibt es Lead-Zeiten/Blockierungen).
   const key = owner ? ctx.customerId : ownConnected ? userCalendarKey(ctx.userId!) : null;
   const setup = key ? await loadCalendarSetup(ctx.customerId, key) : null;
-  const mainConnected = !!setup?.status.native.connected;
+  const mainConnected = !!setup?.status.native.connected || agenturVerbunden;
   // App-Kalender (kein Google/Outlook): Outlook-Termine per Weiterleitung blockieren (Ole, 21.11.2026)
   const terminAdresse = owner && setup?.status.native.app && key ? await terminAdresseFuer(key, ctx.customerId) : null;
   // Buchungsseite des Kundenkontos (Slug entsteht mit der Kalender-Verbindung des Kontos)
@@ -97,6 +104,40 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
       <Card>
         <CardHeader title="Ihr Kalender" icon={CalendarDays} />
         <div className="space-y-4 p-5 text-[15px]">
+          {agentur ? (
+            agenturVerbunden ? (
+              <div className="space-y-1" data-agentur-kalender>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="flex items-center gap-1.5 font-medium text-emerald-700">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span className="min-w-0">
+                      {PROVIDER_LABELS[agentur.provider] ?? "Kalender"} verbunden{agentur.accountEmail ? ": " : ""}
+                      {agentur.accountEmail ? <span className="inline-block max-w-full break-all">{agentur.accountEmail}</span> : null}
+                    </span>
+                  </span>
+                  <form action={disconnectNativeCalendarAction}>
+                    <button className={buttonClass("ghost", "sm")}>Trennen</button>
+                  </form>
+                </div>
+                <p className="text-sm text-[color:var(--muted)]">Kalender der Agentur über Ihr Konto; zum Wechseln trennen und neu verbinden.</p>
+              </div>
+            ) : (
+              <div className="space-y-3" data-agentur-kalender-verbinden>
+                <p className="text-sm text-[color:var(--muted)]">Verbinden Sie den Kalender der Agentur. Termine für Leads landen dann nur in freien Zeiten direkt dort.</p>
+                <p className="text-sm text-[color:var(--muted)]" data-kalender-datenschutz>
+                  Wir lesen nur, wann Sie belegt sind, tragen gebuchte Termine ein und sehen bei diesen Terminen, ob der Lead zugesagt hat. Inhalte anderer Termine sehen und speichern wir nicht.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <a href="/api/google/connect?zurueck=kalender" className={buttonClass("primary", "md")}>
+                    Google-Kalender verbinden
+                  </a>
+                  <a href="/api/microsoft/connect?zurueck=kalender" className={buttonClass("secondary", "md")}>
+                    Outlook / Microsoft 365 verbinden
+                  </a>
+                </div>
+              </div>
+            )
+          ) : null}
           {owner ? (
             <>
               {/* Früher verbundener „eigener Kalender“ des Inhabers (altes Modell) */}
@@ -148,7 +189,7 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
                 </div>
               ) : null}
             </>
-          ) : ownApp && ownConnected ? (
+          ) : agentur && !ownConnected ? null : ownApp && ownConnected ? (
             <div className="space-y-3" data-berater-app>
               <p className="flex items-start gap-1.5 font-medium text-emerald-700">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
@@ -290,7 +331,7 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
             <BlockTimes blocks={setup.blocks} addAction={addBlockAction} deleteAction={deleteBlockAction} readOnly={ro} terminAdresse={terminAdresse} />
           </div>
         </Card>
-      ) : !(mainConnected || ownConnected) ? null : (
+      ) : !(mainConnected || ownConnected) || agenturVerbunden ? null : (
         <p className="mt-5 text-sm text-[color:var(--muted)]">Sobald Ihr Kalender verbunden ist, können Sie hier Ihre Zeiten für Leads einstellen.</p>
       )}
     </main>

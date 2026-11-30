@@ -8,6 +8,7 @@ import { sendToAdmins } from "@/lib/push";
 import { audit } from "@/lib/audit";
 import { adoptOwnCalendar, remindAdvisorCalendar } from "@/lib/calendar/team";
 import { beraterAllianzSetzen } from "@/lib/calendar/berater-allianz";
+import { darfAgenturKalenderWechselnFuer } from "@/lib/calendar/agentur-kalender-recht";
 import {
   addBlock,
   connectAllianz,
@@ -62,17 +63,21 @@ export async function connectAllianzAction(_prev: SourceResult, fd: FormData): P
 
 /**
  * Agentur-Kalender (Google/Outlook) trennen, z. B. um auf einen anderen Kalender
- * zu wechseln. Zugangsdaten werden gelöscht; der Buchungslink (Slug) bleibt,
- * damit Links in Leadformularen gültig bleiben.
+ * zu wechseln. Zugangsdaten werden gelöscht; der Buchungslink (Slug) und gebuchte
+ * Termine bleiben, damit Links in Leadformularen gültig bleiben.
+ * Darf der Inhaber und der Berater, über dessen Konto der Kalender läuft (Ole, 30.11.2026);
+ * wer trennt, darf danach neu verbinden (connectedByUserId).
  */
 export async function disconnectNativeCalendarAction(): Promise<void> {
-  const c = await ctxOrError(true);
+  const c = await ctxOrError(false);
   if ("error" in c) return;
+  const { ctx } = c;
+  if (ctx.teamRole !== "owner" && !(ctx.userId && (await darfAgenturKalenderWechselnFuer(ctx.customerId, ctx.userId)))) return;
   await prisma.calendarConnection.updateMany({
-    where: { customerId: c.ctx.customerId },
-    data: { status: "pending", accessTokenEnc: null, refreshTokenEnc: null, tokenExpiresAt: null, accountEmail: null, calendarId: "primary" },
+    where: { customerId: ctx.customerId },
+    data: { status: "pending", accessTokenEnc: null, refreshTokenEnc: null, tokenExpiresAt: null, accountEmail: null, calendarId: "primary", connectedByUserId: ctx.userId },
   });
-  await audit("calendar.disconnect", { customerId: c.ctx.customerId, entity: "CalendarConnection" });
+  await audit("calendar.disconnect", { customerId: ctx.customerId, entity: "CalendarConnection", details: { by: ctx.teamRole } });
   refresh();
 }
 
