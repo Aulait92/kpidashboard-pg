@@ -1,6 +1,6 @@
 # Policen per WhatsApp mit Gesundheitsangaben: rechtliche Vorprüfung
 
-Stand: 17.11.2026 (Nachtlauf), ergänzt am 18.11.2026 (Nachrecherche Legal Data Hunter, siehe Abschnitt „Stand Nachrecherche 18.11.“, und Abendlauf mit „Bewertung Kurzfassung 18.11.“), und am 24.11.2026 (Abschnitt „Prüfung Live-Code 24.11.“ am Ende). Rechtliche Vorprüfung, keine Rechtsberatung. Ole entscheidet, die Anwältin bestätigt danach.
+Stand: 17.11.2026 (Nachtlauf), ergänzt am 18.11.2026 (Nachrecherche Legal Data Hunter, siehe Abschnitt „Stand Nachrecherche 18.11.“, und Abendlauf mit „Bewertung Kurzfassung 18.11.“), am 24.11.2026 (Abschnitt „Prüfung Live-Code 24.11.“) und am 30.11.2026 (Abschnitt „Prüfung Live-Code 30.11.“ am Ende). Rechtliche Vorprüfung, keine Rechtsberatung. Ole entscheidet, die Anwältin bestätigt danach.
 
 Gegenstand: Der WhatsApp-Assistent (WhatsApp Business Cloud API über 360dialog, Meta als Unterauftragnehmer) bittet Leads mit gebuchtem Videotermin, Fotos oder PDFs aktueller Policen in den Chat zu schicken, auch Kranken, BU und Leben. performancegrowth (Ole Kannapinn UG) ist Auftragsverarbeiter des jeweiligen Vermittlers.
 
@@ -522,3 +522,36 @@ Geprüft: pgmain Live `origin/claude/facebook-ad-media-buyer-GdTgt` (Stand f3c34
 | Tier | Tierkranken: kein Gesundheits-Halbsatz (`flow/texte.ts:39`), Tiergesundheit keine Art.-9-Daten | richtig; aber Filter vor der KI bei Tier-Leads für die ganze Nachricht aus (`gesundheitsdaten.ts:57`, F11) |
 
 **Was vor „v2 für alle“ noch fehlt:** (1) Anlage 2 der AVV an alle betroffenen Kunden; (2) Oles Test als Testkunde; (3) Satz in der Vortags-Erinnerung ohne werblichen Zusatz; (4) AWS Bedrock in die Unterauftragnehmerliste. E1 (EU-Upload-Link für Gesundheitssparten) bleibt Empfehlung.
+
+
+## Prüfung Live-Code 30.11.
+
+Geprüft: pgmain Live `origin/claude/facebook-ad-media-buyer-GdTgt` (Stand 31fe3ff3 vom 29.11.2026), Änderungen seit f3c34b16. Gesamtergebnis in `docs/recht/rechtspruefung-2026-11-30.md` (G9, G12, Ohne Befund).
+
+**Ampel: unverändert GELB, Restrisiko gering bis mittel. Der Live-Flow erfüllt A1 bis A9 im Code.** Offen sind wie am 24.11. organisatorische Punkte.
+
+**Was sich im Code geändert hat.** In `src/lib/policen` nur zwei Commits: 051450de (Backoff bei Metas Integritätssperre, Hinweis „Unternehmen bei Meta verifizieren“; `flow/meta-sperre.ts`, `flow/server.ts`) und a28f78d8 (Widerspruch gegen AWS schaltet Auslesen und den Satz „damit Ihr Vergleich schon fertig ist“ für das Konto ab; `flow/server.ts`, `auslesen/*`). Die Einwilligungstexte sind unverändert: Chat `bitte.ts` Version `2026-11-18.g2`/`.s2`, Formular `flow/texte.ts` Version `2026-11-19.g1`/`.s1`. Damit gilt die Tabelle vom 24.11. weiter.
+
+**Abgleich A1 bis A9 (Stand 30.11.).**
+
+| Auflage | Ergebnis 30.11. |
+|---|---|
+| A1 Mindestinhalt | erfüllt (Texte unverändert) |
+| A2 Tor | erfüllt; die Vortags-Erinnerung lädt zwar ein, Policen „hier in den Chat“ zu schicken (`src/lib/whatsapp/termin-strecke.ts:258` f.), Medien vor der Einwilligung werden aber weiterhin nicht abgerufen |
+| A3 Nachweis | erfüllt |
+| A4 Widerruf | erfüllt |
+| A5 Freischaltung | erfüllt im Code. Offen: Anlage 2 (Auslesen per KI) nicht bei allen Kunden nachgewiesen; neu: Der Flow wird offenbar auch für CL Capital Living veröffentlicht (Commit 051450de), also über den Testkunden hinaus. Railway-Variablen nicht eingesehen |
+| A6 Speicher | erfüllt |
+| A7 Logs | erfüllt; neu bestätigt durch die TOMs zum Support-Zugriff (Dateinamen nur ohne Gesundheitsbezug in der Mitteilung, Policen-Ablage und eingehende Lead-Dateien nie für den Support) |
+| A8 Erinnerungen | erfüllt; **A8a jetzt erfüllt**: „Wenn Sie mögen, schicken Sie vorab Ihre Policen hier in den Chat (ein Foto reicht), dann kann sich {Person} schon vorbereiten. Geht aber auch ohne.“ hat keinen werblichen Zusatz (BGH 10.7.2018 [LDH]) |
+| A9 ohne KI | erfüllt (Chat Stichwort, v2 Häkchen); zusätzlich wirkt jetzt ein AWS-Widerspruch des Vermittlers wie „ohne KI“ für alle Leads des Kontos |
+| K1, K2 | erfüllt; ZDR-Nachweis weiter offen, Kranken, BU, Leben werden nicht ausgelesen. Der Führungsplan vom 28.11. bestätigt: „das Auslesen von Kranken-, BU- und Lebenspolicen ruht“ |
+
+**Neue Berührungspunkte.**
+- Nachhaken nach „Lieber im Termin“ (Commit aec3829b, `src/lib/vorbereitung/fragen.ts:595` ff.): betrifft Vorbereitungsfragen und bei Kfz Fahrzeugschein und Rechnung, nicht die Einwilligung. Weil der Einwilligungstext zusagt, dass der Termin auch ohne Unterlagen stattfindet, sollte das Nachhaken nicht behaupten, ohne Unterlagen werde „meist ein zweiter Termin nötig“, solange das nicht belegt ist, und es darf nie für Kranken, BU, Leben gelten (Art. 7 Abs. 4 DSGVO [LDH, 18.11.]). Vorschlag in rechtspruefung-2026-11-30.md G9.
+- Support-Zugriff (Commit 471f6bc5): Leads aus Kranken, BU, Leben, Pflege, Unfall sind ganz gesperrt. Das entspricht BGH VIII ZR 53/09 [LDH, 24.11.]: Schon der Umstand der Personenversicherung ist Geheimnis im Sinne von § 203 StGB.
+
+**Neue Fundstellen [LDH], 30.11.** EDSA-Leitlinien 05/2020 über das Tool gefunden ([edpb.europa.eu](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en)), der gespeicherte Text ist aber unlesbar; die Bewertung zu „ausdrücklich“ und gestufter Information bleibt ohne Fundstelle. Art. 50 Abs. 5 KI-VO ([EUR-Lex 32024R1689](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689)): Der KI-Hinweis im Haupttext der Einwilligung („automatisch auslesen lässt (KI-Dienst in der EU)“) ist keine Pflicht nach Art. 50 (das Auslesen ist keine Interaktion mit dem Lead), sondern Teil der Informiertheit nach Art. 4 Nr. 11 DSGVO.
+
+**Was vor „v2 für alle“ noch fehlt (aktualisiert):** (1) Anlage 2 der AVV an alle betroffenen Kunden, zuerst CL Capital Living; (2) Oles Test bzw. Bestätigung, wer im Pilot ist; ~~(3) Satz in der Vortags-Erinnerung ohne werblichen Zusatz~~ erledigt; ~~(4) AWS Bedrock in die Unterauftragnehmerliste~~ erledigt (24.11.). E1 (EU-Upload-Link) bleibt Empfehlung.
+

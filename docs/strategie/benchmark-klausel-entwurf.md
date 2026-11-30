@@ -1,8 +1,8 @@
-# Entwurf: Klausel für anonymisierte Branchenstatistiken und Creative-KI (Stand 24.11.2026)
+# Entwurf: Klausel für anonymisierte Branchenstatistiken und Creative-KI (Stand 30.11.2026)
 
 Status: Entwurf zur anwaltlichen Prüfung. Nicht verwenden, bevor ein Anwalt freigegeben hat. Rechtliche Vorprüfung, keine Rechtsberatung. Recherche über Legal Data Hunter (Queue Nr. 11).
 
-**Kennzeichnung.** [LDH] = Fundstelle aus Legal Data Hunter (Läufe 18.11. Abend und 24.11.). „Ohne Fundstelle“ = eigene Einschätzung. Am 24.11. belegt: GeschGehG §§ 2, 4, BGB §§ 305c, 307, 310. Weiter ohne Fundstelle (Limit, resets_at 2026-11-25T14:48:00+00:00): UrhG, KUG, EDSA-Leitlinien 07/2020.
+**Kennzeichnung.** [LDH] = Fundstelle aus Legal Data Hunter (Läufe 18.11. Abend, 24.11. und 30.11.). „Ohne Fundstelle“ = eigene Einschätzung. Am 24.11. belegt: GeschGehG §§ 2, 4, BGB §§ 305c, 307, 310. Am 30.11. belegt: §§ 23, 44b UrhG, § 22 KUG. EDSA-Leitlinien 07/2020 im Tool gefunden, Text dort unlesbar, Inhalt weiter ohne Fundstelle. Nicht an Dritte geben.
 
 **Änderungsmarkierung gegenüber Stand 17.11.:** **[NEU]** neu eingefügt, **[GEÄNDERT]** umformuliert, ~~durchgestrichen~~ entfällt.
 
@@ -53,7 +53,9 @@ performancegrowth will aus den Daten aller Vermittler anonymisierte, zusammengef
 - Nutzt performancegrowth diese Zahlen zugunsten anderer Kunden, ohne dass der Vertrag das erlaubt, droht ein Verstoß gegen § 4 Abs. 2 Nr. 2 GeschGehG („gegen eine Verpflichtung zur Beschränkung der Nutzung des Geschäftsgeheimnisses verstößt“) bzw. Nr. 3 bei Offenlegung ([gesetze-im-internet.de, § 4](https://www.gesetze-im-internet.de/geschgehg/__4.html) [LDH], Wortlaut bestätigt) und gegen die eigene Vertraulichkeitsklausel. Wo eine NDA Vertragsstrafen vorsieht (NDA Deibel: bis 5.000 € je Verstoß), kommen diese hinzu.
 - Abhilfe: ausdrückliche Gestattung im Hauptvertrag (Baustein A Abs. 2 und 6), nur aggregierte Erfolgssignale über mehrere Kunden, keine Anzeige fremder Einzelkennzahlen, Opt-out. Bestehende NDAs brauchen eine Ausnahme (Baustein E). Normtext geprüft (24.11.).
 
-### 6. Urheberrecht und Recht am eigenen Bild (ohne Fundstelle, Limit)
+### 6. Urheberrecht und Recht am eigenen Bild ([LDH] seit 30.11. für §§ 23, 44b UrhG und § 22 KUG; §§ 2, 72 UrhG ohne Fundstelle)
+- **[NEU 30.11.] Normtexte [LDH]:** § 44b UrhG ([gesetze-im-internet.de, UrhG](https://www.gesetze-im-internet.de/urhg/)): Abs. 1 Text und Data Mining ist „die automatisierte Analyse von einzelnen oder mehreren digitalen oder digitalisierten Werken, um daraus Informationen insbesondere über Muster, Trends und Korrelationen zu gewinnen“; Abs. 2 Vervielfältigungen rechtmäßig zugänglicher Werke zulässig, zu löschen, wenn nicht mehr erforderlich; Abs. 3 nur ohne Nutzungsvorbehalt, online nur maschinenlesbar wirksam. § 23 Abs. 1 UrhG (gleiche Quelle): Bearbeitungen nur mit Zustimmung des Urhebers veröffentlichen oder verwerten; „Wahrt das neu geschaffene Werk einen hinreichenden Abstand zum benutzten Werk“, liegt keine Bearbeitung vor; Abs. 3 nimmt rein technisch bedingte Änderungen bei § 44b aus. § 22 KUG ([gesetze-im-internet.de, KUG § 22](https://www.gesetze-im-internet.de/kunsturhg/__22.html)): Bildnisse nur mit Einwilligung des Abgebildeten verbreiten oder öffentlich zur Schau stellen; im Zweifel erteilt, wenn der Abgebildete für das Abbilden entlohnt wurde.
+- **[NEU 30.11.] Folge:** Das Lernen von Mustern (Aufhänger, Textaufbau, Bildidee) ist TDM nach § 44b; die Kundenanzeigen sind für performancegrowth rechtmäßig zugänglich. Ein Nutzungsvorbehalt des Kunden (zum Beispiel ein Widerspruch im Konto) wirkt wie ein Vorbehalt nach Abs. 3 und ist zu beachten. Die Ausgabe für andere Kunden ist nur dann keine Bearbeitung, wenn sie hinreichenden Abstand hält (§ 23 Abs. 1 S. 2); dafür sorgen die festen Prüfungen (keine wörtlichen Übernahmen ab 8 Wörtern, Bild nur als Kategorie). Porträts des Vermittlers dürfen nie in fremde Anzeigen (§ 22 KUG); das ist technisch erfüllt, weil das Bild der Quelle nie in die Erzeugung geht.
 - Anzeigentexte und Bilder können Werke (§ 2 UrhG) oder Lichtbilder (§ 72 UrhG) sein. Wer die Rechte hat, hängt davon ab, wer die Anzeige erstellt hat: performancegrowth (eigenes Team oder eigene KI), der Kunde oder ein Fotograf des Kunden.
 - Das Analysieren für das Training ist als Text und Data Mining nach § 44b UrhG grundsätzlich erlaubt, sofern kein maschinenlesbarer Nutzungsvorbehalt besteht; die Ausgabe ähnlicher Anzeigen für einen anderen Kunden kann aber eine Bearbeitung (§ 23 UrhG) sein, wenn wiedererkennbare Teile übernommen werden.
 - Porträts des Vermittlers: § 22 KUG; das Foto darf nicht in Anzeigen anderer Kunden auftauchen.
@@ -78,6 +80,20 @@ Geprüft: pgmain Live (`origin/claude/facebook-ad-media-buyer-GdTgt`, Stand f3c3
 | Verlustgründe im Vergleich | `src/lib/verlustgruende.ts:59` bis `:69` | anonymer Schnitt ab 5 Kunden mit je 5 Verlusten | GELB bis grün: Fallzahl und Dominanzregel aus T1 fehlen |
 
 Folgen: (1) `vorlagenVon` nur für Quellkunden zulassen, die Ole selbst, Testkunden (`isTest`) oder Kunden mit Zustimmung nach Baustein A bzw. F sind; Bilder fremder Kunden nie als Bildvorlage. (2) T1 im Code für beide Vergleichswerte. (3) Bestehende NDAs mit Ausnahme nach Baustein E.
+
+### 9. **[NEU 30.11.]** Code-Prüfung: Stand nach den Leitplanken
+
+Geprüft: pgmain Live (`origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 31fe3ff3).
+
+| Auflage | Code | Ergebnis |
+|---|---|---|
+| T4 Ausgabefilter, keine Namen, Logos, Zahlen, keine wörtlichen Übernahmen | Commit c56f8bb7: `src/lib/kampagnen/fremdvorlagen.ts`, `bildidee.ts`, `html-to-png.ts` (Hostfilter), Bild der Quelle nie in die Erzeugung | **erfüllt** |
+| T4 Opt-out vor jedem Lauf | `src/lib/kampagnen/lern-sperre.ts`, `src/lib/anzeigenlernen.ts:17` bis `:21` | erfüllt für den Widerspruch. **Lücke:** Quelle kann ein Kunde sein, der nie informiert wurde (Banner nur für Software-Inhaber, `src/lib/datennutzung.ts:126`, `:134` ff.) oder dessen 14 Tage noch laufen |
+| T5 Protokoll | `DatennutzungNachweis` (nur anhängen), Audit-Log mit Quell-ID | erfüllt |
+| T1 Schwellen Benchmarks | `src/lib/zahlen-tipps-server.ts` unverändert | **offen** (KW 48 F10) |
+| Vertragliche Grundlage | Banner mit Widerspruch statt Klausel A (Entscheidung Ole 24.11.); Bannertext nennt nur „Ihre Anzeigen lernen … aus den Ergebnissen aller Kunden“ (`datennutzung.ts:34`) | **GELB:** Banner nennt die belastende Richtung nicht (§ 307 Abs. 1 S. 2 BGB [LDH]); Textform gegenüber Bestandskunden zweifelhaft. Vorschläge in `docs/recht/rechtspruefung-2026-11-30.md` G3 bis G5 |
+
+Ampel für den Ist-Zustand damit von **ROT (24.11.) auf GELB**: Die technischen Zusagen sind abgesichert; offen sind Information des Quellkunden, Bannertext und T1.
 
 ## Klauseln (überarbeitet)
 
@@ -142,9 +158,11 @@ Neu: „Wir bilden aus den Ergebnissen aller Kunden anonymisierte Durchschnittsw
 - ~~Reicht die Schwelle „mindestens fünf Auftraggeber“?~~ Nein, nach C-413/23 P Rn. 84 bis 86 [LDH] zusätzlich Fallzahl und Dominanzregel (eingearbeitet). Konkrete Zahlen ({50}, 40 %) sind fachliche Annahmen, kein Rechtsmaßstab.
 - Pay-per-Lead-Daten: Datenschutzhinweis im Funnel ergänzen (Baustein D); Art. 89 Abs. 1 für kommerzielle Statistik offen.
 - § 203 StGB: Wortlaut jetzt [LDH] ([gesetze-im-internet.de, § 203](https://www.gesetze-im-internet.de/stgb/__203.html)). Benchmarks nutzen keine Geheimnisse im Sinne von § 203 (keine Policen, keine Gesundheitsangaben, nur anonyme Ergebnisse); trotzdem keine Termin-Notizen oder Freitexte einbeziehen.
-- ~~GeschGehG, §§ 305c, 307, 310 BGB mit Normtext prüfen~~ erledigt 24.11. [LDH]. Weiter offen: § 44b UrhG, § 22 KUG, Rechtsprechung zu AVV-Klauseln für eigene Zwecke.
+- ~~GeschGehG, §§ 305c, 307, 310 BGB mit Normtext prüfen~~ erledigt 24.11. [LDH]. ~~§ 44b UrhG, § 22 KUG~~ erledigt 30.11. [LDH], dazu § 23 UrhG. Weiter offen: Rechtsprechung zu AVV-Klauseln für eigene Zwecke.
+- **[NEU 30.11.]** `vorlagenVon`: Quelle nur nach Information (Banner gesehen, 14 Tage abgelaufen) oder bei Test- bzw. Oles Konten; Banner auch für „Nur Betreuung“ und PPL-Kunden mit Kampagnen oder diese ausschließen.
+- **[NEU 30.11.]** Bannertext auf beide Richtungen umstellen (Text in `docs/recht/rechtspruefung-2026-11-30.md` G4).
 - **[NEU 24.11.]** `vorlagenVon` für Fremdkunden sperren oder Zustimmung nach Baustein F einholen (Entscheidung Ole, siehe `docs/recht/rechtspruefung-2026-11-23.md` F9).
-- **[NEU]** EDSA-Leitlinien 07/2020 zu Verantwortlichem und Auftragsverarbeiter (Abschnitt zu eigenen Zwecken des Auftragsverarbeiters) über das Tool suchen.
+- **[NEU]** EDSA-Leitlinien 07/2020 zu Verantwortlichem und Auftragsverarbeiter (Abschnitt zu eigenen Zwecken des Auftragsverarbeiters) über das Tool suchen. Stand 30.11.: gefunden ([edpb.europa.eu](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-072020-concepts-controller-and-processor-gdpr_en) [LDH]), Text im Tool unlesbar; lesbare Fassung beim nächsten Lauf (Queue Nr. 22).
 - Änderung bestehender Verträge: aktive Zustimmung im Konto oder Änderungsmitteilung mit Widerspruchsrecht; Opt-out für Creative-KI ab Tag 1.
 
 ## Fundstellen
@@ -157,4 +175,9 @@ Neu: „Wir bilden aus den Ergebnissen aller Kunden anonymisierte Durchschnittsw
 - [GeschGehG § 2](https://www.gesetze-im-internet.de/geschgehg/__2.html) (Tooltext nur lit. a), [GeschGehG § 4](https://www.gesetze-im-internet.de/geschgehg/__4.html)
 - [BGB § 307](https://www.gesetze-im-internet.de/bgb/__307.html), [BGB §§ 305c, 310](https://www.gesetze-im-internet.de/bgb/)
 
-Ohne Fundstelle (Limit, resets_at 2026-11-25T14:48:00+00:00): UrhG, KUG, EDSA-Leitlinien 07/2020.
+[LDH] Legal Data Hunter, Lauf 30.11.2026:
+- [UrhG §§ 23, 44b](https://www.gesetze-im-internet.de/urhg/)
+- [KUG § 22](https://www.gesetze-im-internet.de/kunsturhg/__22.html)
+- [EDSA-Leitlinien 07/2020](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-072020-concepts-controller-and-processor-gdpr_en) (gefunden, Text im Tool unlesbar)
+
+Ohne Fundstelle: §§ 2, 72 UrhG, Inhalt EDSA-Leitlinien 07/2020 (Limit am 30.11., resets_at 2026-12-01T05:46:00+00:00).
