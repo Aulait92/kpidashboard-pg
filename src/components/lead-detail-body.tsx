@@ -37,7 +37,7 @@ import { listLeadFiles } from "@/lib/lead-files";
 import { listUnterlagen } from "@/lib/policen/server";
 import { mailFeaturesOffFor, postfachOf } from "@/lib/mail/postfach";
 import { ABLAUF_VORLAGEN, leseMailAblauf } from "@/lib/mail/ablauf";
-import { leadVersandKontext, resendBereit } from "@/lib/mail/lead-versand";
+import { leadVersandKontext, resendBereit, resendSignatur } from "@/lib/mail/lead-versand";
 import { leadAnzeigename, leadSignatur } from "@/lib/mail/lead-absender";
 import { loadVorlagen } from "@/lib/mail/vorlagen";
 import { passendeVorlagen } from "@/lib/mail/phasen";
@@ -464,7 +464,9 @@ export async function LeadDetailBody({
   const terminlink = !nextAppt && cal?.status === "connected" && cal.bookingSlug ? bookingPageUrl(cal.bookingSlug, { lead: lead.id }) : null;
   const appVersand = !mailOff && (!!postfach || resendBereit());
   // Signatur im Text: eigene des Postfachs, sonst aus den Anbieterangaben (wie beim automatischen Versand)
-  const mailSignatur = (postfach ? me?.mailSignature?.trim() : "") || leadSignatur(versand.daten).text;
+  const mailSignatur = postfach
+    ? me?.mailSignature?.trim() || leadSignatur(versand.daten).text
+    : (resendSignatur(me?.mailSignature, versand.daten.erstinfoUrl) ?? leadSignatur(versand.daten)).text;
   const mailVon = !appVersand
     ? "Über Ihr eigenes Mailprogramm"
     : postfach

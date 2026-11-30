@@ -37,6 +37,8 @@ export type LeadVersandKontext = {
   daten: LeadAbsenderDaten;
   /** Vermittler als Person für den Text („Herrn Kannapinn“, lib/whatsapp/gespraech.ts vermittlerName) */
   vermittler: { name: string | null; anrede: Salutation | null };
+  /** Eigene Signatur (User.mailSignature) des Schreibers bzw. zuständigen Beraters, auch ohne Postfach */
+  eigeneSignatur?: string | null;
   /** Verbundenes Postfach, über das gesendet wird (null: Resend) */
   postfach: { userId: string; signatur: string | null } | null;
   /** Adresse des Vermittlers bzw. zuständigen Beraters (Reply-To ohne Antwortadresse, Ziel der Weiterleitung) */
@@ -135,6 +137,11 @@ export async function leadVersandKontext(
         .catch(() => [])
     : [];
   const conn = kandidaten.map((id) => conns.find((c) => c.userId === id)).find(Boolean) ?? null;
+  // Eigene Signatur auch ohne Postfach (Ole, 30.11.2026, Fall Lisa Leinweber: Outlook vom Firmen-Admin gesperrt)
+  const sigs = kandidaten.length
+    ? await prisma.user.findMany({ where: { id: { in: kandidaten }, customerId }, select: { id: true, mailSignature: true } }).catch(() => [])
+    : [];
+  const eigeneSignatur = kandidaten.map((id) => sigs.find((u) => u.id === id)?.mailSignature?.trim()).find(Boolean) ?? null;
   const replyTo = vermittlerAdresse({
     schreiber,
     zustaendig: assigned && lead?.assignedUser ? { email: lead.assignedUser.email, teamRole: lead.assignedUser.teamRole } : null,
@@ -154,6 +161,7 @@ export async function leadVersandKontext(
     daten: { name, agentur, anschrift: d.anschrift || null, telefon: d.telefon || null, erstinfoUrl },
     vermittler: who.vermittler,
     postfach: conn ? { userId: conn.userId, signatur: conn.user.mailSignature ?? null } : null,
+    eigeneSignatur,
     replyTo,
     antwortAdresse: antwort,
     // Kopie an die gewählte Adresse, sonst an die eigene (Schreiber, sonst Antwortadresse)
@@ -189,7 +197,7 @@ export async function sendeLeadMail(
   const apiKey = process.env.RESEND_API_KEY;
   const adresse = leadMailAdresse();
   if (!apiKey || !adresse) return { sent: false, reason: "not_configured" };
-  const m = o.inhalt(standard);
+  const m = o.inhalt(resendSignatur(k.eigeneSignatur, k.daten.erstinfoUrl) ?? standard);
   const { sendeKontaktMailResend } = await import("@/lib/mail/kontakt-mail");
   const from = leadFromKopf(k.daten.name, k.daten.agentur, adresse);
   const attachments = o.attachments?.length ? { attachments: o.attachments.map((a) => ({ filename: a.fileName, content: a.data, contentType: a.contentType })) } : {};
@@ -207,6 +215,18 @@ export async function sendeLeadMail(
   if (!res.ok && !res.blocked) return { sent: false, reason: res.error };
   if (res.ok && k.kopieAn && !o.ohneKopie) await sendeKopie(apiKey, { from, an: k.kopieAn, lead: o.to, subject, text, html, attachments });
   return { sent: true, via: "resend" };
+}
+
+/** Eigene Signatur auf dem Resend-Weg; der Link zur Erstinformation kommt dazu, wenn er darin fehlt. */
+export function resendSignatur(sig: string | null | undefined, erstinfoUrl: string | null | undefined): LeadSignatur | null {
+  const eigene = postfachSignatur(sig);
+  if (!eigene) return null;
+  if (!erstinfoUrl || eigene.text.includes(erstinfoUrl)) return eigene;
+  const url = erstinfoUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return {
+    text: `${eigene.text}\n\nErstinformation: ${erstinfoUrl}`,
+    html: eigene.html.replace(/<\/p>$/, `<br><br><a href="${url}" style="color:#2563eb">Erstinformation</a></p>`),
+  };
 }
 
 /** Kopie für den Vermittler (eigene Mail, nicht im Verlauf, Fehler nur im Log). Antworten auf die Kopie gehen an den Lead. */
