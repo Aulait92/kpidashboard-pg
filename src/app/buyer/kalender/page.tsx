@@ -11,9 +11,9 @@ import { bookingPageUrl } from "@/lib/public-url";
 import { prisma } from "@/lib/prisma";
 import { vertriebFuer } from "@/lib/tarifauswahl-server";
 import { disconnectOwnCalendarAction } from "./actions";
-import { BeraterAllianzForm, BlockTimes, LeadTimesForm, RemindButton, SourcePicker, VideoRaumForm } from "@/components/calendar-sources";
+import { BeraterAllianzForm, BlockTimes, IcsForm, LeadTimesForm, RemindButton, SourcePicker, VideoRaumForm } from "@/components/calendar-sources";
 import { loadBeraterPersonen } from "@/lib/calendar/berater-allianz";
-import { darfAgenturKalenderWechseln } from "@/lib/calendar/agentur-kalender-recht";
+import { darfAgenturKalenderWechseln, darfAgenturZeitenBearbeiten } from "@/lib/calendar/agentur-kalender-recht";
 import { userCalendarKey } from "@/lib/calendar/tokens";
 import { loadCalendarSetup } from "@/lib/calendar/setup-view";
 import { loadTeamCalendars, providerLabel } from "@/lib/calendar/team";
@@ -62,6 +62,10 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
   const agentur = agenturConn && darfAgenturKalenderWechseln({ teamRole: ctx.teamRole, userId: ctx.userId, email: ctx.email, preview: ro }, agenturConn) ? agenturConn : null;
   const agenturVerbunden = agentur?.status === "connected";
   const ownConnected = own?.status === "connected";
+  // Berater ohne eigenen Kalender, über dessen Konto der Agentur-Kalender läuft: pflegt dessen Zeiten und Kalender-Link
+  // (Ole, 30.11.2026, CL Capital Living). Vorschau sieht dasselbe, nur ohne Speichern.
+  const agenturZeiten =
+    !owner && !ownConnected && !!agenturConn && darfAgenturZeitenBearbeiten({ teamRole: ctx.teamRole, userId: ctx.userId, email: ctx.email }, agenturConn);
   const ownApp = own?.provider === "app";
   const person = ownApp ? (personen?.resources.find((r) => r.id === own?.allianzResourceId) ?? null) : null;
   const makler = customer?.vermittlerTyp === "makler";
@@ -69,8 +73,9 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
   // und keine davon die Allianz: weg; unbekannt: anbieten; schon verbunden bleibt sichtbar (SourcePicker).
   const gesellschaften = makler ? [] : ((await vertriebFuer(ctx.customerId).catch(() => null))?.vertrieb.gesellschaften ?? []);
   const allianzKalender = !makler && (!gesellschaften.length || gesellschaften.some((g) => /allianz/i.test(g)));
-  // Inhaber: Kalender des Kundenkontos. Berater: eigener (nur wenn verbunden gibt es Lead-Zeiten/Blockierungen).
-  const key = owner ? ctx.customerId : ownConnected ? userCalendarKey(ctx.userId!) : null;
+  // Inhaber: Kalender des Kundenkontos. Berater: eigener (nur wenn verbunden gibt es Lead-Zeiten/Blockierungen),
+  // ohne eigenen der Agentur-Kalender, wenn er dessen Zeiten pflegt.
+  const key = owner || agenturZeiten ? ctx.customerId : ownConnected ? userCalendarKey(ctx.userId!) : null;
   const setup = key ? await loadCalendarSetup(ctx.customerId, key) : null;
   const mainConnected = !!setup?.status.native.connected || agenturVerbunden;
   // App-Kalender (kein Google/Outlook): Outlook-Termine per Weiterleitung blockieren (Ole, 21.11.2026)
@@ -136,6 +141,44 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
               </div>
             )
           ) : null}
+          {agenturZeiten && !agentur && setup?.status.native.app ? (
+            // App-Kalender der Agentur (z. B. nach dem Kalender-Link): Termine per Einladung
+            <p className="flex items-start gap-1.5 font-medium text-emerald-700" data-agentur-app>
+              <CheckCircle2 className="mt-1 h-4 w-4 shrink-0" />
+              <span className="min-w-0">
+                Termine bekommen Sie als Einladung {setup.einladungAn ? "an " : "per Mail"}
+                {setup.einladungAn ? <span className="inline-block max-w-full break-all">{setup.einladungAn}</span> : null}
+              </span>
+            </p>
+          ) : null}
+          {agenturZeiten && setup ? (
+            // Belegte Zeiten per Kalender-Link, wenn Google/Outlook gesperrt ist (wie „Andere Quelle“ beim Inhaber)
+            <details open={setup.status.hasIcs} className="group rounded-[var(--radius-md)] border border-[color:var(--border)] [&>summary::-webkit-details-marker]:hidden" data-agentur-ics>
+              <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3">
+                <span className="flex items-center gap-1.5 text-[15px] font-medium">
+                  Andere Quelle für freie Zeiten
+                  {setup.status.hasIcs ? <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-label="eingerichtet" /> : null}
+                </span>
+                <span className="text-sm text-[color:var(--muted)] group-open:hidden">Kalender-Link</span>
+              </summary>
+              <div className="border-t border-[color:var(--border)] p-4">
+                {setup.status.hasIcs ? (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                      <CheckCircle2 className="h-4 w-4" /> Kalender-Link hinterlegt
+                    </span>
+                    <form action={removeIcsAction}>
+                      <button type="submit" disabled={ro} className={buttonClass("ghost", "sm")}>
+                        Entfernen
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <IcsForm action={saveIcsAction} readOnly={ro} />
+                )}
+              </div>
+            </details>
+          ) : null}
           {owner ? (
             <>
               {/* Früher verbundener „eigener Kalender“ des Inhabers (altes Modell) */}
@@ -187,7 +230,7 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
                 </div>
               ) : null}
             </>
-          ) : agentur && !ownConnected ? null : ownApp && ownConnected ? (
+          ) : (agentur && !ownConnected) || agenturZeiten ? null : ownApp && ownConnected ? (
             <div className="space-y-3" data-berater-app>
               <p className="flex items-start gap-1.5 font-medium text-emerald-700">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
@@ -318,7 +361,9 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
         <Card id="beratungszeiten" className="mt-5 scroll-mt-20" menus>
           <CardHeader title="Wann dürfen Leads Termine buchen?" icon={Clock} />
           <div className="p-5">
-            <p className="mb-4 text-sm text-[color:var(--muted)]">Unser Assistent schlägt nur diese Zeiten vor, und nur wenn Sie dann frei sind.</p>
+            <p className="mb-4 text-sm text-[color:var(--muted)]">
+              {agenturZeiten ? "Zeiten der Agentur, gelten für alle Leads. " : ""}Unser Assistent schlägt nur diese Zeiten vor, und nur wenn Sie dann frei sind.
+            </p>
             <LeadTimesForm initial={setup.leadTimes} action={saveLeadTimesAction} readOnly={ro} source={setup.source} nurBeiAenderung />
           </div>
           <div className="border-t border-[color:var(--border)] p-5" data-zeit-blockieren>

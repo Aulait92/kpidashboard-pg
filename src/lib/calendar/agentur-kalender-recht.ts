@@ -26,6 +26,32 @@ export function darfAgenturKalenderWechseln(person: KalenderPerson, conn: Agentu
   return verbundenUeber(person, conn);
 }
 
+/**
+ * Darf ein Berater die Zeiten des Agentur-Kalenders pflegen (Lead-Zeiten, Blockierungen, Kalender-Link)? (Ole, 30.11.2026)
+ * Wie beim Wechseln über sein Konto (connectedByUserId bzw. Konto-Adresse), aber auch beim App-Kalender: Speichert er einen
+ * Kalender-Link ohne Google/Outlook, wird der Agentur-Kalender zum App-Kalender (lib/calendar/sources.ts saveIcsLink),
+ * connectedByUserId bleibt, und er muss Zeiten und Link danach weiter pflegen können.
+ */
+export function darfAgenturZeitenBearbeiten(person: KalenderPerson, conn: AgenturVerbindung): boolean {
+  if (person.preview) return false;
+  if (person.teamRole === "owner") return true;
+  return verbundenUeber(person, conn);
+}
+
+/**
+ * Server Actions: Berater ohne eigenen verbundenen Kalender, der die Zeiten des Agentur-Kalenders pflegen darf,
+ * arbeitet auf dem Agentur-Schlüssel (customerId). Mit eigenem Kalender bleibt es bei seinem eigenen.
+ */
+export async function beraterPflegtAgenturZeiten(customerId: string, userId: string): Promise<boolean> {
+  const [user, own, conn] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { customerId: true, teamRole: true, email: true } }),
+    prisma.advisorCalendar.findUnique({ where: { userId }, select: { status: true } }),
+    prisma.calendarConnection.findUnique({ where: { customerId }, select: { provider: true, accountEmail: true, connectedByUserId: true } }),
+  ]);
+  if (!user || user.customerId !== customerId || user.teamRole !== "advisor" || own?.status === "connected") return false;
+  return darfAgenturZeitenBearbeiten({ teamRole: "advisor", userId, email: user.email }, conn);
+}
+
 /** Dasselbe aus der Datenbank (OAuth-Routen, Server Actions). */
 export async function darfAgenturKalenderWechselnFuer(customerId: string, userId: string): Promise<boolean> {
   const [user, conn] = await Promise.all([

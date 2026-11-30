@@ -8,7 +8,7 @@ import { sendToAdmins } from "@/lib/push";
 import { audit } from "@/lib/audit";
 import { adoptOwnCalendar, remindAdvisorCalendar } from "@/lib/calendar/team";
 import { beraterAllianzSetzen } from "@/lib/calendar/berater-allianz";
-import { darfAgenturKalenderWechselnFuer } from "@/lib/calendar/agentur-kalender-recht";
+import { beraterPflegtAgenturZeiten, darfAgenturKalenderWechselnFuer } from "@/lib/calendar/agentur-kalender-recht";
 import {
   addBlock,
   connectAllianz,
@@ -23,13 +23,19 @@ import {
 
 // Verfügbarkeit im Kundenbereich: Inhaber stellt den Agentur-Kalender ein,
 // ein Berater seinen eigenen (Lead-Zeiten und „Zeit blockieren").
+// Ausnahme (Ole, 30.11.2026): Berater ohne eigenen Kalender, über dessen Konto der Agentur-Kalender läuft,
+// pflegt dessen Zeiten und Kalender-Link (lib/calendar/agentur-kalender-recht.ts beraterPflegtAgenturZeiten).
 
-async function ctxOrError(ownerOnly: boolean) {
+/** ownerOnly: nur Inhaber; agenturBerater: zusätzlich der Berater, der die Agentur-Zeiten pflegt. */
+async function ctxOrError(ownerOnly: boolean, agenturBerater = false) {
   const ctx = await getBuyerContext();
   if (!ctx || ctx.preview) return { error: "In der Vorschau nicht möglich." } as const;
-  if (ownerOnly && ctx.teamRole !== "owner") return { error: "Nur der Inhaber kann das ändern." } as const;
-  // Inhaber → Agentur-Kalender, Berater → eigener Kalender.
-  const key = ctx.teamRole === "owner" || !ctx.userId ? ctx.customerId : userCalendarKey(ctx.userId);
+  // Inhaber → Agentur-Kalender
+  if (ctx.teamRole === "owner") return { ctx, key: ctx.customerId } as const;
+  const fuerAgentur = !!ctx.userId && (await beraterPflegtAgenturZeiten(ctx.customerId, ctx.userId));
+  if (ownerOnly && !(agenturBerater && fuerAgentur)) return { error: "Nur der Inhaber kann das ändern." } as const;
+  // Berater → eigener Kalender, bzw. Agentur-Kalender, wenn er dessen Zeiten pflegt
+  const key = !ctx.userId || fuerAgentur ? ctx.customerId : userCalendarKey(ctx.userId);
   return { ctx, key } as const;
 }
 
@@ -90,11 +96,11 @@ export async function disconnectAllianzAction(): Promise<void> {
 }
 
 export async function saveIcsAction(_prev: SourceResult, fd: FormData): Promise<SourceResult> {
-  const c = await ctxOrError(true);
+  const c = await ctxOrError(true, true);
   if ("error" in c) return { error: c.error };
   const res = await saveIcsLink(c.ctx.customerId, String(fd.get("icsUrl") ?? ""));
   if (res.ok) {
-    await audit("calendar.ics_save", { customerId: c.ctx.customerId, entity: "AgentConfig" });
+    await audit("calendar.ics_save", { customerId: c.ctx.customerId, entity: "AgentConfig", details: { by: c.ctx.teamRole } });
     await nudgeBookingCalendar(c.ctx.customerId, "Kalender-Link hinterlegt");
     refresh();
   }
@@ -133,9 +139,10 @@ export async function saveVideoRaumAction(_prev: SourceResult, fd: FormData): Pr
 }
 
 export async function removeIcsAction(): Promise<void> {
-  const c = await ctxOrError(true);
+  const c = await ctxOrError(true, true);
   if ("error" in c) return;
   await removeIcsLink(c.ctx.customerId);
+  await audit("calendar.ics_remove", { customerId: c.ctx.customerId, entity: "AgentConfig", details: { by: c.ctx.teamRole } });
   refresh();
 }
 
@@ -158,7 +165,7 @@ export async function addBlockAction(_prev: SourceResult, fd: FormData): Promise
 export async function deleteBlockAction(fd: FormData): Promise<void> {
   const c = await ctxOrError(false);
   if ("error" in c) return;
-  // Nur eigene Blöcke (Berater) bzw. die des Agentur-Kalenders (Inhaber).
+  // Nur eigene Blöcke (Berater) bzw. die des Agentur-Kalenders (Inhaber, Berater mit Agentur-Zeiten).
   const id = String(fd.get("id") ?? "");
   const row = await prisma.calendarBlock.findUnique({ where: { id }, select: { calendarKey: true } });
   if (row?.calendarKey !== c.key) return;

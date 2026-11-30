@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { darfAgenturKalenderWechseln, verbundenUeber, verbundenVon } from "@/lib/calendar/agentur-kalender-recht";
+import { darfAgenturKalenderWechseln, darfAgenturZeitenBearbeiten, verbundenUeber, verbundenVon } from "@/lib/calendar/agentur-kalender-recht";
 
 // Agentur-Kalender trennen/wechseln (Ole, 30.11.2026): Inhaber immer, Berater nur, wenn er über sein Konto läuft.
 describe("darfAgenturKalenderWechseln", () => {
@@ -47,5 +47,13 @@ describe("darfAgenturKalenderWechseln", () => {
     expect(verbundenVon({ accountEmail: "chef@firma.de" }, team)).toBe("inhaber");
     expect(verbundenVon({ accountEmail: "info@gmail.com" }, team)).toBe("unbekannt");
     expect(verbundenVon(null, team)).toBe("unbekannt");
+  });
+
+  it("Zeiten pflegen: wie Wechseln, aber auch beim App-Kalender (nach dem Kalender-Link)", () => {
+    expect(darfAgenturZeitenBearbeiten(lisa, { provider: "app", accountEmail: null, connectedByUserId: "u_lisa" })).toBe(true);
+    expect(darfAgenturZeitenBearbeiten(max, { provider: "app", accountEmail: null, connectedByUserId: "u_lisa" })).toBe(false);
+    expect(darfAgenturZeitenBearbeiten(lisa, { provider: "google", accountEmail: "chef@firma.de" })).toBe(false);
+    expect(darfAgenturZeitenBearbeiten(inhaber, null)).toBe(true);
+    expect(darfAgenturZeitenBearbeiten({ ...lisa, preview: true }, { provider: "google", connectedByUserId: "u_lisa" })).toBe(false);
   });
 });
