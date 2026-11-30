@@ -106,20 +106,18 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
         <div className="space-y-4 p-5 text-[15px]">
           {agentur ? (
             agenturVerbunden ? (
-              <div className="space-y-1" data-agentur-kalender>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="flex items-center gap-1.5 font-medium text-emerald-700">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span className="min-w-0">
-                      {PROVIDER_LABELS[agentur.provider] ?? "Kalender"} verbunden{agentur.accountEmail ? ": " : ""}
-                      {agentur.accountEmail ? <span className="inline-block max-w-full break-all">{agentur.accountEmail}</span> : null}
-                    </span>
-                  </span>
-                  <form action={disconnectNativeCalendarAction}>
-                    <button className={buttonClass("ghost", "sm")}>Trennen</button>
-                  </form>
+              <div className="flex items-start gap-3" data-agentur-kalender>
+                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-700" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-emerald-700">
+                    {PROVIDER_LABELS[agentur.provider] ?? "Kalender"} verbunden{agentur.accountEmail ? ": " : ""}
+                    {agentur.accountEmail ? <span className="inline-block max-w-full break-all">{agentur.accountEmail}</span> : null}
+                  </p>
+                  <p className="mt-0.5 text-sm text-[color:var(--muted)]">Kalender der Agentur über Ihr Konto, zum Wechseln erst trennen.</p>
                 </div>
-                <p className="text-sm text-[color:var(--muted)]">Kalender der Agentur über Ihr Konto; zum Wechseln trennen und neu verbinden.</p>
+                <form action={disconnectNativeCalendarAction} className="shrink-0">
+                  <button className={buttonClass("secondary", "sm")}>Trennen</button>
+                </form>
               </div>
             ) : (
               <div className="space-y-3" data-agentur-kalender-verbinden>
