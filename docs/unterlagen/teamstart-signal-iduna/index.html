@@ -1,0 +1,125 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teamstart Signal Iduna</title>
+<style>
+:root{--bg:#0b1220;--blue:#2563eb;--ink:#0f172a;--mut:#64748b;--card:#fff;--line:#e2e8f0;--green:#059669}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{width:1600px;height:900px;position:relative;transform-origin:center center}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;border-radius:6px}
+.slide.on{display:block}
+.slide>img{width:100%;height:100%;display:block}
+.h{background:linear-gradient(160deg,#f4f7ff 0%,#e8effd 100%);color:var(--ink);padding:56px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--mut)}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:26px;color:var(--ink)}
+.logo i{width:42px;height:42px;border-radius:10px;background:var(--blue);display:flex;align-items:center;justify-content:center}
+.logo b{color:var(--blue);font-weight:700}
+.pill{display:inline-block;margin-top:40px;background:#e0e9fd;color:#1e40af;font-size:17px;font-weight:600;border-radius:99px;padding:6px 16px}
+h2{font-size:60px;font-weight:800;letter-spacing:-1.5px;margin-top:14px;line-height:1.05}
+h2 span{color:var(--blue)}
+.pg{position:absolute;right:80px;bottom:30px;font-size:16px;color:var(--mut)}
+.card{background:var(--card);border-radius:20px;box-shadow:0 8px 30px rgba(15,23,42,.07);border:1px solid #edf1f7}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:30px}
+.kpi{padding:22px 26px}.kpi small{font-size:17px;color:var(--mut)}.kpi div{font-size:50px;font-weight:800;margin-top:4px}
+.kpi.b{background:var(--blue);color:#fff}.kpi.b small{color:#dbe6ff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.rech{padding:26px 30px;font-size:22px}.rech .cap{font-size:15px;letter-spacing:1.5px;color:var(--mut);margin-bottom:14px}
+.row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+.row small{color:var(--mut);font-size:16px}
+.row.sum{border:0;font-weight:700;font-size:24px;padding-top:16px}.row.sum b{color:var(--green);font-size:36px}
+.info{padding:24px 30px;margin-bottom:20px}.info h4{font-size:24px;font-weight:700}.info p{font-size:18px;color:#475569;margin-top:8px;line-height:1.45}
+.foot{font-size:13px;color:var(--mut);margin-top:14px;line-height:1.4;max-width:1300px}
+table{width:100%;border-collapse:collapse;font-size:26px}
+th{text-align:left;font-size:15px;letter-spacing:1.5px;color:var(--mut);font-weight:600;padding:16px 28px;border-bottom:1px solid var(--line)}
+td{padding:17px 28px;border-bottom:1px solid var(--line)}
+tr:last-child td{border:0}
+td.r,th.r{text-align:right}
+tr.top4 td{background:#e8f0fe;font-weight:700}tr.top4 td:first-child{color:var(--blue)}
+.strike{text-decoration:line-through;color:#94a3b8}
+.save{color:var(--green);font-weight:700}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
+.mini{padding:22px 26px}.mini h4{font-size:30px;font-weight:800}.mini p{font-size:18px;color:#475569;margin-top:6px;line-height:1.4}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;margin-top:34px;font-size:24px;line-height:1.35}
+.list div{display:flex;gap:14px;align-items:flex-start}
+.ck{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.note{margin-top:34px;background:#dfe8fd;border-radius:18px;padding:24px 30px;font-size:23px;line-height:1.45}.note b{color:var(--blue)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.step{padding:30px}.step .n{display:inline-flex;width:40px;height:40px;border-radius:10px;background:#e0e9fd;color:var(--blue);font-weight:800;align-items:center;justify-content:center;font-size:20px;margin-right:12px}
+.step h4{font-size:30px;color:var(--blue);display:flex;align-items:center}.step p{font-size:21px;color:#334155;margin-top:16px;line-height:1.45}
+.cta{margin-top:40px;background:#0b1220;color:#fff;border-radius:22px;padding:34px 40px;display:flex;justify-content:space-between;align-items:center}
+.cta h3{font-size:36px;font-weight:700}.cta span{font-size:20px;color:#cbd5e1}
+.vid{background:#0b1220;display:flex;align-items:center;justify-content:center}
+.vid video{max-width:92%;max-height:88%;border-radius:16px}
+#nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;opacity:.25;transition:opacity .2s;z-index:5}
+#nav:hover{opacity:1}
+#nav button{background:#1e293b;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:16px;cursor:pointer}
+#nav span{color:#cbd5e1;font-size:14px;min-width:60px;text-align:center}
+</style></head><body>
+<div id="stage"><div id="deck"></div></div>
+<div id="nav"><button id="prev">←</button><span id="cnt"></span><button id="next">→</button><button id="fs">Vollbild</button></div>
+<template id="t21"><div class="slide h">
+<div class="top"><div class="logo"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><span>performance<b>growth</b></span></div>Ihre Zahlen</div>
+<span class="pill">● Echtes Ergebnis · Allianz-Vertreter mit Katzenversicherung</span>
+<h2>Rechnet sich das?</h2>
+<div class="grid4"><div class="card kpi"><small>Leads pro Monat</small><div>200</div></div><div class="card kpi"><small>Werbekosten (netto)</small><div>≈ 800 €</div></div><div class="card kpi"><small>Beitragsvolumen</small><div>8.600 €</div></div><div class="card kpi b"><small>Provision</small><div>5.000 €</div></div></div>
+<div class="two"><div class="card rech"><div class="cap">IHRE RECHNUNG PRO MONAT, INKL. 19 % UST.</div>
+<div class="row"><span>Provision</span><b>5.000 €</b></div>
+<div class="row"><span>− Werbebudget an Meta <small>(800 € + USt.)</small></span><b>− 952 €</b></div>
+<div class="row"><span>− Betreuung + Software <small>(990 € + USt.)</small></span><b>− 1.178 €</b></div>
+<div class="row sum"><span>Überschuss pro Monat</span><b>+ 2.870 €</b></div></div>
+<div><div class="card info"><h4>Einrichtung schnell wieder drin</h4><p>Beim Teamstart zu viert zahlt jeder für die Einrichtung 490 € + USt. = 583 €.</p></div>
+<div class="card info"><h4>Im ersten Jahr: ≈ 33.800 € Überschuss*</h4><p>Noch nicht eingerechnet: Bestandsprovision, Cross-Selling und Weiterempfehlungen.</p></div></div></div>
+<div class="foot">* bei gleichbleibend 200 Leads pro Monat, nach Abzug von Werbebudget, Betreuung und Einrichtung (Teamstart zu viert), jeweils inkl. 19 % USt., da Versicherungsvertreter die Vorsteuer in der Regel nicht abziehen können. Beispielrechnung auf Basis eines realen Ergebnisses. Ergebnisse können je nach Produkt, Region und Nachbearbeitung abweichen.</div>
+</div></template>
+<template id="t22"><div class="slide h">
+<div class="top"><div class="logo"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><span>performance<b>growth</b></span></div>Teamstart · gültig bis 04.12.2026</div>
+<span class="pill">● Teamstart für Signal-Iduna-Vertreter</span>
+<h2>Je mehr Kollegen, <span>desto günstiger.</span></h2>
+<div class="card" style="margin-top:28px;overflow:hidden"><table>
+<tr><th>SIE STARTEN</th><th class="r">EINRICHTUNG JE PERSON</th><th class="r">STATT</th><th class="r">SIE SPAREN</th></tr>
+<tr class="top4"><td>zu viert</td><td class="r">490 €</td><td class="r strike">1.990 €</td><td class="r save">1.500 €</td></tr>
+<tr><td>zu dritt</td><td class="r">690 €</td><td class="r strike">1.990 €</td><td class="r save">1.300 €</td></tr>
+<tr><td>zu zweit</td><td class="r">990 €</td><td class="r strike">1.990 €</td><td class="r save">1.000 €</td></tr>
+<tr><td>allein</td><td class="r">1.490 €</td><td class="r strike">1.990 €</td><td class="r save">500 €</td></tr></table></div>
+<div class="three"><div class="card mini"><h4>990 € im Monat</h4><p>Betreuung und Software, bei Werbebudget bis 3.000 € im Monat</p></div><div class="card mini"><h4>3 Monate</h4><p>Mindestlaufzeit, danach monatlich kündbar</p></div><div class="card mini"><h4>Werbebudget</h4><p>zahlen Sie direkt an Meta, in der Höhe, die Sie festlegen</p></div></div>
+<div class="foot">Start für alle am selben Tag. Preise netto zzgl. USt. Unverbindliches Muster, verbindlich ist nur Ihr persönliches Angebot. Wer zugesagt hat, behält seinen Preis, auch wenn sich die Teilnehmerzahl später ändert.</div>
+</div></template>
+<template id="t22b"><div class="slide h">
+<div class="top"><div class="logo"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><span>performance<b>growth</b></span></div>Ihr Paket</div>
+<span class="pill">● Teamstart für Signal-Iduna-Vertreter</span>
+<h2>Das ist <span>enthalten.</span></h2>
+<div class="list" id="incl"></div>
+<div class="note"><b>Bundesweit beraten:</b> Ihre Anzeigen laufen in ganz Deutschland, die Beratung findet per Video statt. Jeder Interessent gehört dem, über dessen Anzeige er kommt.</div>
+</div></template>
+<template id="t24"><div class="slide h">
+<div class="top"><div class="logo"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><span>performance<b>growth</b></span></div>Start</div>
+<span class="pill">● Ablauf</span>
+<h2>So geht es weiter</h2>
+<div class="steps"><div class="card step"><h4><span class="n">1</span>Heute, 30.11.</h4><p>Wir zeigen Ihnen die App und klären Ihre Fragen.</p></div>
+<div class="card step"><h4><span class="n">2</span>Ihr Angebot</h4><p>Danach erhält jeder sein eigenes Angebot per E-Mail, mit dem Preis aus der Tabelle.</p></div>
+<div class="card step"><h4><span class="n">3</span>Gemeinsamer Start</h4><p>Annahme bis 04.12.2026, dann richten wir alles gemeinsam ein. Start für alle am selben Tag.</p></div></div>
+<div class="cta"><h3>Starten Sie zu viert?</h3><span>Dann zahlt jeder nur 490 € Einrichtung statt 1.990 €.</span></div>
+</div></template>
+<script>
+const CK='<span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>';
+const INC=["Anzeigen auf Facebook und Instagram, von uns erstellt und laufend betreut","Jeder neue Interessent sofort in Ihrer App, mit Mitteilung auf dem iPhone","Ein digitaler Assistent schreibt Interessenten sofort per WhatsApp an","Termine direkt in Ihrem Kalender, auch ohne Online-Kalender","Vorbereitung für jeden Termin mit allen Angaben des Interessenten","Ihre Zahlen auf einen Blick: Interessenten, Termine, Abschlüsse","Bis zu 3 Verkäufer je Agentur inklusive","Persönliche Einrichtung und fester Ansprechpartner"];
+const order=[];for(let i=1;i<=20;i++)order.push(i===13?'video':'img'+String(i).padStart(2,'0'));
+order.push('t21','t22','t22b','img23','t24');
+const deck=document.getElementById('deck');
+order.forEach(k=>{let el;
+ if(k.startsWith('img')){el=document.createElement('div');el.className='slide';el.innerHTML='<img src="'+k.slice(3)+'.webp" alt="">';}
+ else if(k==='video'){el=document.createElement('div');el.className='slide vid';el.innerHTML='<video src="assistent.mp4" controls playsinline preload="auto" poster="13.webp"></video>';}
+ else{el=document.getElementById(k).content.firstElementChild.cloneNode(true);}
+ deck.appendChild(el);});
+document.getElementById('incl').innerHTML=INC.map(t=>'<div>'+CK+'<span>'+t+'</span></div>').join('');
+const S=[...deck.children];let cur=0;
+S.forEach((s,i)=>{if(s.classList.contains('h')){const p=document.createElement('div');p.className='pg';p.textContent=(i+1)+' / '+S.length;s.appendChild(p);}});
+function show(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.classList.toggle('on',j===cur));document.getElementById('cnt').textContent=(cur+1)+' / '+S.length;document.querySelectorAll('video').forEach(v=>{if(!S[cur].contains(v))v.pause();});}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);deck.style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();show(0);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}if(e.key==='f')toggleFs();});
+deck.addEventListener('click',e=>{if(e.target.closest('video'))return;const r=deck.getBoundingClientRect();show(cur+(e.clientX<r.left+r.width/3?-1:1));});
+document.getElementById('prev').onclick=()=>show(cur-1);document.getElementById('next').onclick=()=>show(cur+1);
+function toggleFs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+document.getElementById('fs').onclick=toggleFs;
+</script></body></html>
