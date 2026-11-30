@@ -348,7 +348,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
         {customer.whatsAppAccount && !PRICE_LIST.whatsappIncluded ? <WhatsAppFeesCard customerId={ctx.customerId} /> : null}
 
-        {!service && (showEmpfehlung || showBestand || customer.seatsIncluded != null) ? (
+        {/* Nur Leads (Ole, 30.11.2026): keine Software, also keine Zusatzmodule und keine Logins im Paket */}
+        {!service && !nurLeads && (showEmpfehlung || showBestand || customer.seatsIncluded != null) ? (
           <Card>
             <div id="zusatzmodule" className="scroll-mt-20" />
             <CardHeader title="Zusatzmodule" icon={Puzzle} />
