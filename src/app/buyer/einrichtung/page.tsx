@@ -1,3 +1,4 @@
+import { istNurLeadsKonto } from "@/lib/nur-leads";
 import { redirect } from "next/navigation";
 import { gesundheitFreigegeben } from "@/lib/policen/regeln";
 import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
@@ -38,7 +39,7 @@ import { vermittlerStatusLabel } from "@/lib/erstinformation-shared";
 import { SmtpForm } from "@/app/buyer/postfach/forms";
 import { googleMailFreigegeben, microsoftMailAvailable } from "@/lib/mail/postfach";
 import { PostfachVerbindenKnoepfe } from "@/components/postfach-verbinden";
-import { mitKampagnen } from "@/lib/offer-pricing";
+import { mitKampagnen, PPL_NUR_LEADS } from "@/lib/offer-pricing";
 import { appInstalled, loadSetupSettings, videoEmbedUrl, type MetaCheck, type SetupStepKey } from "@/lib/selbst-einrichtung";
 import { helpCallSlots } from "@/lib/help-call";
 import { IphoneAppSchritt } from "@/components/iphone-app";
@@ -91,6 +92,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   if (ctx.teamRole === "advisor") redirect("/buyer");
   const ob = await loadOnboarding({ customerId: ctx.customerId });
   if (!ob) redirect("/buyer");
+  // „Nur Leads“ braucht keine Einrichtung (Ole, 30.11.2026, Kuhn sah Kalender, Postfach, Assistent …): auch hier umleiten,
+  // nicht nur im Layout (das bei manchen Navigationen nicht neu rendert), und auch, wenn nur das Onboarding-Paket es sagt
+  if (ob.package === PPL_NUR_LEADS || (await istNurLeadsKonto(ctx.customerId))) redirect("/buyer/leads");
   const { gcal, wa, schritt, weg, produkt } = await searchParams;
   const offer = ob.offerId
     ? await prisma.offer.findUnique({ where: { id: ob.offerId }, select: { paymentStatus: true, paidAt: true, isTest: true } })
