@@ -85,6 +85,20 @@ tr.top4 td{background:#e8f0fe;font-weight:700}tr.top4 td:first-child{color:var(-
 <div class="three"><div class="card mini"><h4>990 € im Monat</h4><p>Betreuung und Software, bei Werbebudget bis 3.000 € im Monat</p></div><div class="card mini"><h4>3 Monate</h4><p>Mindestlaufzeit, danach monatlich kündbar</p></div><div class="card mini"><h4>Werbebudget</h4><p>zahlen Sie direkt an Meta, in der Höhe, die Sie festlegen</p></div></div>
 <div class="foot">Start für alle am selben Tag. Preise netto zzgl. USt. Unverbindliches Muster, verbindlich ist nur Ihr persönliches Angebot. Wer zugesagt hat, behält seinen Preis, auch wenn sich die Teilnehmerzahl später ändert.</div>
 </div></template>
+<template id="tjp"><div class="slide h">
+<div class="top"><div class="logo"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><span>performance<b>growth</b></span></div>Jahresplan · gültig bis 04.12.2026</div>
+<span class="pill">● Teamstart mit Jahresplan</span>
+<h2>Jahresplan zu viert: <span>3 Monate geschenkt, Einrichtung 0 €.</span></h2>
+<div class="two" style="margin-top:30px;grid-template-columns:1.25fr 1fr">
+<div class="card rech"><div class="cap">IHR ERSTES JAHR JE PERSON, NETTO, ZU VIERT</div>
+<div class="row"><span>Betreuung + Software <small>(12 Monate, 9 bezahlt)</small></span><b>9 × 990 € = 8.910 €</b></div>
+<div class="row"><span>Einrichtung</span><b><span class="strike">490 €</span>&nbsp; 0 €</b></div>
+<div class="row sum"><span>Erstes Jahr gesamt</span><b style="color:var(--blue)">8.910 €</b></div>
+<div class="row" style="border:0;color:var(--mut);font-size:19px"><span>Monatlich gezahlt wären es</span><span>12.370 €</span></div></div>
+<div><div class="card kpi b" style="padding:30px"><small>Sie sparen im ersten Jahr</small><div style="font-size:64px">3.460 €</div><small>gegenüber monatlicher Zahlung zu viert</small></div>
+<div class="card info" style="margin-top:20px"><h4>≈ 743 € im Monat</h4><p>rechnerisch, alles inklusive außer Werbebudget</p></div></div></div>
+<div class="foot">Jahresplan: 12 Monate Laufzeit, Betrag jährlich im Voraus, fällig mit der Annahme. Bei Vorauszahlung keine Gutschrift für Pausen. Werbebudget zahlen Sie direkt an Meta. Zu dritt, zu zweit oder allein gilt die Einrichtung laut Tabelle. Preise netto zzgl. USt. Unverbindliches Muster, verbindlich ist nur Ihr persönliches Angebot.</div>
+</div></template>
 <template id="t22b"><div class="slide h">
 <div class="top"><div class="logo"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><span>performance<b>growth</b></span></div>Ihr Paket</div>
 <span class="pill">● Teamstart für Signal-Iduna-Vertreter</span>
@@ -99,13 +113,13 @@ tr.top4 td{background:#e8f0fe;font-weight:700}tr.top4 td:first-child{color:var(-
 <div class="steps"><div class="card step"><h4><span class="n">1</span>Heute, 30.11.</h4><p>Wir zeigen Ihnen die App und klären Ihre Fragen.</p></div>
 <div class="card step"><h4><span class="n">2</span>Ihr Angebot</h4><p>Danach erhält jeder sein eigenes Angebot per E-Mail, mit dem Preis aus der Tabelle.</p></div>
 <div class="card step"><h4><span class="n">3</span>Gemeinsamer Start</h4><p>Annahme bis 04.12.2026, dann richten wir alles gemeinsam ein. Start für alle am selben Tag.</p></div></div>
-<div class="cta"><h3>Starten Sie zu viert?</h3><span>Dann zahlt jeder nur 490 € Einrichtung statt 1.990 €.</span></div>
+<div class="cta"><h3>Starten Sie zu viert?</h3><span>Monatlich: 490 € Einrichtung statt 1.990 €. Mit Jahresplan: 0 €.</span></div>
 </div></template>
 <script>
 const CK='<span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>';
 const INC=["Anzeigen auf Facebook und Instagram, von uns erstellt und laufend betreut","Jeder neue Interessent sofort in Ihrer App, mit Mitteilung auf dem iPhone","Ein digitaler Assistent schreibt Interessenten sofort per WhatsApp an","Termine direkt in Ihrem Kalender, auch ohne Online-Kalender","Vorbereitung für jeden Termin mit allen Angaben des Interessenten","Ihre Zahlen auf einen Blick: Interessenten, Termine, Abschlüsse","Bis zu 3 Verkäufer je Agentur inklusive","Persönliche Einrichtung und fester Ansprechpartner"];
 const order=[];for(let i=1;i<=20;i++)order.push(i===13?'video':'img'+String(i).padStart(2,'0'));
-order.push('t21','t22','t22b','img23','t24');
+order.push('t21','t22','tjp','t22b','img23','t24');
 const deck=document.getElementById('deck');
 order.forEach(k=>{let el;
  if(k.startsWith('img')){el=document.createElement('div');el.className='slide';el.innerHTML='<img src="'+k.slice(3)+'.webp" alt="">';}
