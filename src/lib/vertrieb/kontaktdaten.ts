@@ -149,11 +149,18 @@ export const CENTRAL_PHONES: Record<string, string> = {
   "9561960": "HUK-COBURG", // 09561 96-0
   "6923840": "DVAG Frankfurt", // 069 2384-0
   "8951210": "Generali München", // 089 5121-0
+  // Auf jeder Signal-Iduna-Agenturseite (Fußzeile, Ole 01.12.2026 Probelauf): keine Agenturnummern
+  "22841080": "SIGNAL IDUNA Bonn (Deutscher Ring)", // 0228 4108-0
+  "305900915": "SIGNAL IDUNA Berlin", // 030 59 00 91-500 (Block)
+  "3064490460": "SIGNAL IDUNA Berlin", // (030) 6449046-0
 };
 /** Durchwahlblöcke der Hauptverwaltung (alle Nummern mit diesem Anfang gehören dem Versicherer). */
 const CENTRAL_BLOCKS: [prefix: string, name: string][] = [
   ["231135", "SIGNAL IDUNA Dortmund"], // 0231 135-…
   ["404124", "SIGNAL IDUNA Hamburg"], // 040 4124-…
+  ["2284108", "SIGNAL IDUNA Bonn"], // 0228 4108-…
+  ["30590091", "SIGNAL IDUNA Berlin"], // 030 590091-…
+  ["30644904", "SIGNAL IDUNA Berlin"], // 030 6449046-…
 ];
 
 /** Name der Zentrale, wenn die Nummer eine bekannte Versicherer-Zentrale (oder deren Durchwahl) ist, sonst null. */

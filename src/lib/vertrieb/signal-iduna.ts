@@ -73,7 +73,7 @@ export function isCorporatePhone(raw: string): boolean {
   let d = raw.replace(/\D/g, "");
   if (d.startsWith("0049")) d = `0${d.slice(4)}`;
   else if (d.startsWith("49")) d = `0${d.slice(2)}`;
-  return /^(0231135|04041240?|0404124|0800|0180|0900|0137|0138|116)/.test(d) || d.length < 7;
+  return /^(0231135|04041240?|0404124|02284108|030590091|03064490|0800|0180|0900|0137|0138|116)/.test(d) || d.length < 7;
 }
 
 // ─── Lesen ─────────────────────────────────────────────────────────────────
