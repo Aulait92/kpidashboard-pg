@@ -6,12 +6,13 @@
 import type { MetaApi } from "@/lib/kampagnen/builder";
 import type { CreativeWunsch, FotoHerkunft } from "@/lib/kampagnen/anzeige-creative-server";
 import { ANZEIGE_FELDER, nameTeile, vorlageAusAnzeige, type MetaAnzeigeRoh } from "@/lib/kampagnen/anzeige-hinzufuegen";
+import { istKfz } from "@/lib/kampagnen/anzeige-creative";
 import {
   formularAusVorschlag,
-  KI_SCHEMA,
-  KI_SYSTEM,
   KI_THEMA_MAX,
   kiAnweisung,
+  kiSchema,
+  kiSystem,
   pruefeKiVorschlag,
   themaAusKurzname,
   type KiFormular,
@@ -59,20 +60,26 @@ export async function anzeigeKiVorschlag(meta: MetaApi, e: KiEingabe, deps: KiDe
 
   const teile = nameTeile(vorlage.name);
   let produkt = teile.produkt;
+  let kampagnenName = "";
   if (!produkt) {
     const c = await meta.get<{ name?: string }>(e.campaignId, { fields: "name" }).catch(() => ({ name: "" }));
-    produkt = nameTeile(c.name ?? "").produkt;
+    kampagnenName = c.name ?? "";
+    produkt = nameTeile(kampagnenName).produkt;
   }
+  // Kfz (Produkt-Schlüssel, Anzeigen- oder Kampagnenname): eigene Kfz-Vorlagen statt Tier-Vorlagen
+  const kfz = istKfz(produkt, vorlage.name, kampagnenName);
   produkt = produkt || "Versicherung";
   const thema = (e.thema ?? "").replace(/\s+/g, " ").trim().slice(0, KI_THEMA_MAX) || themaAusKurzname(e.kurzname || teile.kurzname, produkt);
 
   const kunde = await deps.kontext(e.customerId, produkt);
   const ctx: KiKontext = { ...kunde, produkt, thema, vorlage: vorlage.text };
-  const { value, usage } = await runAgent(deps.llm, { agent: "Anzeige mit KI füllen", system: KI_SYSTEM, user: kiAnweisung(ctx), schema: KI_SCHEMA, maxTokens: 12000 }, pruefeKiVorschlag);
+  const { value, usage } = await runAgent(deps.llm, { agent: "Anzeige mit KI füllen", system: kiSystem(kfz), user: kiAnweisung(ctx), schema: kiSchema(kfz), maxTokens: 12000 }, (x) => pruefeKiVorschlag(x, kfz));
 
   // Drei Creatives parallel (gemeinsamer Browser beim Rendern); ein Fehlschlag kostet nur dieses Bild
   const schon = new Set<string>();
-  const ergebnisse = await Promise.allSettled(value.creatives.map((c) => deps.creative(e.customerId, { layout: c.layout, foto: { suche: c.suche, brief: c.brief }, texte: c.texte }, schon)));
+  // Kfz: Name der Agentur als Marke im Bild (neutrales Schild, keine Pfote); Tier-Vorlagen bleiben ohne Marke
+  const marke = kfz && kunde.kunde ? kunde.kunde.slice(0, 60) : undefined;
+  const ergebnisse = await Promise.allSettled(value.creatives.map((c) => deps.creative(e.customerId, { layout: c.layout, foto: { suche: c.suche, brief: c.brief }, texte: c.texte, marke }, schon)));
   const bilder: { url: string; layout: string }[] = [];
   const fotos: FotoHerkunft[] = [];
   const fehler: string[] = [];

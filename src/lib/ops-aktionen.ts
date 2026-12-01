@@ -253,7 +253,7 @@ export const AKTIONEN: Record<string, Aktion> = {
       "Neue Bild-Creatives (1080 × 1080) für Meta-Anzeigen nur erzeugen und in R2 ablegen (Ole, 26.11.2026: echte Tierfotos statt KI-Bilder). Layouts: frage (große Frage, Sprechblase, Badge, Nutzenleiste), balken (Satz im Balken unten), leo (Titel und kleine Sprechblasen), ohne (nur Foto und Marke). Foto: Pexels, sonst Unsplash, sonst KI-Foto; oder fotoQuelle=ki bzw. fotoUrl. Ändert nichts bei Meta, gibt Bild-Adressen und Foto-Herkunft zurück.",
     felder: {
       customerId: "Kunden-ID",
-      layouts: "Liste, z. B. [\"frage\",\"balken\",\"leo\"] (Standard: diese drei; Wiederholung = mehrere Varianten)",
+      layouts: "Liste, z. B. [\"frage\",\"balken\",\"leo\"] (Standard: diese drei; Wiederholung = mehrere Varianten). Kfz: [\"kfz-rechnung\",\"kfz-auto\",\"kfz-mix\"] (Auto-Foto, Schild statt Pfote, Blau #0A4FA3)",
       marke: "dezente Marke im Bild, z. B. Tierfairgleich (Standard: Kundenname)",
       farbe: "Akzentfarbe Hex, z. B. #E8742A (optional)",
       fotoQuelle: "pexels | unsplash | ki | url (optional)",
@@ -294,7 +294,7 @@ export const AKTIONEN: Record<string, Aktion> = {
       customerId: "Kunden-ID",
       adId: "ID der Anzeige",
       imageUrl: "öffentliche Bild-Adresse (optional)",
-      layout: "statt imageUrl: frage | balken | leo | ohne (optional, Foto-Felder wie bei der Vorschau)",
+      layout: "statt imageUrl: frage | balken | leo | ohne | kfz-rechnung | kfz-auto | kfz-mix (optional, Foto-Felder wie bei der Vorschau)",
       formId: "Sofortformular-ID (optional, setzt call_to_action.value.lead_gen_form_id)",
       message: "Haupttext (optional)",
       headline: "Überschrift (optional)",

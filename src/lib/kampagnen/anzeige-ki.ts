@@ -4,7 +4,7 @@
 // Angelegt wird weiterhin nur mit dem bewussten Klick „N Anzeigen pausiert anlegen“.
 
 import { hatGedankenstrich } from "@/lib/gedankenstriche";
-import { pruefeText, type CreativeTexte } from "@/lib/kampagnen/anzeige-creative";
+import { KFZ_LAYOUTS, KFZ_LIMITS, KFZ_PUNKTE, pruefeText, type CreativeTexte } from "@/lib/kampagnen/anzeige-creative";
 import type { TextVariante } from "@/lib/kampagnen/anzeige-hinzufuegen";
 import type { Valid } from "@/lib/kampagnen/types";
 
@@ -15,9 +15,12 @@ export const MAX_UEBERSCHRIFT = 40;
 export const MAX_BESCHREIBUNG = 60;
 export const KI_THEMA_MAX = 160;
 
-/** Layouts aus anzeige-creative.ts, die mit Text arbeiten (ohne „ohne“). */
+/** Layouts aus anzeige-creative.ts, die mit Text arbeiten (ohne „ohne“). Tier und andere Produkte. */
 export const KI_LAYOUTS = ["frage", "balken", "leo"] as const;
-export type KiLayout = (typeof KI_LAYOUTS)[number];
+/** Kfz-Kampagnen bekommen eigene Vorlagen (Ole, 01.12.2026), Erkennung mit istKfz aus anzeige-creative.ts. */
+export const KI_LAYOUTS_KFZ = KFZ_LAYOUTS;
+export type KiLayout = (typeof KI_LAYOUTS)[number] | (typeof KI_LAYOUTS_KFZ)[number];
+export const kiLayouts = (kfz: boolean): readonly KiLayout[] => (kfz ? KI_LAYOUTS_KFZ : KI_LAYOUTS);
 
 const WOERTER: Record<string, string> = {
   kuendigung: "Kündigung",
@@ -85,7 +88,24 @@ export function kanalBeschreibung(e: { needsBooking?: boolean; bookingUrl?: stri
 
 export const KI_WINKEL = ["Ersparnis prüfen (ohne Beträge)", "Rechnung bzw. Beitragsschreiben prüfen", "Wechselfrist bzw. Sonderkündigung", "Persönlicher Vergleich mit dem Vermittler"];
 
-export const KI_SYSTEM = `Du bist Werbetexter für Meta-Anzeigen (Facebook, Instagram) von Versicherungsvermittlern in Deutschland.
+const CREATIVES_STANDARD = `2. Genau ${KI_BILDER} Creatives (quadratisches Foto mit Text-Overlay), je eines pro Layout in dieser Reihenfolge: frage, balken, leo.
+   - frage: titel (große Frage oben, höchstens 40 Zeichen), sprechblase (ein Satz, höchstens 100 Zeichen), badge (Handlung, höchstens 24 Zeichen). balken und blasen leer.
+   - balken: balken (ein Satz unten im Farbbalken, höchstens 60 Zeichen). titel, sprechblase, badge leer, blasen leer.
+   - leo: titel (kurz, höchstens 30 Zeichen) und blasen (3 kurze Vorteile, je höchstens 28 Zeichen). sprechblase, badge, balken leer.
+   - suche: englische Suchbegriffe für ein Stockfoto (Pexels), 2 bis 5 Wörter, passend zum Thema (z. B. Rechnung und Vergleich, Auto, Mensch im Gespräch). Keine Logos, keine Marken.
+   - brief: englischer Bild-Brief für ein realistisches Foto (Fallback ohne Stockfoto), ohne Text im Bild.
+   - Die drei Fotos sollen sich deutlich unterscheiden.`;
+
+const L = KFZ_LIMITS;
+const CREATIVES_KFZ = `2. Genau ${KI_BILDER} Creatives (quadratisches Auto-Foto mit Text-Overlay im Kfz-Stil), je eines pro Layout in dieser Reihenfolge: ${KI_LAYOUTS_KFZ.join(", ")}.
+   - kfz-rechnung (Foto mit stilisierter Beitragsrechnung, Pfeil nach oben, Knopf): titel (Aufhänger zur neuen Beitragsrechnung, höchstens ${L["kfz-rechnung"].titel} Zeichen), sprechblase (Unterzeile, ein Satz, höchstens ${L["kfz-rechnung"].sprechblase} Zeichen), badge (Knopftext als Handlung, höchstens ${L["kfz-rechnung"].badge} Zeichen, z. B. „Jetzt vergleichen“). balken leer, blasen leer.
+   - kfz-auto (Auto-Foto, Titelband unten): titel (höchstens ${L["kfz-auto"].titel} Zeichen), sprechblase (Unterzeile, höchstens ${L["kfz-auto"].sprechblase} Zeichen), badge (Knopftext passend zum Lead-Weg, höchstens ${L["kfz-auto"].badge} Zeichen, z. B. „Termin per WhatsApp“). balken leer, blasen leer.
+   - kfz-mix (Auto-Foto neben Liste): titel (höchstens ${L["kfz-mix"].titel} Zeichen) und blasen (genau ${KFZ_PUNKTE} kurze Vorteile, je höchstens ${L["kfz-mix"].blasen} Zeichen). sprechblase, badge, balken leer.
+   - suche: englische Suchbegriffe für ein Stockfoto mit Auto (Pexels), 2 bis 5 Wörter, z. B. „car highway“, „car dashboard“, „modern car parking“. Keine Logos, keine Automarken, keine Versicherer-Marken.
+   - brief: englischer Bild-Brief für ein realistisches Auto-Foto (Fallback ohne Stockfoto), ohne Text, ohne Logos, ohne lesbares Kennzeichen.
+   - Die drei Fotos sollen sich deutlich unterscheiden (z. B. Straße, Innenraum, geparktes Auto).`;
+
+const KI_SYSTEM_BASIS = `Du bist Werbetexter für Meta-Anzeigen (Facebook, Instagram) von Versicherungsvermittlern in Deutschland.
 Du schreibst neue Varianten zu einer laufenden Anzeige: Formular, Knopf und Zielgruppe bleiben, neu sind nur Texte und Bilder.
 
 Regeln für alle Texte (Anzeigentext und Texte im Bild):
@@ -101,14 +121,15 @@ Aufgabe:
    - haupttext: höchstens ${MAX_HAUPTTEXT} Zeichen, erste Zeile als Aufhänger, kurze Absätze, am Ende eine klare Handlung zum Formular.
    - ueberschrift: höchstens ${MAX_UEBERSCHRIFT} Zeichen.
    - beschreibung: optional, höchstens ${MAX_BESCHREIBUNG} Zeichen (leer lassen erlaubt).
-2. Genau ${KI_BILDER} Creatives (quadratisches Foto mit Text-Overlay), je eines pro Layout in dieser Reihenfolge: frage, balken, leo.
-   - frage: titel (große Frage oben, höchstens 40 Zeichen), sprechblase (ein Satz, höchstens 100 Zeichen), badge (Handlung, höchstens 24 Zeichen). balken und blasen leer.
-   - balken: balken (ein Satz unten im Farbbalken, höchstens 60 Zeichen). titel, sprechblase, badge leer, blasen leer.
-   - leo: titel (kurz, höchstens 30 Zeichen) und blasen (3 kurze Vorteile, je höchstens 28 Zeichen). sprechblase, badge, balken leer.
-   - suche: englische Suchbegriffe für ein Stockfoto (Pexels), 2 bis 5 Wörter, passend zum Thema (z. B. Rechnung und Vergleich, Auto, Mensch im Gespräch). Keine Logos, keine Marken.
-   - brief: englischer Bild-Brief für ein realistisches Foto (Fallback ohne Stockfoto), ohne Text im Bild.
-   - Die drei Fotos sollen sich deutlich unterscheiden.
+{CREATIVES}
 Antworte ausschließlich mit dem JSON-Objekt laut Schema.`;
+
+/** Anweisung für den Texter; Kfz bekommt die Kfz-Vorlagen statt frage, balken, leo. */
+export function kiSystem(kfz = false): string {
+  return KI_SYSTEM_BASIS.replace("{CREATIVES}", kfz ? CREATIVES_KFZ : CREATIVES_STANDARD);
+}
+
+export const KI_SYSTEM = kiSystem(false);
 
 export function kiAnweisung(k: KiKontext): string {
   const typ =
@@ -132,40 +153,45 @@ LAUFENDE VORLAGE (Ton und Formular übernehmen, nicht wörtlich kopieren):
 - Beschreibung: ${v.beschreibung || "(leer)"}`;
 }
 
-export const KI_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["texte", "creatives"],
-  properties: {
-    texte: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["winkel", "haupttext", "ueberschrift", "beschreibung"],
-        properties: { winkel: { type: "string" }, haupttext: { type: "string" }, ueberschrift: { type: "string" }, beschreibung: { type: "string" } },
+/** JSON-Schema der Antwort; Kfz mit den Kfz-Layouts im enum. */
+export function kiSchema(kfz = false) {
+  return {
+    type: "object",
+    additionalProperties: false,
+    required: ["texte", "creatives"],
+    properties: {
+      texte: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["winkel", "haupttext", "ueberschrift", "beschreibung"],
+          properties: { winkel: { type: "string" }, haupttext: { type: "string" }, ueberschrift: { type: "string" }, beschreibung: { type: "string" } },
+        },
       },
-    },
-    creatives: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["layout", "titel", "sprechblase", "badge", "balken", "blasen", "suche", "brief"],
-        properties: {
-          layout: { type: "string", enum: [...KI_LAYOUTS] },
-          titel: { type: "string" },
-          sprechblase: { type: "string" },
-          badge: { type: "string" },
-          balken: { type: "string" },
-          blasen: { type: "array", items: { type: "string" } },
-          suche: { type: "string" },
-          brief: { type: "string" },
+      creatives: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["layout", "titel", "sprechblase", "badge", "balken", "blasen", "suche", "brief"],
+          properties: {
+            layout: { type: "string", enum: [...kiLayouts(kfz)] },
+            titel: { type: "string" },
+            sprechblase: { type: "string" },
+            badge: { type: "string" },
+            balken: { type: "string" },
+            blasen: { type: "array", items: { type: "string" } },
+            suche: { type: "string" },
+            brief: { type: "string" },
+          },
         },
       },
     },
-  },
-} as const;
+  } as const;
+}
+
+export const KI_SCHEMA = kiSchema(false);
 
 export type KiText = TextVariante & { winkel: string };
 export type KiCreative = { layout: KiLayout; texte: CreativeTexte; suche: string; brief: string };
@@ -192,14 +218,19 @@ export function kiTextProblem(text: string, feld: string): string | null {
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 const str = (x: unknown) => (typeof x === "string" ? x.trim() : "");
 
-const CREATIVE_LIMITS: Record<KiLayout, { felder: (keyof CreativeTexte)[]; max: Partial<Record<keyof CreativeTexte, number>> }> = {
+const CREATIVE_LIMITS: Record<KiLayout, { felder: (keyof CreativeTexte)[]; max: Partial<Record<keyof CreativeTexte, number>>; blasen?: [number, number] }> = {
   frage: { felder: ["titel", "sprechblase", "badge"], max: { titel: 40, sprechblase: 110, badge: 30 } },
   balken: { felder: ["balken"], max: { balken: 70 } },
   leo: { felder: ["titel", "blasen"], max: { titel: 40, blasen: 32 } },
+  // Kfz: gleiche Grenzen wie texteFuer (anzeige-creative.ts), damit nichts beim Rendern scheitert
+  "kfz-rechnung": { felder: ["titel", "sprechblase", "badge"], max: KFZ_LIMITS["kfz-rechnung"] },
+  "kfz-auto": { felder: ["titel", "sprechblase", "badge"], max: KFZ_LIMITS["kfz-auto"] },
+  "kfz-mix": { felder: ["titel", "blasen"], max: KFZ_LIMITS["kfz-mix"], blasen: [KFZ_PUNKTE, KFZ_PUNKTE] },
 };
 
-/** Antwort des Texters prüfen: 4 Texte, 3 Creatives (je Layout eines), Längen, Regeln. */
-export function pruefeKiVorschlag(x: unknown): Valid<KiVorschlag> {
+/** Antwort des Texters prüfen: 4 Texte, 3 Creatives (je Layout eines), Längen, Regeln. kfz: Kfz-Layouts statt frage, balken, leo. */
+export function pruefeKiVorschlag(x: unknown, kfz = false): Valid<KiVorschlag> {
+  const erlaubt = kiLayouts(kfz);
   const errors: string[] = [];
   if (!isObj(x)) return { ok: false, errors: ["Antwort ist kein Objekt."] };
   const texteRoh = Array.isArray(x.texte) ? x.texte : [];
@@ -230,7 +261,7 @@ export function pruefeKiVorschlag(x: unknown): Valid<KiVorschlag> {
     const o = isObj(c) ? c : {};
     const n = `Creative ${i + 1}`;
     const layout = str(o.layout) as KiLayout;
-    if (!KI_LAYOUTS.includes(layout)) {
+    if (!erlaubt.includes(layout)) {
       errors.push(`${n}: unbekanntes Layout „${str(o.layout)}“.`);
       return;
     }
@@ -240,13 +271,14 @@ export function pruefeKiVorschlag(x: unknown): Valid<KiVorschlag> {
       const max = regel.max[feld] ?? 60;
       if (feld === "blasen" || feld === "nutzen") {
         const liste = (Array.isArray(o[feld]) ? (o[feld] as unknown[]) : []).map(str).filter(Boolean);
-        if (liste.length < 3 || liste.length > 4) errors.push(`${n} (${layout}): 3 bis 4 Blasen nötig.`);
+        const [min, maxAnzahl] = regel.blasen ?? [3, 4];
+        if (liste.length < min || liste.length > maxAnzahl) errors.push(`${n} (${layout}): ${min === maxAnzahl ? `genau ${min}` : `${min} bis ${maxAnzahl}`} Blasen nötig.`);
         for (const b of liste) {
           if (b.length > max) errors.push(`${n} (${layout}): Blase „${b}“ länger als ${max} Zeichen.`);
           const p = kiTextProblem(b, `${n} Blase`);
           if (p) errors.push(p);
         }
-        texteC[feld] = liste.slice(0, 4);
+        texteC[feld] = liste.slice(0, maxAnzahl);
       } else {
         const wert = str(o[feld]);
         if (!wert) errors.push(`${n} (${layout}): ${feld} fehlt.`);
@@ -264,7 +296,7 @@ export function pruefeKiVorschlag(x: unknown): Valid<KiVorschlag> {
     if (!brief) errors.push(`${n}: brief fehlt.`);
     creatives.push({ layout, texte: texteC, suche: suche.slice(0, 80), brief: brief.slice(0, 600) });
   });
-  if (creatives.length === KI_BILDER && new Set(creatives.map((c) => c.layout)).size < KI_BILDER) errors.push("Jedes Layout (frage, balken, leo) genau einmal.");
+  if (creatives.length === KI_BILDER && new Set(creatives.map((c) => c.layout)).size < KI_BILDER) errors.push(`Jedes Layout (${erlaubt.join(", ")}) genau einmal.`);
   return errors.length ? { ok: false, errors } : { ok: true, value: { texte, creatives } };
 }
 

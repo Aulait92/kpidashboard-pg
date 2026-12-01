@@ -1,7 +1,7 @@
 // Ops-Creatives (Ole, 26.11.2026): Sicherheitsnetz (nur pausiert, nur Werbekonto des Kunden), link_data-Aufbau (Bild,
 // Texte, Formular), Textprüfung (keine Zusagen, Prozente, Sterne, Gedankenstriche) und Vorlagen.
 import { describe, expect, it, vi } from "vitest";
-import { bildUrlErlaubt, creativeHtml, neuesLinkData, pruefeAnzeige, pruefeText, texteFuer } from "@/lib/kampagnen/anzeige-creative";
+import { bildUrlErlaubt, creativeHtml, istKfz, KFZ_LAYOUTS, neuesLinkData, pruefeAnzeige, pruefeText, STANDARD_FOTO, texteFuer } from "@/lib/kampagnen/anzeige-creative";
 import type { MetaApi } from "@/lib/kampagnen/builder";
 import { GESPERRTE_QUELLEN } from "@/lib/html-to-png";
 import { anzeigeCreativeSetzen } from "@/lib/kampagnen/anzeige-creative-server";
@@ -82,6 +82,61 @@ describe("Bild-Adressen und Vorlage", () => {
     expect(html).toContain("Tierfairgleich");
     expect(html).toContain("--akzent:#123456");
     expect(creativeHtml({ layout: "ohne", fotoSrc: "x", texte: {}, farbe: "red;}" })).toContain("--akzent:#E8742A");
+  });
+});
+
+describe("Kfz-Vorlagen (Ole, 01.12.2026)", () => {
+  it("erkennt Kfz an Produkt, Kampagnen- und Anzeigennamen", () => {
+    expect(istKfz("Kfz")).toBe(true);
+    expect(istKfz(null, "PG | Kfz | 2026-11-21 | beitrag-gestiegen")).toBe(true);
+    expect(istKfz("Autoversicherung")).toBe(true);
+    expect(istKfz("", "Lohmann Fahrzeugversicherung")).toBe(true);
+    expect(istKfz("PKW Wechsel")).toBe(true);
+    expect(istKfz("Tier", "PG | Tier | 2026-11-21 | tierarztkosten", "")).toBe(false);
+    expect(istKfz("Hausrat", "automatisch erstellt")).toBe(false);
+    expect(istKfz(null, undefined)).toBe(false);
+  });
+
+  it("Standardtexte gültig, Längen werden geprüft statt abgeschnitten", () => {
+    for (const l of KFZ_LAYOUTS) {
+      expect(texteFuer(l).ok).toBe(true);
+      expect(STANDARD_FOTO[l].suche).toMatch(/car/);
+    }
+    const t = texteFuer("kfz-auto", { titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir vergleichen – persönlich.", badge: "Termin per WhatsApp", blasen: ["x"], balken: "y" });
+    expect(t.ok && t.texte).toEqual({ titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir vergleichen, persönlich.", badge: "Termin per WhatsApp" });
+    expect(texteFuer("kfz-rechnung", { titel: "x".repeat(41) })).toEqual({ ok: false, error: "titel: 41 Zeichen, höchstens 40 (kfz-rechnung)." });
+    expect(texteFuer("kfz-auto", { badge: "Jetzt Termin per WhatsApp!" }).ok).toBe(false);
+    expect(texteFuer("kfz-auto", { sprechblase: "a".repeat(91) }).ok).toBe(false);
+    expect(texteFuer("kfz-mix", { blasen: "Eins|Zwei|Drei" }).ok).toBe(true);
+    expect(texteFuer("kfz-mix", { blasen: ["Eins", "Zwei"] }).ok).toBe(false);
+    expect(texteFuer("kfz-mix", { blasen: ["Eins", "Zwei", "x".repeat(29)] }).ok).toBe(false);
+    expect(texteFuer("kfz-mix", { titel: "Mit Garantie günstig" }).ok).toBe(false);
+    expect(texteFuer("kfz-rechnung", { badge: "30% sparen" }).ok).toBe(false);
+  });
+
+  it("HTML ohne Pfote, Stethoskop und Leo, mit Agenturname, Schild und neutralem Blau", () => {
+    for (const layout of KFZ_LAYOUTS) {
+      const t = texteFuer(layout);
+      const html = creativeHtml({ layout, fotoSrc: "data:image/png;base64,AA", texte: t.ok ? t.texte : {}, marke: "Agentur <Lohmann>" });
+      expect(html).toContain("Agentur &lt;Lohmann&gt;");
+      expect(html).toContain('class="k-marke"');
+      expect(html).toContain("--akzent:#0A4FA3");
+      expect(html).not.toMatch(/ellipse|Leo|leo|Tierarzt|Nunito/);
+      expect(html).not.toContain('d="M6 3v6a5 5 0 0010 0V3"'); // Stethoskop
+      expect(html).not.toMatch(/allianz/i);
+    }
+    const t = texteFuer("kfz-mix");
+    const html = creativeHtml({ layout: "kfz-mix", fotoSrc: "x", texte: t.ok ? t.texte : {}, farbe: "#123456" });
+    expect(html).toContain("--akzent:#123456");
+    expect(html).toContain("Beitrag geprüft");
+    expect(html).not.toContain("k-marke\""); // ohne Marke keine Plakette
+    const r = texteFuer("kfz-rechnung");
+    const rechnung = creativeHtml({ layout: "kfz-rechnung", fotoSrc: "x", texte: r.ok ? r.texte : {} });
+    expect(rechnung).toContain("Beitragsrechnung");
+    expect(rechnung).toContain("Jetzt vergleichen");
+    expect(rechnung).not.toMatch(/\d\s*€|€\s*\d|EUR/);
+    // Tier-Vorlagen unverändert: Pfote und Orange bleiben
+    expect(creativeHtml({ layout: "balken", fotoSrc: "x", texte: {}, marke: "Tierfairgleich" })).toMatch(/ellipse[\s\S]*--akzent:#E8742A|--akzent:#E8742A[\s\S]*ellipse/);
   });
 });
 

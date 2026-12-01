@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { MetaApi } from "@/lib/kampagnen/builder";
 import type { MetaAnzeigeRoh } from "@/lib/kampagnen/anzeige-hinzufuegen";
-import { formularAusVorschlag, kanalBeschreibung, kiTextProblem, pruefeKiVorschlag, themaAusKurzname, KI_SCHEMA } from "@/lib/kampagnen/anzeige-ki";
+import { formularAusVorschlag, kanalBeschreibung, kiSchema, kiSystem, kiTextProblem, pruefeKiVorschlag, themaAusKurzname, KI_SCHEMA, KI_SYSTEM } from "@/lib/kampagnen/anzeige-ki";
 import { anzeigeKiVorschlag, type KiDeps } from "@/lib/kampagnen/anzeige-ki-server";
 import { anzeigenAnlegen } from "@/lib/kampagnen/anzeige-hinzufuegen-server";
 import type { LlmCall } from "@/lib/kampagnen/llm";
@@ -22,6 +22,16 @@ const gueltig = () => ({
     { layout: "frage", titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir prüfen Ihre Rechnung kostenlos.", badge: "Jetzt prüfen", balken: "", blasen: [], suche: "car insurance bill", brief: "Person reading a letter at a kitchen table" },
     { layout: "balken", titel: "", sprechblase: "", badge: "", balken: "Kfz-Beitrag jetzt vergleichen lassen", blasen: [], suche: "car on road", brief: "Modern car on a country road" },
     { layout: "leo", titel: "Ihr Auto, gut versichert", sprechblase: "", badge: "", balken: "", blasen: ["Beitrag geprüft", "Persönlich beraten", "Online Termin"], suche: "advisor meeting", brief: "Advisor talking with client" },
+  ],
+});
+
+// Kfz-Kampagnen: eigene Vorlagen (Ole, 01.12.2026)
+const gueltigKfz = () => ({
+  ...gueltig(),
+  creatives: [
+    { layout: "kfz-rechnung", titel: "Neue Kfz-Rechnung bekommen?", sprechblase: "Wir prüfen Ihren Beitrag persönlich.", badge: "Jetzt vergleichen", balken: "", blasen: [], suche: "modern car parking", brief: "Modern car parked in front of a house" },
+    { layout: "kfz-auto", titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir vergleichen Ihren Tarif.", badge: "Termin per WhatsApp", balken: "", blasen: [], suche: "car highway", brief: "Car on a highway at golden hour" },
+    { layout: "kfz-mix", titel: "Ihr Auto, gut versichert", sprechblase: "", badge: "", balken: "", blasen: ["Beitrag geprüft", "Persönlich beraten", "Termin online buchen"], suche: "car dashboard", brief: "Car dashboard close-up" },
   ],
 });
 
@@ -86,6 +96,38 @@ describe("Prüfung der KI-Antwort", () => {
   it("Schema: alle Felder Pflicht, ohne Zusatzfelder", () => {
     expect(KI_SCHEMA.properties.creatives.items.required).toContain("suche");
     expect(KI_SCHEMA.additionalProperties).toBe(false);
+  });
+
+  it("Kfz: Prompt und Schema bieten nur die Kfz-Vorlagen an, Tier bleibt unverändert", () => {
+    expect(kiSchema(true).properties.creatives.items.properties.layout.enum).toEqual(["kfz-rechnung", "kfz-auto", "kfz-mix"]);
+    expect(KI_SCHEMA.properties.creatives.items.properties.layout.enum).toEqual(["frage", "balken", "leo"]);
+    const kfz = kiSystem(true);
+    expect(kfz).toMatch(/Reihenfolge: kfz-rechnung, kfz-auto, kfz-mix/);
+    expect(kfz).toMatch(/car highway/);
+    expect(kfz).not.toMatch(/\bleo\b|frage, balken/);
+    expect(KI_SYSTEM).toBe(kiSystem(false));
+    expect(KI_SYSTEM).toMatch(/Reihenfolge: frage, balken, leo/);
+    expect(KI_SYSTEM).not.toMatch(/kfz-/);
+  });
+
+  it("Kfz: Prüfung mit Kfz-Layouts, Längen wie in der Vorlage, genau 3 Punkte", () => {
+    const v = pruefeKiVorschlag(gueltigKfz(), true);
+    expect(v.ok).toBe(true);
+    if (v.ok) {
+      expect(v.value.creatives.map((c) => c.layout)).toEqual(["kfz-rechnung", "kfz-auto", "kfz-mix"]);
+      expect(v.value.creatives[0].texte).toEqual({ titel: "Neue Kfz-Rechnung bekommen?", sprechblase: "Wir prüfen Ihren Beitrag persönlich.", badge: "Jetzt vergleichen" });
+    }
+    // Tier-Layouts in einer Kfz-Antwort und umgekehrt: abgelehnt
+    expect(pruefeKiVorschlag(gueltig(), true).ok).toBe(false);
+    expect(pruefeKiVorschlag(gueltigKfz(), false).ok).toBe(false);
+    const x = gueltigKfz();
+    x.creatives[1].badge = "Jetzt Termin per WhatsApp!";
+    x.creatives[2].blasen = ["Eins", "Zwei", "Drei", "Vier"];
+    const f = pruefeKiVorschlag(x, true);
+    expect(f.ok).toBe(false);
+    if (f.ok) return;
+    expect(f.errors.join("\n")).toMatch(/badge 26 Zeichen, höchstens 24/);
+    expect(f.errors.join("\n")).toMatch(/genau 3 Blasen/);
   });
 });
 
@@ -156,10 +198,13 @@ describe("anzeigeKiVorschlag (nachgebildet)", () => {
   it("füllt 4 Texte und 3 Bilder, schreibt nichts bei Meta, zweiter Versuch nach ungültiger Antwort", async () => {
     const schlecht = gueltig();
     schlecht.texte[0].ueberschrift = "Mit Garantie zum besten Beitrag überhaupt";
-    const antworten = [JSON.stringify(schlecht), JSON.stringify(gueltig())];
+    schlecht.creatives = gueltigKfz().creatives;
+    const antworten = [JSON.stringify(schlecht), JSON.stringify(gueltigKfz())];
     const anfragen: string[] = [];
+    const systeme: string[] = [];
     const llm: LlmCall = vi.fn(async (req) => {
       anfragen.push(req.user);
+      systeme.push(req.system);
       return { text: antworten.shift()!, usage: { tokensIn: 1000, tokensOut: 500, costCents: 2 } };
     });
     const creative = vi.fn<KiDeps["creative"]>(async (_c, w) => ({ layout: w.layout, url: `https://r2.example/${w.layout}.jpg`, foto: { quelle: "pexels", lizenz: "Pexels" } }));
@@ -171,17 +216,34 @@ describe("anzeigeKiVorschlag (nachgebildet)", () => {
     expect(anfragen[1]).toMatch(/ungültig/);
     expect(r.usage).toEqual({ tokensIn: 2000, tokensOut: 1000, costCents: 4 });
     expect(r.texte).toHaveLength(4);
-    expect(r.bilder.map((b) => b.ref)).toEqual(["url:https://r2.example/frage.jpg", "url:https://r2.example/balken.jpg", "url:https://r2.example/leo.jpg"]);
+    expect(systeme[0]).toMatch(/kfz-rechnung, kfz-auto, kfz-mix/);
+    expect(r.bilder.map((b) => b.ref)).toEqual(["url:https://r2.example/kfz-rechnung.jpg", "url:https://r2.example/kfz-auto.jpg", "url:https://r2.example/kfz-mix.jpg"]);
     expect(creative).toHaveBeenCalledTimes(3);
-    expect(creative.mock.calls[0][1]).toMatchObject({ layout: "frage", foto: { suche: "car insurance bill" }, texte: { titel: "Kfz-Beitrag gestiegen?", nutzen: [] } });
+    // Kfz: Agenturname als Marke (Schild statt Pfote)
+    expect(creative.mock.calls[0][1]).toMatchObject({ layout: "kfz-rechnung", marke: "Agentur Muster", foto: { suche: "modern car parking" }, texte: { titel: "Neue Kfz-Rechnung bekommen?", badge: "Jetzt vergleichen" } });
+    expect(creative.mock.calls[2][1]).toMatchObject({ layout: "kfz-mix", texte: { blasen: ["Beitrag geprüft", "Persönlich beraten", "Termin online buchen"] } });
     expect(r.fehler).toEqual([]);
     expect(posts).toEqual([]);
   });
 
+  it("andere Produkte (Tier): weiter frage, balken, leo ohne Marke", async () => {
+    const tierRoh: MetaAnzeigeRoh = { ...vorlageRoh, name: "PG | Tier | 2026-11-21 | tierarztkosten | whatsapp" };
+    const systeme: string[] = [];
+    const llm: LlmCall = async (req) => (systeme.push(req.system), { text: JSON.stringify(gueltig()), usage: { tokensIn: 1, tokensOut: 1, costCents: 0 } });
+    const creative = vi.fn<KiDeps["creative"]>(async (_c, w) => ({ layout: w.layout, url: `https://r2.example/${w.layout}.jpg`, foto: { quelle: "pexels", lizenz: "Pexels" } }));
+    const { meta } = fakeMeta();
+    const tierMeta: MetaApi = { ...meta, get: async <T,>(path: string, params?: Record<string, string>) => (path === "ad1" ? (tierRoh as T) : meta.get<T>(path, params)) };
+    const r = await anzeigeKiVorschlag(tierMeta, { customerId: "c1", adAccountId: KONTO, campaignId: KAMPAGNE, vorlageAdId: "ad1" }, { llm, creative, kontext });
+    expect(systeme[0]).toBe(KI_SYSTEM);
+    expect(r.bilder.map((b) => b.ref)).toEqual(["url:https://r2.example/frage.jpg", "url:https://r2.example/balken.jpg", "url:https://r2.example/leo.jpg"]);
+    expect(creative.mock.calls[0][1]).toMatchObject({ layout: "frage", foto: { suche: "car insurance bill" }, texte: { titel: "Kfz-Beitrag gestiegen?", nutzen: [] } });
+    expect(creative.mock.calls.every(([, w]) => w.marke === undefined)).toBe(true);
+  });
+
   it("ein fehlgeschlagenes Bild: Texte und übrige Bilder kommen trotzdem", async () => {
-    const llm: LlmCall = async () => ({ text: JSON.stringify(gueltig()), usage: { tokensIn: 1, tokensOut: 1, costCents: 0 } });
+    const llm: LlmCall = async () => ({ text: JSON.stringify(gueltigKfz()), usage: { tokensIn: 1, tokensOut: 1, costCents: 0 } });
     const creative: KiDeps["creative"] = async (_c, w) => {
-      if (w.layout === "balken") throw new Error("Kein Foto gefunden");
+      if (w.layout === "kfz-auto") throw new Error("Kein Foto gefunden");
       return { layout: w.layout, url: `https://r2.example/${w.layout}.jpg`, foto: { quelle: "ki", lizenz: "KI" } };
     };
     const r = await anzeigeKiVorschlag(fakeMeta().meta, { customerId: "c1", adAccountId: KONTO, campaignId: KAMPAGNE, vorlageAdId: "ad1", thema: "Wechselfrist 30.11." }, { llm, creative, kontext });
