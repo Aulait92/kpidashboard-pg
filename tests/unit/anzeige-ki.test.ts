@@ -3,7 +3,22 @@
 import { describe, expect, it, vi } from "vitest";
 import type { MetaApi } from "@/lib/kampagnen/builder";
 import type { MetaAnzeigeRoh } from "@/lib/kampagnen/anzeige-hinzufuegen";
-import { formularAusVorschlag, kanalBeschreibung, kiSchema, kiSystem, kiTextProblem, pruefeKiVorschlag, themaAusKurzname, KI_SCHEMA, KI_SYSTEM } from "@/lib/kampagnen/anzeige-ki";
+import {
+  formularAusVorschlag,
+  istRegionalesTargeting,
+  kanalBeschreibung,
+  kiAnweisung,
+  kiSchema,
+  kiSystem,
+  kiTextProblem,
+  ohneOrt,
+  ortsBegriffe,
+  pruefeKiVorschlag,
+  themaAusKurzname,
+  KI_SCHEMA,
+  KI_SYSTEM,
+} from "@/lib/kampagnen/anzeige-ki";
+import { KFZ_FOTO_MOTIVE, KFZ_SUCHEN } from "@/lib/kampagnen/anzeige-creative";
 import { anzeigeKiVorschlag, type KiDeps } from "@/lib/kampagnen/anzeige-ki-server";
 import { anzeigenAnlegen } from "@/lib/kampagnen/anzeige-hinzufuegen-server";
 import type { LlmCall } from "@/lib/kampagnen/llm";
@@ -16,7 +31,7 @@ const gueltig = () => ({
     { winkel: "Ersparnis", haupttext: "Ihr Kfz-Beitrag ist gestiegen? Lassen Sie ihn kostenlos prüfen.\n\nFormular ausfüllen, wir melden uns.", ueberschrift: "Kfz-Beitrag gestiegen?", beschreibung: "Kostenlos prüfen" },
     { winkel: "Rechnung", haupttext: "Neue Beitragsrechnung bekommen? Wir schauen gemeinsam drauf.", ueberschrift: "Beitragsrechnung prüfen lassen", beschreibung: "" },
     { winkel: "Wechselfrist", haupttext: "Nach einer Beitragserhöhung gilt ein Sonderkündigungsrecht. Wir prüfen Ihre Möglichkeiten.", ueberschrift: "Sonderkündigung nutzen", beschreibung: "" },
-    { winkel: "Persönlich", haupttext: "Persönlicher Vergleich mit Ihrem Berater vor Ort.", ueberschrift: "Persönlich vergleichen", beschreibung: "Termin online buchen" },
+    { winkel: "Persönlich", haupttext: "Persönlicher Vergleich mit Ihrem Berater.", ueberschrift: "Persönlich vergleichen", beschreibung: "Termin online buchen" },
   ],
   creatives: [
     { layout: "frage", titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir prüfen Ihre Rechnung kostenlos.", badge: "Jetzt prüfen", balken: "", blasen: [], suche: "car insurance bill", brief: "Person reading a letter at a kitchen table" },
@@ -29,9 +44,9 @@ const gueltig = () => ({
 const gueltigKfz = () => ({
   ...gueltig(),
   creatives: [
-    { layout: "kfz-rechnung", titel: "Neue Kfz-Rechnung bekommen?", sprechblase: "Wir prüfen Ihren Beitrag persönlich.", badge: "Jetzt vergleichen", balken: "", blasen: [], suche: "modern car parking", brief: "Modern car parked in front of a house" },
-    { layout: "kfz-auto", titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir vergleichen Ihren Tarif.", badge: "Termin per WhatsApp", balken: "", blasen: [], suche: "car highway", brief: "Car on a highway at golden hour" },
-    { layout: "kfz-mix", titel: "Ihr Auto, gut versichert", sprechblase: "", badge: "", balken: "", blasen: ["Beitrag geprüft", "Persönlich beraten", "Termin online buchen"], suche: "car dashboard", brief: "Car dashboard close-up" },
+    { layout: "kfz-rechnung", titel: "Neue Kfz-Rechnung bekommen?", sprechblase: "Wir prüfen Ihren Beitrag persönlich.", badge: "Jetzt vergleichen", balken: "", blasen: [] as string[], suche: "woman reading letter at home" },
+    { layout: "kfz-auto", titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir vergleichen Ihren Tarif.", badge: "Termin per WhatsApp", balken: "", blasen: [] as string[], suche: "woman driving car smiling" },
+    { layout: "kfz-mix", titel: "Kfz-Check in 3 Schritten", sprechblase: "", badge: "", balken: "", blasen: ["Formular ausfüllen", "Termin per WhatsApp", "Tarif vergleichen lassen"], suche: "smiling man with smartphone" },
   ],
 });
 
@@ -103,7 +118,16 @@ describe("Prüfung der KI-Antwort", () => {
     expect(KI_SCHEMA.properties.creatives.items.properties.layout.enum).toEqual(["frage", "balken", "leo"]);
     const kfz = kiSystem(true);
     expect(kfz).toMatch(/Reihenfolge: kfz-rechnung, kfz-auto, kfz-mix/);
-    expect(kfz).toMatch(/car highway/);
+    // Fotos nur aus der festen Liste, kein freier Suchbegriff oder Bild-Brief
+    expect(kfz).toMatch(/„woman driving car smiling“/);
+    expect(kfz).not.toMatch(/car highway|car dashboard|modern car parking/);
+    expect(kfz).toMatch(/höchstens 6 Wörter/);
+    expect(kfz).toMatch(/Kein Ort/);
+    const items = kiSchema(true).properties.creatives.items;
+    expect((items.properties.suche as { enum?: string[] }).enum).toEqual(KFZ_SUCHEN);
+    expect(items.required).not.toContain("brief");
+    expect("brief" in items.properties).toBe(false);
+    expect(KI_SCHEMA.properties.creatives.items.required).toContain("brief");
     expect(kfz).not.toMatch(/\bleo\b|frage, balken/);
     expect(KI_SYSTEM).toBe(kiSystem(false));
     expect(KI_SYSTEM).toMatch(/Reihenfolge: frage, balken, leo/);
@@ -116,6 +140,8 @@ describe("Prüfung der KI-Antwort", () => {
     if (v.ok) {
       expect(v.value.creatives.map((c) => c.layout)).toEqual(["kfz-rechnung", "kfz-auto", "kfz-mix"]);
       expect(v.value.creatives[0].texte).toEqual({ titel: "Neue Kfz-Rechnung bekommen?", sprechblase: "Wir prüfen Ihren Beitrag persönlich.", badge: "Jetzt vergleichen" });
+      // Bild-Brief kommt aus der festen Liste, nicht vom Modell
+      expect(v.value.creatives[1]).toMatchObject({ suche: "woman driving car smiling", brief: KFZ_FOTO_MOTIVE["kfz-auto"][0].brief });
     }
     // Tier-Layouts in einer Kfz-Antwort und umgekehrt: abgelehnt
     expect(pruefeKiVorschlag(gueltig(), true).ok).toBe(false);
@@ -126,8 +152,72 @@ describe("Prüfung der KI-Antwort", () => {
     const f = pruefeKiVorschlag(x, true);
     expect(f.ok).toBe(false);
     if (f.ok) return;
-    expect(f.errors.join("\n")).toMatch(/badge 26 Zeichen, höchstens 24/);
+    expect(f.errors.join("\n")).toMatch(/badge 26 Zeichen, höchstens 22/);
     expect(f.errors.join("\n")).toMatch(/genau 3 Blasen/);
+  });
+
+  it("Kfz: Aufhänger höchstens 6 Wörter, Foto-Motiv nur aus der Liste des Layouts", () => {
+    const x = gueltigKfz();
+    x.creatives[0].titel = "Ja, ist das so ok für Sie?";
+    x.creatives[1].suche = "car highway"; // erster Lauf: Autobahn von oben
+    x.creatives[2].suche = "woman driving car smiling"; // Motiv eines anderen Layouts
+    const f = pruefeKiVorschlag(x, true);
+    expect(f.ok).toBe(false);
+    if (f.ok) return;
+    const alle = f.errors.join("\n");
+    expect(alle).toMatch(/titel 7 Wörter, höchstens 6/);
+    expect(alle).toMatch(/suche „car highway“ nicht erlaubt/);
+    expect(alle).toMatch(/Creative 3 \(kfz-mix\): suche „woman driving car smiling“ nicht erlaubt/);
+  });
+
+  it("bundesweit: kein Ort, kein „vor Ort“ (Ole, 01.12.2026: „persönlich in Buchholz“)", () => {
+    const orte = ortsBegriffe("21244 Buchholz in der Nordheide");
+    expect(orte).toEqual(["21244", "Buchholz", "Nordheide"]);
+    expect(ortsBegriffe(null, "")).toEqual([]);
+    const opt = { bundesweit: true, orte };
+    expect(kiTextProblem("Persönlich in Buchholz für Sie da.", "x", opt)).toMatch(/Ortsangabe „Buchholz“/);
+    expect(kiTextProblem("Ihr Berater aus der Nordheide", "x", opt)).toMatch(/Ortsangabe „Nordheide“/);
+    expect(kiTextProblem("Persönlich vor Ort beraten", "x", opt)).toMatch(/Ortsbezug/);
+    expect(kiTextProblem("Agentur in Ihrer Nähe", "x", opt)).toMatch(/Ortsbezug/);
+    expect(kiTextProblem("Buchholzer Straße", "x", opt)).toBeNull(); // nur ganze Wörter
+    expect(kiTextProblem("Persönlich beraten, Termin per WhatsApp.", "x", opt)).toBeNull();
+    // ohne Optionen (alte Aufrufe) und regional: erlaubt
+    expect(kiTextProblem("Persönlich in Buchholz für Sie da.", "x")).toBeNull();
+    const x = gueltigKfz();
+    x.creatives[1].sprechblase = "Persönlich in Buchholz für Sie da.";
+    x.texte[3].haupttext = "Ihr Berater vor Ort in Buchholz.";
+    const f = pruefeKiVorschlag(x, true, opt);
+    expect(f.ok).toBe(false);
+    if (!f.ok) expect(f.errors.filter((e) => /Ortsangabe|Ortsbezug/.test(e))).toHaveLength(2);
+    expect(pruefeKiVorschlag(x, true).ok).toBe(true);
+    expect(ohneOrt("Persönlich in Buchholz für Sie da.", orte)).toBe("Persönlich für Sie da.");
+  });
+
+  it("Ort in der Anweisung nur bei regionaler Kampagne", () => {
+    const basis = {
+      kunde: "Allianz Agentur Buchholz",
+      vermittler: "Henrik Lohmann",
+      vermittlerTyp: "vertreter" as const,
+      versicherer: "Allianz",
+      ort: "21244 Buchholz",
+      produkt: "Kfz",
+      thema: "Kfz-Beitrag gestiegen",
+      kanal: null,
+      vorlage: { haupttext: "Persönlich in Buchholz für Sie da.", ueberschrift: "Kfz prüfen", beschreibung: "" },
+      besonderheiten: "Büro in Buchholz, Termine auch per Video",
+    };
+    const bundesweit = kiAnweisung(basis);
+    expect(bundesweit).not.toMatch(/Buchholz|21244/);
+    expect(bundesweit).toMatch(/Gebiet: bundesweit/);
+    expect(bundesweit).toMatch(/Termine auch per Video/);
+    const regional = kiAnweisung({ ...basis, regional: true });
+    expect(regional).toMatch(/Ort: 21244 Buchholz \(regionale Kampagne\)/);
+    expect(regional).toMatch(/Persönlich in Buchholz/);
+    expect(istRegionalesTargeting({ geo_locations: { countries: ["DE"] } })).toBe(false);
+    expect(istRegionalesTargeting({ geo_locations: { cities: [{ key: "123", radius: 25 }] } })).toBe(true);
+    expect(istRegionalesTargeting({ geo_locations: { zips: [{ key: "DE:21244" }] } })).toBe(true);
+    expect(istRegionalesTargeting({ geo_locations: { custom_locations: [{ latitude: 53, longitude: 9.8, radius: 20 }] } })).toBe(true);
+    expect(istRegionalesTargeting(undefined)).toBe(false);
   });
 });
 
@@ -196,7 +286,7 @@ const kontext: KiDeps["kontext"] = async () => ({ kunde: "Agentur Muster", vermi
 
 describe("anzeigeKiVorschlag (nachgebildet)", () => {
   it("füllt 4 Texte und 3 Bilder, schreibt nichts bei Meta, zweiter Versuch nach ungültiger Antwort", async () => {
-    const schlecht = gueltig();
+    const schlecht: { texte: ReturnType<typeof gueltig>["texte"]; creatives: unknown[] } = gueltig();
     schlecht.texte[0].ueberschrift = "Mit Garantie zum besten Beitrag überhaupt";
     schlecht.creatives = gueltigKfz().creatives;
     const antworten = [JSON.stringify(schlecht), JSON.stringify(gueltigKfz())];
@@ -219,9 +309,17 @@ describe("anzeigeKiVorschlag (nachgebildet)", () => {
     expect(systeme[0]).toMatch(/kfz-rechnung, kfz-auto, kfz-mix/);
     expect(r.bilder.map((b) => b.ref)).toEqual(["url:https://r2.example/kfz-rechnung.jpg", "url:https://r2.example/kfz-auto.jpg", "url:https://r2.example/kfz-mix.jpg"]);
     expect(creative).toHaveBeenCalledTimes(3);
-    // Kfz: Agenturname als Marke (Schild statt Pfote)
-    expect(creative.mock.calls[0][1]).toMatchObject({ layout: "kfz-rechnung", marke: "Agentur Muster", foto: { suche: "modern car parking" }, texte: { titel: "Neue Kfz-Rechnung bekommen?", badge: "Jetzt vergleichen" } });
-    expect(creative.mock.calls[2][1]).toMatchObject({ layout: "kfz-mix", texte: { blasen: ["Beitrag geprüft", "Persönlich beraten", "Termin online buchen"] } });
+    // Kfz: kurzer Absender (Vermittler als Person), Foto-Motiv mit Bild-Brief aus der festen Liste
+    expect(creative.mock.calls[0][1]).toMatchObject({
+      layout: "kfz-rechnung",
+      marke: "Max Muster",
+      foto: { suche: "woman reading letter at home", brief: KFZ_FOTO_MOTIVE["kfz-rechnung"][0].brief },
+      texte: { titel: "Neue Kfz-Rechnung bekommen?", badge: "Jetzt vergleichen" },
+    });
+    expect(creative.mock.calls[2][1]).toMatchObject({ layout: "kfz-mix", texte: { blasen: ["Formular ausfüllen", "Termin per WhatsApp", "Tarif vergleichen lassen"] } });
+    // Targeting der Vorlage nicht lesbar: bundesweit, ohne Ort in der Anweisung
+    expect(anfragen[0]).toMatch(/Gebiet: bundesweit/);
+    expect(anfragen[0]).not.toMatch(/Musterstadt|12345/);
     expect(r.fehler).toEqual([]);
     expect(posts).toEqual([]);
   });
@@ -238,6 +336,26 @@ describe("anzeigeKiVorschlag (nachgebildet)", () => {
     expect(r.bilder.map((b) => b.ref)).toEqual(["url:https://r2.example/frage.jpg", "url:https://r2.example/balken.jpg", "url:https://r2.example/leo.jpg"]);
     expect(creative.mock.calls[0][1]).toMatchObject({ layout: "frage", foto: { suche: "car insurance bill" }, texte: { titel: "Kfz-Beitrag gestiegen?", nutzen: [] } });
     expect(creative.mock.calls.every(([, w]) => w.marke === undefined)).toBe(true);
+  });
+
+  it("regionale Vorlage (Städte im Targeting): Ort in der Anweisung, Ort im Text erlaubt; bundesweit abgelehnt", async () => {
+    const mitOrt = gueltigKfz();
+    mitOrt.creatives[1].sprechblase = "Persönlich in Musterstadt beraten.";
+    const lauf = async (geo: Record<string, unknown>) => {
+      const anfragen: string[] = [];
+      const llm: LlmCall = async (req) => (anfragen.push(req.user), { text: JSON.stringify(mitOrt), usage: { tokensIn: 1, tokensOut: 1, costCents: 0 } });
+      const creative: KiDeps["creative"] = async (_c, w) => ({ layout: w.layout, url: `https://r2.example/${w.layout}.jpg`, foto: { quelle: "pexels", lizenz: "Pexels" } });
+      const { meta } = fakeMeta();
+      const geoMeta: MetaApi = { ...meta, get: async <T,>(path: string, params?: Record<string, string>) => (path === "set1" ? ({ targeting: { geo_locations: geo } } as T) : meta.get<T>(path, params)) };
+      const r = await anzeigeKiVorschlag(geoMeta, { customerId: "c1", adAccountId: KONTO, campaignId: KAMPAGNE, vorlageAdId: "ad1" }, { llm, creative, kontext }).catch((e: Error) => e);
+      return { r, anfragen };
+    };
+    const regional = await lauf({ cities: [{ key: "1", radius: 25 }] });
+    expect(regional.r).not.toBeInstanceOf(Error);
+    expect(regional.anfragen[0]).toMatch(/Ort: 12345 Musterstadt \(regionale Kampagne\)/);
+    const bundesweit = await lauf({ countries: ["DE"] });
+    expect(bundesweit.r).toBeInstanceOf(Error);
+    expect(bundesweit.anfragen[1]).toMatch(/Ortsangabe „Musterstadt“/);
   });
 
   it("ein fehlgeschlagenes Bild: Texte und übrige Bilder kommen trotzdem", async () => {

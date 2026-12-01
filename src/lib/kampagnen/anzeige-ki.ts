@@ -4,7 +4,7 @@
 // Angelegt wird weiterhin nur mit dem bewussten Klick „N Anzeigen pausiert anlegen“.
 
 import { hatGedankenstrich } from "@/lib/gedankenstriche";
-import { KFZ_LAYOUTS, KFZ_LIMITS, KFZ_PUNKTE, pruefeText, type CreativeTexte } from "@/lib/kampagnen/anzeige-creative";
+import { istKfzLayout, KFZ_FOTO_MOTIVE, KFZ_LAYOUTS, KFZ_LIMITS, KFZ_PUNKTE, KFZ_SUCHEN, KFZ_TITEL_WOERTER, kfzMotiv, pruefeText, woerter, type CreativeTexte } from "@/lib/kampagnen/anzeige-creative";
 import type { TextVariante } from "@/lib/kampagnen/anzeige-hinzufuegen";
 import type { Valid } from "@/lib/kampagnen/types";
 
@@ -76,7 +76,48 @@ export type KiKontext = {
   vorlage: TextVariante;
   /** Wissen des Assistenten bzw. Besonderheiten, gekürzt */
   besonderheiten: string | null;
+  /**
+   * Nur true, wenn die Anzeigengruppe der Vorlage nachweislich regional ausgeliefert wird (Städte, PLZ, Umkreis). Sonst
+   * (bundesweit oder unbekannt) kommt der Ort nicht in die Anweisung und Ortsangaben werden abgelehnt (Ole, 01.12.2026:
+   * „persönlich in Buchholz“ in einer bundesweiten Kfz-Kampagne).
+   */
+  regional?: boolean;
 };
+
+// ─── Ort nur bei regionalen Kampagnen (Ole, 01.12.2026) ─────────────
+
+const ORT_FUELL = new Set(["in", "an", "am", "im", "der", "die", "das", "den", "dem", "bei", "und", "von", "vor", "auf", "ob", "st", "bad"]);
+
+/** Begriffe aus der Ortsangabe, die in Texten nicht vorkommen dürfen („21244 Buchholz in der Nordheide“ → Buchholz, Nordheide, 21244). */
+export function ortsBegriffe(...orte: (string | null | undefined)[]): string[] {
+  const out = new Set<string>();
+  for (const o of orte) {
+    for (const w of (o ?? "").split(/[\s,/()]+/)) {
+      const t = w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "");
+      if (/^\d{5}$/.test(t) || (t.length >= 4 && /^\p{L}[\p{L}-]*$/u.test(t) && !ORT_FUELL.has(t.toLowerCase()))) out.add(t);
+    }
+  }
+  return [...out];
+}
+
+const ortRe = (w: string) => new RegExp(`(^|[^\\p{L}\\d])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\d])`, "iu");
+/** Ortsbezug ohne Ortsnamen: verspricht Nähe, die eine bundesweite Kampagne nicht hat */
+const NAEHE = /\bvor Ort\b|in Ihrer (Nähe|Region|Stadt|Umgebung)|aus Ihrer (Region|Stadt|Nähe)|\bregional(e|en|er)?\b|\bum die Ecke\b/i;
+
+/** Problem mit Ortsangaben in einer nicht regionalen Kampagne, sonst null. */
+export function ortProblem(text: string, orte: string[]): string | null {
+  const hit = orte.find((o) => ortRe(o).test(text));
+  if (hit) return `Ortsangabe „${hit}“ (bundesweite Kampagne, keinen Ort nennen)`;
+  const n = text.match(NAEHE);
+  return n ? `Ortsbezug „${n[0]}“ (bundesweite Kampagne)` : null;
+}
+
+/** Ortsnamen aus Kontext-Texten entfernen (Vorlage, Besonderheiten), damit das Modell sie nicht übernimmt. */
+export function ohneOrt(text: string, orte: string[]): string {
+  let t = text;
+  for (const o of orte) t = t.replace(new RegExp(`\\s*(?:\\b(?:in|aus|bei|für|im Raum)\\s+)?${o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^\\p{L}\\d])`, "giu"), "");
+  return t.replace(/[ \t]{2,}/g, " ").trim();
+}
 
 /** Kurzbeschreibung des Lead-Wegs aus dem Kampagnen-Kontext (Paket mit Software: WhatsApp und Termin online). */
 export function kanalBeschreibung(e: { needsBooking?: boolean; bookingUrl?: string | null }): string | null {
@@ -97,13 +138,18 @@ const CREATIVES_STANDARD = `2. Genau ${KI_BILDER} Creatives (quadratisches Foto 
    - Die drei Fotos sollen sich deutlich unterscheiden.`;
 
 const L = KFZ_LIMITS;
-const CREATIVES_KFZ = `2. Genau ${KI_BILDER} Creatives (quadratisches Auto-Foto mit Text-Overlay im Kfz-Stil), je eines pro Layout in dieser Reihenfolge: ${KI_LAYOUTS_KFZ.join(", ")}.
-   - kfz-rechnung (Foto mit stilisierter Beitragsrechnung, Pfeil nach oben, Knopf): titel (Aufhänger zur neuen Beitragsrechnung, höchstens ${L["kfz-rechnung"].titel} Zeichen), sprechblase (Unterzeile, ein Satz, höchstens ${L["kfz-rechnung"].sprechblase} Zeichen), badge (Knopftext als Handlung, höchstens ${L["kfz-rechnung"].badge} Zeichen, z. B. „Jetzt vergleichen“). balken leer, blasen leer.
-   - kfz-auto (Auto-Foto, Titelband unten): titel (höchstens ${L["kfz-auto"].titel} Zeichen), sprechblase (Unterzeile, höchstens ${L["kfz-auto"].sprechblase} Zeichen), badge (Knopftext passend zum Lead-Weg, höchstens ${L["kfz-auto"].badge} Zeichen, z. B. „Termin per WhatsApp“). balken leer, blasen leer.
-   - kfz-mix (Auto-Foto neben Liste): titel (höchstens ${L["kfz-mix"].titel} Zeichen) und blasen (genau ${KFZ_PUNKTE} kurze Vorteile, je höchstens ${L["kfz-mix"].blasen} Zeichen). sprechblase, badge, balken leer.
-   - suche: englische Suchbegriffe für ein Stockfoto mit Auto (Pexels), 2 bis 5 Wörter, z. B. „car highway“, „car dashboard“, „modern car parking“. Keine Logos, keine Automarken, keine Versicherer-Marken.
-   - brief: englischer Bild-Brief für ein realistisches Auto-Foto (Fallback ohne Stockfoto), ohne Text, ohne Logos, ohne lesbares Kennzeichen.
-   - Die drei Fotos sollen sich deutlich unterscheiden (z. B. Straße, Innenraum, geparktes Auto).`;
+const motive = (l: (typeof KFZ_LAYOUTS)[number]) => KFZ_FOTO_MOTIVE[l].map((m) => `„${m.suche}“`).join(", ");
+// Kfz, zweite Fassung nach Recherche (docs/recherche/2026-12-01-kfz-creatives.md): ein Gedanke je Bild, Aufhänger zuerst,
+// höchstens 6 Wörter, Fotos nur aus der festen Liste je Layout (kein freier Suchbegriff, kein freier Bild-Brief).
+const CREATIVES_KFZ = `2. Genau ${KI_BILDER} Creatives (Hochformat 4:5, echtes Foto mit Text im Bild), je eines pro Layout in dieser Reihenfolge: ${KI_LAYOUTS_KFZ.join(", ")}. Jedes Bild hat genau EINEN Gedanken, die drei Bilder nutzen verschiedene Blickwinkel.
+   - Texte im Bild: titel ist der Aufhänger, der beim Scrollen in einem Blick wirkt: höchstens ${KFZ_TITEL_WOERTER} Wörter und höchstens ${L["kfz-auto"].titel} Zeichen, gern als Frage zu einem Ereignis („Beitragserhöhung bekommen?“, „Kfz-Beitrag gestiegen?“, „Post von der Kfz-Versicherung?“). Keine Aussage über die Person („Ihr Beitrag ist zu hoch“, „Sie zahlen zu viel“). Kein Ort, keine Region, kein „vor Ort“. Keine Beträge, Prozente, Ersparnis oder Fristen-Daten.
+   - kfz-rechnung (großer Aufhänger oben, darunter ein Schreiben „Beitragsanpassung Kfz-Versicherung“ mit markierter Zeile „Neuer Beitrag ab 1. Januar“, Knopf unten): titel (Aufhänger zum Schreiben bzw. zur Beitragserhöhung), sprechblase (Unterzeile, ein kurzer Satz, höchstens ${L["kfz-rechnung"].sprechblase} Zeichen), badge (Knopf als Handlung, höchstens ${L["kfz-rechnung"].badge} Zeichen, z. B. „Jetzt prüfen lassen“). balken leer, blasen leer.
+   - kfz-auto (Alltagsfoto mit Mensch im oder am Auto, Aufhänger als Text-Sticker oben, Unterzeile und Knopf unten): titel (anderer Blickwinkel als kfz-rechnung, z. B. persönlicher Vergleich oder einfacher Weg), sprechblase (höchstens ${L["kfz-auto"].sprechblase} Zeichen), badge (Knopf passend zum Lead-Weg, höchstens ${L["kfz-auto"].badge} Zeichen; „Termin per WhatsApp“ nur, wenn der Lead-Weg WhatsApp nennt). balken leer, blasen leer.
+   - kfz-mix („So einfach geht's“: 3 nummerierte Schritte neben einem Handy mit Chat): titel (z. B. „Kfz-Check in 3 Schritten“) und blasen (genau ${KFZ_PUNKTE} Schritte in Reihenfolge, je höchstens ${L["kfz-mix"].blasen} Zeichen, z. B. „Formular ausfüllen“, „Termin per WhatsApp“, „Tarif vergleichen lassen“; nur Schritte, die der Lead-Weg wirklich hat). sprechblase, badge, balken leer.
+   - suche: das Foto-Motiv, genau einer dieser Werte für das jeweilige Layout (keine freien Begriffe):
+     kfz-rechnung: ${motive("kfz-rechnung")}
+     kfz-auto: ${motive("kfz-auto")}
+     kfz-mix: ${motive("kfz-mix")}`;
 
 const KI_SYSTEM_BASIS = `Du bist Werbetexter für Meta-Anzeigen (Facebook, Instagram) von Versicherungsvermittlern in Deutschland.
 Du schreibst neue Varianten zu einer laufenden Anzeige: Formular, Knopf und Zielgruppe bleiben, neu sind nur Texte und Bilder.
@@ -112,8 +158,9 @@ Regeln für alle Texte (Anzeigentext und Texte im Bild):
 - Absender ist der Vermittler bzw. seine Agentur, nicht der Versicherer als Konzern.
 - Sie-Form, korrektes Deutsch, keine Gedankenstriche (stattdessen Komma, Doppelpunkt oder neuer Satz).
 - Nie das Wort „Garantie“ oder „garantiert“, keine Leistungszusagen, keine Preise, Euro-Beträge, Prozentzahlen oder Ersparnis-Beträge, keine Superlative ohne Beleg („günstigste“, „beste“), keine Sterne, Siegel oder Bewertungen.
-- Meta-Richtlinie „persönliche Merkmale“: keine Unterstellungen über die Person (nicht „Sind Sie verschuldet?“, nicht „Ihr Beitrag ist zu hoch“). Erlaubt: allgemeine Aussagen und Fragen zur Lage („Kfz-Beitrag gestiegen?“, „Für Autofahrer in …“).
+- Meta-Richtlinie „persönliche Merkmale“: keine Unterstellungen über die Person (nicht „Sind Sie verschuldet?“, nicht „Ihr Beitrag ist zu hoch“). Erlaubt: allgemeine Aussagen und Fragen zur Lage („Kfz-Beitrag gestiegen?“, „Für Autofahrer“).
 - Keine Angstmache, keine erfundene Dringlichkeit. Fristen nur, wenn sie allgemein gelten (z. B. Sonderkündigung nach Beitragserhöhung).
+- Ort, Region oder „vor Ort“ nur nennen, wenn unter KUNDE ein Ort steht (regionale Kampagne). Sonst ist die Kampagne bundesweit: kein Ortsname, kein „in Ihrer Nähe“.
 - Ein Vertreter mit einem Versicherer vergleicht nicht „alle Anbieter“, sondern prüft Tarife und Beitrag seines Versicherers.
 
 Aufgabe:
@@ -138,23 +185,49 @@ export function kiAnweisung(k: KiKontext): string {
       : k.vermittlerTyp === "mehrfachvertreter"
         ? "Mehrfachvertreter, vermittelt für mehrere Versicherer"
         : `Versicherungsvertreter${k.versicherer ? ` der ${k.versicherer}` : ""}`;
+  // Ort nur bei nachweislich regionaler Auslieferung; sonst ohne Ortsnamen in allen Angaben (Kunde, Vorlage, Besonderheiten)
+  const orte = k.regional ? [] : ortsBegriffe(k.ort);
+  const o = (t: string) => (orte.length ? ohneOrt(t, orte) : t);
   const v = k.vorlage;
   return `KUNDE:
-- Agentur/Kunde: ${k.kunde}
-- Vermittler: ${k.vermittler} (${typ})
-- Ort: ${k.ort ?? "Deutschland"}
+- Agentur/Kunde: ${o(k.kunde)}
+- Vermittler: ${o(k.vermittler)} (${typ})
+${k.regional && k.ort ? `- Ort: ${k.ort} (regionale Kampagne)` : "- Gebiet: bundesweit (keinen Ort, keine Region und kein „vor Ort“ nennen)"}
 - Produkt: ${k.produkt}
-${k.kanal ? `- Lead-Weg: ${k.kanal}\n` : ""}${k.besonderheiten ? `- Besonderheiten: ${k.besonderheiten.slice(0, 600)}\n` : ""}
-THEMA DER NEUEN ANZEIGEN: ${k.thema}
+${k.kanal ? `- Lead-Weg: ${k.kanal}\n` : ""}${k.besonderheiten ? `- Besonderheiten: ${o(k.besonderheiten).slice(0, 600)}\n` : ""}
+THEMA DER NEUEN ANZEIGEN: ${o(k.thema)}
 
 LAUFENDE VORLAGE (Ton und Formular übernehmen, nicht wörtlich kopieren):
-- Haupttext: ${v.haupttext || "(leer)"}
-- Überschrift: ${v.ueberschrift || "(leer)"}
-- Beschreibung: ${v.beschreibung || "(leer)"}`;
+- Haupttext: ${o(v.haupttext) || "(leer)"}
+- Überschrift: ${o(v.ueberschrift) || "(leer)"}
+- Beschreibung: ${o(v.beschreibung) || "(leer)"}`;
 }
 
-/** JSON-Schema der Antwort; Kfz mit den Kfz-Layouts im enum. */
+/** JSON-Schema der Antwort; Kfz mit den Kfz-Layouts und den erlaubten Foto-Motiven im enum, ohne freien Bild-Brief. */
 export function kiSchema(kfz = false) {
+  if (kfz) {
+    const s = kiSchemaBasis(true);
+    const { brief: _brief, ...props } = s.properties.creatives.items.properties;
+    void _brief;
+    return {
+      ...s,
+      properties: {
+        ...s.properties,
+        creatives: {
+          ...s.properties.creatives,
+          items: {
+            ...s.properties.creatives.items,
+            required: s.properties.creatives.items.required.filter((r) => r !== "brief"),
+            properties: { ...props, suche: { type: "string", enum: [...KFZ_SUCHEN] } },
+          },
+        },
+      },
+    };
+  }
+  return kiSchemaBasis(false);
+}
+
+function kiSchemaBasis(kfz: boolean) {
   return {
     type: "object",
     additionalProperties: false,
@@ -206,12 +279,19 @@ const NICHT_ERLAUBT: [RegExp, string][] = [
   [/(günstigste|billigste)/i, "Superlativ ohne Beleg"],
 ];
 
-/** Fehler eines Textes oder null: Gedankenstrich, Garantie, Prozent, Preise, persönliche Merkmale. */
-export function kiTextProblem(text: string, feld: string): string | null {
+/** Prüfoptionen: orte = verbotene Ortsbegriffe; bundesweit = auch „vor Ort“, „in Ihrer Nähe“ ablehnen. */
+export type KiPruefOptionen = { orte?: string[]; bundesweit?: boolean };
+
+/** Fehler eines Textes oder null: Gedankenstrich, Garantie, Prozent, Preise, persönliche Merkmale, Ort (bundesweit). */
+export function kiTextProblem(text: string, feld: string, opt: KiPruefOptionen = {}): string | null {
   if (hatGedankenstrich(text)) return `${feld}: Gedankenstrich (Komma oder neuer Satz verwenden).`;
   const p = pruefeText(text);
   if (!p.ok) return `${feld}: ${p.error}`;
   for (const [re, was] of NICHT_ERLAUBT) if (re.test(text)) return `${feld}: nicht erlaubt (${was}): ${text.slice(0, 80)}`;
+  if (opt.bundesweit || opt.orte?.length) {
+    const o = ortProblem(text, opt.orte ?? []);
+    if (o && (opt.bundesweit || !o.startsWith("Ortsbezug"))) return `${feld}: nicht erlaubt (${o}): ${text.slice(0, 80)}`;
+  }
   return null;
 }
 
@@ -229,7 +309,7 @@ const CREATIVE_LIMITS: Record<KiLayout, { felder: (keyof CreativeTexte)[]; max: 
 };
 
 /** Antwort des Texters prüfen: 4 Texte, 3 Creatives (je Layout eines), Längen, Regeln. kfz: Kfz-Layouts statt frage, balken, leo. */
-export function pruefeKiVorschlag(x: unknown, kfz = false): Valid<KiVorschlag> {
+export function pruefeKiVorschlag(x: unknown, kfz = false, opt: KiPruefOptionen = {}): Valid<KiVorschlag> {
   const erlaubt = kiLayouts(kfz);
   const errors: string[] = [];
   if (!isObj(x)) return { ok: false, errors: ["Antwort ist kein Objekt."] };
@@ -246,7 +326,7 @@ export function pruefeKiVorschlag(x: unknown, kfz = false): Valid<KiVorschlag> {
     if (v.ueberschrift.length > MAX_UEBERSCHRIFT) errors.push(`${n}: Überschrift ${v.ueberschrift.length} Zeichen, höchstens ${MAX_UEBERSCHRIFT}.`);
     if (v.beschreibung.length > MAX_BESCHREIBUNG) errors.push(`${n}: Beschreibung ${v.beschreibung.length} Zeichen, höchstens ${MAX_BESCHREIBUNG}.`);
     for (const [feld, wert] of [["Haupttext", v.haupttext], ["Überschrift", v.ueberschrift], ["Beschreibung", v.beschreibung]] as const) {
-      const p = wert ? kiTextProblem(wert, `${n} ${feld}`) : null;
+      const p = wert ? kiTextProblem(wert, `${n} ${feld}`, opt) : null;
       if (p) errors.push(p);
     }
     texte.push(v);
@@ -275,7 +355,7 @@ export function pruefeKiVorschlag(x: unknown, kfz = false): Valid<KiVorschlag> {
         if (liste.length < min || liste.length > maxAnzahl) errors.push(`${n} (${layout}): ${min === maxAnzahl ? `genau ${min}` : `${min} bis ${maxAnzahl}`} Blasen nötig.`);
         for (const b of liste) {
           if (b.length > max) errors.push(`${n} (${layout}): Blase „${b}“ länger als ${max} Zeichen.`);
-          const p = kiTextProblem(b, `${n} Blase`);
+          const p = kiTextProblem(b, `${n} Blase`, opt);
           if (p) errors.push(p);
         }
         texteC[feld] = liste.slice(0, maxAnzahl);
@@ -283,7 +363,9 @@ export function pruefeKiVorschlag(x: unknown, kfz = false): Valid<KiVorschlag> {
         const wert = str(o[feld]);
         if (!wert) errors.push(`${n} (${layout}): ${feld} fehlt.`);
         else if (wert.length > max) errors.push(`${n} (${layout}): ${feld} ${wert.length} Zeichen, höchstens ${max}.`);
-        const p = wert ? kiTextProblem(wert, `${n} ${feld}`) : null;
+        // Kfz: Aufhänger höchstens 6 Wörter (in einem Blick lesbar)
+        if (wert && feld === "titel" && istKfzLayout(layout) && woerter(wert) > KFZ_TITEL_WOERTER) errors.push(`${n} (${layout}): titel ${woerter(wert)} Wörter, höchstens ${KFZ_TITEL_WOERTER}.`);
+        const p = wert ? kiTextProblem(wert, `${n} ${feld}`, opt) : null;
         if (p) errors.push(p);
         texteC[feld] = wert;
       }
@@ -291,6 +373,13 @@ export function pruefeKiVorschlag(x: unknown, kfz = false): Valid<KiVorschlag> {
     // Leere Nutzenleiste: die Standard-Symbole (u. a. Stethoskop) passen nicht zu jedem Produkt
     if (layout === "frage") texteC.nutzen = [];
     const suche = str(o.suche);
+    if (istKfzLayout(layout)) {
+      // Kfz: Foto-Motiv nur aus der festen Liste des Layouts, der Bild-Brief kommt aus derselben Liste
+      const motiv = kfzMotiv(layout, suche);
+      if (!motiv) errors.push(`${n} (${layout}): suche „${suche}“ nicht erlaubt, erlaubt: ${KFZ_FOTO_MOTIVE[layout].map((m) => m.suche).join(", ")}.`);
+      else creatives.push({ layout, texte: texteC, suche: motiv.suche, brief: motiv.brief });
+      return;
+    }
     const brief = str(o.brief);
     if (!suche) errors.push(`${n}: suche fehlt.`);
     if (!brief) errors.push(`${n}: brief fehlt.`);
@@ -313,4 +402,15 @@ export function formularAusVorschlag(v: Pick<KiVorschlag, "texte">, bilder: { ur
       .slice(0, KI_BILDER)
       .map((b, i) => ({ ref: `url:${b.url}`, thumbnail: b.url, ausAnzeige: `KI-Bild ${i + 1} (${b.layout})` })),
   };
+}
+
+/**
+ * Regionale Auslieferung? Nur wenn die Anzeigengruppe Städte, PLZ, Umkreis, Orte oder Regionen ansteuert; nur Länder
+ * (z. B. DE) gilt als bundesweit. Unbekannt (Targeting nicht lesbar) zählt wie bundesweit: dann lieber ohne Ort.
+ */
+export function istRegionalesTargeting(t: unknown): boolean {
+  const g = isObj(t) && isObj(t.geo_locations) ? t.geo_locations : null;
+  if (!g) return false;
+  const regional = ["cities", "zips", "custom_locations", "places", "regions", "geo_markets", "subcities", "neighborhoods", "medium_geo_areas", "small_geo_areas", "metro_areas", "large_geo_areas", "electoral_districts"];
+  return regional.some((k) => Array.isArray(g[k]) && (g[k] as unknown[]).length > 0);
 }

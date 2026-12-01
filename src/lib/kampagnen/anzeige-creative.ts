@@ -1,6 +1,6 @@
 // Ops-Creatives für pausierte Meta-Anzeigen (Ole, 26.11.2026, CL Capital Living / Tierfairgleich: „Die KI-Bilder sind
 // nicht gut“). Reine Teile ohne Server-Abhängigkeiten: Sicherheitsnetz, link_data-Aufbau, Textprüfung und die drei
-// HTML-Vorlagen (1080 × 1080) für echtes Foto plus Text-Overlay. Server-Teil: anzeige-creative-server.ts.
+// HTML-Vorlagen (1080 × 1080, Kfz 1080 × 1350) für echtes Foto plus Text-Overlay. Server-Teil: anzeige-creative-server.ts.
 
 import { ohneGedankenstriche } from "@/lib/gedankenstriche";
 
@@ -17,14 +17,64 @@ export function istKfz(...quellen: (string | null | undefined)[]): boolean {
   return quellen.some((q) => !!q && /kfz|\bauto(?!mat)|fahrzeug|\bpkw\b/i.test(q));
 }
 
-/** Längen der Kfz-Vorlagen (Zeichen); längere Texte werden abgelehnt statt abgeschnitten. Gilt auch für „Mit KI füllen“. */
+/**
+ * Längen der Kfz-Vorlagen (Zeichen); längere Texte werden abgelehnt statt abgeschnitten. Gilt auch für „Mit KI füllen“.
+ * Recherche 01.12.2026 (docs/recherche/2026-12-01-kfz-creatives.md): Aufhänger im Bild höchstens 6 Wörter, damit er auf
+ * dem Handy in einem Blick lesbar ist; Unterzeile ein kurzer Satz, Knopf eine Handlung.
+ */
 export const KFZ_LIMITS: Record<KfzLayout, { titel: number; sprechblase?: number; badge?: number; blasen?: number }> = {
-  "kfz-rechnung": { titel: 40, sprechblase: 90, badge: 24 },
-  "kfz-auto": { titel: 40, sprechblase: 90, badge: 24 },
-  "kfz-mix": { titel: 40, blasen: 28 },
+  "kfz-rechnung": { titel: 32, sprechblase: 60, badge: 22 },
+  "kfz-auto": { titel: 32, sprechblase: 60, badge: 22 },
+  "kfz-mix": { titel: 32, blasen: 26 },
 };
-/** kfz-mix: genau so viele Häkchen-Punkte */
+/** Höchstens so viele Wörter im Aufhänger (Bindestrich-Wörter zählen als eins) */
+export const KFZ_TITEL_WOERTER = 6;
+export const woerter = (t: string) => t.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+/** kfz-mix: genau so viele Schritte */
 export const KFZ_PUNKTE = 3;
+
+/** Kfz rendert im Hochformat 4:5 (Meta-Empfehlung für den Feed), Tier bleibt quadratisch. Wichtiges liegt im mittleren Quadrat. */
+export const KFZ_FORMAT = { width: 1080, height: 1350 } as const;
+export function creativeFormat(layout: Layout): { width: number; height: number } {
+  return istKfzLayout(layout) ? { ...KFZ_FORMAT } : { width: 1080, height: 1080 };
+}
+
+/**
+ * Kurzer Absender fürs Bild (Ole, 01.12.2026: „Allianz Versicherung Henrik Lohmann Generalvertretung“ wurde abgeschnitten).
+ * Vorrang: Vermittler als Person („Henrik Lohmann“), sonst Kundenname ohne Versicherer- und Vertretungs-Zusätze, sonst
+ * an der Wortgrenze gekürzt. Höchstens KFZ_MARKE_MAX Zeichen, nie ein Versicherer-Name allein.
+ */
+export const KFZ_MARKE_MAX = 22;
+const ZUSATZ =
+  /\b(allianz|ergo|axa|signal iduna|hdi|generali|zurich|r\+v|lvm|provinzial|devk|huk-coburg|huk(24)?|coburg|gothaer|barmenia|continentale|debeka|wwk|nürnberger|vgh|arag|helvetia|vhv|versicherung(en)?|versicherungsagentur|versicherungsbüro|kundendienstbüro|generalvertretung|hauptvertretung|generalagentur|vertretung|gmbh|ohg|kg|gbr|ug|e\.\s?k\.?|mbh|&\s*co\.?)(?![\p{L}\d])/giu;
+export function markeKurz(name: string | null | undefined, vermittler?: string | null): string {
+  const sauber = (s: string | null | undefined) =>
+    (s ?? "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/^[^\p{L}\d]+|[^\p{L}\d.]+$/gu, "");
+  const person = sauber(vermittler);
+  // Person: 2 bis 3 Wörter, ohne Firmen- oder Versicherer-Zusatz
+  if (person && /^\S+( \S+){1,2}$/.test(person) && !person.match(ZUSATZ) && person.length <= KFZ_MARKE_MAX) return person;
+  const n = sauber(name);
+  const ohne = sauber(
+    n
+      .replace(ZUSATZ, " ")
+      .replace(/[,|·]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/^(agentur|büro|buero)\s+(?=\S+\s+\S+)/i, ""),
+  );
+  const kandidat = ohne || n;
+  if (kandidat.length <= KFZ_MARKE_MAX) return kandidat;
+  // Zu lang: Vor- und Nachname, sonst nur der Nachname („Hans-Joachim Maximilian Lohmann-Schulte“ → „Lohmann-Schulte“)
+  const teile = kandidat.split(" ");
+  const erstes = teile[0];
+  const letztes = teile[teile.length - 1];
+  const vorUndNach = `${erstes} ${letztes}`;
+  if (teile.length > 1 && vorUndNach.length <= KFZ_MARKE_MAX) return vorUndNach;
+  return letztes.length <= KFZ_MARKE_MAX ? letztes : letztes.slice(0, KFZ_MARKE_MAX);
+}
 
 export type CreativeTexte = {
   /** Große Frage oben (Layout „frage“) bzw. Titel („leo“, z. B. „Das ist Leo.“) */
@@ -51,10 +101,59 @@ export const STANDARD_TEXTE: Record<Layout, CreativeTexte> = {
   balken: { balken: "Schütze dich vor hohen Tierarztkosten!" },
   leo: { titel: "Das ist Leo.", blasen: ["Rundum gut abgesichert", "Kleiner Abenteurer", "Tarif vom Makler verglichen", "Jederzeit erreichbar"] },
   ohne: {},
-  "kfz-rechnung": { titel: "Neue Kfz-Rechnung bekommen?", sprechblase: "Wir prüfen Ihren Beitrag kostenlos und persönlich.", badge: "Jetzt vergleichen" },
-  "kfz-auto": { titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir vergleichen Ihren Tarif, ganz unkompliziert.", badge: "Termin per WhatsApp" },
-  "kfz-mix": { titel: "Ihr Auto, gut versichert", blasen: ["Beitrag geprüft", "Persönlich beraten", "Termin online buchen"] },
+  "kfz-rechnung": { titel: "Beitragserhöhung bekommen?", sprechblase: "Lassen Sie Ihren Kfz-Tarif prüfen.", badge: "Jetzt prüfen lassen" },
+  "kfz-auto": { titel: "Kfz-Versicherung prüfen lassen?", sprechblase: "Persönlicher Vergleich, Termin per WhatsApp.", badge: "Termin wählen" },
+  "kfz-mix": { titel: "Kfz-Check in 3 Schritten", blasen: ["Formular ausfüllen", "Termin per WhatsApp", "Tarif vergleichen lassen"] },
 };
+
+/**
+ * Kfz-Fotos nur aus einer festen Liste (Ole, 01.12.2026: Tacho-Nahaufnahme, Riesenrad und Autobahn von oben passten nicht).
+ * Menschen statt nur Auto (Gesichter halten den Blick), Alltag statt Hochglanz. „suche“ geht an Pexels/Unsplash, „brief“ an
+ * das KI-Foto (Rückfall), beides auf das Layout zugeschnitten: kfz-rechnung braucht Platz rechts unten für den Brief,
+ * kfz-auto ein Gesicht im mittleren Drittel, kfz-mix eine Person mit Handy.
+ */
+const BRIEF_ENDE = "candid and authentic, natural daylight, modern German everyday setting, no visible text, no logos, no brand names, no license plates, vertical 4:5 composition";
+export const KFZ_FOTO_MOTIVE: Record<KfzLayout, readonly { suche: string; brief: string }[]> = {
+  "kfz-rechnung": [
+    { suche: "woman reading letter at home", brief: `Woman in her 30s sitting at a kitchen table at home, reading a printed letter with a slightly puzzled expression, face clearly visible in the left half of the frame, ${BRIEF_ENDE}` },
+    { suche: "man reading document at kitchen table", brief: `Man in his 40s at a kitchen table reading a printed document, thoughtful expression, coffee cup next to him, face in the left half of the frame, ${BRIEF_ENDE}` },
+    { suche: "couple reading bill at home", brief: `Couple in their 30s on a sofa at home looking at a printed letter together, calm and attentive, faces in the upper left part of the frame, ${BRIEF_ENDE}` },
+  ],
+  "kfz-auto": [
+    { suche: "woman driving car smiling", brief: `Smiling woman in her 30s in the driver seat of a compact car, hands on the steering wheel, seen through the open side window, face in the middle third of the frame, ${BRIEF_ENDE}` },
+    { suche: "man driving car smiling", brief: `Relaxed man in his 40s driving a family car, smiling, seen from the passenger seat, face in the middle third of the frame, ${BRIEF_ENDE}` },
+    { suche: "man holding car keys", brief: `Man in his 30s standing next to his parked compact car in a residential street, holding the car key and smiling into the camera, face in the middle third of the frame, ${BRIEF_ENDE}` },
+    { suche: "young woman sitting in car", brief: `Young woman sitting in the driver seat of a parked car with the door open, relaxed smile, face in the middle third of the frame, ${BRIEF_ENDE}` },
+    { suche: "family car driveway", brief: `Family with a child loading a compact car in front of a house, happy and relaxed, faces visible in the middle third of the frame, ${BRIEF_ENDE}` },
+  ],
+  "kfz-mix": [
+    { suche: "smiling man with smartphone", brief: `Man in his 30s on a sofa at home typing a message on his smartphone, slight smile, face and phone in the upper half of the frame, ${BRIEF_ENDE}` },
+    { suche: "smiling woman with smartphone", brief: `Woman in her 30s at home holding a smartphone and typing a message, relaxed smile, face and phone in the upper half of the frame, ${BRIEF_ENDE}` },
+    { suche: "person using smartphone in car", brief: `Person sitting in a parked car holding a smartphone and reading a message, smiling, face in the upper half of the frame, ${BRIEF_ENDE}` },
+  ],
+};
+function kfzStandardFoto(l: KfzLayout): { suche: string; brief: string } {
+  return { ...KFZ_FOTO_MOTIVE[l][0] };
+}
+/** Alle erlaubten Kfz-Suchbegriffe (Schema-enum für „Mit KI füllen“) */
+export const KFZ_SUCHEN = [...new Set(Object.values(KFZ_FOTO_MOTIVE).flatMap((m) => m.map((x) => x.suche)))];
+export const kfzMotiv = (layout: KfzLayout, suche: string) => KFZ_FOTO_MOTIVE[layout].find((m) => m.suche === suche) ?? null;
+
+// Treffer der Fotosuche am Alternativtext prüfen: Mensch plus Motiv des Layouts, nichts Unpassendes
+const FOTO_MENSCH = /\b(wo)?m[ae]n\b|\bperson|\bpeople\b|\bcouple\b|\bgirl\b|\bguy\b|\blady\b|\bfamily\b|\bdriver\b|\bfather\b|\bmother\b|\bhusband\b|\bwife\b|\bfriends?\b|\bhands?\b/i;
+const FOTO_MOTIV: Record<KfzLayout, RegExp> = {
+  "kfz-rechnung": /\b(letters?|documents?|papers?|mail|bills?|invoices?|envelopes?|paperwork|reading)\b/i,
+  "kfz-auto": /\b(cars?|vehicles?|driv(e|es|ing|er)|steering|car keys?|keys?)\b/i,
+  "kfz-mix": /\b(smartphones?|phones?|cellphones?|mobile|texting|messag(e|es|ing))\b/i,
+};
+const FOTO_FALSCH =
+  /\b(ferris|amusement|carnival|funfair|clock|speedometer|dashboard close|toy|miniature|model car|lego|rac(e|ing)\b|aerial|drone|highway|motorway|traffic jam|parking lot|crash|accident|wreck|damage|police|ambulance|vintage|classic car|retro|convertible|cabrio|sports car|supercar|luxury|mercedes|bmw|audi|porsche|tesla|ferrari|lamborghini|volkswagen|toyota|ford|jeep|lexus|logo|night|silhouette|funeral|sad|crying|angry|hospital|book|novel|newspaper|magazine)/i;
+/** Passt ein Foto (Alternativtext der Bildsuche) zum Kfz-Layout? Ohne Text: nein. */
+export function kfzFotoPasst(layout: KfzLayout, alt: string | null | undefined): boolean {
+  const t = (alt ?? "").trim();
+  if (!t) return false;
+  return FOTO_MENSCH.test(t) && FOTO_MOTIV[layout].test(t) && !FOTO_FALSCH.test(t);
+}
 
 /** Foto-Ideen je Layout (Suche bei Pexels/Unsplash bzw. Bild-Brief für die KI), angelehnt an Oles Beispiele. */
 export const STANDARD_FOTO: Record<Layout, { suche: string; brief: string }> = {
@@ -74,18 +173,9 @@ export const STANDARD_FOTO: Record<Layout, { suche: string; brief: string }> = {
     suche: "ginger white cat sunlight",
     brief: "Red and white cat sitting in warm sunlight by a window, looking into the camera, natural light, calm cozy mood",
   },
-  "kfz-rechnung": {
-    suche: "modern car parking",
-    brief: "Modern compact car parked in front of a family house, soft evening light, no visible license plate, no logos",
-  },
-  "kfz-auto": {
-    suche: "car highway",
-    brief: "Modern car driving on an open highway at golden hour, motion feeling, no visible license plate, no logos",
-  },
-  "kfz-mix": {
-    suche: "car road sunset",
-    brief: "Side view of a modern car on a quiet country road at sunset, calm mood, no visible license plate, no logos",
-  },
+  "kfz-rechnung": kfzStandardFoto("kfz-rechnung"),
+  "kfz-auto": kfzStandardFoto("kfz-auto"),
+  "kfz-mix": kfzStandardFoto("kfz-mix"),
 };
 
 // Keine Zusagen, Prozente, Sterne, Siegel (Ole, 26.11.2026; AGENTS.md: nie „Garantie“, keine Versprechen)
@@ -154,6 +244,7 @@ function kfzTexteFuer(layout: KfzLayout, eingabe: Record<string, unknown>): { ok
     const r = pruefeText(roh);
     if (!r.ok) return r;
     if (r.text.length > max) return { ok: false, error: `${k}: ${r.text.length} Zeichen, höchstens ${max} (${layout}).` };
+    if (k === "titel" && woerter(r.text) > KFZ_TITEL_WOERTER) return { ok: false, error: `titel: ${woerter(r.text)} Wörter, höchstens ${KFZ_TITEL_WOERTER} (${layout}).` };
     out[k] = r.text;
   }
   if (limits.blasen) {
@@ -328,121 +419,195 @@ body{font-family:Nunito,"Helvetica Neue",Arial,sans-serif;color:#1d2433;position
 </style></head><body><img class="foto" src="${esc(e.fotoSrc)}" alt="">${inhalt}</body></html>`;
 }
 
-// ─── Kfz-Vorlagen (Ole, 01.12.2026) ─────────────────────────────────
-// Auto-Foto statt Tier, neutrales Schild statt Pfote, keine Versicherer-Logos oder -Farben: nur der Name der Agentur
-// als Text. Schrift Inter (sachlich), Titelgröße nach Textlänge, damit auch 40 Zeichen ohne Abschneiden passen.
+// ─── Kfz-Vorlagen (Ole, 01.12.2026, zweite Fassung nach Recherche) ──────────
+// 1080 × 1350 (4:5). Alles Wichtige (Absender, Aufhänger, Knopf) liegt im mittleren Quadrat (y 135 bis 1215), damit auch
+// ein 1:1-Zuschnitt (Karussell, rechte Spalte) nichts abschneidet; oben rechts bleibt frei (Häkchen im Admin, Meta-Menü).
+// Drei klar verschiedene Ideen statt drei Varianten (Meta Andromeda wertet ähnliche Bilder als eines):
+// - kfz-rechnung: großer Frage-Aufhänger, darunter ein echt wirkendes Schreiben „Beitragsanpassung“ (ohne Beträge,
+//   ohne Versicherer) mit Markierung, Foto einer Person mit Brief, Knopf unten.
+// - kfz-auto: Alltagsfoto mit Mensch und Auto, Aufhänger als Text-Sticker wie in Instagram (native Optik), Knopf unten.
+// - kfz-mix: „So einfach geht's“: Foto oben, 3 nummerierte Schritte, Handy mit Chat (Absender im Chat-Kopf).
+// Keine Versicherer-Logos oder -Farben, Absender nur als kurzer Name (markeKurz), Schrift Inter.
 
 const svg = (inhalt: string, size: number) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inhalt}</svg>`;
 const KFZ_ICON = {
   schild: '<path d="M12 2.5l7.5 2.8v5.6c0 4.8-3.2 8.9-7.5 10.6-4.3-1.7-7.5-5.8-7.5-10.6V5.3L12 2.5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
-  auto: '<path d="M5 11l1.6-4.2A2 2 0 018.5 5.5h7a2 2 0 011.9 1.3L19 11"/><path d="M3.5 17.5v-4.5a2 2 0 012-2h13a2 2 0 012 2v4.5h-17z"/><path d="M6 17.5v1.5M18 17.5v1.5"/><circle cx="7.5" cy="14.2" r=".6"/><circle cx="16.5" cy="14.2" r=".6"/>',
-  uhr: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
-  dokument: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   kalender: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   chat: '<path d="M20 11.5a8 8 0 01-11.6 7.1L4 20l1.4-4.2A8 8 0 1120 11.5z"/>',
   pfeil: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   hoch: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  haken: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 } as const;
-
-/** Passendes Symbol für einen Vorteil, sonst Auto, Schild, Uhr der Reihe nach. */
-function kfzIcon(text: string, i: number): string {
-  if (/termin|zeit|schnell|minute|sofort|heute|online/i.test(text)) return KFZ_ICON.uhr;
-  if (/beitrag|rechnung|tarif|vertrag|unterlage|kündig|wechsel/i.test(text)) return KFZ_ICON.dokument;
-  if (/schutz|sicher|versichert|absicher/i.test(text)) return KFZ_ICON.schild;
-  return [KFZ_ICON.auto, KFZ_ICON.schild, KFZ_ICON.uhr][i % 3];
-}
 
 /** Symbol im Knopf: Chat bei WhatsApp/Nachricht, Kalender bei Termin, sonst Pfeil. */
 const ctaIcon = (t: string) => (/whatsapp|nachricht|chat|schreib/i.test(t) ? KFZ_ICON.chat : /termin/i.test(t) ? KFZ_ICON.kalender : KFZ_ICON.pfeil);
 
 /**
- * Schriftgröße nach Länge (Stufen: [bis Zeichen, px]); bei schmaler Fläche zusätzlich so, dass das längste Wort in eine
- * Zeile passt (Inter fett ≈ 0,58 em je Zeichen), damit z. B. „Kfz-Versicherung“ nicht umbricht.
+ * Schriftgröße nach Länge (Stufen: [bis Zeichen, px]); bei begrenzter Breite zusätzlich so, dass das längste Wort in eine
+ * Zeile passt (Inter extrafett ≈ 0,62 em je Zeichen), damit z. B. „Beitragserhöhung“ nicht mitten im Wort umbricht.
  */
 function groesse(t: string, stufen: [number, number][], breite = 0): number {
   const px = (stufen.find(([n]) => t.length <= n) ?? stufen[stufen.length - 1])[1];
   const laengstes = Math.max(1, ...t.split(/\s+/).map((w) => w.length));
-  return breite ? Math.min(px, Math.floor(breite / (laengstes * 0.58))) : px;
+  return breite ? Math.min(px, Math.floor(breite / (laengstes * 0.62))) : px;
+}
+
+/** Titel escapen; Wörter mit Bindestrich („Kfz-Versicherung“) brechen nicht am Bindestrich um. */
+const escTitel = (t: string) => esc(t).replace(/\S*-\S*/g, (w) => `<span class="nw">${w}</span>`);
+
+/** Zwei Buchstaben für den Chat-Kopf („Henrik Lohmann“ → „HL“) */
+export const initialen = (n: string) =>
+  n
+    .split(/[\s-]+/)
+    .filter((w) => /^\p{Lu}/u.test(w))
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("") || n.slice(0, 1).toUpperCase();
+
+/** Aufhänger auf 2 Zeilen verteilen (Sticker-Optik): Umbruch an der Wortgrenze, die die Zeilen am gleichmäßigsten teilt. */
+export function zweiZeilen(t: string): string[] {
+  const w = t.split(/\s+/).filter(Boolean);
+  if (w.length < 2 || t.length <= 14) return [t];
+  let best = 1;
+  let diff = Infinity;
+  for (let i = 1; i < w.length; i++) {
+    const d = Math.abs(w.slice(0, i).join(" ").length - w.slice(i).join(" ").length);
+    if (d < diff) [best, diff] = [i, d];
+  }
+  return [w.slice(0, best).join(" "), w.slice(best).join(" ")];
 }
 
 function kfzHtml(e: VorlageEingabe & { layout: KfzLayout }): string {
   const farbe = farbeOk(e.farbe, KFZ_FARBE);
   const t = e.texte;
   const titel = t.titel ?? "";
-  const marke = e.marke ? `<div class="k-marke">${svg(KFZ_ICON.schild, 34)}<span>${esc(e.marke)}</span></div>` : "";
+  const name = e.marke ? markeKurz(e.marke) : "";
+  const marke = name ? `<div class="k-marke">${svg(KFZ_ICON.schild, 28)}<span>${esc(name)}</span></div>` : "";
+  // WhatsApp-Grün nur, wenn der Lead-Weg WhatsApp ist (steht dann im Knopf, in der Unterzeile oder in den Schritten)
+  const whatsapp = /whatsapp/i.test([t.badge, t.sprechblase, ...(t.blasen ?? [])].join(" "));
   const cta = (cls: string) => {
     if (!t.badge) return "";
     const icon = ctaIcon(t.badge);
-    // Chat und Kalender vor den Text, Pfeil dahinter
-    const fs = `style="font-size:${groesse(t.badge, [[16, 36], [20, 33], [24, 30]])}px"`;
-    return icon === KFZ_ICON.pfeil ? `<div class="${cls}" ${fs}><span>${esc(t.badge)}</span>${svg(icon, 38)}</div>` : `<div class="${cls}" ${fs}>${svg(icon, 38)}<span>${esc(t.badge)}</span></div>`;
+    const inhalt = icon === KFZ_ICON.pfeil ? `<span>${esc(t.badge)}</span>${svg(icon, 40)}` : `${svg(icon, 40)}<span>${esc(t.badge)}</span>`;
+    return `<div class="${cls}">${inhalt}</div>`;
   };
   const foto = `<img class="foto" src="${esc(e.fotoSrc)}" alt="">`;
   let inhalt = "";
   if (e.layout === "kfz-rechnung") {
-    inhalt = `${foto}<div class="r-schleier"></div>
-      <div class="k-kopf">${marke}<h1 class="k-titel" style="font-size:${groesse(titel, [[20, 92], [30, 82], [40, 72]])}px">${esc(titel)}</h1>${t.sprechblase ? `<p class="k-sub">${esc(t.sprechblase)}</p>` : ""}</div>
-      <div class="rechnung">
-        <div class="r-kopf"><span class="r-doc">${svg(KFZ_ICON.dokument, 40)}</span><div><b>Beitragsrechnung</b><small>Kfz-Versicherung</small></div></div>
-        <div class="r-zeilen"><i style="width:78%"></i><i style="width:56%"></i><i style="width:66%"></i></div>
-        <div class="r-beitrag"><span>Ihr neuer Beitrag</span><span class="r-hoch">${svg(KFZ_ICON.hoch, 34)}</span><span class="r-wert"><i></i><i></i><i></i></span></div>
-        ${cta("r-cta")}
-      </div>`;
+    inhalt = `${foto}<div class="r-verlauf"></div>
+      <div class="k-oben">${marke}<h1 class="k-titel" style="font-size:${groesse(titel, [[16, 124], [24, 108], [32, 96]], 952)}px">${escTitel(titel)}</h1>${t.sprechblase ? `<p class="k-sub">${esc(t.sprechblase)}</p>` : ""}</div>
+      <div class="brief">
+        <div class="b-absender"><span class="b-logo"></span><span class="b-zeilen"><i style="width:150px"></i><i style="width:96px"></i></span><span class="b-datum"><i></i></span></div>
+        <div class="b-betreff">Beitragsanpassung</div>
+        <div class="b-art">Kfz-Versicherung</div>
+        <div class="b-text"><i style="width:94%"></i><i style="width:82%"></i><i style="width:88%"></i></div>
+        <div class="b-zeile"><span class="b-mark">Neuer Beitrag ab 1. Januar</span></div>
+        <div class="b-betrag"><span>Jahresbeitrag</span><span class="b-wert"><i></i><i></i><i></i><b></b><i></i><i></i></span><span class="b-hoch">${svg(KFZ_ICON.hoch, 30)}</span>
+          <svg class="b-kreis" viewBox="0 0 500 130" preserveAspectRatio="none"><path d="M60 22C150 6 360 4 448 22c44 10 50 40 34 62-26 34-150 42-250 40C120 122 20 112 12 72 6 42 40 24 96 16" fill="none" stroke="#E0301E" stroke-width="6" stroke-linecap="round"/></svg>
+        </div>
+        <div class="b-text b-text-ende"><i style="width:70%"></i><i style="width:52%"></i></div>
+      </div>
+      ${cta("k-cta r-cta")}`;
   } else if (e.layout === "kfz-auto") {
-    // Foto nach oben versetzt: das Auto (meist Bildmitte) bleibt über dem Band sichtbar
-    inhalt = `${foto.replace('class="foto"', 'class="foto a-foto"')}<div class="a-schleier"></div><div class="k-kopf">${marke}</div>
-      <div class="band"><h1 class="k-titel" style="font-size:${groesse(titel, [[20, 88], [30, 78], [40, 70]])}px">${esc(titel)}</h1>${t.sprechblase ? `<p class="k-sub">${esc(t.sprechblase)}</p>` : ""}${cta("a-cta")}</div>`;
+    const zeilen = zweiZeilen(titel);
+    const fs = groesse(titel, [[16, 104], [24, 92], [32, 84]], 900);
+    inhalt = `${foto}<div class="a-verlauf"></div>
+      <div class="k-oben">${marke}<h1 class="sticker" style="font-size:${fs}px">${zeilen.map((z) => `<span>${escTitel(z)}</span>`).join("")}</h1></div>
+      <div class="a-unten">${t.sprechblase ? `<p class="k-sub">${esc(t.sprechblase)}</p>` : ""}${cta("k-cta a-cta")}</div>`;
   } else {
-    const punkte = (t.blasen ?? []).map((b, i) => `<li><span class="m-icon">${svg(kfzIcon(b, i), 40)}</span><span>${esc(b)}</span></li>`).join("");
-    inhalt = `<div class="m-foto">${foto}</div>
-      <div class="m-panel">${marke}<div class="m-inhalt"><h1 class="m-titel" style="font-size:${groesse(titel, [[16, 72], [26, 62], [40, 56]], 430)}px">${esc(titel)}</h1><ul>${punkte}</ul></div></div>`;
+    const schritte = (t.blasen ?? []).map((b, i) => `<li><span class="m-nr">${i + 1}</span><span>${esc(b)}</span></li>`).join("");
+    const kopf = name || "Ihr Berater";
+    inhalt = `<div class="m-oben">${foto}<div class="m-verlauf"></div></div>
+      <h1 class="m-titel" style="font-size:${groesse(titel, [[16, 100], [24, 88], [32, 78]], 580)}px">${escTitel(titel)}</h1>
+      <ol class="m-schritte">${schritte}</ol>
+      <div class="handy${whatsapp ? " wa" : ""}"><div class="h-schirm">
+        <div class="h-kopf"><span class="h-av">${esc(initialen(kopf))}</span><span class="h-name"><b>${esc(kopf)}</b><small>online</small></span></div>
+        <div class="h-chat">
+          <div class="h-b ein">Hallo! Danke für Ihre Anfrage. Wann passt Ihnen ein kurzer Termin?</div>
+          <div class="h-chips"><span>Di 18:00</span><span>Mi 9:30</span></div>
+          <div class="h-b aus">Dienstag 18 Uhr passt gut.<em>${svg(KFZ_ICON.haken, 18)}${svg(KFZ_ICON.haken, 18)}</em></div>
+          <div class="h-b ein">Prima, bis Dienstag!</div>
+        </div>
+        <div class="h-eingabe"><span></span><i>${svg(KFZ_ICON.pfeil, 22)}</i></div>
+      </div></div>`;
   }
+  const { width: W, height: H } = KFZ_FORMAT;
   return `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=block" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:1080px;overflow:hidden;background:#1b2330}
+html,body{width:${W}px;height:${H}px;overflow:hidden;background:#1b2330}
 body{font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#0f1b2d;position:relative;--akzent:${farbe};-webkit-font-smoothing:antialiased}
-.foto{position:absolute;inset:0;width:1080px;height:1080px;object-fit:cover;object-position:${posOk(e.fotoPosition)}}
-.k-kopf{position:absolute;left:64px;right:64px;top:56px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
-.k-marke{display:inline-flex;align-items:center;gap:12px;max-width:100%;padding:12px 26px 12px 18px;border-radius:999px;background:#fff;color:var(--akzent);font-size:30px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.foto{position:absolute;inset:0;width:${W}px;height:${H}px;object-fit:cover;object-position:${posOk(e.fotoPosition)}}
+.nw{white-space:nowrap}
+.k-oben{position:absolute;left:64px;right:64px;top:150px;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.k-marke{display:inline-flex;align-items:center;gap:10px;max-width:520px;padding:10px 22px 10px 14px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--akzent);font-size:27px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.16)}
 .k-marke svg{flex:none}
-.k-marke span{color:#0f1b2d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k-titel{color:#fff;font-weight:900;line-height:1.04;letter-spacing:-.025em;text-shadow:0 2px 24px rgba(0,0,0,.35)}
-.k-sub{color:rgba(255,255,255,.94);font-size:38px;line-height:1.25;font-weight:600;max-width:900px;text-shadow:0 2px 16px rgba(0,0,0,.35)}
-.r-schleier{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,30,.82) 0%,rgba(8,16,30,.55) 38%,rgba(8,16,30,.05) 70%,rgba(8,16,30,.25) 100%)}
-.rechnung{position:absolute;right:64px;bottom:64px;width:560px;background:#fff;border-radius:28px;padding:34px 36px 36px;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:rotate(-2.5deg);transform-origin:100% 100%}
-.r-kopf{display:flex;align-items:center;gap:18px;padding-bottom:22px;border-bottom:2px solid #e8edf4}
-.r-doc{width:68px;height:68px;border-radius:18px;background:color-mix(in srgb,var(--akzent) 12%,#fff);color:var(--akzent);display:flex;align-items:center;justify-content:center;flex:none}
-.r-kopf b{display:block;font-size:34px;font-weight:800;letter-spacing:-.01em}
-.r-kopf small{display:block;font-size:24px;font-weight:600;color:#6b7686;margin-top:2px}
-.r-zeilen{display:flex;flex-direction:column;gap:14px;padding:24px 0}
-.r-zeilen i{display:block;height:14px;border-radius:7px;background:#e8edf4}
-.r-beitrag{display:flex;align-items:center;gap:14px;padding:20px 22px;border-radius:18px;background:#fff4ef;border:2px solid #ffd9c9}
-.r-beitrag>span:first-child{font-size:29px;font-weight:800;flex:1}
-.r-hoch{width:52px;height:52px;border-radius:50%;background:#d9480f;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.r-wert{display:flex;gap:6px;flex:none}
-.r-wert i{display:block;width:22px;height:30px;border-radius:6px;background:#f3c7b5}
-.r-cta,.a-cta{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:800;border-radius:999px;white-space:nowrap}
-.r-cta{margin-top:24px;height:88px;padding:0 24px;background:var(--akzent);color:#fff}
-.r-cta svg,.a-cta svg{flex:none}
-.a-schleier{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,rgba(8,16,30,.35),rgba(8,16,30,0))}
-.a-foto{top:-170px}
-.band{position:absolute;left:0;right:0;bottom:0;background:var(--akzent);padding:96px 64px 60px;clip-path:polygon(0 48px,100% 0,100% 100%,0 100%);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
-.band .k-titel{text-shadow:none}
-.band .k-sub{text-shadow:none;color:rgba(255,255,255,.9);font-size:35px}
-.a-cta{margin-top:10px;height:84px;padding:0 40px 0 34px;background:#fff;color:var(--akzent);box-shadow:0 10px 26px rgba(0,0,0,.18)}
-.m-foto{position:absolute;top:0;right:0;bottom:0;width:560px;clip-path:polygon(90px 0,100% 0,100% 100%,0 100%)}
-.m-foto .foto{width:560px;height:1080px}
-body:has(.m-panel){background:#fff}
-.m-panel{position:absolute;left:0;top:0;bottom:0;width:520px;padding:64px 20px 64px 64px;display:flex;flex-direction:column;align-items:flex-start}
-.m-panel .k-marke{background:color-mix(in srgb,var(--akzent) 9%,#fff);box-shadow:none;font-size:28px;border-radius:28px}
-.m-panel .k-marke span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
-.m-inhalt{margin:auto 0;display:flex;flex-direction:column;gap:52px;width:100%}
-.m-titel{font-weight:900;line-height:1.06;letter-spacing:-.025em;color:#0f1b2d}
-.m-panel ul{list-style:none;display:flex;flex-direction:column;gap:30px;width:100%}
-.m-panel li{display:flex;align-items:center;gap:22px;font-size:34px;line-height:1.18;font-weight:700;color:#0f1b2d}
-.m-icon{width:80px;height:80px;border-radius:22px;background:var(--akzent);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.k-marke span{color:#0f1b2d;white-space:nowrap}
+.k-titel{color:#fff;font-weight:900;line-height:1.0;letter-spacing:-.03em;text-shadow:0 2px 30px rgba(0,0,0,.35);text-wrap:balance}
+.k-sub{color:#fff;font-size:40px;line-height:1.22;font-weight:700;max-width:900px;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+.k-cta{position:absolute;display:inline-flex;align-items:center;gap:16px;height:104px;padding:0 44px;border-radius:999px;font-size:40px;font-weight:800;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.k-cta svg{flex:none}
+.r-verlauf{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,28,.86) 0%,rgba(6,14,28,.66) 30%,rgba(6,14,28,.12) 55%,rgba(6,14,28,0) 70%,rgba(6,14,28,.55) 100%)}
+.brief{position:absolute;right:54px;top:560px;width:600px;background:#fffefb;border-radius:10px;padding:34px 38px 30px;box-shadow:0 30px 70px rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.05);transform:rotate(-4deg);transform-origin:70% 30%}
+.brief:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:10px 10px 0 0;background:var(--akzent);opacity:.85}
+.b-absender{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.b-logo{width:46px;height:46px;border-radius:10px;background:#dfe5ee;flex:none}
+.b-zeilen{display:flex;flex-direction:column;gap:9px;flex:1}
+.b-zeilen i,.b-datum i,.b-text i{display:block;height:11px;border-radius:6px;background:#e3e8ef}
+.b-datum i{width:90px}
+.b-betreff{font-size:40px;font-weight:900;letter-spacing:-.02em;color:#0f1b2d}
+.b-art{font-size:26px;font-weight:600;color:#5b6676;margin:2px 0 20px}
+.b-text{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.b-text-ende{margin:22px 0 0}
+.b-zeile{margin-bottom:16px}
+.b-mark{font-size:29px;font-weight:800;color:#0f1b2d;background:linear-gradient(180deg,transparent 18%,#ffe45c 18%,#ffe45c 88%,transparent 88%);padding:0 6px}
+.b-betrag{position:relative;display:flex;align-items:center;gap:16px;padding:20px 26px 20px 30px;margin:0 -6px}
+.b-betrag>span:first-child{font-size:28px;font-weight:700;color:#334155}
+.b-wert{display:flex;align-items:flex-end;gap:5px;margin-left:auto;filter:blur(1.5px)}
+.b-wert i{display:block;width:20px;height:32px;border-radius:5px;background:#9aa6b5}
+.b-wert b{display:block;width:7px;height:7px;border-radius:50%;background:#9aa6b5}
+.b-hoch{width:50px;height:50px;border-radius:50%;background:#E0301E;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.b-kreis{position:absolute;left:-8px;top:-8px;width:calc(100% + 16px);height:calc(100% + 16px);pointer-events:none}
+.r-cta{left:64px;bottom:150px;background:var(--akzent);color:#fff;border:4px solid #fff}
+.a-verlauf{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,28,.38) 0%,rgba(6,14,28,0) 34%,rgba(6,14,28,0) 52%,rgba(6,14,28,.78) 86%,rgba(6,14,28,.86) 100%)}
+.sticker{display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-weight:900;letter-spacing:-.025em;line-height:1.08}
+.sticker span{background:#fff;color:#0f1b2d;padding:10px 26px 14px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.sticker span:nth-child(2){background:var(--akzent);color:#fff;transform:rotate(-1.5deg);margin-left:10px}
+.a-unten{position:absolute;left:64px;right:64px;bottom:150px;display:flex;flex-direction:column;align-items:flex-start;gap:28px}
+.a-unten .k-sub{font-size:42px}
+.a-cta{position:static;background:#fff;color:var(--akzent)}
+body:has(.m-oben){background:#fff}
+.m-oben{position:absolute;left:0;right:0;top:0;height:720px;overflow:hidden}
+.m-oben .foto{height:720px}
+.m-verlauf{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,28,.82) 0%,rgba(6,14,28,.55) 32%,rgba(6,14,28,.05) 70%,rgba(6,14,28,0) 100%)}
+.m-titel{position:absolute;left:64px;top:150px;width:580px;color:#fff;font-weight:900;line-height:1.0;letter-spacing:-.03em;text-shadow:0 2px 28px rgba(0,0,0,.35);text-wrap:balance}
+.m-schritte{position:absolute;left:64px;top:790px;width:560px;list-style:none;display:flex;flex-direction:column;gap:46px}
+.m-schritte li{display:flex;align-items:center;gap:24px;font-size:40px;line-height:1.12;font-weight:800;color:#0f1b2d;letter-spacing:-.01em}
+.m-nr{width:78px;height:78px;border-radius:50%;background:var(--akzent);color:#fff;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.handy{position:absolute;right:58px;top:300px;width:384px;height:780px;border-radius:58px;background:#0d0f14;padding:14px;box-shadow:0 34px 80px rgba(6,14,28,.45);transform:rotate(3deg)}
+.h-schirm{width:100%;height:100%;border-radius:46px;overflow:hidden;background:#eef1f5;display:flex;flex-direction:column}
+.handy.wa .h-schirm{background:#efe7de}
+.h-kopf{display:flex;align-items:center;gap:14px;padding:48px 20px 18px;background:var(--akzent);color:#fff}
+.handy.wa .h-kopf{background:#0b6b5f}
+.h-av{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex:none}
+.h-name{display:flex;flex-direction:column;min-width:0}
+.h-name b{font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-name small{font-size:17px;opacity:.85;font-weight:600}
+.h-chat{display:flex;flex-direction:column;gap:14px;padding:22px 16px;flex:1}
+.h-eingabe{display:flex;align-items:center;gap:10px;padding:12px 14px 30px}
+.h-eingabe span{flex:1;height:50px;border-radius:25px;background:#fff}
+.h-eingabe i{width:50px;height:50px;border-radius:50%;background:var(--akzent);color:#fff;display:flex;align-items:center;justify-content:center}
+.handy.wa .h-eingabe i{background:#0b6b5f}
+.h-b{width:fit-content;max-width:96%;padding:14px 18px;border-radius:20px;font-size:22px;line-height:1.3;font-weight:600;color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.h-b.ein{background:#fff;border-top-left-radius:6px;align-self:flex-start}
+.h-b.aus{background:#dbe8ff;border-top-right-radius:6px;align-self:flex-end}
+.handy.wa .h-b.aus{background:#d9fdd3}
+.h-b em{display:inline-flex;margin-left:6px;vertical-align:middle;color:#53bdeb}
+.h-b em svg+svg{margin-left:-11px}
+.h-chips{display:flex;gap:10px;align-self:flex-start}
+.h-chips span{padding:10px 16px;border-radius:14px;background:#fff;color:var(--akzent);font-weight:800;font-size:21px;border:2px solid color-mix(in srgb,var(--akzent) 30%,#fff)}
+.handy.wa .h-chips span{color:#0b6b5f;border-color:#bfe3d9}
 </style></head><body>${inhalt}</body></html>`;
 }

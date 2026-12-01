@@ -1,7 +1,26 @@
 // Ops-Creatives (Ole, 26.11.2026): Sicherheitsnetz (nur pausiert, nur Werbekonto des Kunden), link_data-Aufbau (Bild,
 // Texte, Formular), Textprüfung (keine Zusagen, Prozente, Sterne, Gedankenstriche) und Vorlagen.
 import { describe, expect, it, vi } from "vitest";
-import { bildUrlErlaubt, creativeHtml, istKfz, KFZ_LAYOUTS, neuesLinkData, pruefeAnzeige, pruefeText, STANDARD_FOTO, texteFuer } from "@/lib/kampagnen/anzeige-creative";
+import {
+  bildUrlErlaubt,
+  creativeFormat,
+  creativeHtml,
+  istKfz,
+  KFZ_FOTO_MOTIVE,
+  KFZ_LAYOUTS,
+  KFZ_MARKE_MAX,
+  KFZ_SUCHEN,
+  KFZ_TITEL_WOERTER,
+  kfzFotoPasst,
+  kfzMotiv,
+  markeKurz,
+  neuesLinkData,
+  pruefeAnzeige,
+  pruefeText,
+  STANDARD_FOTO,
+  texteFuer,
+  woerter,
+} from "@/lib/kampagnen/anzeige-creative";
 import type { MetaApi } from "@/lib/kampagnen/builder";
 import { GESPERRTE_QUELLEN } from "@/lib/html-to-png";
 import { anzeigeCreativeSetzen } from "@/lib/kampagnen/anzeige-creative-server";
@@ -97,46 +116,132 @@ describe("Kfz-Vorlagen (Ole, 01.12.2026)", () => {
     expect(istKfz(null, undefined)).toBe(false);
   });
 
-  it("Standardtexte gültig, Längen werden geprüft statt abgeschnitten", () => {
+  it("Standardtexte gültig, Längen und Wortzahl werden geprüft statt abgeschnitten", () => {
     for (const l of KFZ_LAYOUTS) {
-      expect(texteFuer(l).ok).toBe(true);
-      expect(STANDARD_FOTO[l].suche).toMatch(/car/);
+      const t = texteFuer(l);
+      expect(t.ok).toBe(true);
+      if (t.ok) expect(woerter(t.texte.titel ?? "")).toBeLessThanOrEqual(KFZ_TITEL_WOERTER);
     }
     const t = texteFuer("kfz-auto", { titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir vergleichen – persönlich.", badge: "Termin per WhatsApp", blasen: ["x"], balken: "y" });
     expect(t.ok && t.texte).toEqual({ titel: "Kfz-Beitrag gestiegen?", sprechblase: "Wir vergleichen, persönlich.", badge: "Termin per WhatsApp" });
-    expect(texteFuer("kfz-rechnung", { titel: "x".repeat(41) })).toEqual({ ok: false, error: "titel: 41 Zeichen, höchstens 40 (kfz-rechnung)." });
-    expect(texteFuer("kfz-auto", { badge: "Jetzt Termin per WhatsApp!" }).ok).toBe(false);
-    expect(texteFuer("kfz-auto", { sprechblase: "a".repeat(91) }).ok).toBe(false);
+    expect(texteFuer("kfz-rechnung", { titel: "x".repeat(33) })).toEqual({ ok: false, error: "titel: 33 Zeichen, höchstens 32 (kfz-rechnung)." });
+    // Aufhänger höchstens 6 Wörter (Bindestrich-Wörter zählen als eins)
+    expect(texteFuer("kfz-auto", { titel: "Ja, ist das so ok für Sie?" })).toEqual({ ok: false, error: "titel: 7 Wörter, höchstens 6 (kfz-auto)." });
+    expect(texteFuer("kfz-auto", { titel: "Kfz-Beitrag mal prüfen lassen?" }).ok).toBe(true);
+    expect(texteFuer("kfz-auto", { badge: "Jetzt Termin per WhatsApp" }).ok).toBe(false);
+    expect(texteFuer("kfz-auto", { sprechblase: "a".repeat(61) }).ok).toBe(false);
     expect(texteFuer("kfz-mix", { blasen: "Eins|Zwei|Drei" }).ok).toBe(true);
     expect(texteFuer("kfz-mix", { blasen: ["Eins", "Zwei"] }).ok).toBe(false);
-    expect(texteFuer("kfz-mix", { blasen: ["Eins", "Zwei", "x".repeat(29)] }).ok).toBe(false);
+    expect(texteFuer("kfz-mix", { blasen: ["Eins", "Zwei", "x".repeat(27)] }).ok).toBe(false);
     expect(texteFuer("kfz-mix", { titel: "Mit Garantie günstig" }).ok).toBe(false);
     expect(texteFuer("kfz-rechnung", { badge: "30% sparen" }).ok).toBe(false);
   });
 
-  it("HTML ohne Pfote, Stethoskop und Leo, mit Agenturname, Schild und neutralem Blau", () => {
+  it("Format: Kfz im Hochformat 4:5, Tier bleibt quadratisch", () => {
+    for (const l of KFZ_LAYOUTS) expect(creativeFormat(l)).toEqual({ width: 1080, height: 1350 });
+    for (const l of ["frage", "balken", "leo", "ohne"] as const) expect(creativeFormat(l)).toEqual({ width: 1080, height: 1080 });
+    const t = texteFuer("kfz-auto");
+    expect(creativeHtml({ layout: "kfz-auto", fotoSrc: "x", texte: t.ok ? t.texte : {} })).toContain("height:1350px");
+    expect(creativeHtml({ layout: "frage", fotoSrc: "x", texte: {} })).toContain("height:1080px");
+  });
+
+  it("kurzer Absender: nie der lange Kundenname, höchstens 22 Zeichen", () => {
+    const lang = "Allianz Versicherung Henrik Lohmann Generalvertretung";
+    expect(markeKurz(lang)).toBe("Henrik Lohmann");
+    expect(markeKurz(lang, "Henrik Lohmann")).toBe("Henrik Lohmann");
+    expect(markeKurz("Allianz Generalvertretung Meier GmbH")).toBe("Meier");
+    expect(markeKurz("Versicherungsbüro Sonnberg")).toBe("Sonnberg");
+    expect(markeKurz("Agentur Susanne Meier")).toBe("Susanne Meier");
+    expect(markeKurz("Kannapinn Versicherungen", "Allianz Agentur")).toBe("Kannapinn");
+    expect(markeKurz("Tierfairgleich")).toBe("Tierfairgleich");
+    expect(markeKurz("Allianz Versicherung Hans-Joachim Maximilian Lohmann-Schulte Hauptvertretung").length).toBeLessThanOrEqual(KFZ_MARKE_MAX);
+    for (const n of [lang, "ERGO Hauptvertretung Dr. Friedrich-Wilhelm von Hohenstein", "HUK-COBURG Kundendienstbüro Ali Yilmaz"]) {
+      const k = markeKurz(n);
+      expect(k.length).toBeGreaterThan(1);
+      expect(k.length).toBeLessThanOrEqual(KFZ_MARKE_MAX);
+      expect(k).not.toMatch(/allianz|ergo\b|versicherung|vertretung/i);
+    }
+    // Im Bild wird immer gekürzt, auch wenn der lange Name ankommt (z. B. Ops-Aktion mit Kundenname)
+    const t = texteFuer("kfz-auto");
+    const html = creativeHtml({ layout: "kfz-auto", fotoSrc: "x", texte: t.ok ? t.texte : {}, marke: lang });
+    expect(html).toContain("<span>Henrik Lohmann</span>");
+    expect(html).not.toMatch(/Generalvertretung|Allianz/);
+  });
+
+  it("Absender nie oben rechts, Wichtiges im mittleren Quadrat (Sicherheitszone für 1:1)", () => {
     for (const layout of KFZ_LAYOUTS) {
       const t = texteFuer(layout);
-      const html = creativeHtml({ layout, fotoSrc: "data:image/png;base64,AA", texte: t.ok ? t.texte : {}, marke: "Agentur <Lohmann>" });
-      expect(html).toContain("Agentur &lt;Lohmann&gt;");
-      expect(html).toContain('class="k-marke"');
-      expect(html).toContain("--akzent:#0A4FA3");
-      expect(html).not.toMatch(/ellipse|Leo|leo|Tierarzt|Nunito/);
-      expect(html).not.toContain('d="M6 3v6a5 5 0 0010 0V3"'); // Stethoskop
-      expect(html).not.toMatch(/allianz/i);
+      const html = creativeHtml({ layout, fotoSrc: "x", texte: t.ok ? t.texte : {}, marke: "Henrik Lohmann" });
+      // Kopfbereich beginnt unterhalb von 135 px (1350 − 1080) / 2, Knopf endet oberhalb von 1215 px
+      expect(html).toMatch(/\.k-oben\{position:absolute;left:64px;right:64px;top:150px/);
+      expect(html).not.toMatch(/\.k-marke\{[^}]*right:/);
+      expect(html).toMatch(/bottom:150px/);
     }
-    const t = texteFuer("kfz-mix");
-    const html = creativeHtml({ layout: "kfz-mix", fotoSrc: "x", texte: t.ok ? t.texte : {}, farbe: "#123456" });
-    expect(html).toContain("--akzent:#123456");
-    expect(html).toContain("Beitrag geprüft");
-    expect(html).not.toContain("k-marke\""); // ohne Marke keine Plakette
-    const r = texteFuer("kfz-rechnung");
-    const rechnung = creativeHtml({ layout: "kfz-rechnung", fotoSrc: "x", texte: r.ok ? r.texte : {} });
-    expect(rechnung).toContain("Beitragsrechnung");
-    expect(rechnung).toContain("Jetzt vergleichen");
-    expect(rechnung).not.toMatch(/\d\s*€|€\s*\d|EUR/);
+  });
+
+  it("drei verschiedene Ideen: Schreiben, Text-Sticker auf Foto, Schritte mit Handy-Chat", () => {
+    const html = (layout: (typeof KFZ_LAYOUTS)[number], texte?: Record<string, unknown>) => {
+      const t = texteFuer(layout, texte);
+      return creativeHtml({ layout, fotoSrc: "data:image/png;base64,AA", texte: t.ok ? t.texte : {}, marke: "Meier <i>Söhne" });
+    };
+    const rechnung = html("kfz-rechnung");
+    expect(rechnung).toContain("Beitragsanpassung");
+    expect(rechnung).toContain("Neuer Beitrag ab 1. Januar");
+    expect(rechnung).toContain("Jetzt prüfen lassen");
+    expect(rechnung).not.toMatch(/\d\s*€|€\s*\d|EUR|Ihr neuer Beitrag/);
+    const auto = html("kfz-auto", { titel: "Kfz-Versicherung prüfen lassen?" });
+    expect(auto).toContain('class="sticker"');
+    // Bindestrich-Wörter brechen nicht um
+    expect(auto).toContain('<span class="nw">Kfz-Versicherung</span>');
+    const mix = html("kfz-mix");
+    expect(mix).toContain('class="handy wa"'); // WhatsApp im Schritt: grüner Chat
+    expect(mix).toContain("<b>Meier &lt;i&gt;Söhne</b>"); // Absender im Chat-Kopf
+    expect(mix.match(/class="m-nr"/g)).toHaveLength(3);
+    expect(html("kfz-mix", { blasen: ["Formular ausfüllen", "Rückruf erhalten", "Tarif vergleichen"] })).toContain('class="handy"');
+    for (const h of [rechnung, auto, mix]) {
+      expect(h).toContain("Meier &lt;i&gt;Söhne");
+      expect(h).toContain("--akzent:#0A4FA3");
+      expect(h).not.toMatch(/ellipse|Leo|leo|Tierarzt|Nunito/);
+      expect(h).not.toContain('d="M6 3v6a5 5 0 0010 0V3"'); // Stethoskop
+      expect(h).not.toMatch(/allianz/i);
+    }
+    const t = texteFuer("kfz-auto");
+    expect(creativeHtml({ layout: "kfz-auto", fotoSrc: "x", texte: t.ok ? t.texte : {}, farbe: "#123456" })).toContain("--akzent:#123456");
+    expect(creativeHtml({ layout: "kfz-auto", fotoSrc: "x", texte: t.ok ? t.texte : {} })).not.toContain('class="k-marke"'); // ohne Marke keine Plakette
     // Tier-Vorlagen unverändert: Pfote und Orange bleiben
     expect(creativeHtml({ layout: "balken", fotoSrc: "x", texte: {}, marke: "Tierfairgleich" })).toMatch(/ellipse[\s\S]*--akzent:#E8742A|--akzent:#E8742A[\s\S]*ellipse/);
+    expect(creativeHtml({ layout: "frage", fotoSrc: "x", texte: {}, marke: "Tierfairgleich" })).toContain("Tierfairgleich");
+  });
+
+  it("Fotos: feste Motive je Layout mit Mensch, Treffer werden am Alternativtext geprüft", () => {
+    for (const l of KFZ_LAYOUTS) {
+      expect(KFZ_FOTO_MOTIVE[l].length).toBeGreaterThanOrEqual(3);
+      expect(STANDARD_FOTO[l]).toEqual(KFZ_FOTO_MOTIVE[l][0]);
+      for (const m of KFZ_FOTO_MOTIVE[l]) {
+        expect(m.brief).toMatch(/no logos/);
+        expect(m.brief).toMatch(/woman|man|person|couple|family/i);
+        expect(kfzMotiv(l, m.suche)).toEqual(m);
+      }
+    }
+    expect(KFZ_SUCHEN).toContain("woman driving car smiling");
+    expect(kfzMotiv("kfz-auto", "woman reading letter at home")).toBeNull(); // Motiv eines anderen Layouts
+    expect(kfzMotiv("kfz-auto", "car highway")).toBeNull();
+    // Passende Treffer
+    expect(kfzFotoPasst("kfz-auto", "Woman Driving a Car")).toBe(true);
+    expect(kfzFotoPasst("kfz-auto", "Shallow Focus Car Key held by a Man")).toBe(true);
+    expect(kfzFotoPasst("kfz-rechnung", "Woman sitting and checking letters")).toBe(true);
+    expect(kfzFotoPasst("kfz-mix", "Photo Of Man Using Smartphone")).toBe(true);
+    // Fehlgriffe aus dem ersten Lauf (Ole, 01.12.2026) und andere Ausreißer
+    expect(kfzFotoPasst("kfz-auto", "Ferris wheel next to a parking lot with cars")).toBe(false);
+    expect(kfzFotoPasst("kfz-auto", "Close-up of a car dashboard clock")).toBe(false);
+    expect(kfzFotoPasst("kfz-auto", "Aerial view of a highway with cars")).toBe(false);
+    expect(kfzFotoPasst("kfz-auto", "Red sports car on the road")).toBe(false); // ohne Mensch
+    expect(kfzFotoPasst("kfz-auto", "Woman driving a vintage convertible")).toBe(false);
+    expect(kfzFotoPasst("kfz-auto", "Man standing next to crashed car after accident")).toBe(false);
+    expect(kfzFotoPasst("kfz-rechnung", "Woman reading a book on the sofa")).toBe(false);
+    expect(kfzFotoPasst("kfz-mix", "Woman driving a car")).toBe(false); // falsches Motiv fürs Layout
+    expect(kfzFotoPasst("kfz-auto", "")).toBe(false);
+    expect(kfzFotoPasst("kfz-auto", null)).toBe(false);
   });
 });
 

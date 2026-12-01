@@ -250,10 +250,10 @@ export const AKTIONEN: Record<string, Aktion> = {
   },
   anzeige_creative_vorschau: {
     beschreibung:
-      "Neue Bild-Creatives (1080 × 1080) für Meta-Anzeigen nur erzeugen und in R2 ablegen (Ole, 26.11.2026: echte Tierfotos statt KI-Bilder). Layouts: frage (große Frage, Sprechblase, Badge, Nutzenleiste), balken (Satz im Balken unten), leo (Titel und kleine Sprechblasen), ohne (nur Foto und Marke). Foto: Pexels, sonst Unsplash, sonst KI-Foto; oder fotoQuelle=ki bzw. fotoUrl. Ändert nichts bei Meta, gibt Bild-Adressen und Foto-Herkunft zurück.",
+      "Neue Bild-Creatives (1080 × 1080, Kfz 1080 × 1350) für Meta-Anzeigen nur erzeugen und in R2 ablegen (Ole, 26.11.2026: echte Tierfotos statt KI-Bilder). Layouts: frage (große Frage, Sprechblase, Badge, Nutzenleiste), balken (Satz im Balken unten), leo (Titel und kleine Sprechblasen), ohne (nur Foto und Marke). Foto: Pexels, sonst Unsplash, sonst KI-Foto; oder fotoQuelle=ki bzw. fotoUrl. Ändert nichts bei Meta, gibt Bild-Adressen und Foto-Herkunft zurück.",
     felder: {
       customerId: "Kunden-ID",
-      layouts: "Liste, z. B. [\"frage\",\"balken\",\"leo\"] (Standard: diese drei; Wiederholung = mehrere Varianten). Kfz: [\"kfz-rechnung\",\"kfz-auto\",\"kfz-mix\"] (Auto-Foto, Schild statt Pfote, Blau #0A4FA3)",
+      layouts: "Liste, z. B. [\"frage\",\"balken\",\"leo\"] (Standard: diese drei; Wiederholung = mehrere Varianten). Kfz: [\"kfz-rechnung\",\"kfz-auto\",\"kfz-mix\"] (4:5; Schreiben „Beitragsanpassung“, Mensch mit Auto als Text-Sticker, 3 Schritte mit Handy-Chat; Absender gekürzt, Blau #0A4FA3)",
       marke: "dezente Marke im Bild, z. B. Tierfairgleich (Standard: Kundenname)",
       farbe: "Akzentfarbe Hex, z. B. #E8742A (optional)",
       fotoQuelle: "pexels | unsplash | ki | url (optional)",

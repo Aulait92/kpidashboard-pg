@@ -6,10 +6,12 @@
 import type { MetaApi } from "@/lib/kampagnen/builder";
 import type { CreativeWunsch, FotoHerkunft } from "@/lib/kampagnen/anzeige-creative-server";
 import { ANZEIGE_FELDER, nameTeile, vorlageAusAnzeige, type MetaAnzeigeRoh } from "@/lib/kampagnen/anzeige-hinzufuegen";
-import { istKfz } from "@/lib/kampagnen/anzeige-creative";
+import { istKfz, markeKurz } from "@/lib/kampagnen/anzeige-creative";
 import {
   formularAusVorschlag,
   KI_THEMA_MAX,
+  ortsBegriffe,
+  istRegionalesTargeting,
   kiAnweisung,
   kiSchema,
   kiSystem,
@@ -72,13 +74,20 @@ export async function anzeigeKiVorschlag(meta: MetaApi, e: KiEingabe, deps: KiDe
   const thema = (e.thema ?? "").replace(/\s+/g, " ").trim().slice(0, KI_THEMA_MAX) || themaAusKurzname(e.kurzname || teile.kurzname, produkt);
 
   const kunde = await deps.kontext(e.customerId, produkt);
-  const ctx: KiKontext = { ...kunde, produkt, thema, vorlage: vorlage.text };
-  const { value, usage } = await runAgent(deps.llm, { agent: "Anzeige mit KI füllen", system: kiSystem(kfz), user: kiAnweisung(ctx), schema: kiSchema(kfz), maxTokens: 12000 }, (x) => pruefeKiVorschlag(x, kfz));
+  // Ort nur bei regionaler Auslieferung der Vorlage (Ole, 01.12.2026: Lohmann bundesweit, Texte nannten Buchholz).
+  // Targeting nicht lesbar: wie bundesweit behandeln.
+  const regional = await meta
+    .get<{ targeting?: unknown }>(vorlage.adSetId, { fields: "targeting" })
+    .then((a) => istRegionalesTargeting(a.targeting))
+    .catch(() => false);
+  const ctx: KiKontext = { ...kunde, produkt, thema, vorlage: vorlage.text, regional };
+  const pruefung = regional ? {} : { bundesweit: true, orte: ortsBegriffe(kunde.ort) };
+  const { value, usage } = await runAgent(deps.llm, { agent: "Anzeige mit KI füllen", system: kiSystem(kfz), user: kiAnweisung(ctx), schema: kiSchema(kfz), maxTokens: 12000 }, (x) => pruefeKiVorschlag(x, kfz, pruefung));
 
   // Drei Creatives parallel (gemeinsamer Browser beim Rendern); ein Fehlschlag kostet nur dieses Bild
   const schon = new Set<string>();
-  // Kfz: Name der Agentur als Marke im Bild (neutrales Schild, keine Pfote); Tier-Vorlagen bleiben ohne Marke
-  const marke = kfz && kunde.kunde ? kunde.kunde.slice(0, 60) : undefined;
+  // Kfz: kurzer Absender im Bild (z. B. „Henrik Lohmann“ statt des langen Kundennamens, Ole 01.12.2026); Tier ohne Marke
+  const marke = kfz && (kunde.kunde || kunde.vermittler) ? markeKurz(kunde.kunde, kunde.vermittler) : undefined;
   const ergebnisse = await Promise.allSettled(value.creatives.map((c) => deps.creative(e.customerId, { layout: c.layout, foto: { suche: c.suche, brief: c.brief }, texte: c.texte, marke }, schon)));
   const bilder: { url: string; layout: string }[] = [];
   const fotos: FotoHerkunft[] = [];

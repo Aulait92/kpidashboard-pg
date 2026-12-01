@@ -6,7 +6,12 @@ import { bildFuerAnzeige, graphApi, pageAccessToken, type MetaApi } from "@/lib/
 import { GESPERRTE_QUELLEN } from "@/lib/html-to-png";
 import {
   bildUrlErlaubt,
+  creativeFormat,
   creativeHtml,
+  istKfzLayout,
+  KFZ_FOTO_MOTIVE,
+  kfzFotoPasst,
+  kfzMotiv,
   neuesLinkData,
   pruefeAnzeige,
   STANDARD_FOTO,
@@ -31,18 +36,26 @@ async function alsDataUrl(url: string, headers: Record<string, string> = {}): Pr
   return `data:${typ};base64,${buf.toString("base64")}`;
 }
 
-/** Pexels-Suche: zufälliger Treffer aus den ersten 15 (quadratisch), mit Fotograf und Link. */
-async function pexels(suche: string, schon: Set<string>): Promise<{ src: string; herkunft: FotoHerkunft } | null> {
+/**
+ * Treffer-Prüfung je Layout: Kfz nur mit passendem Alternativtext (Mensch plus Brief, Auto oder Handy; kein Riesenrad,
+ * keine Tacho-Nahaufnahme, keine Autobahn von oben, Ole 01.12.2026). Andere Layouts nehmen jeden Treffer.
+ */
+const passtFuer = (layout: Layout) => (alt: string | null | undefined) => (istKfzLayout(layout) ? kfzFotoPasst(layout, alt) : true);
+
+/** Pexels-Suche: zufälliger passender Treffer aus den ersten (quadratisch bzw. Hochformat für Kfz), mit Fotograf und Link. */
+async function pexels(layout: Layout, suche: string, schon: Set<string>): Promise<{ src: string; herkunft: FotoHerkunft } | null> {
   const key = process.env.PEXELS_API_KEY;
   if (!key) return null;
+  const kfz = istKfzLayout(layout);
   const u = new URL("https://api.pexels.com/v1/search");
   u.searchParams.set("query", suche);
-  u.searchParams.set("per_page", "15");
-  u.searchParams.set("orientation", "square");
+  u.searchParams.set("per_page", kfz ? "40" : "15");
+  u.searchParams.set("orientation", kfz ? "portrait" : "square");
   const res = await fetch(u, { headers: { Authorization: key }, signal: AbortSignal.timeout(20000) });
   if (!res.ok) return null;
-  const d = (await res.json()) as { photos?: { id: number; url: string; photographer: string; src: { large2x?: string; original?: string } }[] };
-  const frei = (d.photos ?? []).filter((p) => !schon.has(`pexels:${p.id}`));
+  const d = (await res.json()) as { photos?: { id: number; url: string; alt?: string; photographer: string; src: { large2x?: string; original?: string } }[] };
+  const passt = passtFuer(layout);
+  const frei = (d.photos ?? []).filter((p) => !schon.has(`pexels:${p.id}`) && passt(p.alt));
   if (!frei.length) return null;
   const p = frei[Math.floor(Math.random() * Math.min(frei.length, 8))];
   schon.add(`pexels:${p.id}`);
@@ -52,25 +65,28 @@ async function pexels(suche: string, schon: Set<string>): Promise<{ src: string;
 }
 
 /** Unsplash-Suche mit Fotograf und Link; meldet den Download wie von Unsplash verlangt. */
-async function unsplash(suche: string, schon: Set<string>): Promise<{ src: string; herkunft: FotoHerkunft } | null> {
+async function unsplash(layout: Layout, suche: string, schon: Set<string>): Promise<{ src: string; herkunft: FotoHerkunft } | null> {
   const key = process.env.UNSPLASH_ACCESS_KEY;
   if (!key) return null;
+  const kfz = istKfzLayout(layout);
   const u = new URL("https://api.unsplash.com/search/photos");
   u.searchParams.set("query", suche);
-  u.searchParams.set("per_page", "15");
-  u.searchParams.set("orientation", "squarish");
+  u.searchParams.set("per_page", kfz ? "30" : "15");
+  u.searchParams.set("orientation", kfz ? "portrait" : "squarish");
   u.searchParams.set("content_filter", "high");
   const h = { Authorization: `Client-ID ${key}` };
   const res = await fetch(u, { headers: h, signal: AbortSignal.timeout(20000) });
   if (!res.ok) return null;
-  type Foto = { id: string; urls: { raw: string }; links: { html: string; download_location: string }; user: { name: string } };
+  type Foto = { id: string; alt_description?: string | null; description?: string | null; urls: { raw: string }; links: { html: string; download_location: string }; user: { name: string } };
   const d = (await res.json()) as { results?: Foto[] };
-  const frei = (d.results ?? []).filter((p) => !schon.has(`unsplash:${p.id}`));
+  const passt = passtFuer(layout);
+  const frei = (d.results ?? []).filter((p) => !schon.has(`unsplash:${p.id}`) && passt([p.alt_description, p.description].filter(Boolean).join(" ")));
   if (!frei.length) return null;
   const p = frei[Math.floor(Math.random() * Math.min(frei.length, 8))];
   schon.add(`unsplash:${p.id}`);
   await fetch(p.links.download_location, { headers: h, signal: AbortSignal.timeout(10000) }).catch(() => undefined);
-  const src = `${p.urls.raw}&w=1600&h=1600&fit=crop&crop=faces,entropy&fm=jpg&q=85`;
+  const { width, height } = creativeFormat(layout);
+  const src = `${p.urls.raw}&w=1600&h=${Math.round((1600 * height) / width)}&fit=crop&crop=faces,entropy&fm=jpg&q=85`;
   return { src: await alsDataUrl(src), herkunft: { quelle: "unsplash", fotograf: p.user.name, link: p.links.html, lizenz: "Unsplash-Lizenz (kommerziell frei, ohne Namensnennung)", suche } };
 }
 
@@ -84,16 +100,19 @@ export async function fotoHolen(layout: Layout, w: FotoWunsch, schon = new Set<s
     return { src: await alsDataUrl(w.url), herkunft: { quelle: "url", link: w.url, lizenz: "von Ole bereitgestellt" } };
   }
   const suche = w.suche || STANDARD_FOTO[layout].suche;
-  const brief = w.brief || STANDARD_FOTO[layout].brief;
+  // Kfz: Bild-Brief des Motivs aus der festen Liste; passt bei der ersten Suche kein Treffer, noch ein anderes Motiv
+  // desselben Layouts versuchen, bevor das KI-Foto kommt
+  const kfz = istKfzLayout(layout);
+  const brief = w.brief || (kfz ? kfzMotiv(layout, suche)?.brief : undefined) || STANDARD_FOTO[layout].brief;
+  const suchen = kfz ? [suche, ...KFZ_FOTO_MOTIVE[layout].map((m) => m.suche).filter((x) => x !== suche).slice(0, 1)] : [suche];
   const reihe: FotoQuelle[] = quelle === "ki" ? ["ki"] : quelle === "unsplash" ? ["unsplash", "pexels", "ki"] : ["pexels", "unsplash", "ki"];
   for (const q of reihe) {
     try {
-      if (q === "pexels") {
-        const r = await pexels(suche, schon);
-        if (r) return r;
-      } else if (q === "unsplash") {
-        const r = await unsplash(suche, schon);
-        if (r) return r;
+      if (q === "pexels" || q === "unsplash") {
+        for (const s of suchen) {
+          const r = q === "pexels" ? await pexels(layout, s, schon) : await unsplash(layout, s, schon);
+          if (r) return r;
+        }
       } else {
         const { generatePhoto } = await import("@/lib/openai-image");
         const src = await generatePhoto(brief);
@@ -122,7 +141,8 @@ export async function creativeErzeugen(customerId: string, w: CreativeWunsch, sc
   const foto = await fotoHolen(w.layout, w.foto, schon);
   const html = creativeHtml({ layout: w.layout, fotoSrc: foto.src, texte: t.texte, marke: w.marke, farbe: w.farbe, fotoPosition: w.fotoPosition });
   const { renderHtmlToImage } = await import("@/lib/html-to-png");
-  const buffer = await renderHtmlToImage(html, { width: 1080, height: 1080, format: "jpeg", quality: 92 });
+  // Kfz im Hochformat 4:5 (1080 × 1350), sonst quadratisch
+  const buffer = await renderHtmlToImage(html, { ...creativeFormat(w.layout), format: "jpeg", quality: 92 });
   const { uploadImageToR2 } = await import("@/lib/r2");
   const key = `creatives/ops/${customerId}/${new Date().toISOString().slice(0, 10)}-${w.layout}-${randomBytes(4).toString("hex")}.jpg`;
   const url = await uploadImageToR2({ buffer, key, contentType: "image/jpeg" });
