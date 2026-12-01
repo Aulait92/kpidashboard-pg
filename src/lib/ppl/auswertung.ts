@@ -47,6 +47,8 @@ export function rejectCategory(status: string, reason: string | null): RejectKey
   // Endstatus nach Ablauf der Parkfrist (lib/ppl/parken.ts): Kosten bleiben als „verworfen (geparkt > 48 h)“ sichtbar
   if (status === "expired") return "verfallen";
   const r = (reason ?? "").toLowerCase();
+  // „passende Kontingente voll, übrige per Regel abgelehnt (PLZ, …)“: Abnehmer war da, nur voll
+  if (/kontingente voll/.test(r)) return "kein_abnehmer";
   if (/plz/.test(r)) return "gebiet";
   if (/beamt/.test(r)) return "beamter";
   if (/schwach/.test(r)) return "schwach";

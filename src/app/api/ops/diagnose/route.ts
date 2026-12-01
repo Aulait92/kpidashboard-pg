@@ -841,6 +841,7 @@ const WEITERE: Record<string, (params: URLSearchParams) => Promise<unknown>> = {
   // Pipedrive-Lieferung der PPL-Käufer (lib/ppl/pipedrive.ts): Verbindungen ohne Token, Lieferstand, Fehler, Reklamationen
   "ppl-pipedrive": async (p) => (await import("@/lib/ops/ppl-pipedrive")).pplPipedriveDiagnose(p),
   "ppl-kunde": async (p) => (await import("@/lib/ops/ppl-kunde")).pplKunde(p),
+  "ppl-geparkt": async (p) => (await import("@/lib/ops/ppl-geparkt")).pplGeparkt(p),
   "push-geraete": async () => (await import("@/lib/ops/push-geraete")).pushGeraeteDiagnose(),
   // iPhone-App (Ole, 24.11.2026): Logins von Software-Kunden mit App-Anmeldung und mit Push-Erlaubnis, nur Zahlen
   "app-nutzung": async () => (await import("@/lib/app-store-server")).appKennzahlenSoftware(),

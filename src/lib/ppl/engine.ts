@@ -282,7 +282,9 @@ export async function distribute(poolLeadId: string, now = new Date(), notify = 
   }
   const pick = pickWithAreas(cands);
   if (!pick) {
-    const reason = subs.length === 0 ? "kein Bezug für dieses Produkt" : cands.length === 0 && reasons.length ? `kein passender Bezug (${[...new Set(reasons)].join(", ")})` : "alle Kontingente voll";
+    // Grund mit Ablehnungen (Ole, 01.12.2026): „alle Kontingente voll“ allein ließ offen, dass andere Bezüge per Regel abgelehnt hatten
+    const regeln = [...new Set(reasons)].join(", ");
+    const reason = subs.length === 0 ? "kein Bezug für dieses Produkt" : cands.length === 0 && reasons.length ? `kein passender Bezug (${regeln})` : reasons.length ? `passende Kontingente voll, übrige per Regel abgelehnt (${regeln})` : "alle Kontingente voll";
     await prisma.poolLead.update({ where: { id: pl.id }, data: { status: "parked", reason } });
     if (notify) await sendToAdmins({
       title: `⏸️ Lead geparkt: ${pl.productKey}`,

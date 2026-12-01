@@ -10,6 +10,7 @@ describe("Pay-per-Lead-Auswertung", () => {
     expect(rejectCategory("parked", "kein passender Bezug (schwach)")).toBe("schwach");
     expect(rejectCategory("parked", "kein passender Bezug (Beamter)")).toBe("beamter");
     expect(rejectCategory("parked", "alle Kontingente voll")).toBe("kein_abnehmer");
+    expect(rejectCategory("parked", "passende Kontingente voll, übrige per Regel abgelehnt (PLZ, Gesellschaft ausgeschlossen)")).toBe("kein_abnehmer");
   });
 
   it("Zeiträume: 14 Tage / 12 Wochen / 12 Monate, letzter ist der laufende", () => {
