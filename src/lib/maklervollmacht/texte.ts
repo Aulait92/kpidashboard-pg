@@ -8,7 +8,12 @@ import { sparteLabel, gesundheitNoetig, type VvDaten, type VvVertrag } from "@/l
 
 export const VV_TEXT_VERSION = "maklervollmacht-2026-11-18";
 
-export type VvMakler = { name: string; firma: string | null; anschrift: string | null; registernummer: string | null; email: string | null; telefon: string | null };
+/**
+ * name: wer den Kontakt bearbeitet (Ole, 01.12.2026: „immer der Name des Bearbeiters“, z. B. Lisa bei CL Capital Living),
+ * unterschreibt Mails und „Für den Makler“. inhaber: Name aus der Erstinformation (Erlaubnisinhaber); bevollmächtigt
+ * wird immer das Maklerunternehmen (firma, sonst inhaber), der Bearbeiter steht dahinter.
+ */
+export type VvMakler = { name: string; inhaber?: string; firma: string | null; anschrift: string | null; registernummer: string | null; email: string | null; telefon: string | null };
 
 export type VvKontext = {
   makler: VvMakler;
@@ -22,10 +27,17 @@ export type VvKontext = {
 export type VvAbschnitt = { titel: string; absaetze: string[]; unterschrift: boolean };
 
 const pick = <T,>(an: Ansprache, du: T, sie: T): T => (an === "du" ? du : sie);
-const firma = (m: VvMakler) => m.firma || m.name;
+const inhaber = (m: VvMakler) => m.inhaber || m.name;
+const firma = (m: VvMakler) => m.firma || inhaber(m);
 export const kundeName = (k: Pick<VvDaten, "vorname" | "nachname">) => `${k.vorname} ${k.nachname}`.trim();
 export const kundeAnschrift = (k: Pick<VvDaten, "strasse" | "plz" | "ort">) => `${k.strasse}, ${k.plz} ${k.ort}`;
-const maklerZeile = (m: VvMakler) => [m.name, m.firma && m.firma !== m.name ? m.firma : null, m.anschrift].filter(Boolean).join(", ");
+const maklerZeile = (m: VvMakler) => {
+  const inh = inhaber(m);
+  // Ohne eigenen Bearbeiter wie bisher: Erlaubnisinhaber, Firma, Anschrift
+  if (!m.name || m.name === inh) return [inh, m.firma && m.firma !== inh ? m.firma : null, m.anschrift].filter(Boolean).join(", ");
+  // Mit Bearbeiter (z. B. Mitarbeiterin): bevollmächtigt wird das Unternehmen, der Bearbeiter steht dahinter
+  return [m.firma || inh, m.anschrift].filter(Boolean).join(", ") + ` (Bearbeitung: ${m.name})`;
+};
 
 export const vertragZeile = (v: VvVertrag) => `${v.versicherer}, ${sparteLabel(v.sparte)}${v.vertragsnummer ? `, Nr. ${v.vertragsnummer}` : ", Vertragsnummer folgt"}`;
 

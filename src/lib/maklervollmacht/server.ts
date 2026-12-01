@@ -50,14 +50,18 @@ export async function istMakler(customerId: string): Promise<boolean> {
 }
 
 /** Angaben des Maklers aus der Erstinformation (Pflichtangaben), Rückfall Kundenname. */
-export async function maklerDaten(customerId: string): Promise<VvMakler & { erstinfoToken: string | null }> {
-  const [e, c] = await Promise.all([
+export async function maklerDaten(customerId: string, leadId?: string | null): Promise<VvMakler & { erstinfoToken: string | null }> {
+  const [e, c, lead] = await Promise.all([
     prisma.erstinformation.findUnique({ where: { customerId }, select: { name: true, firma: true, anschrift: true, telefon: true, email: true, registerNummer: true, token: true } }),
     prisma.customer.findUnique({ where: { id: customerId }, select: { name: true } }),
+    leadId ? prisma.lead.findFirst({ where: { id: leadId, customerId }, select: { assignedUser: { select: { displayName: true } } } }) : null,
   ]);
-  const name = e?.name?.trim() || e?.firma?.trim() || c?.name?.trim() || "Ihr Makler";
+  const inhaber = e?.name?.trim() || e?.firma?.trim() || c?.name?.trim() || "Ihr Makler";
+  // Bearbeiter des Kontakts (Ole, 01.12.2026), sonst der Name aus der Erstinformation
+  const bearbeiter = lead?.assignedUser?.displayName?.trim() || null;
   return {
-    name,
+    name: bearbeiter || inhaber,
+    inhaber,
     firma: e?.firma?.trim() || null,
     anschrift: e?.anschrift?.trim() || null,
     registernummer: e?.registerNummer?.trim() || null,
@@ -126,7 +130,7 @@ export async function ladeSeite(token: string, now = new Date()): Promise<VvSeit
   const v = await prisma.maklervollmacht.findUnique({ where: { token } });
   // widerrufen bzw. „eigene Vollmacht liegt vor“: Link gesperrt
   if (!v || (v.status !== "offen" && v.status !== "unterschrieben")) return { zustand: "ungueltig" };
-  const makler = await maklerDaten(v.customerId);
+  const makler = await maklerDaten(v.customerId, v.leadId);
   const an = asAnsprache(v.ansprache);
   if (v.status === "unterschrieben") return { zustand: "fertig", makler, an, customerId: v.customerId };
   if (v.createdAt.getTime() < now.getTime() - VV_LINK_TAGE * DAY) return { zustand: "abgelaufen", makler };
@@ -206,7 +210,7 @@ export async function unterschreiben(token: string, e: VvEingabe, meta: { ip: st
   if (!claimed.count) return { ok: false, error: "Diese Vollmacht ist schon unterschrieben." };
 
   const an = asAnsprache(v.ansprache);
-  const makler = await maklerDaten(v.customerId);
+  const makler = await maklerDaten(v.customerId, v.leadId);
   const gesundheit = e.gesundheit && gesundheitNoetig(e.vertraege);
   const daten: VvDaten = { ...e.daten, anrede: await anredeAusKontakt(v.customerId, v.leadId, e.daten.nachname) };
   const c = kontext({ id: v.id, signedAt: now }, makler, daten, e.vertraege);
@@ -345,7 +349,7 @@ export async function vollmachtPdfFuer(id: string, customerId: string, versicher
   if (!auswahl.length) return null;
   // Vollmachten von vor dem 18.11.2026 (ohne gespeicherte Anrede): Anrede jetzt aus dem Kontakt
   const kunde: VvDaten = gespeichert.anrede !== undefined ? gespeichert : { ...gespeichert, anrede: await anredeAusKontakt(customerId, v.leadId, gespeichert.nachname) };
-  const makler = await maklerDaten(customerId);
+  const makler = await maklerDaten(customerId, v.leadId);
   const c = kontext(v, makler, kunde, vertraege);
   const abschnitte: VvAbschnitt[] = auswahl.flatMap((g) => {
     const mitGesundheit = v.gesundheit && gesundheitNoetig(g.vertraege);
@@ -375,7 +379,7 @@ export async function linkPerMail(id: string, customerId: string, userId: string
   const an = asAnsprache(v.ansprache);
   const who = await ansprechpartner({ customerId, leadId: v.leadId });
   const k = await leadVersandKontext(customerId, { leadId: v.leadId, who });
-  const makler = await maklerDaten(customerId);
+  const makler = await maklerDaten(customerId, v.leadId);
   const res = await sendeLeadMail(k, {
     to,
     inhalt: () => linkMail(an, anredeZeile(an, who.kontakt), makler, vollmachtLink(v.token)),

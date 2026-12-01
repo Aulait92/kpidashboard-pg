@@ -151,6 +151,13 @@ describe("Maklervollmacht: Texte und PDF", () => {
     const erster = vollmacht(c).absaetze[0];
     expect(erster).toMatch(/^Ich, Anna Muster, geboren am 12\.03\.1980, wohnhaft .+, bevollmächtige Max Berger, Berger Versicherungsmakler GmbH, .+, Registernummer D-ABCD-EFGHI-12, mich gegenüber Versicherern in allen Angelegenheiten/);
   });
+  it("Bearbeiter des Kontakts steht in Vollmacht und Auftrag, bevollmächtigt bleibt die Firma (Ole, 01.12.2026)", () => {
+    const mit = { ...c, makler: { ...c.makler, inhaber: c.makler.name, name: "Lisa Leinweber" } };
+    const erster = vollmacht(mit).absaetze[0];
+    expect(erster).toMatch(/bevollmächtige Berger Versicherungsmakler GmbH, .+ \(Bearbeitung: Lisa Leinweber\), Versicherungsmakler mit Erlaubnis/);
+    expect(erster).not.toContain("Max Berger");
+    expect(maklerauftrag(mit).absaetze[0]).toContain("(Bearbeitung: Lisa Leinweber)");
+  });
   it("Übertragungsschreiben nach Anrede: Kundin, Kunde, neutral", () => {
     const k = { vorname: "Katrin", nachname: "Wolf" };
     expect(beauftragtSatz({ ...k, anrede: "Frau" })).toBe("Ihre Kundin Frau Wolf hat uns mit der Betreuung ihrer Versicherungsverträge beauftragt und uns bevollmächtigt.");
