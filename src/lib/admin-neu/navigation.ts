@@ -135,6 +135,7 @@ export const BEREICHE: NeuBereich[] = [
       { view: "kunde-abrechnung", pfad: n("/kunden/[id]/abrechnung"), titel: "Abrechnung", alt: ["/admin/kunden/[id]/abrechnung"], reiter: { gruppe: "kundenakte", label: "Abrechnung" }, fertig: true },
       { view: "kunde-team", pfad: n("/kunden/[id]/team"), titel: "Team & Logins", alt: ["/admin/kunden/[id]/logins", "/admin/buyers"], reiter: { gruppe: "kundenakte", label: "Team" }, fertig: true },
       { view: "leads-ki", pfad: n("/kunden/[id]/kampagne"), titel: "Kampagne mit KI", alt: ["/admin/kunden/[id]/kampagne"], fertig: true },
+      { view: "leads-ki", pfad: n("/kunden/[id]/anzeige"), titel: "Anzeige hinzufügen", alt: [], fertig: true },
     ],
   },
   {
