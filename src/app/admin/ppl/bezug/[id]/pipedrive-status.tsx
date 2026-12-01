@@ -2,6 +2,7 @@ import { Badge, Card, CardHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { prisma } from "@/lib/prisma";
 import { pipedriveErneutAction, pipedriveTestAdminAction } from "../../actions";
+import { PipedriveTokenAdmin } from "./pipedrive-token-admin";
 
 // Admin: Stand der Pipedrive-Lieferung eines Bezugs (lib/ppl/pipedrive.ts). Nie der Token.
 const fmt = (d: Date | null) => (d ? d.toLocaleString("de-DE", { timeZone: "Europe/Berlin", dateStyle: "short", timeStyle: "short" }) : "noch nie");
@@ -22,7 +23,7 @@ export async function PipedriveStatus({ customerId }: { customerId: string }) {
       <CardHeader title="Pipedrive" actions={<Badge tone={!v ? "warning" : v.status === "fehler" ? "danger" : "success"}>{!v ? "nicht verbunden" : v.status === "fehler" ? "Fehler" : "verbunden"}</Badge>} />
       <div className="space-y-2 px-5 pb-5 text-sm" data-pipedrive-status>
         {!v ? (
-          <p className="text-[color:var(--muted)]">Der Kunde gibt seinen API-Token unter Leads bestellen ein. Bis dahin bekommt der Bezug keine Leads (Grund „Pipedrive nicht verbunden“).</p>
+          <p className="text-[color:var(--muted)]">Bis zur Verbindung bekommt der Bezug keine Leads. Den Token trägt der Kunde unter Leads bestellen ein oder Sie hier.</p>
         ) : (
           <>
             <p>
@@ -45,6 +46,7 @@ export async function PipedriveStatus({ customerId }: { customerId: string }) {
             Lead {f.leadId}: {f.fehler} ({f.versuche} Versuche)
           </p>
         ))}
+        {!v ? <PipedriveTokenAdmin customerId={customerId} verbunden={false} /> : null}
         <div className="flex flex-wrap gap-3 pt-1">
           {v ? (
             <form action={pipedriveTestAdminAction}>
@@ -63,6 +65,12 @@ export async function PipedriveStatus({ customerId }: { customerId: string }) {
             </form>
           ) : null}
         </div>
+        {v ? (
+          <details className="pt-1">
+            <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-medium text-[color:var(--muted)]">Token ändern</summary>
+            <PipedriveTokenAdmin customerId={customerId} verbunden />
+          </details>
+        ) : null}
       </div>
     </Card>
   );

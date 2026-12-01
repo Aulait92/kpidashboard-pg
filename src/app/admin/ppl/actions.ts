@@ -355,3 +355,20 @@ export async function pipedriveErneutAction(fd: FormData): Promise<void> {
   await audit("ppl.pipedrive.erneut", { entity: "Customer", entityId: customerId, customerId, actor: { id: s.userId, email: s.email, role: s.role }, details: { anzahl: n } });
   revalidatePath("/admin/neu/leads/ppl", "layout");
 }
+
+export type PipedriveAdminState = { ok?: boolean; error?: string; message?: string };
+
+/**
+ * Pipedrive-Token für den Kunden eintragen (Admin, Ole 01.12.2026): wie „Verbinden“ im Kundenbereich, nur dass Ole den
+ * Token einträgt, den der Kunde ihm gegeben hat. Verschlüsselt gespeichert, nie angezeigt; Protokoll mit Admin als Handelndem.
+ */
+export async function pipedriveTokenAdminAction(_prev: PipedriveAdminState, fd: FormData): Promise<PipedriveAdminState> {
+  const s = await requireAdmin();
+  const customerId = String(fd.get("customerId") ?? "");
+  const hatBezug = await prisma.leadSubscription.count({ where: { customerId, delivery: "pipedrive" } });
+  if (!hatBezug) return { error: "Dieser Kunde hat keinen Bezug mit Lieferung in Pipedrive." };
+  const { verbinden } = await import("@/lib/ppl/pipedrive");
+  const r = await verbinden(customerId, String(fd.get("token") ?? ""), { id: s.userId, email: s.email, role: s.role });
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+  return r.ok ? { ok: true, message: r.hinweis ?? "Verbunden. Neue Leads landen jetzt in seinem Pipedrive." } : { error: r.error };
+}
