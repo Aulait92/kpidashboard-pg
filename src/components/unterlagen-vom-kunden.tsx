@@ -114,6 +114,12 @@ export function UnterlagenVomKunden({
                   <a href={href} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium text-[color:var(--brand)] hover:underline">
                     {name}
                   </a>
+                ) : u.gesperrt === "zwei_faktor" ? (
+                  // Klick auf das Dokument führt zur Einrichtung (wie eingeklappt), statt nichts zu tun (01.12.2026)
+                  <a href={einrichten} className="min-w-0 flex-1 font-medium text-[color:var(--brand)] hover:underline" data-zwei-faktor-einrichten>
+                    <span className="block truncate">{name}</span>
+                    <span className="block text-xs font-normal text-[color:var(--muted)]">{ZWEI_FAKTOR_KURZ}</span>
+                  </a>
                 ) : (
                   <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
                 )}

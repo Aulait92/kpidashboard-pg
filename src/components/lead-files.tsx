@@ -10,7 +10,7 @@ import { FileDrop } from "@/components/ui/file-drop";
 import { useToast } from "@/components/ui/toast";
 import { formatBytes, MB } from "@/lib/file-upload";
 import { cn } from "@/lib/utils";
-import { ZweiFaktorHinweis } from "@/components/security/zwei-faktor-hinweis";
+import { ZweiFaktorHinweis, zweiFaktorHref } from "@/components/security/zwei-faktor-hinweis";
 
 type Kind = "angebot" | "police" | "sonstiges" | "beratungsdoku";
 // Hochladen: ohne Beratungsdokumentation (entsteht nur in der App, Paket M5)
@@ -203,8 +203,15 @@ export function LeadFiles({
                   <FileText className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--brand)]" />
                   <div className="min-w-0 flex-1">
                     {u.ansehen ? (
-                      <a href={`/api/buyer/leads/${leadId}/unterlagen/${u.id}`} target="_blank" rel="noreferrer" className="block hover:text-[color:var(--brand)]">
+                      <a href={`/api/buyer/leads/${leadId}/unterlagen/${u.id}`} target="_blank" rel="noreferrer" className="block hover:text-[color:var(--brand)]" data-unterlage-oeffnen>
                         {kopf}
+                      </a>
+                    ) : u.gesperrt === "zwei_faktor" && !readOnly ? (
+                      // Ohne Zwei-Faktor-Login (AVV § 5) führt der Klick auf das Dokument zur Einrichtung und danach zurück,
+                      // statt nichts zu tun (Kunde Lohmann, 01.12.2026: „Dokumente lassen sich nicht öffnen“)
+                      <a href={zweiFaktorHref(`/buyer/leads/${leadId}#dokumente`)} className="block hover:text-[color:var(--brand)]" data-zwei-faktor-einrichten>
+                        {kopf}
+                        <span className="block text-xs font-medium text-[color:var(--brand)]">Zum Öffnen Zwei-Faktor einrichten</span>
                       </a>
                     ) : (
                       kopf
