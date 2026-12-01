@@ -252,6 +252,11 @@ model Customer {
   // Bestandskunden-Modul im Kundenbereich sichtbar, auch ohne Buchung (Ole testet, 15.11.2026; Admin → Abrechnung).
   // Solange BESTAND_MODULE_AVAILABLE aus ist, sehen das Modul nur Kunden mit diesem Schalter oder aktivem Modul.
   bestandSichtbar                Boolean                   @default(false)
+  // Leads selbst übernehmen (Ole, 01.12.2026, lib/lead-ziehen.ts): Berater teilen sich freie Leads und Leads des
+  // Inhabers selbst zu („Mir zuteilen“). Standard an; nur der Inhaber schaltet es unter Team aus.
+  leadsSelbstZiehen              Boolean                   @default(true)
+  // Leads, die schon einem anderen Mitglied gehören: "bestaetigen" (übernehmen nach Rückfrage) | "aus" (nicht erlaubt)
+  leadsFremdUebernahme           String                    @default("bestaetigen")
   // ─── Preise: Berater-Plätze, Zahlweise, Bestandskunden-Modul (seit 11.11.2026) ───
   // Inklusive Logins laut Angebot; null = keine Platz-Abrechnung (Alt-Verträge, individuell)
   seatsIncluded                  Int?

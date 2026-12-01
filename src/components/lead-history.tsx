@@ -4,7 +4,7 @@
 // zusammen mit Anrufen, Statuswechseln, Wiedervorlagen, Abschluss und Police.
 
 import { useState, useTransition } from "react";
-import { BellRing, CheckCircle2, UserPen, FileCheck2, FileText, Loader2, Mail, Phone, RefreshCw, StickyNote, Trash2, Trophy } from "lucide-react";
+import { BellRing, CheckCircle2, UserCheck, UserPen, FileCheck2, FileText, Loader2, Mail, Phone, RefreshCw, StickyNote, Trash2, Trophy } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { addLeadNoteAction, deleteLeadNoteAction, setPolicyDoneAction } from "@/app/buyer/lead-history-actions";
@@ -26,6 +26,7 @@ const ICON: Record<LeadHistoryKind, typeof Phone> = {
   dokument: FileText,
   email: Mail,
   stammdaten: UserPen,
+  zuteilung: UserCheck,
 };
 
 const when = (iso: string) =>

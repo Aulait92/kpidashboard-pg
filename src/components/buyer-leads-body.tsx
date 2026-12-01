@@ -27,6 +27,8 @@ import { istZuTun, kontaktAnsicht, zuTunRang } from "@/lib/kontakt-liste";
 import { zaehltAlsTermin } from "@/lib/kpis";
 import { produktWhere } from "@/lib/produkt-filter";
 import { ladeProduktFilter } from "@/lib/produkt-filter-server";
+import { ziehbareLeads } from "@/lib/lead-ziehen-server";
+import { TeamLeadsListe } from "@/components/lead-ziehen";
 
 export async function BuyerLeadsBody({
   customerId,
@@ -73,6 +75,8 @@ export async function BuyerLeadsBody({
   const produktFilter = await ladeProduktFilter(leadScope(team), params.produkt);
   // Zuständig (Ole, 27.11.2026): nur Inhaber mit Team; wirkt wie der Produktfilter auf Liste und Zähler
   const zustaendig = await ladeZustaendigFilter(team, params.zustaendig);
+  // Team-Leads (Ole, 01.12.2026, lib/lead-ziehen.ts): Berater sehen freie Leads und übernehmen sie mit „Mir zuteilen“
+  const teamLeads = isAdvisor(team) ? await ziehbareLeads(team) : null;
   const nachProdukt = {
     ...(produktFilter.aktiv ? produktWhere(produktFilter.aktiv) : verlust && params.produkt ? { source: params.produkt } : {}),
     ...zustaendig.where,
@@ -218,6 +222,8 @@ export async function BuyerLeadsBody({
   const VIEWS: { key: string; label: string; match: (l: BuyerLeadRow) => boolean; nurOffen?: boolean }[] = [
     { key: "zu-tun", label: "Zu erledigen", match: (l) => istZuTun(l, now) },
     { key: "alle", label: "Alle", match: imZeitraum },
+    // Nur Berater mit eingeschaltetem „Leads selbst übernehmen“; eigene Liste statt der Tabelle (unten)
+    ...(teamLeads ? [{ key: "team", label: "Team-Leads", match: () => false }] : []),
     // Neu: noch niemand hat gesprochen (wie der Zähler an „Kontakte“)
     { key: "neu", label: "Neu", match: (l: BuyerLeadRow) => imZeitraum(l) && !l.reached && !l.closedAt && (!l.status || l.status === "Neuer Lead") },
     // Gleiche Zählweise wie „Termine“ auf Wachstum (Usability-Check 25.11.2026): auch schon stattgefundene Termine
@@ -289,7 +295,7 @@ export async function BuyerLeadsBody({
       <nav className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" aria-label="Ansichten">
         {VIEWS.filter((v) => !v.nurOffen || v.key === activeView.key).map((v) => {
           // „Ohne nächsten Schritt“ zählt über alle Zeiträume (wie der Zähler an „Kontakte“).
-          const n = v.key === "ohne-schritt" ? noStepTotal : noStepView ? null : byPhase.filter(v.match).length;
+          const n = v.key === "ohne-schritt" ? noStepTotal : v.key === "team" ? (teamLeads?.leads.length ?? 0) : noStepView ? null : byPhase.filter(v.match).length;
           const active = v.key === activeView.key;
           // Wartet etwas, ist „Zu erledigen“ rot markiert (wie die Zähler in der Navigation)
           const dringend = v.key === "zu-tun" && !active && !!n;
@@ -326,56 +332,80 @@ export async function BuyerLeadsBody({
           </span>
         </div>
       ) : null}
-      <BuyerLeadsTable
-        leads={shown}
-        title={[crossSell ? CROSS_SELL_LABEL : activeView.key === "alle" ? "Alle Kontakte" : activeView.label, phase?.label, produktFilter.aktiv?.label, zustaendig.aktivLabel].filter(Boolean).join(" · ")}
-        statusLabels={WHATSAPP_STATUS_LABELS}
-        showLeadCost={!(await loadRetainerConfig(customerId))}
-        detailBase={detailBase}
-        detailSuffix={detailSuffix}
-        empty={
-          // Leerer Zustand mit nächster Handlung (UX-Regel): Filter lösen bzw. Zeitraum erweitern
-          crossSell && leads.length === 0 ? (
+      {activeView.key === "team" && teamLeads ? (
+        <TeamLeadsListe
+          leads={teamLeads.leads.map((l) => ({ ...l, createdAt: l.createdAt.toISOString() }))}
+          kostenHinweis={teamLeads.kostenHinweis}
+          detailBase={detailBase ?? "/buyer/leads/"}
+          detailSuffix={detailSuffix ?? ""}
+          empty={
             <>
-              Alle Kunden mit Abschluss haben schon ein weiteres Produkt.{" "}
-              <Link href={alleHref} className="font-medium text-[color:var(--brand)] underline">
-                Alle Kontakte anzeigen
+              Gerade ist kein Lead frei.{" "}
+              <Link href={basePath} className="font-medium text-[color:var(--brand)] underline">
+                Zu erledigen anzeigen
               </Link>
             </>
-          ) : zuTunView && hatKontakte ? (
-            // Standardansicht leer (Ole, 19.11.2026): dort bleiben, Erfolg zeigen, Weg zu „Alle“
-            <>
-              Alles erledigt, kein Kontakt wartet auf Sie.{" "}
-              <Link href={alleHref} className="font-medium text-[color:var(--brand)] underline" data-alle-anzeigen>
-                Alle Kontakte anzeigen
-              </Link>
-            </>
-          ) : leads.length > 0 ? (
-            <>
-              Keine Kontakte in dieser Ansicht.{" "}
-              <Link href={alleHref} className="font-medium text-[color:var(--brand)] underline">
-                Alle Kontakte anzeigen
-              </Link>
-            </>
-          ) : q ? (
-            `Kein Kontakt zu „${q}“ gefunden.`
-          ) : params.range !== "max" && hatKontakte ? (
-            <>
-              In diesem Zeitraum sind keine Kontakte eingegangen.{" "}
-              <Link href={`${basePath}?ansicht=alle&range=max`} className="font-medium text-[color:var(--brand)] underline">
-                Gesamten Zeitraum anzeigen
-              </Link>
-            </>
-          ) : (
-            <EmptyState
-              leo="ruhig"
-              title="Noch keine Kontakte"
-              text="Neue Leads erscheinen hier und auf „Heute“, sobald sie eingehen."
-              action={einrichtungOffen ? <ButtonLink href="/buyer/einrichtung" variant="primary">Einrichtung fortsetzen</ButtonLink> : undefined}
-            />
-          )
-        }
-      />
+          }
+        />
+      ) : (
+        <BuyerLeadsTable
+          leads={shown}
+          title={[crossSell ? CROSS_SELL_LABEL : activeView.key === "alle" ? "Alle Kontakte" : activeView.label, phase?.label, produktFilter.aktiv?.label, zustaendig.aktivLabel].filter(Boolean).join(" · ")}
+          statusLabels={WHATSAPP_STATUS_LABELS}
+          showLeadCost={!(await loadRetainerConfig(customerId))}
+          detailBase={detailBase}
+          detailSuffix={detailSuffix}
+          empty={
+            // Leerer Zustand mit nächster Handlung (UX-Regel): Filter lösen bzw. Zeitraum erweitern
+            crossSell && leads.length === 0 ? (
+              <>
+                Alle Kunden mit Abschluss haben schon ein weiteres Produkt.{" "}
+                <Link href={alleHref} className="font-medium text-[color:var(--brand)] underline">
+                  Alle Kontakte anzeigen
+                </Link>
+              </>
+            ) : zuTunView && hatKontakte ? (
+              // Standardansicht leer (Ole, 19.11.2026): dort bleiben, Erfolg zeigen, Weg zu „Alle“
+              <>
+                Alles erledigt, kein Kontakt wartet auf Sie.{" "}
+                {teamLeads?.leads.some((l) => l.lage === "frei") ? (
+                  // Berater ohne offene Aufgaben: nächster Schritt ist ein freier Lead
+                  <Link href={hrefFor("team")} className="font-medium text-[color:var(--brand)] underline" data-team-leads-link>
+                    Freie Leads ansehen
+                  </Link>
+                ) : (
+                  <Link href={alleHref} className="font-medium text-[color:var(--brand)] underline" data-alle-anzeigen>
+                    Alle Kontakte anzeigen
+                  </Link>
+                )}
+              </>
+            ) : leads.length > 0 ? (
+              <>
+                Keine Kontakte in dieser Ansicht.{" "}
+                <Link href={alleHref} className="font-medium text-[color:var(--brand)] underline">
+                  Alle Kontakte anzeigen
+                </Link>
+              </>
+            ) : q ? (
+              `Kein Kontakt zu „${q}“ gefunden.`
+            ) : params.range !== "max" && hatKontakte ? (
+              <>
+                In diesem Zeitraum sind keine Kontakte eingegangen.{" "}
+                <Link href={`${basePath}?ansicht=alle&range=max`} className="font-medium text-[color:var(--brand)] underline">
+                  Gesamten Zeitraum anzeigen
+                </Link>
+              </>
+            ) : (
+              <EmptyState
+                leo="ruhig"
+                title="Noch keine Kontakte"
+                text="Neue Leads erscheinen hier und auf „Heute“, sobald sie eingehen."
+                action={einrichtungOffen ? <ButtonLink href="/buyer/einrichtung" variant="primary">Einrichtung fortsetzen</ButtonLink> : undefined}
+              />
+            )
+          }
+        />
+      )}
     </div>
   );
 }

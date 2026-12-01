@@ -9,6 +9,8 @@ import { memberName, nutzerMitPush, teamMembers } from "@/lib/team";
 import { berlinYmd, teamAbsences } from "@/lib/absence";
 import { addSeatCostHint, addsSeatCost, berlinDayStart, isActiveSeller, seatSummary } from "@/lib/seats";
 import { InviteForm } from "./invite-form";
+import { LeadsZiehenEinstellung } from "./leads-ziehen-einstellung";
+import { fremdModus } from "@/lib/lead-ziehen";
 import { MemberRow } from "./member-row";
 import { bereitFuerLeads, wartetText } from "@/lib/team-bereit";
 import { loadBeraterPersonen } from "@/lib/calendar/berater-allianz";
@@ -49,7 +51,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const receivers = members.filter((m) => m.receivesLeads).length;
   const absences = await teamAbsences(ctx.customerId);
   const today = berlinYmd(new Date());
-  const billing = await prisma.customer.findUnique({ where: { id: ctx.customerId }, select: { seatsIncluded: true, seatMonthly: true } });
+  const billing = await prisma.customer.findUnique({ where: { id: ctx.customerId }, select: { seatsIncluded: true, seatMonthly: true, leadsSelbstZiehen: true, leadsFremdUebernahme: true } });
   const seatPrice = Number(billing?.seatMonthly ?? 0);
   // Platz-Abrechnung nur bei Verträgen mit Plätzen (seit 11.11.2026); Alt-Verträge unverändert.
   // Seit 14.11.2026 zählen nur aktive Verkäufer (bekommt Leads an oder heute Leads bekommen), lib/seats.ts.
@@ -113,6 +115,11 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
             ))}
           </ul>
         </Card>
+
+        {/* Leads selbst übernehmen (Ole, 01.12.2026): erst mit Team sinnvoll */}
+        {members.length > 1 ? (
+          <LeadsZiehenEinstellung an={billing?.leadsSelbstZiehen ?? true} fremd={fremdModus(billing?.leadsFremdUebernahme)} readOnly={readOnly} />
+        ) : null}
 
         {seats ? (
           <p className="rounded-[var(--radius-md)] bg-[color:var(--surface-sunken)] px-4 py-3 text-sm text-[color:var(--muted)]" data-seat-summary>

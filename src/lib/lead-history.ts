@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getBuyerContext } from "@/lib/buyer-context";
 import { mailsById, type KontaktMailEintrag } from "@/lib/mail/kontakt-mail";
 
-export type LeadHistoryKind = "notiz" | "anruf" | "status" | "wiedervorlage" | "abschluss" | "police" | "dokument" | "email" | "stammdaten";
+export type LeadHistoryKind = "notiz" | "anruf" | "status" | "wiedervorlage" | "abschluss" | "police" | "dokument" | "email" | "stammdaten" | "zuteilung";
 export { POLICY_TODO } from "@/lib/lead-followup";
 
 export async function logLeadHistory(leadId: string, kind: LeadHistoryKind, text: string, opts: { customerId?: string; userId?: string | null } = {}): Promise<void> {

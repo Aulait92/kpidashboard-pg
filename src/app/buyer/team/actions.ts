@@ -11,7 +11,8 @@ import { reportError } from "@/lib/monitoring";
 import { memberName } from "@/lib/team";
 import { audit } from "@/lib/audit";
 import { syncSeatBilling } from "@/lib/billing";
-import { markLeadReceived } from "@/lib/seats-server";
+import { nachZuteilung } from "@/lib/lead-ziehen-server";
+import { fremdModus } from "@/lib/lead-ziehen";
 
 // Team-Verwaltung im Kundenbereich: nur der Inhaber (owner), nie in der
 // Admin-Vorschau. Berater (advisor) sehen nur die ihnen zugeteilten Leads.
@@ -169,22 +170,39 @@ export async function reassignLeadAction(leadId: string, userId: string | null):
     if (userId && !target) return { ok: false, error: "Team-Mitglied nicht gefunden." };
     await prisma.lead.update({ where: { id: lead.id }, data: { assignedUserId: target?.id ?? null } });
     await audit("lead.reassign", { entity: "Lead", entityId: lead.id, customerId: ctx.customerId, details: { to: target?.email ?? null, ...(ctx.vonAdmin ? { vonAdmin: true } : {}) } });
+    // Gemeinsame Folgen wie beim Selbst-Zuteilen (lib/lead-ziehen-server.ts): aktiver Verkäufer heute, Platz-Abrechnung, Push
     if (target) {
-      // Zuteilen von Hand macht das Mitglied heute zum aktiven Verkäufer, auch mit „bekommt Leads“ aus
-      await markLeadReceived(target.id);
-      if (!target.receivesLeads) await syncSeatBilling(ctx.customerId).catch((err) => reportError(err, "team-seats"));
-    }
-    if (target && target.id !== ctx.userId) {
-      const { sendToUser } = await import("@/lib/push");
-      await sendToUser(target.id, {
-        title: `Lead an Sie übergeben: ${lead.name ?? "ohne Name"}`,
-        body: ctx.vonAdmin ? "Dieser Lead wurde Ihnen zugeteilt." : "Ihr Inhaber hat Ihnen diesen Lead zugeteilt.",
-        tag: `lead-assign:${lead.id}`,
-        url: `/buyer/leads/${lead.id}`,
-      }).catch(() => {});
+      await nachZuteilung({
+        customerId: ctx.customerId,
+        lead,
+        ziel: target,
+        handelnderId: ctx.userId,
+        push: {
+          title: `Lead an Sie übergeben: ${lead.name ?? "ohne Name"}`,
+          body: ctx.vonAdmin ? "Dieser Lead wurde Ihnen zugeteilt." : "Ihr Inhaber hat Ihnen diesen Lead zugeteilt.",
+        },
+      });
     }
     revalidatePath(`/buyer/leads/${lead.id}`);
     revalidatePath("/buyer/leads");
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Das hat nicht geklappt." };
+  }
+}
+
+/** Inhaber: „Leads selbst übernehmen“ an/aus und Umgang mit Leads anderer Berater (lib/lead-ziehen.ts). */
+export async function leadsZiehenEinstellungAction(o: { an?: boolean; fremd?: string }): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const ctx = await requireOwner();
+    const data = {
+      ...(typeof o.an === "boolean" ? { leadsSelbstZiehen: o.an } : {}),
+      ...(o.fremd !== undefined ? { leadsFremdUebernahme: fremdModus(o.fremd) } : {}),
+    };
+    if (!Object.keys(data).length) return { ok: true };
+    await prisma.customer.update({ where: { id: ctx.customerId }, data });
+    await audit("team.leads_ziehen", { entity: "Customer", entityId: ctx.customerId, customerId: ctx.customerId, details: data });
+    revalidatePath("/buyer/team");
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Das hat nicht geklappt." };

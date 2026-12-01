@@ -28,6 +28,8 @@ export const AUDIT_LABEL: Record<string, string> = {
   "team.remove": "Berater entfernt",
   "team.receives_leads": "Leads an/aus",
   "lead.reassign": "Lead umverteilt",
+  "lead.selbst_zugeteilt": "Lead selbst übernommen",
+  "team.leads_ziehen": "Einstellung „Leads selbst übernehmen“ geändert",
   "lead.export": "Leads exportiert (CSV)",
   "lead.storno": "Lead storniert",
   "vertrieb.neuimport": "Vertrieb neu übernommen (Cold CRM bzw. Testumgebung)",

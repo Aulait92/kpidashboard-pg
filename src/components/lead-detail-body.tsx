@@ -29,7 +29,9 @@ import { prisma } from "@/lib/prisma";
 import { nowMs } from "@/lib/now";
 import { isAdvisor, leadScope, teamMembers, type TeamCtx } from "@/lib/team";
 import { LeadAssignee } from "@/components/lead-assignee";
-import { addsSeatCost, berlinDayStart, fmtSeatPrice, isActiveSeller } from "@/lib/seats";
+import { zuteilKostenHinweise } from "@/lib/seats-server";
+import { ziehbarerLead } from "@/lib/lead-ziehen-server";
+import { LeadZiehenKarte } from "@/components/lead-ziehen";
 import { LeadHeaderActions } from "@/components/lead-actions";
 import { AbschlussCard, LeadHistory } from "@/components/lead-history";
 import { loadLeadHistory } from "@/lib/lead-history";
@@ -202,7 +204,12 @@ export async function LeadDetailBody({
       mailStrecke: { select: { nurSms: true, smsZahl: true, schritt: true } },
     },
   });
-  if (!lead) notFound();
+  if (!lead) {
+    // Berater öffnet einen Lead, der ihm nicht gehört: übernehmen statt „nicht gefunden“ (Ole, 01.12.2026, lib/lead-ziehen.ts)
+    const ziehbar = isAdvisor(team) ? await ziehbarerLead(team, leadId) : null;
+    if (ziehbar) return <LeadZiehenKarte lead={{ ...ziehbar, createdAt: ziehbar.createdAt.toISOString() }} kostenHinweis={ziehbar.kostenHinweis} />;
+    notFound();
+  }
   if (lead.erasedAt) {
     // Gesetzliche Aufbewahrung (Paket M5, lib/erasure.ts): nur die Beratungsdokumentation bleibt als Nachweis
     const aufbewahrt = await prisma.leadFile.findMany({
@@ -294,7 +301,7 @@ export async function LeadDetailBody({
   const members = isAdvisor(team) ? [] : await teamMembers(customerId);
   const adminVorschau = !team.userId && !!(await import("@/lib/buyer-context").then((m) => m.getBuyerContext()).then((c) => c?.preview && !c.demo).catch(() => false));
   // Zuteilen an ein Mitglied ohne „bekommt Leads“ macht es heute zum aktiven Verkäufer (lib/seats.ts): Kostenhinweis
-  const assignCost = members.length > 1 ? await assignCostHints(customerId, members) : new Map<string, string>();
+  const assignCost = members.length > 1 ? await zuteilKostenHinweise(customerId, members) : new Map<string, string>();
   // Löschen (Datenschutz): Inhaber oder Admin in der Kundenansicht.
   const canErase = !isAdvisor(team);
 
@@ -978,17 +985,4 @@ const TERMIN_SELECT = { id: true, startsAt: true, endsAt: true, mode: true, meet
 /** Termine ab 2 Stunden vor jetzt (laufende Termine bleiben sichtbar). */
 function twoHoursAgo(): Date {
   return new Date(Date.now() - 2 * 60 * 60 * 1000);
-}
-
-/** Kostenhinweis je Mitglied, falls ein Lead von Hand es heute zum weiteren aktiven Verkäufer macht. */
-async function assignCostHints(customerId: string, members: { id: string; receivesLeads: boolean; leadReceivedAt: Date | null }[]): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  const c = await prisma.customer.findUnique({ where: { id: customerId }, select: { seatsIncluded: true, seatMonthly: true } });
-  const price = Number(c?.seatMonthly ?? 0);
-  if (c?.seatsIncluded == null || !(price > 0)) return out;
-  const dayStart = berlinDayStart(new Date());
-  const active = members.filter((m) => isActiveSeller(m, dayStart)).length;
-  if (!addsSeatCost({ active, included: c.seatsIncluded, price })) return out;
-  for (const m of members) if (!isActiveSeller(m, dayStart)) out.set(m.id, `Das Mitglied bekommt sonst keine Leads. Durch das Zuteilen zählt es heute als weiterer aktiver Verkäufer (${fmtSeatPrice(price)} im Monat, tagesgenau abgerechnet).`);
-  return out;
 }

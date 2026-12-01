@@ -4,7 +4,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { reportError } from "@/lib/monitoring";
-import { berlinDayStart, countActiveSellers, fmtSeatPrice } from "@/lib/seats";
+import { addsSeatCost, berlinDayStart, countActiveSellers, fmtSeatPrice, isActiveSeller } from "@/lib/seats";
 
 /** Logins und aktive Verkäufer eines Kunden (heute, Berliner Zeit). */
 export async function seatUsage(customerId: string, now = new Date()): Promise<{ logins: number; active: number }> {
@@ -15,6 +15,27 @@ export async function seatUsage(customerId: string, now = new Date()): Promise<{
 /** Lead-Zuweisung merken: zählt heute als aktiver Verkäufer. */
 export async function markLeadReceived(userId: string, now = new Date()): Promise<void> {
   await prisma.user.update({ where: { id: userId }, data: { leadReceivedAt: now } }).catch((err) => reportError(err, "seat-lead-received"));
+}
+
+/**
+ * Kostenhinweis je Mitglied, falls eine Zuteilung von Hand es heute zum weiteren aktiven Verkäufer macht
+ * (Inhaber teilt zu, Lead-Detail; Berater übernimmt selbst, lib/lead-ziehen-server.ts).
+ */
+export async function zuteilKostenHinweise(
+  customerId: string,
+  members: { id: string; receivesLeads: boolean; leadReceivedAt: Date | null }[],
+  o: { now?: Date; text?: (preis: string) => string } = {},
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const c = await prisma.customer.findUnique({ where: { id: customerId }, select: { seatsIncluded: true, seatMonthly: true } });
+  const price = Number(c?.seatMonthly ?? 0);
+  if (c?.seatsIncluded == null || !(price > 0)) return out;
+  const dayStart = berlinDayStart(o.now ?? new Date());
+  const active = members.filter((m) => isActiveSeller(m, dayStart)).length;
+  if (!addsSeatCost({ active, included: c.seatsIncluded, price })) return out;
+  const text = o.text ?? ((p: string) => `Das Mitglied bekommt sonst keine Leads. Durch das Zuteilen zählt es heute als weiterer aktiver Verkäufer (${p} im Monat, tagesgenau abgerechnet).`);
+  for (const m of members) if (!isActiveSeller(m, dayStart)) out.set(m.id, text(fmtSeatPrice(price)));
+  return out;
 }
 
 export const MANUAL_SEAT_TASK = "Platz von Hand abrechnen";
