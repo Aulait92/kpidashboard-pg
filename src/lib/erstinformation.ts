@@ -163,7 +163,12 @@ export async function loadErstinfo(customerId: string): Promise<ErstinfoView> {
 /** Braucht dieser Kunde die Erstinformation? Nur mit WhatsApp-Assistent (Paket mit Software). */
 export async function erstinfoRelevant(customerId: string): Promise<boolean> {
   const c = await prisma.customer.findUnique({ where: { id: customerId }, select: { plan: true } });
-  return !!c && c.plan !== "service";
+  if (!c || c.plan === "service") return false;
+  // Leads nur in Pipedrive (Ole, 01.12.2026, Marco Rutsch): wir schreiben diese Leads nicht an, die Erstinformation gibt
+  // der Vermittler selbst. Pflicht bleibt, sobald ein Bezug in den Kundenbereich liefert.
+  const subs = await prisma.leadSubscription.findMany({ where: { customerId }, select: { delivery: true } });
+  if (subs.length && subs.some((s) => s.delivery === "pipedrive") && !subs.some((s) => s.delivery === "app" || s.delivery === "app_pdf")) return false;
+  return true;
 }
 
 export type SaveErstinfoInput = {
