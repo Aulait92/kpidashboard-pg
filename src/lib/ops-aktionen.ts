@@ -408,6 +408,30 @@ export const AKTIONEN: Record<string, Aktion> = {
         ok: true,
         info: `${speichern ? "Entfernt" : "Probelauf"}: ${r.sharedNumbers.length} Zentral-/Sammelnummern, ${r.contacts} Kontakte, ${r.extrasRemoved} weitere Nummern, ${r.mainReplaced} Hauptnummern ersetzt (${r.mainKept} Hauptnummern bleiben: von Hand oder keine andere Nummer)${speichern ? "" : " (nichts gespeichert)"}.`,
         daten: { nummern: r.sharedNumbers.slice(0, 40), beispiele: r.examples },
+  vertrieb_signal_iduna_nummern: {
+    beschreibung:
+      "Signal-Iduna-Vertretungen: Agenturseite (signal-iduna-agentur.de/<vorname.nachname>/, sonst signal-iduna.de/…) lesen und Telefon, Mobil, WhatsApp als Haupt- bzw. weitere Nummer (Herkunft „von der Agentur-Webseite“) sowie leere Adressfelder nachtragen. Nichts wird überschrieben. In Blöcken (limit, Standard 40); gibt es mehr, steht in daten.weiterAb die ID für den nächsten Aufruf (afterId). Ohne speichern=true nur Probelauf.",
+    felder: {
+      speichern: "true = übernehmen, sonst nur Probelauf",
+      contactId: "optional: nur dieser Vertriebskontakt",
+      limit: "optional: Kontakte je Aufruf (1 bis 200, Standard 40)",
+      afterId: "optional: weiter nach dieser Kontakt-ID (weiterAb des letzten Aufrufs)",
+    },
+    run: async (p) => {
+      const speichern = text(p.speichern) === "true";
+      const id = text(p.contactId, 40);
+      const lim = zahl(p.limit);
+      const { signalIdunaNummern } = await import("@/lib/vertrieb/signal-iduna-server");
+      const r = await signalIdunaNummern({ dryRun: !speichern, contactId: id || undefined, limit: Number.isFinite(lim) && lim > 0 ? lim : undefined, afterId: text(p.afterId, 40) || undefined });
+      if (speichern) await audit("vertrieb.signal_iduna_nummern", { entity: "SalesContact", details: { geprueft: r.geprueft, neueNummern: r.neueNummern, adressen: r.adressenErgaenzt, afterId: text(p.afterId, 40) || null }, actor: OPS_ACTOR });
+      return {
+        ok: true,
+        info:
+          `${speichern ? "Übernommen" : "Probelauf"}: ${r.geprueft} von ${r.total} Signal-Iduna-Kontakten geprüft, ${r.mitNummer} mit Nummer auf der Webseite, ` +
+          `${r.neueNummern} neue Nummer${r.neueNummern === 1 ? "" : "n"} (davon ${r.alsHauptnummer} als Hauptnummer), ${r.adressenErgaenzt} Adressen ergänzt, ` +
+          `${r.seiteOhneTreffer} ohne Treffer, ${r.ohneAgenturseite} ohne Agenturseite, ${r.fehler} Fehler${speichern ? "" : " (nichts gespeichert)"}.` +
+          (r.weiterAb ? ` Weiter mit afterId=${r.weiterAb}.` : ""),
+        daten: { weiterAb: r.weiterAb, beispiele: r.beispiele },
       };
     },
   },
