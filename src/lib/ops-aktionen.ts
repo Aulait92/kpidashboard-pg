@@ -866,14 +866,23 @@ export const AKTIONEN: Record<string, Aktion> = {
       contactId: "optional: nur dieser Vertriebskontakt",
       limit: "optional: Kontakte je Aufruf (1 bis 200, Standard 40)",
       afterId: "optional: weiter nach dieser Kontakt-ID (weiterAb des letzten Aufrufs)",
+      fortsetzen: "optional: true = ab dem Stand des letzten gespeicherten Laufs weitermachen (ersetzt afterId)",
     },
     run: async (p) => {
       const speichern = text(p.speichern) === "true";
       const id = text(p.contactId, 40);
       const lim = zahl(p.limit);
+      let afterId = text(p.afterId, 40) || undefined;
+      if (!id && text(p.fortsetzen) === "true") {
+        // Stand aus dem letzten Lauf: weiterAb, bei älteren Einträgen der Start des letzten Blocks (wird dann einmal wiederholt, idempotent)
+        const letzter = await prisma.auditLog.findFirst({ where: { action: "vertrieb.signal_iduna_nummern" }, orderBy: { at: "desc" }, select: { details: true } });
+        const d = (letzter?.details ?? {}) as { weiterAb?: string | null; afterId?: string | null };
+        if (letzter && "weiterAb" in d && !d.weiterAb) return { ok: true, info: "Fertig: der letzte Lauf hat alle Signal-Iduna-Kontakte geprüft.", daten: { weiterAb: null } };
+        afterId = d.weiterAb || d.afterId || undefined;
+      }
       const { signalIdunaNummern } = await import("@/lib/vertrieb/signal-iduna-server");
-      const r = await signalIdunaNummern({ dryRun: !speichern, contactId: id || undefined, limit: Number.isFinite(lim) && lim > 0 ? lim : undefined, afterId: text(p.afterId, 40) || undefined });
-      if (speichern) await audit("vertrieb.signal_iduna_nummern", { entity: "SalesContact", details: { geprueft: r.geprueft, neueNummern: r.neueNummern, adressen: r.adressenErgaenzt, afterId: text(p.afterId, 40) || null }, actor: OPS_ACTOR });
+      const r = await signalIdunaNummern({ dryRun: !speichern, contactId: id || undefined, limit: Number.isFinite(lim) && lim > 0 ? lim : undefined, afterId });
+      if (speichern) await audit("vertrieb.signal_iduna_nummern", { entity: "SalesContact", details: { geprueft: r.geprueft, neueNummern: r.neueNummern, adressen: r.adressenErgaenzt, afterId: afterId ?? null, weiterAb: r.weiterAb }, actor: OPS_ACTOR });
       return {
         ok: true,
         info:
