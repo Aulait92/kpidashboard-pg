@@ -27,10 +27,12 @@
 //
 // Außerdem: offener Terminvorschlag (für das Nachfassen nach 2 Std., lib/lead-sequences.ts) und freie Zeiten dafür.
 
+import { istVorabNachricht } from "@/lib/whatsapp/vorab";
 import Anthropic from "@anthropic-ai/sdk";
 import { jsonAusAntwort, jsonAusgabe } from "@/lib/ki-json";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { istRuhetag } from "@/lib/versandruhe";
 import { advisorDisplayName } from "@/lib/advisor-name";
 import { a, asAnsprache, type Ansprache } from "@/lib/ansprache";
 import type { Variante } from "@/lib/experimente";
@@ -71,7 +73,39 @@ import {
   type VermittlerName,
 } from "@/lib/whatsapp/gespraech";
 import { detailNachfrageText, detailVerstaendlich, istTierStrecke, offeneTierFragen, tierAntwortAuswerten, tierFrage, type TierFrageKey } from "@/lib/whatsapp/tier-fragen";
-import { mergeQualificationData } from "@/lib/whatsapp/qualification";
+import { cleanQualificationData, mergeQualificationData } from "@/lib/whatsapp/qualification";
+import {
+  antwortAuswerten,
+  anzahlHauptfragen,
+  feldWert,
+  FERTIG,
+  frageNachricht,
+  fragenPlan,
+  mehrfachFertig,
+  mehrfachRest,
+  mehrfachWeiterNachricht,
+  mehrfachWert,
+  fehltFuerBeitrag,
+  imTerminText,
+  nachfrageText,
+  NACHHAKEN_KNOEPFE,
+  nachhakenAusText,
+  nachhakenText,
+  offeneFragen,
+  preisrelevant,
+  restText,
+  vorbereitungAusText,
+  type Antwort,
+  type EngineKnopf,
+  type FehltFuerBeitrag,
+  type Auswertung,
+  type FrageNachricht,
+  type FragenQuelle,
+  type GeplanteFrage,
+} from "@/lib/vorbereitung/fragen";
+import { aktiveSparten, buendelGewuenscht, engineSparten, fragenAktiv, SPARTEN_DEFINITIONEN } from "@/lib/vorbereitung/sparten";
+import { tkvAngabenNormal } from "@/lib/tkv-umfang";
+import { tkvUmfangMerken } from "@/lib/tkv-umfang-server";
 import { ZWISCHEN_TEXT } from "@/lib/whatsapp/zwischenfrage";
 import { DATUM_NACHFRAGE_RE, datumMerkerAus, datumSchritt } from "@/lib/whatsapp/datum-nachfrage";
 import type { DatumArt } from "@/lib/datum-antwort";
@@ -102,6 +136,8 @@ export const STRECKE = {
   emailOk: "email_ok",
   komplettFrage: "komplettcheck_frage",
   komplett: "komplettcheck",
+  /** Einmalige Nachfrage, wenn eine getippte Antwort auf den Komplettcheck unklar blieb (Fall Lohmann, 29.11.2026) */
+  komplettNachfrage: "komplettcheck_nachfrage",
   /** Komplettcheck „Ja“, Zeit danach belegt: zwei andere Zeiten mit 45 Min. angeboten */
   langAngebot: "komplett_zeiten",
   langAntwort: "komplett_zeiten_antwort",
@@ -147,6 +183,30 @@ export const STRECKE = {
   partnerVorFrage: "partner_frage_vor",
   /** Antwort darauf (body.art: mit, allein, ohne_antwort, termin = inzwischen gebucht) */
   partnerVorAntwort: "partner_antwort_vor",
+  /**
+   * Frage nach der Vorbereitung in der Bestätigung (Vorlage ab v5, Ole 26.11.2026; body.via: bestaetigung, ops) bzw. die
+   * Nachfrage etwa 3 Std. später (booking_prep_nudge) und die Antwort darauf (body.art: ja, termin; body.via: buchungsseite
+   * = vorbefüllte Nachricht über „Weiter auf WhatsApp“)
+   */
+  vorbereitungFrage: "vorbereitung_frage",
+  vorbereitungNachfrage: "vorbereitung_nachfrage",
+  vorbereitungAntwort: "vorbereitung_antwort",
+  /** Klick auf „Weiter auf WhatsApp“ auf der Buchungsseite (body.appointmentId), Messung (Ole, 26.11.2026) */
+  waWeiterKlick: "buchungsseite_wa_klick",
+  /** Fragen-Engine (lib/vorbereitung/fragen.ts): Frage gestellt (body.id), beantwortet (body.id, art), einmal nachgefragt */
+  angabeFrage: "angabe_frage",
+  angabeAntwort: "angabe_antwort",
+  angabeNachfrage: "angabe_nachfrage",
+  /** Mehrfachauswahl: eine Zeile gewählt, Frage bleibt offen (body.id, opt) */
+  angabeTeil: "angabe_teil",
+  /** „Rest im Termin“ (body.offen: Bezeichnungen der offenen Fragen) */
+  angabenRest: "angaben_rest",
+  /**
+   * Einmal nachgehakt nach „Rest im Termin“ bzw. „Lieber im Termin“, weil noch Angaben für den Beitrag fehlen (Ole,
+   * 27.11.2026; body.via: angabe, vorbereitung; body.kfz: Fahrzeugschein und Rechnung fehlen). Höchstens einmal je Termin;
+   * danach fragt die Engine nur noch die Angaben für den Beitrag.
+   */
+  restNachhaken: "rest_nachhaken",
 } as const;
 
 const HOUR = 60 * 60 * 1000;
@@ -206,6 +266,10 @@ export function policenVortagSatz(an: Ansprache, person?: { nom: string } | null
  * interaktive Nachricht („Einverstanden“ / „Lieber nicht“, Rechtsprüfung A1), die das Policen-Modul beantwortet.
  * null = schon gebeten, Funktion aus (Notschalter, Ablage nicht eingerichtet), Minderjährige, Lead sagt „keine
  * Versicherungen“ bzw. gelöschter Lead.
+ * Ersatzweg bei null (Ole, 27.11.2026: keine Funktion fällt stillschweigend weg): Der Schluss nennt in „Legen Sie zum
+ * Termin gern bereit“ die Unterlagen (Kfz: Fahrzeugschein und letzte Rechnung, PKV: Police mit Beitragsschreiben, bei
+ * Komplettcheck die Verträge), Test tests/integration/kfz-bitte-reihenfolge.test.ts. Noch ohne Ersatz: Sachsparten ohne
+ * Komplettcheck (keine Policen in der Liste) und das Nachhaken bei Kfz (kfzUnterlagenOffen false = kein Nachhaken).
  */
 async function policenBitteSchritt(k: StreckenKontext, einleitung: string | null, ohneFlow = false): Promise<Schritt | null> {
   if (!k.leadId) return null;
@@ -233,12 +297,14 @@ async function policenBitteSchritt(k: StreckenKontext, einleitung: string | null
   };
 }
 
-/** Mo bis Sa 8 bis 20 Uhr (deutsche Zeit): Nachrichten der App ohne Anstoß des Leads. */
+/**
+ * Mo bis Sa 8 bis 20 Uhr (deutsche Zeit), keine bundesweiten Feiertage (lib/versandruhe.ts): Nachrichten der App ohne
+ * Anstoß des Leads. Nie für Antworten auf eine Nachricht des Leads (Fall Lohmann, 29.11.2026).
+ */
 export function inStreckenFenster(now: Date): boolean {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
-  const wd = parts.find((p) => p.type === "weekday")?.value;
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
   const hour = Number(parts.find((p) => p.type === "hour")?.value);
-  return wd !== "Sun" && hour >= 8 && hour < 20;
+  return !istRuhetag(now) && hour >= 8 && hour < 20;
 }
 
 function formAnswers(raw: unknown): { label: string; value: string }[] {
@@ -487,9 +553,9 @@ async function einladungPruefen(k: StreckenKontext, now: Date): Promise<void> {
   await einladungWennFertig(k.termin.id, { adresseFest: !!s.emailOkLetzte, komplettFest: komplettFest(s, k.termin) }, now);
 }
 
-async function sende(k: StreckenKontext, body: string, buttons?: Knopf[] | null): Promise<void> {
+async function sende(k: Pick<StreckenKontext, "customerId" | "phone">, body: string, buttons?: Knopf[] | null, liste?: FrageNachricht["liste"]): Promise<void> {
   const { sendWhatsAppMessage } = await import("@/lib/whatsapp/gateway");
-  await sendWhatsAppMessage({ customerId: k.customerId, to: k.phone, body, sentBy: "bot", buttons: buttons ?? null });
+  await sendWhatsAppMessage({ customerId: k.customerId, to: k.phone, body, sentBy: "bot", buttons: buttons ?? null, liste: liste ?? null });
 }
 
 /** Fassung der Komplettcheck-Frage (Splittest komplettcheck_text, lib/experimente.ts; Einheit Lead, sonst Chat). */
@@ -608,11 +674,22 @@ export function naechsteTierFrage(k: Pick<StreckenKontext, "source" | "formular"
 export async function ersteNachBuchung(
   k: StreckenKontext,
   einleitung?: string | null,
-): Promise<{ text: string; buttons: Knopf[] | null; merker: string; daten?: Record<string, unknown> }> {
+): Promise<{ text: string; buttons: Knopf[] | null; merker: string; daten?: Record<string, unknown>; liste?: FrageNachricht["liste"] }> {
+  // Fragen-Engine (Ole, 26.11.2026): zuerst die Angaben je gebuchter Sparte, danach Komplettcheck und Policen-Bitte
+  const angabe = await angabeFrageNachricht(k, einleitung);
+  if (angabe) return angabe;
+  return ersteNachAngaben(k, einleitung);
+}
+
+/** Erste Nachricht nach den Angaben der Fragen-Engine: Tierfrage (TKV) bzw. der Komplettcheck. */
+async function ersteNachAngaben(
+  k: StreckenKontext,
+  einleitung?: string | null,
+): Promise<{ text: string; buttons: Knopf[] | null; merker: string; daten?: Record<string, unknown>; liste?: FrageNachricht["liste"] }> {
   if (k.termin && istTierStrecke(k.source)) {
     const s = await streckenStand(k.conversationId, k.termin.id);
     const f = naechsteTierFrage(k, s.tierBeantwortet);
-    if (f && !s.komplettFrageAt && !s.abschlussAt) return { text: mitEinleitung(f.text, einleitung), buttons: f.buttons, merker: STRECKE.tierFrage, daten: { key: f.key } };
+    if (f && !s.komplettFrageAt && !s.abschlussAt) return { text: mitEinleitung(f.text, einleitung), buttons: f.buttons, liste: f.liste ?? null, merker: STRECKE.tierFrage, daten: { key: f.key } };
   }
   const m = komplettcheckNachricht({ ...k, variante: await komplettcheckVariante(k.leadId ?? k.conversationId) }, einleitung);
   return { text: m.text, buttons: m.buttons, merker: STRECKE.komplettFrage };
@@ -637,7 +714,7 @@ async function sendeErsteNachZusage(k: StreckenKontext, einleitung: string): Pro
   if (s.komplettFrageAt || s.tierFrageLetzte || s.abschlussAt) return false;
   const m = await ersteNachBuchung(k, einleitung);
   await merke(k.conversationId, m.merker, { appointmentId: k.termin.id, ...(m.daten ?? {}) });
-  await sende(k, m.text, m.buttons);
+  await sende(k, m.text, m.buttons, m.liste);
   return true;
 }
 
@@ -722,6 +799,12 @@ export async function tierAntwort(conversationId: string, text: string, knopf: {
   }
   const r = tierAntwortAuswerten(key, antwort, knopf?.wert ?? null, quelle, now, { ungeprueft });
   if (!r) return false;
+  // Gewünschter Umfang (OP, voll, offen): einheitlicher Text und Merkmal am Lead (lib/tkv-umfang.ts)
+  const tkv = tkvAngabenNormal(r.angaben);
+  if (tkv.umfang) {
+    r.angaben = tkv.angaben as typeof r.angaben;
+    await tkvUmfangMerken(k.leadId, tkv.umfang);
+  }
   const neu = mergeQualificationData(k.angaben, r.angaben);
   await prisma.conversation.update({ where: { id: conversationId }, data: { qualificationData: (neu ?? undefined) as Prisma.InputJsonValue | undefined } });
   k.angaben = neu;
@@ -730,7 +813,7 @@ export async function tierAntwort(conversationId: string, text: string, knopf: {
   if (f) {
     await merke(conversationId, STRECKE.tierFrage, { appointmentId: k.termin.id, key: f.key });
     // ohne „Danke!“ davor: Fragen, die selbst mit Dank beginnen, und die Bitte um ein passendes Datum
-    await sende(k, /^(Danke\b|Das Datum)/.test(f.text) ? f.text : `Danke! ${f.text}`, f.buttons);
+    await sende(k, /^(Danke\b|Das Datum)/.test(f.text) ? f.text : `Danke! ${f.text}`, f.buttons, f.liste);
   } else {
     await sendeKomplettcheck(k);
   }
@@ -1097,6 +1180,32 @@ export async function komplettcheckAntwort(conversationId: string, ja: boolean, 
 }
 
 /**
+ * Getippte Antwort auf den Komplettcheck blieb unklar und der Assistent hat nichts geschrieben (Fall Lohmann,
+ * 29.11.2026: „Ich kenne mich aber nicht so aus …“, danach Schweigen): einmal je Termin kurz mit Knöpfen nachfragen.
+ * Antwort ohne Anstoß-Regeln (der Lead hat gerade geschrieben). false = nicht offen bzw. schon nachgefragt.
+ */
+export async function komplettcheckNachfragen(conversationId: string, now = new Date()): Promise<boolean> {
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin) return false;
+  const stand = await streckenStand(conversationId, k.termin.id);
+  if (!stand.komplettFrageAt || komplettcheckErledigt(stand) || stand.abschlussAt) return false;
+  const schon = await prisma.message.count({ where: { conversationId, direction: "internal", kind: STRECKE.komplettNachfrage, body: { contains: k.termin.id } } });
+  if (schon) return false;
+  await merke(conversationId, STRECKE.komplettNachfrage, { appointmentId: k.termin.id });
+  await sende(k, komplettcheckNachfrageText(k.an, k.person), KOMPLETTCHECK_KNOEPFE);
+  return true;
+}
+
+/** Text der Nachfrage (erkennbar als Komplettcheck-Frage, KOMPLETTCHECK_RE). */
+export function komplettcheckNachfrageText(an: Ansprache, person: Pick<VermittlerName, "nom">): string {
+  return a(
+    an,
+    `Danke dir! Damit ich es richtig notiere: Soll ${person.nom} im Termin auch kurz über deine anderen Versicherungen schauen? Kostenlos und nur ein paar Minuten länger.`,
+    `Vielen Dank! Damit ich es richtig notiere: Soll ${person.nom} im Termin auch kurz über Ihre anderen Versicherungen schauen? Kostenlos und nur ein paar Minuten länger.`,
+  );
+}
+
+/**
  * Antwort auf das Angebot längerer Zeiten: gewählte Zeit (derselbe Termin wird verlegt, wenn noch frei) bzw. „Zeit
  * behalten“ (Hinweis an den Vermittler), dann weiter wie nach dem Komplettcheck.
  */
@@ -1401,13 +1510,15 @@ export async function weiterNachBuchungsseite(conversationId: string, appointmen
   if (stand.komplettBeantwortet) {
     if (stand.angebotsfragenAt || stand.vertragsfrageAt || stand.policenBitteAt || stand.langAngebotAt || stand.partnerFrageAt) return false;
     const ja = k.termin.komplettcheck === true;
+    // Fragen-Engine zuerst (danach weiter wie hier, weiterNachAngaben)
+    if (await sendeAngabeFrage(k, ja ? "Super!" : "Alles klar.")) return true;
     await weiterNachKomplettcheck(k, ja ? "Super!" : "Alles klar.", ja ? null : abschlussEinleitung(k.an, k.person, "komplett_nein"));
     return true;
   }
   if (stand.komplettFrageAt || stand.tierFrageLetzte) return false;
   const m = await ersteNachBuchung(k);
   await merke(conversationId, m.merker, { appointmentId, ...(m.daten ?? {}), via: "buchungsseite" });
-  await sende(k, m.text, m.buttons);
+  await sende(k, m.text, m.buttons, m.liste);
   return true;
 }
 
@@ -1473,7 +1584,10 @@ export async function kalenderAntwort(conversationId: string, art: "ja" | "gleic
  * 24-h-Fenster, Mo bis Sa 8 bis 20 Uhr, nicht nach „Stopp“ und nicht, wenn der Assistent pausiert ist.
  */
 export async function runStreckeAbschliessen(now = new Date()): Promise<{ gesendet: number }> {
-  if (!inStreckenFenster(now)) return { gesendet: 0 };
+  // Versandruhe (Sonntag, Feiertag, nachts) nur für unaufgeforderte Schritte; hat der Lead seit der Frage geschrieben
+  // (Rückfrage, die der Assistent beantwortet hat), ist der nächste Schritt die Fortsetzung seines Gesprächs
+  // (Fall Lohmann, 29.11.2026: sonst wartete er von Sonntag bis Montag 8 Uhr)
+  const fenster = inStreckenFenster(now);
   const offen = await prisma.message.findMany({
     where: {
       direction: "internal",
@@ -1500,7 +1614,7 @@ export async function runStreckeAbschliessen(now = new Date()): Promise<{ gesend
       if (zusageOffen(stand)) {
         const letzte = await prisma.message.findFirst({ where: { conversationId: m.conversationId, direction: "inbound", createdAt: { gt: stand.zusageFrageAt! } }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
         const seit = letzte?.createdAt ?? stand.zusageFrageAt!;
-        if (seit.getTime() > now.getTime() - HOUR) continue;
+        if (seit.getTime() > now.getTime() - HOUR || (!fenster && !letzte)) continue;
         const k = await streckenKontext(m.conversationId, now);
         if (!k?.termin || k.termin.id !== appointmentId) continue;
         await merke(m.conversationId, STRECKE.zusageAntwort, { appointmentId, art: "ohne_antwort" });
@@ -1511,11 +1625,12 @@ export async function runStreckeAbschliessen(now = new Date()): Promise<{ gesend
       // (eine Rückfrage hat der Assistent beantwortet) weiter mit der ersten Angebotsfrage bzw. dem nächsten Schritt
       if (partnerFrageOffen(stand)) {
         const letzte = await prisma.message.findFirst({ where: { conversationId: m.conversationId, direction: "inbound", createdAt: { gt: stand.partnerFrageAt! } }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
-        if ((letzte?.createdAt ?? stand.partnerFrageAt!).getTime() > now.getTime() - HOUR) continue;
+        if ((letzte?.createdAt ?? stand.partnerFrageAt!).getTime() > now.getTime() - HOUR || (!fenster && !letzte)) continue;
         if (await partnerAntwort(m.conversationId, "ohne_antwort", now)) gesendet++;
         continue;
       }
-      // offen ist der jüngste Schritt
+      // offen ist der jüngste Schritt (weiter nur ohne Antwort des Leads, also unaufgefordert: nur im Fenster)
+      if (!fenster) continue;
       const schritt: { art: "policen" | "vertraege" | "lang" | "komplett" | "tier"; seit: Date } | null = tierFrageOffen(stand)
         ? { art: "tier", seit: stand.tierFrageLetzte!.at }
         : policenBitteOffen(stand)
@@ -1721,4 +1836,691 @@ export async function noch2FreieZeiten(customerId: string, leadId: string, alt: 
   } catch {
     return null;
   }
+}
+
+// ─── Frage nach der Vorbereitung in der Bestätigung (ab v5) und Fragen-Engine (Ole, 26.11.2026) ─────────────────────
+//
+// Kundenfall Schwarzkopf (26.11.2026): Lead buchte über die Buchungsseite, bevor er im Chat geschrieben hatte. Die
+// Bestätigung ging als Vorlage ohne Frage raus, das 24-h-Fenster blieb zu und die Vorbereitung (Angaben, Komplettcheck,
+// Policen) begann nie. Ab v5 endet die Bestätigung mit „Darf ich Ihnen vorab ein paar kurze Fragen stellen?“
+// [Ja, gern] [Lieber im Termin]:
+//   Ja, gern          → die Strecke startet sofort: Fragen-Engine (falls Definition), dann Tierfragen bzw. Komplettcheck,
+//                       Partner, Angebotsfragen, Vertragsfrage, Policen-Bitte, Schluss (wie nach einer Buchung im Chat)
+//   Lieber im Termin  → „Alles klar, bis Montag!“, keine weiteren Fragen
+//   keine Antwort     → einmal etwa 3 Std. später (Ole, 26.11.2026; nur Mo bis Sa 8 bis 20 Uhr, sonst zum nächsten
+//                       erlaubten Zeitpunkt) die Vorlage booking_prep_nudge mit denselben Knöpfen, dann Ruhe
+//                       (runVorbereitungNachfassen)
+//   „Weiter auf WhatsApp“ auf der Buchungsseite → vorbefüllte Nachricht „Ja, gern beantworte ich die Fragen vorab.“
+//                       startet die Strecke wie „Ja, gern“ (vorbereitungUeberBuchungsseite), auch ohne gestellte Frage
+
+const DAY = 24 * HOUR;
+const berlinTag = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+
+/** „heute“, „morgen“ bzw. der Wochentag des Termins („Montag“), für „Alles klar, bis Montag!“. */
+export function bisWann(startsAt: Date, now = new Date()): string {
+  if (berlinTag(startsAt) === berlinTag(now)) return "heute";
+  if (berlinTag(startsAt) === berlinTag(new Date(now.getTime() + DAY))) return "morgen";
+  return new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long" }).format(startsAt);
+}
+
+/** Kommender Termin zur Startzeit (für den Merker, wenn der Absender die ID nicht kennt). */
+async function terminZurZeit(conversationId: string, leadId: string | null, startsAt: Date): Promise<string | null> {
+  const t = await prisma.appointment.findFirst({
+    where: { status: "booked", startsAt, OR: [{ conversationId }, ...(leadId ? [{ leadId }] : [])] },
+    orderBy: { createdAt: "desc" },
+    select: { id: true },
+  });
+  return t?.id ?? null;
+}
+
+/** Frage nach der Vorbereitung gestellt (Bestätigung ab v5, Nachfrage bzw. Ops-Aktion): merken. */
+export async function vorbereitungGefragt(
+  conversationId: string,
+  o: { appointmentId: string | null; leadId: string | null; startsAt: Date },
+  via: "bestaetigung" | "nachfrage" | "ops",
+): Promise<void> {
+  const appointmentId = o.appointmentId ?? (await terminZurZeit(conversationId, o.leadId, o.startsAt));
+  if (!appointmentId) return;
+  await merke(conversationId, via === "nachfrage" ? STRECKE.vorbereitungNachfrage : STRECKE.vorbereitungFrage, { appointmentId, via });
+}
+
+export type VorbereitungStand = {
+  frageAt: Date | null;
+  nachfrageAt: Date | null;
+  antwort: { at: Date; art: string } | null;
+  /** Schon einmal nachgehakt (Engine bzw. Frage nach der Vorbereitung), Ole 27.11.2026 */
+  nachhakenAt: Date | null;
+};
+
+/** Stand der Frage nach der Vorbereitung für einen Termin. */
+export async function vorbereitungStand(conversationId: string, appointmentId: string): Promise<VorbereitungStand> {
+  const rows = await prisma.message.findMany({
+    where: { conversationId, direction: "internal", kind: { in: [STRECKE.vorbereitungFrage, STRECKE.vorbereitungNachfrage, STRECKE.vorbereitungAntwort, STRECKE.restNachhaken] }, body: { contains: appointmentId } },
+    orderBy: { createdAt: "asc" },
+    select: { kind: true, createdAt: true, body: true },
+  });
+  const erste = (k: string) => rows.find((r) => r.kind === k) ?? null;
+  // letzte Antwort gilt („Ja, gern“, danach „Rest im Termin“)
+  const antwort = rows.filter((r) => r.kind === STRECKE.vorbereitungAntwort).at(-1) ?? null;
+  return {
+    frageAt: erste(STRECKE.vorbereitungFrage)?.createdAt ?? null,
+    nachfrageAt: erste(STRECKE.vorbereitungNachfrage)?.createdAt ?? null,
+    antwort: antwort ? { at: antwort.createdAt, art: String(daten(antwort.body).art ?? "") } : null,
+    nachhakenAt: erste(STRECKE.restNachhaken)?.createdAt ?? null,
+  };
+}
+
+/**
+ * Antwort auf die Frage nach der Vorbereitung (Knopf vorbereitung:ja|termin, knopf.ts, bzw. getippt): „Ja, gern“ startet
+ * die Strecke, „Lieber im Termin“ antwortet „Alles klar, bis Montag!“. Doppelter bzw. alter Klick: nichts tun.
+ * Fehlen noch Angaben für den Beitrag (Ole, 27.11.2026), hakt „Lieber im Termin“ beim ersten Mal einmal nach
+ * [Gut, machen wir] [Lieber im Termin] (gleiche Payloads); „Gut, machen wir“ fragt dann nur die Angaben für den Beitrag
+ * (Kfz: gleich die Bitte um die zwei Fotos), ein zweites „Lieber im Termin“ gilt.
+ * false = kein kommender Termin (der Assistent antwortet).
+ */
+export async function vorbereitungAntwort(conversationId: string, art: "ja" | "termin", now = new Date()): Promise<boolean> {
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin) return false;
+  const v = await vorbereitungStand(conversationId, k.termin.id);
+  if (v.antwort) return true;
+  if (art === "termin" && !v.nachhakenAt) {
+    const fehlt = await fehltFuerBeitragVon(k);
+    if (fehlt) {
+      if (await nachhakenMerken(k, { via: "vorbereitung", kfz: fehlt.kfz })) await sende(k, nachhakenText(k.an, k.person.nom, fehlt), VORBEREITUNG_NACHHAKEN_KNOEPFE);
+      return true;
+    }
+  }
+  if (!(await ersteAntwortMerken(conversationId, k.termin.id, { art }))) return true;
+  if (k.leadId) {
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(k.leadId, "notiz", art === "ja" ? "Vorbereitung per WhatsApp: Fragen vorab gern" : "Vorbereitung per WhatsApp: lieber im Termin", { customerId: k.customerId, userId: null }).catch(() => null);
+  }
+  if (art === "termin") {
+    await sende(k, imTerminText(k.an, k.person.nom, bisWann(k.termin.startsAt, now), await kfzUnterlagenOffen(k)));
+    return true;
+  }
+  if (v.nachhakenAt) {
+    // nach dem Nachhaken: nur noch die Angaben für den Beitrag (Kfz: die zwei Fotos), danach Schluss
+    if (!(await kfzBitteSenden(k, "Super, danke!")) && !(await sendeAngabeFrage(k, "Super, danke!"))) await restImTermin(k, await offeneAngaben(k), now, { danke: true });
+    await einladungPruefen(k, now);
+    return true;
+  }
+  await starteVorbereitung(k, "Super, danke!");
+  await einladungPruefen(k, now);
+  return true;
+}
+
+/** Knöpfe beim Nachhaken auf die Frage nach der Vorbereitung (gleiche Payloads wie die Frage). */
+const VORBEREITUNG_NACHHAKEN_KNOEPFE: Knopf[] = [
+  { id: "vorbereitung:ja", title: NACHHAKEN_KNOEPFE[0].title },
+  { id: "vorbereitung:termin", title: NACHHAKEN_KNOEPFE[1].title },
+];
+
+export { vorbereitungAusText };
+
+/**
+ * Antwort auf die Vorbereitung merken; true nur für die erste Antwort zu diesem Termin. Zwei Nachrichten fast
+ * gleichzeitig (Knopf und vorbefüllte Nachricht): nur die zuerst gespeicherte startet die Strecke.
+ */
+async function ersteAntwortMerken(conversationId: string, appointmentId: string, payload: Record<string, unknown>): Promise<boolean> {
+  const m = await prisma.message.create({
+    data: { conversationId, direction: "internal", kind: STRECKE.vorbereitungAntwort, body: JSON.stringify({ appointmentId, ...payload }), sentBy: "bot" },
+    select: { id: true },
+  });
+  const erste = await prisma.message.findFirst({
+    where: { conversationId, direction: "internal", kind: STRECKE.vorbereitungAntwort, body: { contains: appointmentId } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true },
+  });
+  return erste?.id === m.id;
+}
+
+/**
+ * Vorbefüllte Nachricht aus „Weiter auf WhatsApp“ auf der Buchungsseite („Ja, gern beantworte ich die Fragen vorab.“,
+ * lib/whatsapp/vorab.ts; Ole, 26.11.2026): startet die Vorbereitung sofort wie „Ja, gern“, mit kommendem Termin immer,
+ * auch wenn die Frage nach der Vorbereitung noch nicht (bzw. nur als Vorlage) gestellt wurde. Termin über den Chat bzw.
+ * den Lead (streckenKontext; der Chat hängt über die Nummer am Lead). Nie doppelt: Gibt es schon eine Antwort, antwortet
+ * der Assistent (false). Läuft die Strecke schon (Seite hat sie im offenen Fenster angestoßen), wird die offene Frage
+ * noch einmal gestellt; ist nichts mehr offen, antwortet der Assistent. Gateway: vor vorbereitungFreitext.
+ */
+export async function vorbereitungUeberBuchungsseite(conversationId: string, text: string | null | undefined, now = new Date()): Promise<boolean> {
+  if (!istVorabNachricht(text)) return false;
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin) return false;
+  const v = await vorbereitungStand(conversationId, k.termin.id);
+  if (v.antwort) return false;
+  if (!(await ersteAntwortMerken(conversationId, k.termin.id, { art: "ja", via: "buchungsseite" }))) return true;
+  if (k.leadId) {
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(k.leadId, "notiz", "Vorbereitung per WhatsApp über die Buchungsseite gestartet", { customerId: k.customerId, userId: null }).catch(() => null);
+  }
+  await import("@/lib/experimente").then((m) => m.zielErreicht([k.leadId, conversationId, k.termin!.id], "vorbereitung_gestartet")).catch(() => null);
+  const gesendet = await starteVorbereitung(k, "Super, danke!");
+  await einladungPruefen(k, now);
+  return gesendet;
+}
+
+/**
+ * Getippte Antwort, solange die Frage nach der Vorbereitung offen ist (gateway.ts vor dem Assistenten). true = erledigt.
+ * Nur, wenn unsere letzte Nachricht im Chat die Frage war (Bestätigung bzw. Nachfrage).
+ */
+export async function vorbereitungFreitext(conversationId: string, text: string | null | undefined, now = new Date()): Promise<boolean> {
+  const art = vorbereitungAusText(text);
+  if (!art) return false;
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin) return false;
+  const v = await vorbereitungStand(conversationId, k.termin.id);
+  if (!v.frageAt && !v.nachfrageAt) return false;
+  if (v.antwort) return false;
+  // nach dem Nachhaken (Ole, 27.11.2026): „Gut, machen wir“ bzw. „nein“ getippt
+  if (v.nachhakenAt) return vorbereitungAntwort(conversationId, art, now);
+  const letzte = await prisma.message.findFirst({ where: { conversationId, direction: "outbound" }, orderBy: { createdAt: "desc" }, select: { purpose: true } });
+  if (letzte?.purpose !== "booking_confirmation" && letzte?.purpose !== "booking_prep_nudge") return false;
+  return vorbereitungAntwort(conversationId, art, now);
+}
+
+/** Strecke starten (nach „Ja, gern“): Fragen-Engine, danach der erste Schritt nach den Angaben. true = etwas gesendet. */
+async function starteVorbereitung(k: StreckenKontext, einleitung: string): Promise<boolean> {
+  if (await sendeAngabeFrage(k, einleitung)) return true;
+  return weiterNachAngaben(k, einleitung);
+}
+
+/**
+ * Nach der Fragen-Engine: Komplettcheck (bzw. Tierfragen), war er schon beantwortet (Buchungsseite), der Schritt danach.
+ * true = etwas gesendet, false = die Strecke lief schon weiter bzw. ist fertig.
+ */
+async function weiterNachAngaben(k: StreckenKontext, einleitung: string): Promise<boolean> {
+  if (!k.termin) return false;
+  const stand = await streckenStand(k.conversationId, k.termin.id);
+  if (stand.abschlussAt) return false;
+  // Komplettcheck schon entschieden (Buchungsseite, Ole 26.11.2026: „hat der Lead auch schon ausgewählt“): nicht noch
+  // einmal fragen, auch wenn der Merker im Chat fehlt (Termin ohne verknüpften Chat beim Klick)
+  if (stand.komplettBeantwortet || k.termin.komplettcheck !== null) {
+    if (stand.angebotsfragenAt || stand.vertragsfrageAt || stand.policenBitteAt || stand.langAngebotAt || stand.partnerFrageAt) return false;
+    const ja = k.termin.komplettcheck === true;
+    await weiterNachKomplettcheck(k, einleitung, ja ? null : abschlussEinleitung(k.an, k.person, "komplett_nein"));
+    return true;
+  }
+  if (stand.komplettFrageAt || stand.tierFrageLetzte) return false;
+  const m = await ersteNachAngaben(k, einleitung);
+  await merke(k.conversationId, m.merker, { appointmentId: k.termin.id, ...(m.daten ?? {}) });
+  await sende(k, m.text, m.buttons, m.liste);
+  return true;
+}
+
+/**
+ * Cron: Nachfrage zur Vorbereitung einmal etwa 3 Std. nach der Frage (Ole, 26.11.2026: früher als am Folgetag). Bestätigung
+ * mit Frage (Merker vorbereitung_frage), fällig ab nachfassAb (3 Std. später, nur Mo bis Sa 8 bis 20 Uhr, sonst zum
+ * nächsten erlaubten Zeitpunkt), keine Antwort und keine Nachricht des Leads seitdem, Termin steht noch und ist mindestens
+ * 2 Std. entfernt. Höchstens einmal, danach Ruhe. Solange die Vorlage nicht freigegeben ist (Fenster zu), geht nichts raus.
+ */
+export async function runVorbereitungNachfassen(now = new Date()): Promise<{ gesendet: number; ohneVorlage: number }> {
+  if (!inStreckenFenster(now)) return { gesendet: 0, ohneVorlage: 0 };
+  const fragen = await prisma.message.findMany({
+    where: { direction: "internal", kind: STRECKE.vorbereitungFrage, createdAt: { gte: new Date(now.getTime() - 3 * DAY), lte: new Date(now.getTime() - NACHFASSEN_NACH) } },
+    orderBy: { createdAt: "asc" },
+    take: 50,
+    select: { conversationId: true, body: true, createdAt: true },
+  });
+  let gesendet = 0;
+  let ohneVorlage = 0;
+  for (const f of fragen) {
+    const appointmentId = String(daten(f.body).appointmentId ?? "");
+    if (!appointmentId || nachfassAb(f.createdAt).getTime() > now.getTime()) continue;
+    try {
+      const v = await vorbereitungStand(f.conversationId, appointmentId);
+      if (v.antwort || v.nachfrageAt) continue;
+      const geschrieben = await prisma.message.count({ where: { conversationId: f.conversationId, direction: "inbound", createdAt: { gt: f.createdAt } } });
+      if (geschrieben) continue;
+      const t = await prisma.appointment.findUnique({ where: { id: appointmentId }, select: { status: true, startsAt: true, leadId: true } });
+      if (!t || t.status !== "booked" || t.startsAt.getTime() < now.getTime() + 2 * HOUR) continue;
+      const conv = await prisma.conversation.findUnique({ where: { id: f.conversationId }, select: { customerId: true, contactPhone: true, contactName: true, optedOutAt: true, botActive: true, leadId: true } });
+      if (!conv || conv.optedOutAt || !conv.botActive) continue;
+      const { sendVorbereitungNachfrage } = await import("@/lib/whatsapp/reminders");
+      try {
+        await sendVorbereitungNachfrage({ customerId: conv.customerId, to: conv.contactPhone, name: conv.contactName, leadId: t.leadId ?? conv.leadId, startsAt: t.startsAt });
+      } catch (err) {
+        const { NoTemplateError } = await import("@/lib/whatsapp/templates");
+        if (err instanceof NoTemplateError) {
+          ohneVorlage++;
+          continue;
+        }
+        throw err;
+      }
+      await merke(f.conversationId, STRECKE.vorbereitungNachfrage, { appointmentId, via: "nachfrage" });
+      gesendet++;
+    } catch (err) {
+      console.error("[vorbereitung nachfassen]", err instanceof Error ? err.message.slice(0, 160) : err);
+    }
+  }
+  return { gesendet, ohneVorlage };
+}
+
+/** Abstand der Nachfrage zur Frage (Ole, 26.11.2026). */
+export const NACHFASSEN_NACH = 3 * HOUR;
+
+/**
+ * Frühester Zeitpunkt der Nachfrage: 3 Std. nach der Frage, liegt das außerhalb von Mo bis Sa 8 bis 20 Uhr (Berlin),
+ * der nächste erlaubte Zeitpunkt (z. B. Frage Samstag 19 Uhr → Montag 8 Uhr).
+ */
+export function nachfassAb(frageAt: Date): Date {
+  let t = new Date(frageAt.getTime() + NACHFASSEN_NACH);
+  // in 15-Minuten-Schritten zum nächsten erlaubten Zeitpunkt (höchstens gut 2 Tage: Samstag 20 Uhr bis Montag 8 Uhr)
+  for (let i = 0; i < 4 * 24 * 3 && !inStreckenFenster(t); i++) t = new Date(Math.ceil((t.getTime() + 1) / (15 * 60_000)) * 15 * 60_000);
+  return t;
+}
+
+// ─── Fragen-Engine (lib/vorbereitung/fragen.ts) ──────────────────────────────────────────────────────────────────────
+
+export type AngabenStand = {
+  letzteFrage: { id: string; at: Date } | null;
+  erledigt: string[];
+  nachgefragt: string[];
+  rest: boolean;
+  /** Antworten je Frage (für Bedingungen, Wiederholungen und abgeleitete Werte) */
+  antworten: Record<string, Antwort>;
+  /** Mehrfachauswahl: schon gewählte Zeilen der offenen Frage */
+  teil: string[];
+  /** Einmal nachgehakt (je Termin, Ole 27.11.2026): danach nur noch die Angaben für den Beitrag */
+  nachhaken: { at: Date } | null;
+};
+
+/** Stand der Fragen-Engine für einen Termin (aus den Merkern). */
+export async function angabenStand(conversationId: string, appointmentId: string): Promise<AngabenStand> {
+  const rows = await prisma.message.findMany({
+    where: {
+      conversationId,
+      direction: "internal",
+      kind: { in: [STRECKE.angabeFrage, STRECKE.angabeAntwort, STRECKE.angabeNachfrage, STRECKE.angabenRest, STRECKE.angabeTeil, STRECKE.restNachhaken] },
+      body: { contains: appointmentId },
+    },
+    orderBy: { createdAt: "asc" },
+    select: { kind: true, createdAt: true, body: true },
+  });
+  const f = rows.filter((r) => r.kind === STRECKE.angabeFrage).at(-1);
+  const letzteFrage = f ? { id: String(daten(f.body).id ?? ""), at: f.createdAt } : null;
+  const ids = (kind: string) => rows.filter((r) => r.kind === kind).map((r) => String(daten(r.body).id ?? ""));
+  const antworten: Record<string, Antwort> = {};
+  for (const r of rows.filter((x) => x.kind === STRECKE.angabeAntwort)) {
+    const d = daten(r.body);
+    if (typeof d.wert !== "string") continue;
+    antworten[String(d.id ?? "")] = {
+      wert: d.wert,
+      ...(Array.isArray(d.opt) ? { opt: d.opt.map(String) } : {}),
+      ...(d.teile && typeof d.teile === "object" ? { teile: d.teile as Record<string, number> } : {}),
+    };
+  }
+  const teil = letzteFrage
+    ? rows
+        .filter((r) => r.kind === STRECKE.angabeTeil && r.createdAt >= letzteFrage.at && daten(r.body).id === letzteFrage.id)
+        .flatMap((r) => (Array.isArray(daten(r.body).opt) ? (daten(r.body).opt as unknown[]).map(String) : []))
+    : [];
+  const nh = rows.find((r) => r.kind === STRECKE.restNachhaken);
+  return {
+    letzteFrage,
+    erledigt: ids(STRECKE.angabeAntwort),
+    nachgefragt: ids(STRECKE.angabeNachfrage),
+    rest: rows.some((r) => r.kind === STRECKE.angabenRest),
+    antworten,
+    teil: [...new Set(teil)],
+    nachhaken: nh ? { at: nh.createdAt } : null,
+  };
+}
+
+/** Wartet die Engine auf eine Antwort? */
+export function angabeFrageOffen(s: AngabenStand): boolean {
+  return !!s.letzteFrage && !s.rest && !s.erledigt.includes(s.letzteFrage.id);
+}
+
+/** Sparten der Engine für einen Lead (gebuchte Sparten; feste Tierstrecke TKV ausgenommen, lib/whatsapp/tier-fragen.ts). */
+function angabenSparten(k: Pick<StreckenKontext, "source" | "formular" | "angaben">): string[] {
+  return istTierStrecke(k.source) ? [] : engineSparten(spartenDesLeads(k.source, { formular: k.formular, angaben: k.angaben }));
+}
+
+/** Fragenplan und Quelle für einen Lead (nur aktive Definitionen; Schalter VORBEREITUNG_FRAGEN je Kunde). */
+function angabenPlan(k: Pick<StreckenKontext, "source" | "formular" | "angaben" | "customerId">, st: Pick<AngabenStand, "erledigt" | "antworten">): { plan: GeplanteFrage[]; quelle: FragenQuelle } {
+  const quelle: FragenQuelle = { formular: k.formular, angaben: cleanQualificationData(k.angaben), erledigt: st.erledigt, antworten: st.antworten };
+  return { plan: fragenPlan(angabenSparten(k), aktiveSparten(undefined, undefined, fragenAktiv(k.customerId)), quelle), quelle };
+}
+
+/** Nächste offene Frage der Engine als Nachricht mit Merker (ohne Senden); null = keine (mehr) offen. */
+async function angabeFrageNachricht(
+  k: StreckenKontext,
+  einleitung?: string | null,
+): Promise<{ text: string; buttons: Knopf[] | null; liste: FrageNachricht["liste"]; merker: string; daten: Record<string, unknown> } | null> {
+  if (!k.termin) return null;
+  const st = await angabenStand(k.conversationId, k.termin.id);
+  if (st.rest) return null;
+  const { plan, quelle } = angabenPlan(k, st);
+  // nach dem Nachhaken nur noch die Angaben für den Beitrag (die übrigen bleiben für den Termin)
+  const offen = offeneFragen(plan, quelle).filter((f) => !st.nachhaken || preisrelevant(f));
+  if (!offen[0]) return null;
+  // Privatschutz als Bündel (Ole, 26.11.2026): keine eigene Strecke, aber am Lead vermerken
+  if (!st.letzteFrage) {
+    const sparten = angabenSparten(k);
+    if (buendelGewuenscht(sparten)) await buendelVermerken(k, sparten);
+  }
+  const n = frageNachricht(offen[0], k.an, anzahlHauptfragen(offen), einleitung);
+  return { text: n.text, buttons: n.buttons, liste: n.liste, merker: STRECKE.angabeFrage, daten: { id: offen[0].id } };
+}
+
+/** „Bündel gewünscht“ am Lead (vorbereitungsAngaben.buendel und Verlauf), einmal. */
+async function buendelVermerken(k: StreckenKontext, sparten: string[]): Promise<void> {
+  if (!k.leadId) return;
+  const l = await prisma.lead.findUnique({ where: { id: k.leadId }, select: { vorbereitungsAngaben: true } });
+  if ((l?.vorbereitungsAngaben as { buendel?: unknown } | null)?.buendel) return;
+  const labels = SPARTEN_DEFINITIONEN.filter((d) => sparten.includes(d.sparte)).map((d) => d.label);
+  await leadAngabenSpeichern(k.leadId, (x) => {
+    x.buendel = labels;
+  });
+  const { logLeadHistory } = await import("@/lib/lead-history");
+  await logLeadHistory(k.leadId, "notiz", `Bündel gewünscht: ${labels.join(", ")}`, { customerId: k.customerId, userId: null }).catch(() => null);
+}
+
+/** Nächste offene Frage der Engine senden und merken. false = keine offen. */
+export async function sendeAngabeFrage(k: StreckenKontext, einleitung?: string | null): Promise<boolean> {
+  const m = await angabeFrageNachricht(k, einleitung);
+  if (!m || !k.termin) return false;
+  await merke(k.conversationId, m.merker, { appointmentId: k.termin.id, ...m.daten });
+  await sende(k, m.text, m.buttons, m.liste);
+  return true;
+}
+
+/**
+ * Angaben der Vorbereitung am Lead (Lead.vorbereitungsAngaben): je Frage Sparte, Bezeichnung und Wert, offene Punkte,
+ * Bündel (Sparten, wenn Privatschutz als Bündel gewünscht ist).
+ */
+type LeadAngaben = { at: string; werte: Record<string, { sparte: string; label: string; wert: string }>; offen: string[]; rest?: boolean; buendel?: string[] };
+
+async function leadAngabenSpeichern(leadId: string | null, fn: (x: LeadAngaben) => void): Promise<void> {
+  if (!leadId) return;
+  const l = await prisma.lead.findUnique({ where: { id: leadId }, select: { vorbereitungsAngaben: true } });
+  const roh = (l?.vorbereitungsAngaben ?? null) as Partial<LeadAngaben> | null;
+  const x: LeadAngaben = {
+    at: new Date().toISOString(),
+    werte: { ...(roh?.werte ?? {}) },
+    offen: [...(roh?.offen ?? [])],
+    ...(roh?.rest ? { rest: true } : {}),
+    ...(roh?.buendel ? { buendel: roh.buendel } : {}),
+  };
+  fn(x);
+  x.offen = [...new Set(x.offen)];
+  await prisma.lead.update({ where: { id: leadId }, data: { vorbereitungsAngaben: x as unknown as Prisma.InputJsonValue } }).catch((e) => console.error("[vorbereitung lead]", e instanceof Error ? e.message.slice(0, 120) : e));
+}
+
+/** Wert einer Frage speichern: Angaben (Terminvorbereitung), Protokoll, Lead, Merker mit Antwort (für Bedingungen). */
+async function angabeSpeichern(k: StreckenKontext, f: GeplanteFrage, r: { wert: string; opt?: string[]; teile?: Record<string, number>; offen?: string[] }, art: string, vermerk = false): Promise<void> {
+  if (!k.termin) return;
+  const vorher = cleanQualificationData(k.angaben)[f.feld];
+  const neu = mergeQualificationData(k.angaben, { [f.feld]: feldWert(f, r.wert, vorher) });
+  await prisma.conversation.update({ where: { id: k.conversationId }, data: { qualificationData: (neu ?? undefined) as Prisma.InputJsonValue | undefined } });
+  await prisma.message.create({ data: { conversationId: k.conversationId, direction: "internal", kind: "qualification", body: JSON.stringify({ angaben: { [f.feld]: r.wert }, via: "vorbereitung_fragen" }), sentBy: "system" } });
+  k.angaben = neu;
+  await leadAngabenSpeichern(k.leadId, (x) => {
+    x.werte[f.id] = { sparte: f.sparte, label: f.label, wert: r.wert };
+    // unklare Antwort mit Vermerk bzw. Teilantwort: im Termin prüfen
+    x.offen = [...(vermerk ? [...x.offen, f.label] : x.offen.filter((o) => o !== f.label)), ...(r.offen ?? [])];
+  });
+  await merke(k.conversationId, STRECKE.angabeAntwort, { appointmentId: k.termin.id, id: f.id, art, wert: r.wert, ...(r.opt ? { opt: r.opt } : {}), ...(r.teile ? { teile: r.teile } : {}) });
+}
+
+/** Abgeleitete Werte (z. B. Hausrat-Wohnfläche aus dem Wohngebäude) übernehmen, ohne zu fragen. */
+async function abgeleiteteSpeichern(k: StreckenKontext): Promise<void> {
+  if (!k.termin) return;
+  for (let runde = 0; runde < 3; runde++) {
+    const st = await angabenStand(k.conversationId, k.termin.id);
+    const neu = angabenPlan(k, st).plan.filter((f) => f.abgeleitetWert && !st.erledigt.includes(f.id));
+    if (!neu.length) return;
+    for (const f of neu) await angabeSpeichern(k, f, f.abgeleitetWert!, "abgeleitet");
+  }
+}
+
+/**
+ * Antwort auf die offene Frage der Engine (Knopf vf:<id>:<option> bzw. vf:rest, knopf.ts; getippt: bot.ts). Wert in die
+ * Angaben (Terminvorbereitung) und an den Lead, dann die nächste Frage bzw. der nächste Schritt. Mehrfachauswahl: nach
+ * jeder Wahl „Noch etwas davon?“, bis „Das war alles“. Unklar: genau einmal nachfragen (nicht bei Fragen ohne
+ * Nachfrage, z. B. Vorverträge), danach mit Vermerk weiter. „Rest im Termin“: freundlich stoppen, offene Punkte vermerken.
+ * false = keine Frage offen bzw. keine Antwort darauf (der Assistent antwortet).
+ */
+export async function angabeAntwort(conversationId: string, text: string | null | undefined, knopf: EngineKnopf | null = null, now = new Date()): Promise<boolean> {
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin) return false;
+  const st = await angabenStand(conversationId, k.termin.id);
+  if (!angabeFrageOffen(st)) return !!knopf; // doppelter bzw. alter Klick
+  const { plan, quelle } = angabenPlan(k, st);
+  if (knopf && "rest" in knopf) return restOderNachhaken(k, st, offeneFragen(plan, quelle), now);
+  // Antwort auf das Nachhaken (seit der letzten Frage): Knopf bzw. getippt; sonst gilt der Text als Antwort auf die Frage
+  const wartet = !!st.nachhaken && st.nachhaken.at > st.letzteFrage!.at;
+  if (knopf && "weiter" in knopf) return wartet ? weiterNachNachhaken(k, offeneFragen(plan, quelle), now) : true;
+  if (!knopf && wartet) {
+    const n = nachhakenAusText(text);
+    if (n === "rest") return restImTermin(k, offeneFragen(plan, quelle), now);
+    if (n === "ja") return weiterNachNachhaken(k, offeneFragen(plan, quelle), now);
+  }
+  const f = plan.find((x) => x.id === (knopf?.id ?? st.letzteFrage!.id));
+  if (!f || f.id !== st.letzteFrage!.id) return !!knopf;
+  let r: Auswertung;
+  if (f.typ === "mehrfach") {
+    const opt = knopf?.option ?? null;
+    if (opt === FERTIG.id || (!opt && st.teil.length && mehrfachFertig(text))) r = mehrfachWert(f, st.teil);
+    else {
+      const e = antwortAuswerten(f, text, opt, now);
+      const exklusiv = e.art === "wert" && f.optionen?.some((o) => o.exklusiv && e.opt?.includes(o.id));
+      if (e.art === "wert" && opt && !exklusiv) {
+        const gewaehlt = [...new Set([...st.teil, ...(e.opt ?? [])])];
+        if (mehrfachRest(f, gewaehlt).length) {
+          // weitere Wahl möglich: „Noch etwas davon?“ (dieselbe Frage bleibt offen)
+          await merke(conversationId, STRECKE.angabeTeil, { appointmentId: k.termin.id, id: f.id, opt: e.opt ?? [] });
+          const n = mehrfachWeiterNachricht(f, k.an, gewaehlt);
+          await sende(k, n.text, n.buttons, n.liste);
+          return true;
+        }
+        r = mehrfachWert(f, gewaehlt);
+      } else if (e.art === "wert" && st.teil.length) r = exklusiv ? mehrfachWert(f, st.teil) : mehrfachWert(f, [...st.teil, ...(e.opt ?? [])]);
+      else r = e;
+    }
+  } else r = antwortAuswerten(f, text, knopf?.option ?? null, now);
+  if (r.art === "rest") return restOderNachhaken(k, st, offeneFragen(plan, quelle), now);
+  let vermerk = false;
+  if (r.art === "unklar") {
+    if (!f.ohneNachfrage && !st.nachgefragt.includes(f.id)) {
+      await merke(conversationId, STRECKE.angabeNachfrage, { appointmentId: k.termin.id, id: f.id });
+      const n = st.teil.length ? mehrfachWeiterNachricht(f, k.an, st.teil) : frageNachricht(f, k.an, 1);
+      await sende(k, nachfrageText(f, k.an), n.buttons, n.liste);
+      return true;
+    }
+    const roh = (text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!roh) return false;
+    r = { art: "wert", wert: `${roh} (bitte im Termin prüfen)` };
+    vermerk = true;
+  }
+  if (r.art === "wert") await angabeSpeichern(k, f, r, vermerk ? "vermerk" : "wert", vermerk);
+  else {
+    await leadAngabenSpeichern(k.leadId, (x) => x.offen.push(f.label));
+    await merke(conversationId, STRECKE.angabeAntwort, { appointmentId: k.termin.id, id: f.id, art: r.art });
+  }
+  await abgeleiteteSpeichern(k);
+  if (await sendeAngabeFrage(k, "Danke!")) return true;
+  // nach dem Nachhaken: Angaben für den Beitrag da, die übrigen Fragen bleiben für den Termin
+  if (st.nachhaken) return restImTermin(k, await offeneAngaben(k), now, { danke: true });
+  await weiterNachAngaben(k, "Danke!");
+  return true;
+}
+
+/** Offene Fragen der Engine (aktueller Stand). */
+async function offeneAngaben(k: StreckenKontext): Promise<GeplanteFrage[]> {
+  if (!k.termin) return [];
+  const st = await angabenStand(k.conversationId, k.termin.id);
+  const { plan, quelle } = angabenPlan(k, st);
+  return offeneFragen(plan, quelle);
+}
+
+/**
+ * Kfz (Ole, 27.11.2026): Fahrzeugschein und letzte Rechnung fehlen, die Bitte darum ist noch nicht gestellt und möglich
+ * (Policen-Modul an, nicht minderjährig, nicht „habe keine“). Ist die Bitte schon raus, erinnern die
+ * Policen-Erinnerungen (24 Std. danach, Vortag).
+ */
+async function kfzUnterlagenOffen(k: StreckenKontext): Promise<boolean> {
+  if (!k.termin || !k.leadId || !istKfzProdukt(k.source)) return false;
+  if ((await streckenStand(k.conversationId, k.termin.id)).policenBitteAt) return false;
+  const docs = await prisma.leadDocument.findMany({ where: { leadId: k.leadId }, select: { dokumentArt: true }, take: 10 });
+  if (docs.length >= 2 || (docs.some((d) => d.dokumentArt === "fahrzeugschein") && docs.some((d) => d.dokumentArt === "kfz_police"))) return false;
+  return !!(await policenBitteSchritt(k, null).catch(() => null));
+}
+
+/** Was fehlt für den Beitrag (Kfz: die zwei Unterlagen, sonst offene Fragen der Engine)? null = nichts. */
+async function fehltFuerBeitragVon(k: StreckenKontext, st?: AngabenStand): Promise<FehltFuerBeitrag | null> {
+  if (!k.termin) return null;
+  if (await kfzUnterlagenOffen(k)) return { kfz: true };
+  const s = st ?? (await angabenStand(k.conversationId, k.termin.id));
+  if (s.rest) return null;
+  const { plan, quelle } = angabenPlan(k, s);
+  return fehltFuerBeitrag(offeneFragen(plan, quelle));
+}
+
+/** Nachhaken merken; true nur für das erste je Termin (zwei Klicks fast gleichzeitig: nur einmal nachhaken). */
+async function nachhakenMerken(k: StreckenKontext, payload: Record<string, unknown>): Promise<boolean> {
+  if (!k.termin) return false;
+  const m = await prisma.message.create({
+    data: { conversationId: k.conversationId, direction: "internal", kind: STRECKE.restNachhaken, body: JSON.stringify({ appointmentId: k.termin.id, ...payload }), sentBy: "bot" },
+    select: { id: true },
+  });
+  const erste = await prisma.message.findFirst({
+    where: { conversationId: k.conversationId, direction: "internal", kind: STRECKE.restNachhaken, body: { contains: k.termin.id } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { id: true },
+  });
+  return erste?.id === m.id;
+}
+
+/**
+ * „Rest im Termin“ in der Engine: fehlen noch Angaben für den Beitrag und wurde für diesen Termin noch nicht
+ * nachgehakt, genau einmal nachhaken [Gut, machen wir] [Lieber im Termin]; sonst stoppen wie bisher.
+ */
+async function restOderNachhaken(k: StreckenKontext, st: AngabenStand, offen: GeplanteFrage[], now: Date): Promise<boolean> {
+  if (!k.termin) return false;
+  if (!st.nachhaken) {
+    const fehlt = await fehltFuerBeitragVon(k, st);
+    if (fehlt) {
+      if (await nachhakenMerken(k, { via: "angabe", kfz: fehlt.kfz, id: st.letzteFrage?.id ?? null })) await sende(k, nachhakenText(k.an, k.person.nom, fehlt), [...NACHHAKEN_KNOEPFE]);
+      return true;
+    }
+  }
+  return restImTermin(k, offen, now);
+}
+
+/**
+ * „Gut, machen wir“ nach dem Nachhaken: Kfz gleich die Bitte um die zwei Fotos (die Fragen der Engine stehen auf der
+ * Rechnung und bleiben für den Termin), sonst die nächste Frage für den Beitrag; ist keine mehr offen, Schluss.
+ */
+async function weiterNachNachhaken(k: StreckenKontext, offen: GeplanteFrage[], now: Date): Promise<boolean> {
+  if (!k.termin) return false;
+  if (await kfzUnterlagenOffen(k)) {
+    const labels = offen.map((f) => f.label);
+    await merke(k.conversationId, STRECKE.angabenRest, { appointmentId: k.termin.id, offen: labels, via: "kfz_unterlagen" });
+    await leadAngabenSpeichern(k.leadId, (x) => x.offen.push(...labels));
+    if (await kfzBitteSenden(k, "Super, danke!")) return true;
+  }
+  if (await sendeAngabeFrage(k, "Super, danke!")) return true;
+  return restImTermin(k, offen, now, { danke: true });
+}
+
+/** Kfz: Bitte um Fahrzeugschein und Rechnung (mit Einwilligung bzw. Formular) direkt senden. false = nicht möglich. */
+async function kfzBitteSenden(k: StreckenKontext, einleitung: string): Promise<boolean> {
+  if (!(await kfzUnterlagenOffen(k))) return false;
+  const s = await policenBitteSchritt(k, einleitung).catch(() => null);
+  if (!s) return false;
+  await sendeSchritt(k, s);
+  return true;
+}
+
+/**
+ * „Rest im Termin“: freundlich stoppen, offene Punkte am Lead und im Verlauf vermerken (keine weiteren Fragen). Kfz ohne
+ * Unterlagen: Satz mit der Bitte um die zwei Fotos (Ole, 27.11.2026). danke: nach den Angaben für den Beitrag.
+ */
+async function restImTermin(k: StreckenKontext, offen: GeplanteFrage[], now: Date, o: { danke?: boolean } = {}): Promise<boolean> {
+  if (!k.termin) return false;
+  const kfz = await kfzUnterlagenOffen(k);
+  const labels = offen.map((f) => f.label);
+  await merke(k.conversationId, STRECKE.angabenRest, { appointmentId: k.termin.id, offen: labels });
+  // wie „Lieber im Termin“: die übrige Strecke (Komplettcheck, Policen) entfällt
+  await merke(k.conversationId, STRECKE.vorbereitungAntwort, { appointmentId: k.termin.id, art: "rest" });
+  await leadAngabenSpeichern(k.leadId, (x) => {
+    x.offen.push(...labels);
+    x.rest = true;
+  });
+  if (k.leadId && labels.length) {
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(k.leadId, "notiz", `Im Termin klären: ${labels.join(", ")}`, { customerId: k.customerId, userId: null }).catch(() => null);
+  }
+  await sende(k, restText(k.an, k.person.nom, bisWann(k.termin.startsAt, now), { kfz, danke: o.danke }));
+  return true;
+}
+
+/**
+ * Ops-Aktion buchung_vorbereitung_nachsenden (Ole, 26.11.2026, Kundenfall Schwarzkopf): die Bestätigung ab v5 mit der
+ * Frage nach der Vorbereitung einmalig nachschicken. Nur mit kommendem Termin, WhatsApp-Chat ohne Abmeldung, noch keiner
+ * Frage bzw. Antwort zur Vorbereitung für diesen Termin und, bei geschlossenem Fenster, freigegebener v5 (sonst nichts
+ * senden). Im offenen Fenster geht dieselbe Frage als Freitext mit Knöpfen (sendVorbereitungNachfrage), ohne die ganze
+ * Bestätigung zu wiederholen.
+ */
+export async function vorbereitungNachsenden(
+  leadId: string,
+  o: { vorschau?: boolean } = {},
+  now = new Date(),
+): Promise<{ gesendet: boolean; vorschau: boolean; wuerdeSenden: boolean; info: string; termin?: string; vorlage?: string | null; fensterOffen?: boolean }> {
+  const nein = (info: string) => ({ gesendet: false, vorschau: !!o.vorschau, wuerdeSenden: false, info });
+  const lead = await prisma.lead.findUnique({ where: { id: leadId }, select: { id: true, customerId: true, name: true, phone: true } });
+  if (!lead) return nein("Lead nicht gefunden.");
+  const termin = await prisma.appointment.findFirst({
+    where: { leadId, status: "booked", startsAt: { gt: new Date(now.getTime() + 2 * HOUR) } },
+    orderBy: { startsAt: "asc" },
+    select: { id: true, startsAt: true, mode: true, meetUrl: true, ort: true, conversationId: true },
+  });
+  if (!termin) return nein("Kein kommender Termin (mindestens 2 Std. entfernt).");
+  const conv = termin.conversationId
+    ? await prisma.conversation.findUnique({ where: { id: termin.conversationId }, select: { id: true, contactPhone: true, contactName: true, windowExpiresAt: true, optedOutAt: true } })
+    : await prisma.conversation.findFirst({ where: { leadId, customerId: lead.customerId }, orderBy: { lastMessageAt: "desc" }, select: { id: true, contactPhone: true, contactName: true, windowExpiresAt: true, optedOutAt: true } });
+  if (!conv) return nein("Kein WhatsApp-Chat zum Lead.");
+  if (conv.optedOutAt) return nein("Lead hat „Stopp“ geschrieben.");
+  const v = await vorbereitungStand(conv.id, termin.id);
+  if (v.frageAt || v.nachfrageAt || v.antwort) return nein("Frage nach der Vorbereitung ging für diesen Termin schon raus (einmalig).");
+  const fensterOffen = !!conv.windowExpiresAt && conv.windowExpiresAt.getTime() > now.getTime();
+  const wann = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(termin.startsAt);
+  let vorlage: string | null = null;
+  // Fenster zu (Ole, 26.11.2026): Der Lead hat die Bestätigung schon. Bevorzugt die kurze Nachfrage (booking_prep_nudge,
+  // „kurze Frage zu Ihrem Termin am …“) statt die ganze Bestätigung zu wiederholen; nur ohne freigegebene Nachfrage die
+  // Bestätigung ab v5.
+  let nurFrage = fensterOffen;
+  if (!fensterOffen) {
+    const { ansprechpartner } = await import("@/lib/lead-anrede");
+    const who = await ansprechpartner({ customerId: lead.customerId, leadId, phone: conv.contactPhone, name: lead.name });
+    const { pickTemplate, templateVersionOfName } = await import("@/lib/whatsapp/templates");
+    const nudge = await pickTemplate(lead.customerId, "booking_prep_nudge", who.kontakt, { kiErst: false });
+    if (nudge) {
+      vorlage = nudge.tpl.name;
+      nurFrage = true;
+    } else {
+      const pick = await pickTemplate(lead.customerId, "booking_confirmation", who.kontakt, { kiErst: false });
+      if (!pick || templateVersionOfName(pick.tpl.name) < 5) return { ...nein(`Weder Nachfrage (booking_prep_nudge) noch Bestätigung mit der Frage (ab v5) sind freigegeben (zuletzt freigegebene Bestätigung: ${pick?.tpl.name ?? "keine"}). Nichts gesendet.`), fensterOffen, termin: wann };
+      vorlage = pick.tpl.name;
+    }
+  }
+  const info = fensterOffen
+    ? `Fenster offen: Frage zur Vorbereitung als Freitext mit Knöpfen (Termin ${wann}).`
+    : nurFrage
+      ? `Nachfrage ${vorlage} mit Frage nach der Vorbereitung (Termin ${wann}).`
+      : `Bestätigung ${vorlage} mit Frage nach der Vorbereitung (Termin ${wann}).`;
+  if (o.vorschau) return { gesendet: false, vorschau: true, wuerdeSenden: true, info: `Vorschau: ${info}`, termin: wann, vorlage, fensterOffen };
+  if (nurFrage) {
+    const { sendVorbereitungNachfrage } = await import("@/lib/whatsapp/reminders");
+    await sendVorbereitungNachfrage({ customerId: lead.customerId, to: conv.contactPhone, name: lead.name, leadId, startsAt: termin.startsAt });
+    await vorbereitungGefragt(conv.id, { appointmentId: termin.id, leadId, startsAt: termin.startsAt }, "ops");
+    // Gleicher Wortlaut wie die Nachfrage nach etwa 3 Std.: nicht ein zweites Mal schicken
+    await vorbereitungGefragt(conv.id, { appointmentId: termin.id, leadId, startsAt: termin.startsAt }, "nachfrage");
+  } else {
+    const { sendBookingConfirmation } = await import("@/lib/whatsapp/reminders");
+    await sendBookingConfirmation({ customerId: lead.customerId, to: conv.contactPhone, name: lead.name, leadId, startsAt: termin.startsAt, mode: termin.mode, meetUrl: termin.meetUrl, ort: termin.ort, appointmentId: termin.id });
+  }
+  return { gesendet: true, vorschau: false, wuerdeSenden: true, info, termin: wann, vorlage, fensterOffen };
 }

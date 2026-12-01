@@ -3,9 +3,10 @@
 
 import Link from "next/link";
 import { BuyerLeadsTable, type BuyerLeadRow } from "@/components/buyer-leads-table";
+import { ButtonLink, EmptyState } from "@/components/ui";
 import { hasWhatsAppInbox } from "@/lib/whatsapp/access";
 import { getStornogruendePerLead } from "@/app/buyer/actions";
-import { isAdvisor, leadScope, type TeamCtx } from "@/lib/team";
+import { isAdvisor, ladeZustaendigFilter, leadScope, type TeamCtx } from "@/lib/team";
 import { loadRetainerConfig } from "@/lib/customer-spend";
 import { prisma } from "@/lib/prisma";
 import { findPhaseIn, pipelinePhasesFor, WHATSAPP_STATUS_LABELS } from "@/lib/products";
@@ -15,7 +16,7 @@ import { countWithoutNextStep, loadNextStepFlags, stateFor } from "@/lib/lead-ne
 import { getCallbackLeads } from "@/lib/whatsapp/outreach";
 import { nowMs } from "@/lib/now";
 import { keinWhatsAppIds } from "@/lib/kein-whatsapp-kennzeichen-server";
-import { X } from "lucide-react";
+import { PlayCircle, X } from "lucide-react";
 import { VERLUST_LABEL, verlustKey, type VerlustKey } from "@/lib/verlustgruende";
 import { verlorenImZeitraum } from "@/lib/verlustgruende-server";
 import { weitereEmailsSuche } from "@/lib/lead-emails";
@@ -23,6 +24,9 @@ import { CROSS_SELL_FILTER, CROSS_SELL_LABEL, crossSellOffenWhere } from "@/lib/
 import { ladeCrossSellVerkauf } from "@/lib/cross-sell-verkauf-server";
 import { CrossSellLeiste } from "@/components/bestand/cross-sell-angebot";
 import { istZuTun, kontaktAnsicht, zuTunRang } from "@/lib/kontakt-liste";
+import { zaehltAlsTermin } from "@/lib/kpis";
+import { produktWhere } from "@/lib/produkt-filter";
+import { ladeProduktFilter } from "@/lib/produkt-filter-server";
 
 export async function BuyerLeadsBody({
   customerId,
@@ -65,9 +69,18 @@ export async function BuyerLeadsBody({
   const zuTunView = viewKey === "zu-tun" && !q && !crossSell && !verlust;
   const endOfToday = new Date(now);
   endOfToday.setHours(23, 59, 59, 999);
+  // Produktfilter (Ole, 26.11.2026): erst ab zwei Produkten; wirkt auf Liste und alle Zähler der Ansichten
+  const produktFilter = await ladeProduktFilter(leadScope(team), params.produkt);
+  // Zuständig (Ole, 27.11.2026): nur Inhaber mit Team; wirkt wie der Produktfilter auf Liste und Zähler
+  const zustaendig = await ladeZustaendigFilter(team, params.zustaendig);
+  const nachProdukt = {
+    ...(produktFilter.aktiv ? produktWhere(produktFilter.aktiv) : verlust && params.produkt ? { source: params.produkt } : {}),
+    ...zustaendig.where,
+  };
   const leadRowsAll = await prisma.lead.findMany({
     where: {
       ...leadScope(team),
+      ...nachProdukt,
       ...(noStepView ? withoutNextStepWhere(now) : {}),
       // Bei einer Suche über alle Zeiträume (Rückrufer sind oft älter).
       ...(noStepView
@@ -75,7 +88,7 @@ export async function BuyerLeadsBody({
         : crossSell
         ? crossSellOffenWhere(now)
         : verlust
-        ? { ...verlorenImZeitraum(range.from, range.to), ...(params.produkt ? { source: params.produkt } : {}) }
+        ? verlorenImZeitraum(range.from, range.to)
         : q
         ? {
             OR: [
@@ -116,6 +129,7 @@ export async function BuyerLeadsBody({
       lostReason: true,
       disqualifyReason: true,
       callAttempts: true,
+      subscriptionId: true,
       revenues: { select: { amount: true }, take: 1 },
     },
   });
@@ -136,7 +150,7 @@ export async function BuyerLeadsBody({
   // Termine für alle Kunden (nicht nur mit WhatsApp-Assistent): ohne sie zeigte die Liste bei
   // „Termin vereinbart“ mit künftigem Termin fälschlich „Kein nächster Schritt“.
   const leadIds = leadRows.map((l) => l.id);
-  const [appointments, flags, pastAppts, noWhatsApp, waitingChats] = await Promise.all([
+  const [appointments, flags, pastAppts, noWhatsApp, waitingChats, gebuchteTermine] = await Promise.all([
     prisma.appointment.findMany({
       where: { customerId, leadId: { in: leadIds }, ...upcomingAppointmentWhere(now) },
       orderBy: { startsAt: "asc" },
@@ -151,7 +165,10 @@ export async function BuyerLeadsBody({
     keinWhatsAppIds(leadRows),
     // Lead hat im Chat geschrieben und wartet (UX-Runde 19.11.2026: in der Liste sichtbar, Reaktionszeit)
     prisma.conversation.findMany({ where: { customerId, leadId: { in: leadIds }, needsAttention: true }, select: { leadId: true } }),
+    // Ansicht „Termin“ wie Wachstum und Zahlen (lib/kpis.ts zaehltAlsTermin): gebuchte oder stattgefundene Termine
+    prisma.appointment.findMany({ where: { customerId, leadId: { in: leadIds }, status: { in: ["booked", "completed"] } }, select: { leadId: true }, distinct: ["leadId"] }),
   ]);
+  const mitTermin = new Set(gebuchteTermine.map((a) => a.leadId));
   const waiting = new Set(waitingChats.map((c) => c.leadId));
   const apptByLead = new Map<string, { startsAt: Date; mode: string }>();
   for (const a of appointments) {
@@ -159,7 +176,7 @@ export async function BuyerLeadsBody({
       apptByLead.set(a.leadId, { startsAt: a.startsAt, mode: a.mode });
     }
   }
-  const noStepTotal = await countWithoutNextStep(leadScope(team), now);
+  const noStepTotal = await countWithoutNextStep({ ...leadScope(team), ...nachProdukt }, now);
   const crossSellTotal = crossSell ? await prisma.lead.count({ where: { ...leadScope(team), ...crossSellOffenWhere(now) } }) : 0;
   // „Allen ein Produkt anbieten“ (lib/cross-sell-verkauf.ts): nur mit Bestandskunden-Modul für alle, sonst wie bisher
   const crossSellVerkauf = crossSell && crossSellTotal > 0 ? await ladeCrossSellVerkauf(team, { now, anzahl: crossSellTotal }) : null;
@@ -182,6 +199,8 @@ export async function BuyerLeadsBody({
     followUpAt: l.followUpAt ? l.followUpAt.toISOString() : null,
     ...(noWhatsApp.has(l.id) ? { phone: l.phone, noWhatsApp: true } : {}),
     ...(l.isTest ? { isTest: true } : {}),
+    // Pay-per-Lead: Rückmeldung mit einem Tipp (components/ppl-rueckmeldung.tsx), nicht nach Storno, Abschluss, Löschung
+    ...(l.subscriptionId && !l.stornoState && !l.closedAt && !l.erasedAt ? { ppl: true } : {}),
     ...(waiting.has(l.id) ? { waiting: true } : {}),
     ...(flags.get(l.id)?.botActive ? { botActive: true } : {}),
     ...nextStepFields(stateFor(l, flags), pastByLead.get(l.id) ?? null),
@@ -201,7 +220,8 @@ export async function BuyerLeadsBody({
     { key: "alle", label: "Alle", match: imZeitraum },
     // Neu: noch niemand hat gesprochen (wie der Zähler an „Kontakte“)
     { key: "neu", label: "Neu", match: (l: BuyerLeadRow) => imZeitraum(l) && !l.reached && !l.closedAt && (!l.status || l.status === "Neuer Lead") },
-    { key: "termin", label: "Termin", match: (l: BuyerLeadRow) => imZeitraum(l) && !!l.appointment },
+    // Gleiche Zählweise wie „Termine“ auf Wachstum (Usability-Check 25.11.2026): auch schon stattgefundene Termine
+    { key: "termin", label: "Termin", match: (l: BuyerLeadRow) => imZeitraum(l) && (!!l.appointment || zaehltAlsTermin(l.status, mitTermin.has(l.id))) },
     { key: "rueckruf", label: "Rückruf nötig", match: (l: BuyerLeadRow) => !!l.callback, nurOffen: true },
     { key: "ohne-whatsapp", label: "Ohne WhatsApp", match: (l: BuyerLeadRow) => !!l.noWhatsApp, nurOffen: true },
     { key: "wiedervorlage", label: "Wiedervorlage fällig", match: (l) => !!l.followUpAt && new Date(l.followUpAt) <= today, nurOffen: true },
@@ -212,6 +232,8 @@ export async function BuyerLeadsBody({
   const byPhase = phase ? leads.filter((l) => findPhaseIn(phases, l.status)?.key === phase.key) : leads;
   const shown = byPhase.filter(activeView.match);
   if (activeView.key === "zu-tun") shown.sort((a, b) => zuTunRang(a, now) - zuTunRang(b, now));
+  // Fällige Anrufe: offene Kontakte mit Nummer und Wiedervorlage bis heute (Einstieg Anrufliste)
+  const faelligeAnrufe = shown.filter((l) => l.phone && !l.closedAt && l.followUpAt && Date.parse(String(l.followUpAt)) <= endOfToday.getTime()).length;
   const hrefFor = (key: string) => {
     const next = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && k !== "ansicht") as [string, string][]);
     // „Zu erledigen“ ist der Standard und braucht keinen Parameter
@@ -223,6 +245,11 @@ export async function BuyerLeadsBody({
   const alleHref = `${basePath}?ansicht=alle`;
   // Gibt es überhaupt Kontakte? (nur für leere Zustände abgefragt)
   const hatKontakte = shown.length === 0 ? (await prisma.lead.count({ where: leadScope(team), take: 1 })) > 0 : true;
+  // Noch gar kein Kontakt und Einrichtung offen: nächster Schritt „Einrichtung fortsetzen“ (nur Inhaber, Berater sehen sie nicht)
+  const einrichtungOffen =
+    !hatKontakte && !isAdvisor(team)
+      ? await prisma.onboarding.findUnique({ where: { customerId }, select: { liveAt: true } }).then((o) => !!o && !o.liveAt).catch(() => false)
+      : false;
 
   return (
     <div className="space-y-4">
@@ -250,7 +277,14 @@ export async function BuyerLeadsBody({
       ) : null}
       <FilterChips
         searchPlaceholder="Name, Telefon oder E-Mail"
-        fields={[{ kind: "select", key: "phase", label: "Phase", options: phases.map((p) => ({ value: p.key, label: p.label })) }]}
+        fields={[
+          { kind: "select", key: "phase", label: "Phase", options: phases.map((p) => ({ value: p.key, label: p.label })) },
+          // Nur bei mindestens zwei Produkten (sonst unverändert), häufigste zuerst
+          ...(produktFilter.optionen.length > 1
+            ? [{ kind: "select" as const, key: "produkt", label: "Produkt", options: produktFilter.optionen.map((p) => ({ value: p.value, label: p.label })) }]
+            : []),
+          ...(zustaendig.optionen.length ? [{ kind: "select" as const, key: "zustaendig", label: "Zuständig", options: zustaendig.optionen }] : []),
+        ]}
       />
       <nav className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" aria-label="Ansichten">
         {VIEWS.filter((v) => !v.nurOffen || v.key === activeView.key).map((v) => {
@@ -280,9 +314,21 @@ export async function BuyerLeadsBody({
           );
         })}
       </nav>
+      {/* Anrufliste (Ole, 27.11.2026): bei „Zu erledigen“ mit fälligen Anrufen direkt in die Anrufliste auf „Heute“,
+          dort ein Kontakt nach dem anderen mit Ergebnis per Tipp */}
+      {activeView.key === "zu-tun" && basePath === "/buyer/kontakte" && faelligeAnrufe > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm" data-anrufliste-einstieg>
+          <ButtonLink href="/buyer?anrufliste=1" icon={PlayCircle} size="md">
+            Anrufliste starten
+          </ButtonLink>
+          <span className="text-[color:var(--muted)]">
+            {faelligeAnrufe} {faelligeAnrufe === 1 ? "Anruf ist" : "Anrufe sind"} heute dran
+          </span>
+        </div>
+      ) : null}
       <BuyerLeadsTable
         leads={shown}
-        title={[crossSell ? CROSS_SELL_LABEL : activeView.key === "alle" ? "Alle Kontakte" : activeView.label, phase?.label].filter(Boolean).join(" · ")}
+        title={[crossSell ? CROSS_SELL_LABEL : activeView.key === "alle" ? "Alle Kontakte" : activeView.label, phase?.label, produktFilter.aktiv?.label, zustaendig.aktivLabel].filter(Boolean).join(" · ")}
         statusLabels={WHATSAPP_STATUS_LABELS}
         showLeadCost={!(await loadRetainerConfig(customerId))}
         detailBase={detailBase}
@@ -321,7 +367,12 @@ export async function BuyerLeadsBody({
               </Link>
             </>
           ) : (
-            "Noch keine Kontakte. Neue Leads erscheinen hier und auf „Heute“, sobald sie eingehen."
+            <EmptyState
+              leo="ruhig"
+              title="Noch keine Kontakte"
+              text="Neue Leads erscheinen hier und auf „Heute“, sobald sie eingehen."
+              action={einrichtungOffen ? <ButtonLink href="/buyer/einrichtung" variant="primary">Einrichtung fortsetzen</ButtonLink> : undefined}
+            />
           )
         }
       />

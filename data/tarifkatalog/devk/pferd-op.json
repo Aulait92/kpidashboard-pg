@@ -30,7 +30,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.devk.de/produkte/krankenversicherung/tiere/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -41,6 +41,6 @@
     "Ein Tarif mit wählbarer Erstattungshöhe (15.000 €, 25.000 € oder 50.000 € je Jahr) und Selbstbeteiligung.",
     "Reha-Baustein bis 3.000 € im Jahr mit 20 % Selbstbeteiligung je Rechnung; optionaler Krankenversicherungs-Baustein bis 3.000 € im Jahr.",
     "Vorsorge und Gelenk-Chips in der Tabelle nicht genannt; Beitrag steigt ab dem 16. Geburtstag jährlich um 5 %.",
-    "Geprüft am 18.11.2026 an der Leistungstabelle auf devk.de (Rohdaten mit Symbolen)."
+    "Geprüft am 29.11.2026 an der Leistungstabelle auf devk.de (Rohdaten mit Symbolen)."
   ]
 }

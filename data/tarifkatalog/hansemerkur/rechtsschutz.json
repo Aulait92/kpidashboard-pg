@@ -4,7 +4,7 @@
   "produkt": "Rechtsschutzversicherung (Itzehoer)",
   "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
-    "Freie Anwaltswahl",
+    "Kosten des Gegners",
     "Familientarif",
     "Arbeits-, Vertrags-, Sozialrecht"
   ],
@@ -29,7 +29,7 @@
         "verkehr": "optional"
       },
       "quelle": "https://www.hansemerkur.de/rechtsschutzversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Privat-, Berufs- und Verkehrs-Rechtsschutz",
@@ -51,7 +51,7 @@
         "verkehr": "inklusive"
       },
       "quelle": "https://www.hansemerkur.de/rechtsschutzversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -62,6 +62,7 @@
     "Für Nichtselbstständige. Verkehrs-Rechtsschutz auch einzeln; Wohnungs- und Grundstücks-Rechtsschutz nicht genannt.",
     "Strafkaution und Wartezeit nicht genannt; Selbstbeteiligungsvariante wählbar, Höhe nicht genannt.",
     "HanseMerkur markiert Privat-, Berufs- und Verkehrs-Rechtsschutz als „Bestseller“.",
-    "Geprüft am 18.11.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge beachtet) und den verlinkten Leistungsübersichten."
+    "Freie Anwaltswahl auf der Produktseite nicht genannt (29.11.2026).",
+    "Geprüft am 29.11.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge und Markierung im HTML beachtet) und den verlinkten Leistungsübersichten."
   ]
 }

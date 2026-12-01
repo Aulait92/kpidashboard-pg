@@ -7,6 +7,7 @@
 // Kampagnen-Kontingent, WhatsApp-Gebühren im Preis enthalten.
 // 12.11.2026: Bestandskunden-Modul bei jährlicher Vorauszahlung: Kündigung zum Ende
 // des bezahlten Jahres, keine anteilige Erstattung (wie die Stripe-Abrechnung).
+// 25.11.2026: TOMs um Support-Zugriff auf Chat-Dokumente ergänzt (Ole: „mach so, wie du es für richtig hältst“).
 // 14.11.2026: Statt Logins zählen aktive Verkäufer (bekommen Leads); Mitglieder ohne Leads kostenlos.
 // 14.11.2026: AVV: Verschwiegenheit nach § 203 StGB, E-Mail-Kampagnen im Bestandskunden-Modul.
 // 14.11.2026 (Fassung 2): Abschnitt „Testphasen und kostenlose Zeiträume“ (Ole).
@@ -81,10 +82,37 @@
 // (Ausnahme: Kündigung durch den Anbieter oder dauerhaft keine Lieferung). Öffentliche AGB: Absatz „Paket Pay-per-Lead +
 // Software“ verweist für Leads auf diese Bedingungen. Vor dem 24.11.2026 angenommene Leadangebote behalten ihre alte
 // Fassung (Offer.leadAltBedingungen, PPL_NUR_LEADS_BEDINGUNGEN_ALT). Prüfung: docs/recht/2026-11-24-nachlieferung-statt-erstattung.md.
+// 24.11.2026 (Fassung 2, neuer Stand „24.11.2026 (Fassung 2)“, Ole; Rechtsprüfung docs/recht/rechtspruefung-2026-11-23.md F12):
+// AVV Anlage 2 um Amazon Web Services EMEA SARL (Bedrock, Region Frankfurt) ergänzt: KI-Dienst für
+// Gesprächszusammenfassungen, Beratungsdokumentation und das Auslesen von Versicherungsunterlagen. AVV
+// „Unterauftragsverarbeiter“: Änderungen teilt der Auftragnehmer „in Textform oder im Kundenbereich“ mit. AGB unverändert.
+// Die Fassung gilt für Neukunden ab Annahme. Bestandskunden sind über das Banner „Neu: KI-Hilfe und gemeinsames
+// Anzeigenlernen“ im Kundenbereich informiert (lib/datennutzung.ts: erste Anzeige, „Verstanden“ und Widerspruch je Punkt
+// mit Nachweis; ein Widerspruch gegen Amazon Web Services schaltet die Funktionen für das Konto ab).
+// LEGAL_VERSION steht nur als „Stand“ auf /rechtliches/agb, /rechtliches/avv und im PDF der Unterauftragnehmer. Es ist
+// an keinem Kunden gespeichert und löst nichts aus (keine erneute Zustimmung, kein Hinweis, keine Sperre;
+// Test tests/unit/datennutzung-avv.test.ts). Die Version der Anlage „Versicherungsunterlagen über WhatsApp“
+// (AVV_POLICEN_VERSION in lib/policen/regeln.ts) bleibt unverändert: eine neue Version würde Kranken, BU und Leben bei
+// allen sperren, die schon zugestimmt haben.
 // PRÜFUNG DURCH OLE / ANWALT AUSSTEHEND: die mit „Prüfen:“ markierten Stellen
 // (Kommentare) vor dem Livegang juristisch abnehmen lassen.
 
-export const LEGAL_VERSION = "24.11.2026";
+// 26.11.2026 (neuer Stand „26.11.2026“, Ole: „Die Garantien müssen aus den öffentlichen AGB raus. Neue Kunden sollen
+// keine alten Garantien mehr lesen.“): Abschnitt „Garantien“ (mit „Gemeinsame Voraussetzungen“, „Wahrgenommene
+// Termine“, Lead-, Break-even- und Vertrags-Garantie, „Übergang“) aus den AGB entfernt, ebenso der Hinweis „und
+// Garantien“ im Absatz „Paket Pay-per-Lead + Software“; die Nummern danach rücken auf (LegalSections zählt selbst).
+// Verträge aus Angeboten vor GUARANTEES_UNTIL (22.11.2026, 19:15 Uhr) behalten ihre Garantien: Die bisherige Fassung
+// ist als Archiv „Stand 25.11.2026“ erhalten (lib/agb-2026-11-25.ts, unveränderter Wortlaut). Diese Angebote zeigen sie
+// in Seite und PDF und verlinken /angebot/[token]/agb, die Kunden finden sie unter Konto & Rechnungen → Ihr Vertrag
+// („Ihre AGB (Stand 25.11.2026)“, /buyer/konto/agb). lib/garantien.ts und die Garantie-Prüfung unverändert. Neue
+// Angebote: Garantie nur als Sondervereinbarung vollständig im Angebotstext. Für Kunden ohne Garantie ändert sich
+// nichts (seit 22.11.2026 galten für sie keine Garantien), darum keine Mitteilung; kein Banner, keine erneute Zustimmung.
+// Protokoll: docs/recht/2026-11-26-agb-ohne-garantien.md.
+// 26.11.2026 (gleicher Stand, Ole: „Bei Angeboten ohne Pay-per-Lead darf in den AGB nichts zu Pay-per-Lead stehen“):
+// Wortlaut unverändert; jedes Angebot zeigt nur, was dafür gilt (agbFiltern nach agbMerkmaleAus: Pay-per-Lead,
+// Vorauszahlung), Nachweis bei der Annahme (Offer.agbVersion/agbMerkmale/agbHash). /rechtliches/agb vollständig je
+// Paket (agbOeffentlichJePaket). Protokoll: docs/recht/2026-11-26-agb-nur-was-gilt.md.
+export const LEGAL_VERSION = "26.11.2026";
 
 export const PROVIDER = {
   name: "Ole Kannapinn UG (haftungsbeschränkt)",
@@ -146,7 +174,7 @@ export const AGB: LegalSection[] = [
       { sub: "Zugänge", text: "Enthalten ist die im Angebot genannte Zahl aktiver Verkäufer. Aktiv ist ein Zugang, der Leads zugeteilt bekommt; Zugänge ohne Leads sind kostenlos. Jeder weitere aktive Verkäufer kostet den im Angebot genannten Preis je Monat, tagesgenau anteilig." },
       // Prüfen: Zusatzmodule, Kündigung bei jährlicher Vorauszahlung zum Ende des bezahlten Jahres (12.11.2026)
       // Prüfen: Paket Pay-per-Lead + Software (19.11.2026, Fassung 3)
-      { sub: "Paket Pay-per-Lead + Software", text: "In diesem Paket nutzt der Kunde die Software für die Leads, die er per Stück (Pay-per-Lead) beim Anbieter kauft. Der Anbieter stellt nur die Software bereit, ohne Betreuung und ohne eigene Werbekampagnen; die Regeln zu Leadgenerierung, Werbebudget, Preisstaffel, Meta-Zugriff, Pause und Garantien gelten dafür nicht. Leads bestellt und bezahlt der Kunde gesondert zu dem bei der Bestellung genannten Preis je Lead; sie sind nicht Teil der monatlichen Vergütung, eine Mindestabnahme besteht nicht. Der Vertrag läuft ohne Mindestlaufzeit und ist zum Ende jedes Abrechnungsmonats kündbar; im Übrigen gilt „Laufzeit und Kündigung“. Für Verträge aus Angeboten, die ab dem 24.11.2026 angenommen werden, gelten für Bestellung, Lieferung und Reklamation der Leads die im Angebot enthaltenen Bedingungen: Anerkannte Reklamationen gleicht der Anbieter mit einem kostenlosen Ersatzlead aus, bezahlte Leads liefert er nach." },
+      { sub: "Paket Pay-per-Lead + Software", text: "In diesem Paket nutzt der Kunde die Software für die Leads, die er per Stück (Pay-per-Lead) beim Anbieter kauft. Der Anbieter stellt nur die Software bereit, ohne Betreuung und ohne eigene Werbekampagnen; die Regeln zu Leadgenerierung, Werbebudget, Preisstaffel, Meta-Zugriff und Pause gelten dafür nicht. Leads bestellt und bezahlt der Kunde gesondert zu dem bei der Bestellung genannten Preis je Lead; sie sind nicht Teil der monatlichen Vergütung, eine Mindestabnahme besteht nicht. Der Vertrag läuft ohne Mindestlaufzeit und ist zum Ende jedes Abrechnungsmonats kündbar; im Übrigen gilt „Laufzeit und Kündigung“. Für Verträge aus Angeboten, die ab dem 24.11.2026 angenommen werden, gelten für Bestellung, Lieferung und Reklamation der Leads die im Angebot enthaltenen Bedingungen: Anerkannte Reklamationen gleicht der Anbieter mit einem kostenlosen Ersatzlead aus, bezahlte Leads liefert er nach." },
       { sub: "Zusatzmodule", text: "Zusatzmodule gelten nur, wenn sie im Angebot vereinbart oder im Kundenbereich bzw. in Textform gebucht sind. Sie werden tagesgenau anteilig berechnet und sind zum Ende des laufenden Abrechnungszeitraums kündbar, bei Vorauszahlung (jährlich bzw. für 6 Monate) zum Ende des bezahlten Zeitraums; eine anteilige Erstattung erfolgt nicht." },
     ],
   },
@@ -205,21 +233,6 @@ export const AGB: LegalSection[] = [
       "Bei Vorauszahlung läuft der Vertrag einen Zahlungszeitraum (12 Monate bei jährlicher Vorauszahlung, 6 Monate bei Vorauszahlung für 6 Monate) ab Start und verlängert sich um jeweils einen weiteren Zahlungszeitraum, wenn er nicht spätestens einen Monat vor dessen Ende gekündigt wird. Der Kunde kann vorher auf monatliche Zahlung umstellen; dann gilt die Regel für seine Laufzeit.",
       { sub: "Fristen", text: "Start ist das im Angebot genannte oder bei der Annahme gewählte Datum. Ein Abrechnungsmonat läuft vom Starttag bis zum Tag vor demselben Kalendertag des Folgemonats (fehlt der Tag, bis zum Monatsletzten); Beispiel: Start am 15.03., Abrechnungsmonate 15.03. bis 14.04. usw., 3 Monate Mindestlaufzeit bis 14.06. Eine Kündigung während der Mindestlaufzeit wirkt zu deren Ende, danach zum Ende des Abrechnungsmonats, in dem sie zugeht." },
       "Die Kündigung erfolgt in Textform oder im Kundenbereich unter „Konto & Rechnungen“ („Vertrag hier kündigen“), wo der Kunde den Endtermin vorher sieht. Der Anbieter bestätigt Eingang und Vertragsende per E-Mail. Das Recht zur außerordentlichen Kündigung bleibt unberührt. Die Setupgebühr wird nicht erstattet.",
-    ],
-  },
-  {
-    // Prüfen: Garantien (von Ole am 11.11.2026 freigegeben); 120 statt 90 Tage für neue Angebote (Übergang bleibt, da eine URL).
-    // Seit 22.11.2026 nur noch für ältere Angebote (Ole: ohne Garantie verkaufen), Stichtag GUARANTEES_UNTIL.
-    title: "Garantien",
-    items: [
-      "Die Garantien gelten nur für Verträge aus Angeboten, die vor dem 22.11.2026, 19:15 Uhr erstellt wurden, und dort für die Katzenversicherung (TKV) und für weitere im Angebot genannte Produkte, ab dem Tag der ersten Auslieferung der Anzeigen. Spätere Angebote enthalten keine Garantien, es sei denn, das Angebot sagt sie ausdrücklich zu.",
-      { sub: "Gemeinsame Voraussetzungen", text: "Werbebudget an den aktiven Tagen mindestens 20 € pro Tag und Produkt. Für Break-even- und Vertrags-Garantie außerdem: mindestens 80 % der über die Software gebuchten Termine vom Kunden wahrgenommen und für mindestens 80 % der Leads das Ergebnis in der Software eingetragen. Pausen verlängern den Prüfzeitraum um ihre Dauer; bei Zahlungsverzug ruht der Anspruch bis zum Ausgleich." },
-      { sub: "Wahrgenommene Termine", text: "Nicht wahrgenommen sind nur Termine, die der Kunde selbst absagt oder versäumt. Sagt der Interessent ab, verschiebt er oder erscheint er nicht, gilt der Termin als wahrgenommen. Verschiebt der Kunde einen Termin, zählt nur der neue. Im Zweifel, etwa wenn nicht feststeht, wer abgesagt hat, gilt der Termin als wahrgenommen. Auf Anfrage legt der Anbieter dem Kunden die Berechnung beider Quoten in Textform vor, mit der Liste der zugrunde liegenden Termine und Leads und dem jeweils eingetragenen Ergebnis." },
-      { sub: "Lead-Garantie", text: "Erhält der Kunde in den ersten 30 aktiven Tagen weniger als 100 Leads für das Produkt, entfällt die Vergütung für Betreuung und Software im folgenden Abrechnungsmonat. Das Werbebudget zahlt er weiter an Meta." },
-      { sub: "Break-even-Garantie (Vertreter mit Abschlussprovision)", text: "Liegt die Provision aus den über den Anbieter gewonnenen Verträgen nach 120 aktiven Tagen unter Werbebudget plus Vergütung für Betreuung und Software in diesem Zeitraum, betreut der Anbieter ohne diese Vergütung weiter, auf Wunsch mit einem anderen Produkt ohne Setupgebühr, bis die Provision seit Start die Kosten erreicht, längstens 6 Monate. Grundlage ist die Berechnung in der Software mit den unter „Meine Provisionen“ hinterlegten Sätzen; der Anbieter kann Nachweise zu Abschlüssen verlangen." },
-      { sub: "Vertrags-Garantie (Makler, statt Break-even)", text: "Hat der Kunde nach 120 aktiven Tagen weniger als 15 Verträge aus den Leads abgeschlossen (in der Software als Abschluss eingetragen), betreut der Anbieter ohne Vergütung für Betreuung und Software weiter, auf Wunsch mit einem anderen Produkt ohne Setupgebühr, bis 15 Verträge erreicht sind, längstens 6 Monate. Der Anbieter kann eine Courtage- bzw. Provisionsabrechnung des Versicherers anfordern; verschweigt der Kunde Abschlüsse, entfällt der Anspruch." },
-      { sub: "Übergang", text: "Für Verträge aus Angeboten, die vor dem 13.11.2026, 19:00 Uhr (Break-even-Garantie) bzw. vor dem 15.11.2026, 23:45 Uhr (Vertrags-Garantie) erstellt wurden, gelten 90 statt 120 aktive Tage." },
-      "Weitergehende Ansprüche, insbesondere auf eine bestimmte Provision oder Zahl an Verträgen, bestehen nicht.",
     ],
   },
   {
@@ -404,6 +417,14 @@ const LEAD_REKLAMATION: LegalSection = {
 
 const UST_LEADS: LegalSection = { title: "Umsatzsteuer auf Leads", items: [agbPunkt("Vergütung und Zahlung", "Umsatzsteuer auf Leads")] };
 
+/** Bestellung von Leads per Stück (Pay-per-Lead + Software und gemischte Angebote). */
+const LEAD_BESTELLUNG: LegalSection = {
+  title: "Leads: Bestellung, Preis und Zahlung",
+  items: [
+    "Leads bestellt der Kunde im Kundenbereich, ohne Mindestabnahme, zu dem bei der Bestellung genannten Preis je Lead; sie sind nicht Teil der monatlichen Vergütung. Die Umsatzsteuer richtet sich nach dem Abschnitt „Umsatzsteuer auf Leads“ und steht an der Bestellung. Jede Bestellung erhält eine eigene Rechnung und wird mit der Bestellung per Lastschrift oder Karte bezahlt.",
+  ],
+};
+
 /**
  * Bedingungen für das Paket „Nur Leads“ ab 24.11.2026 (ersetzen AGB plus Besondere Bedingungen in einem): nur, was für
  * Leads per Stück gilt. Wortlaut zu Leistung, Bestellung, Voraussetzungen und Laufzeit aus PPL_NUR_LEADS_BEDINGUNGEN_ALT
@@ -481,12 +502,7 @@ export function agbPplSoftware(opt: { zugaenge?: boolean; zusatzmodule?: boolean
         ...(opt.zusatzmodule ? [sub("Zusatzmodule")] : []),
       ],
     },
-    {
-      title: "Leads: Bestellung, Preis und Zahlung",
-      items: [
-        "Leads bestellt der Kunde im Kundenbereich, ohne Mindestabnahme, zu dem bei der Bestellung genannten Preis je Lead; sie sind nicht Teil der monatlichen Vergütung. Die Umsatzsteuer richtet sich nach dem Abschnitt „Umsatzsteuer auf Leads“ und steht an der Bestellung. Jede Bestellung erhält eine eigene Rechnung und wird mit der Bestellung per Lastschrift oder Karte bezahlt.",
-      ],
-    },
+    LEAD_BESTELLUNG,
     LEAD_LIEFERUNG,
     LEAD_REKLAMATION,
     {
@@ -525,12 +541,166 @@ export function agbPplSoftware(opt: { zugaenge?: boolean; zusatzmodule?: boolean
 }
 
 /** In Leadangeboten nicht geltende Abschnitte der allgemeinen AGB (Variante „Kampagnen im eigenen Werbekonto“). */
-const NICHT_IN_LEADANGEBOTEN = ["Garantien", "Pause und Urlaub", "Angebote vor einer Kündigung"];
+const NICHT_IN_LEADANGEBOTEN = ["Pause und Urlaub", "Angebote vor einer Kündigung"];
+
+// ─── Nur, was für das Angebot gilt (Ole, 26.11.2026) ────────────────────────────────────────────────────────────
+// „Bei Angeboten ohne Pay-per-Lead darf in den AGB nichts zu Pay-per-Lead stehen“, dazu Umsatzsteuer auf Leads und
+// „Vorauszahlung nur zeigen, wenn im Angebot eine Vorauszahlung gewählt ist oder zur Wahl steht“. Grundsatz: Es steht
+// nur drin, was für dieses Angebot gilt oder was der Kunde dort noch wählen kann. Gefiltert wird nach Merkmalen des
+// Angebots (nicht nur nach Paket), Nummern fortlaufend (LegalSections zählt selbst). Gilt auch für die archivierte
+// Fassung „Stand 25.11.2026“ (gleicher Wortlaut der betroffenen Stellen). Die öffentliche Seite /rechtliches/agb
+// bleibt vollständig (je Paket). Protokoll: docs/recht/2026-11-26-agb-nur-was-gilt.md.
+
+/** Vorauszahlung im Angebot: gewählt bzw. fest vereinbart, bei der Annahme wählbar, oder nicht angeboten. */
+export type AgbVorauszahlung = "ja" | "waehlbar" | "nein";
+/** Merkmale, nach denen die AGB eines Angebots gefiltert werden (auch als Nachweis bei der Annahme gespeichert). */
+export type AgbMerkmale = {
+  /** Paket wie Offer.package (software, service, ppl_software, ppl) */
+  paket: string;
+  /** Leads per Stück (Pay-per-Lead) im Angebot: Leadpaket oder einzelne Lead-Produkte (erste Woche, Lead-Preise) */
+  ppl: boolean;
+  /** Eigene Kampagnen mit Betreuung (alle Pakete außer Pay-per-Lead) */
+  kampagnen: boolean;
+  vorauszahlung: AgbVorauszahlung;
+  /**
+   * Testphase, kostenloser Zeitraum oder Startpreis im Angebot (Startpreis bzw. 0 € für einige Monate, kostenloser Start bis
+   * zum Abrechnungstag). false = Abschnitt „Testphasen und kostenlose Zeiträume“ fällt weg (Ole, 27.11.2026);
+   * undefined = nicht bekannt (öffentliche AGB, vor dem 27.11.2026 angenommene Angebote): Abschnitt bleibt.
+   */
+  testphase?: boolean;
+  /** Laufzeit im Angebot (Ole, 27.11.2026): keine, fest (3/6/12 Monate) oder zur Wahl; undefined = nicht bekannt, beide Sätze bleiben */
+  laufzeit?: "keine" | "fest" | "waehlbar";
+};
+
+export function agbMerkmaleAus(o: {
+  package: string;
+  annualPrepay?: boolean | null;
+  annualChoice?: boolean | null;
+  pplProductKey?: string | null;
+  pplProdukte?: unknown;
+  introMonthlyFee?: unknown;
+  introMonths?: number | null;
+  billingFreeStart?: boolean | null;
+  term?: string | null;
+  customerChoosesTerm?: boolean | null;
+}): AgbMerkmale {
+  const paketPpl = o.package === "ppl" || o.package === "ppl_software";
+  const leadProdukte = !!o.pplProductKey?.trim() || (Array.isArray(o.pplProdukte) && o.pplProdukte.length > 0);
+  // Pay-per-Lead-Pakete haben keine Vorauszahlung (lib/offers.ts lehnt sie ab)
+  const vorauszahlung: AgbVorauszahlung = paketPpl ? "nein" : o.annualPrepay ? "ja" : o.annualChoice ? "waehlbar" : "nein";
+  const bekannt = o.introMonths !== undefined || o.billingFreeStart !== undefined;
+  const testphase = bekannt ? !!o.billingFreeStart || (o.introMonthlyFee != null && !!o.introMonths) : undefined;
+  const laufzeit: AgbMerkmale["laufzeit"] = o.term == null ? undefined : o.customerChoosesTerm ? "waehlbar" : o.term === "none" ? "keine" : "fest";
+  return {
+    paket: o.package,
+    ppl: paketPpl || leadProdukte,
+    kampagnen: !paketPpl,
+    vorauszahlung,
+    ...(testphase === undefined ? {} : { testphase }),
+    ...(laufzeit === undefined ? {} : { laufzeit }),
+  };
+}
+
+/** Gespeicherte Merkmale (Offer.agbMerkmale) lesen; null = nicht gespeichert oder unlesbar. */
+export function agbMerkmaleGespeichert(v: unknown): AgbMerkmale | null {
+  if (!v || typeof v !== "object") return null;
+  const m = v as Record<string, unknown>;
+  if (typeof m.paket !== "string" || typeof m.ppl !== "boolean" || typeof m.kampagnen !== "boolean") return null;
+  if (m.vorauszahlung !== "ja" && m.vorauszahlung !== "waehlbar" && m.vorauszahlung !== "nein") return null;
+  return { paket: m.paket, ppl: m.ppl, kampagnen: m.kampagnen, vorauszahlung: m.vorauszahlung, ...(typeof m.testphase === "boolean" ? { testphase: m.testphase } : {}), ...(m.laufzeit === "keine" || m.laufzeit === "fest" || m.laufzeit === "waehlbar" ? { laufzeit: m.laufzeit } : {}) };
+}
 
 /**
- * AGB, die ein Angebot zeigt (Angebotsdokument, PDF): Leadangebote nur mit den geltenden Abschnitten und Nachlieferung;
- * vor dem 24.11.2026 angenommene Leadangebote (leadAltBedingungen) und alle anderen Pakete wie bisher.
- * besondere = eigener Block „Besondere Bedingungen“ (alte Nur-Leads-Angebote, Kampagnen im eigenen Werbekonto).
+ * Stellen der allgemeinen AGB (und der Archivfassung), die nur unter einer Bedingung gelten. Abschnitt und Absatz bzw.
+ * Satz genau benannt; der Test prüft, dass jede Regel in AGB und Archiv ihren Text findet (sonst würde nach einer
+ * Textänderung still nichts mehr gefiltert).
+ */
+type AgbRegel = {
+  name: string;
+  /** true = Stelle fällt weg */
+  weg: (m: AgbMerkmale) => boolean;
+  abschnitt: string;
+} & ({ sub: string } | { absatzBeginn: string } | { satz: string; ersatz?: string });
+
+export const AGB_REGELN: readonly AgbRegel[] = [
+  // Beschreibt das Paket Pay-per-Lead + Software; bei Angeboten mit eigener Betreuung (auch gemischt) nicht das gebuchte Paket
+  { name: "Paket Pay-per-Lead + Software", weg: (m) => !m.ppl || m.kampagnen, abschnitt: "Leistungen: Software", sub: "Paket Pay-per-Lead + Software" },
+  { name: "Umsatzsteuer auf Leads", weg: (m) => !m.ppl, abschnitt: "Vergütung und Zahlung", sub: "Umsatzsteuer auf Leads" },
+  {
+    name: "Verweis auf Umsatzsteuer auf Leads",
+    weg: (m) => !m.ppl,
+    abschnitt: "Vergütung und Zahlung",
+    satz: "Alle Preise sind netto zuzüglich Umsatzsteuer, soweit nicht unter „Umsatzsteuer auf Leads“ anders geregelt.",
+    ersatz: "Alle Preise sind netto zuzüglich Umsatzsteuer.",
+  },
+  { name: "Vorauszahlung", weg: (m) => m.vorauszahlung === "nein", abschnitt: "Vergütung und Zahlung", sub: "Vorauszahlung" },
+  { name: "Laufzeit bei Vorauszahlung", weg: (m) => m.vorauszahlung === "nein", abschnitt: "Laufzeit und Kündigung", absatzBeginn: "Bei Vorauszahlung läuft der Vertrag" },
+  { name: "Pause bei Vorauszahlung", weg: (m) => m.vorauszahlung === "nein", abschnitt: "Pause und Urlaub", satz: " Bei Vorauszahlung gibt es dafür keine Gutschrift." },
+  {
+    name: "Zusatzmodule bei Vorauszahlung",
+    weg: (m) => m.vorauszahlung === "nein",
+    abschnitt: "Leistungen: Software",
+    satz: ", bei Vorauszahlung (jährlich bzw. für 6 Monate) zum Ende des bezahlten Zeitraums",
+  },
+  // Ole, 27.11.2026 (Angebot Haferstroh): ohne Testphase, kostenlosen Zeitraum oder Startpreis entfällt der ganze Abschnitt
+  { name: "Testphasen", weg: (m) => m.testphase === false, abschnitt: "Testphasen und kostenlose Zeiträume", absatzBeginn: "Bietet der Anbieter eine Leistung" },
+  // Ole, 27.11.2026 (Angebot Haferstroh): Gutschriften für Leads nur bei Leads per Stück; Laufzeit nur die vereinbarte
+  // Nur bei konkreten Angeboten (Laufzeit bekannt): öffentliche AGB und früher angenommene Angebote behalten den Satz
+  { name: "Gutschriften für Leads", weg: (m) => !m.ppl && m.laufzeit !== undefined, abschnitt: "Angebote vor einer Kündigung", satz: "Gutschriften für fehlerhafte Leads gibt es nur nach Prüfung und in der bestätigten Höhe. " },
+  { name: "Laufzeit: feste Laufzeiten", weg: (m) => m.laufzeit === "keine", abschnitt: "Laufzeit und Kündigung", satz: " Mit 3, 6 bzw. 12 Monaten Laufzeit gilt diese Mindestlaufzeit ab Start; danach läuft er unbefristet und ist zum Ende jedes Abrechnungsmonats kündbar." },
+  { name: "Laufzeit: ohne Laufzeit", weg: (m) => m.laufzeit === "fest", abschnitt: "Laufzeit und Kündigung", satz: "Ohne Vertragslaufzeit ist der Vertrag von beiden Seiten zum Ende jedes Abrechnungsmonats kündbar. " },
+  { name: "Testphasen: nach dem Übergang", weg: (m) => m.testphase === false, abschnitt: "Testphasen und kostenlose Zeiträume", absatzBeginn: "Nach dem Übergang in die kostenpflichtige Phase" },
+];
+
+/** Wendet die Regeln auf eine AGB-Fassung an (neue Objekte, Original unverändert); leere Abschnitte fallen weg. */
+export function agbFiltern(sections: LegalSection[], m: AgbMerkmale): LegalSection[] {
+  const regeln = AGB_REGELN.filter((r) => r.weg(m));
+  return sections
+    .map((s) => {
+      const hier = regeln.filter((r) => r.abschnitt === s.title);
+      if (hier.length === 0) return s;
+      const items = s.items.flatMap((it) => {
+        let cur = it;
+        for (const r of hier) {
+          if ("sub" in r) {
+            if (typeof cur !== "string" && cur.sub === r.sub) return [];
+          } else if ("absatzBeginn" in r) {
+            if (typeof cur === "string" && cur.startsWith(r.absatzBeginn)) return [];
+          } else if (typeof cur === "string") {
+            cur = cur.replace(r.satz, r.ersatz ?? "");
+          } else {
+            cur = { ...cur, text: cur.text.replace(r.satz, r.ersatz ?? "") };
+          }
+        }
+        return [cur];
+      });
+      return { ...s, items };
+    })
+    .filter((s) => s.items.length > 0);
+}
+
+/** Findet die Regel ihren Text in dieser Fassung? (Test: AGB und Archiv) */
+export function agbRegelTrifft(sections: LegalSection[], r: AgbRegel): boolean {
+  const s = sections.find((x) => x.title === r.abschnitt);
+  if (!s) return false;
+  if ("sub" in r) return s.items.some((i) => typeof i !== "string" && i.sub === r.sub);
+  if ("absatzBeginn" in r) return s.items.some((i) => typeof i === "string" && i.startsWith(r.absatzBeginn));
+  return s.items.some((i) => (typeof i === "string" ? i : i.text).includes(r.satz));
+}
+
+/** Gemischtes Angebot (eigene Betreuung und Leads per Stück): Abschnitte zu Leads nach „Leistungen: Software“. */
+function mitLeadAbschnitten(sections: LegalSection[]): LegalSection[] {
+  const i = sections.findIndex((s) => s.title === "Leistungen: Software");
+  const at = i < 0 ? sections.findIndex((s) => s.title === "Leistungen: Leadgenerierung") : i;
+  return [...sections.slice(0, at + 1), LEAD_BESTELLUNG, LEAD_LIEFERUNG, LEAD_REKLAMATION, ...sections.slice(at + 1)];
+}
+
+/**
+ * AGB, die ein Angebot zeigt (Angebotsseite, Annahme-Link, PDF, Konto & Rechnungen → Ihr Vertrag): nur die Abschnitte und
+ * Absätze, die für das Angebot gelten. Leadangebote mit eigenen Abschnitten und Nachlieferung; vor dem 24.11.2026
+ * angenommene Leadangebote (leadAltBedingungen) mit den allgemeinen AGB. Gemischte Angebote (Betreuung mit Lead-Produkten)
+ * zeigen beides. besondere = eigener Block „Besondere Bedingungen“ (alte Nur-Leads-Angebote, Kampagnen im eigenen Werbekonto).
+ * merkmale: gespeicherte Merkmale (Offer.agbMerkmale, angenommene Angebote) gehen den aus dem Angebot berechneten vor.
  */
 export function agbFuerAngebot(o: {
   package: string;
@@ -538,15 +708,51 @@ export function agbFuerAngebot(o: {
   leadAltBedingungen?: boolean;
   zugaenge?: boolean;
   zusatzmodule?: boolean;
-}): { agb: LegalSection[]; besondere: LegalSection[] | null; lead: boolean } {
+  annualPrepay?: boolean | null;
+  annualChoice?: boolean | null;
+  pplProductKey?: string | null;
+  pplProdukte?: unknown;
+  introMonthlyFee?: unknown;
+  introMonths?: number | null;
+  billingFreeStart?: boolean | null;
+  term?: string | null;
+  customerChoosesTerm?: boolean | null;
+  merkmale?: AgbMerkmale | null;
+}): { agb: LegalSection[]; besondere: LegalSection[] | null; lead: boolean; merkmale: AgbMerkmale } {
+  const m = o.merkmale ?? agbMerkmaleAus(o);
   const nurLeads = o.package === "ppl";
   const ppl = nurLeads || o.package === "ppl_software";
+  const f = (agb: LegalSection[]) => agbFiltern(agb, m);
   if (!ppl || o.leadAltBedingungen) {
-    return { agb: AGB, besondere: nurLeads ? PPL_NUR_LEADS_BEDINGUNGEN_ALT : o.kundenkonto && ppl ? PPL_KUNDENKONTO_BEDINGUNGEN : null, lead: false };
+    const agb = !ppl && m.ppl ? mitLeadAbschnitten(f(AGB)) : f(AGB);
+    return { agb, besondere: nurLeads ? PPL_NUR_LEADS_BEDINGUNGEN_ALT : o.kundenkonto && ppl ? PPL_KUNDENKONTO_BEDINGUNGEN : null, lead: false, merkmale: m };
   }
-  if (nurLeads) return { agb: AGB_NUR_LEADS, besondere: null, lead: true };
-  if (o.kundenkonto) return { agb: AGB.filter((s) => !NICHT_IN_LEADANGEBOTEN.includes(s.title)), besondere: PPL_KUNDENKONTO_BEDINGUNGEN, lead: true };
-  return { agb: agbPplSoftware({ zugaenge: o.zugaenge, zusatzmodule: o.zusatzmodule }), besondere: null, lead: true };
+  if (nurLeads) return { agb: AGB_NUR_LEADS, besondere: null, lead: true, merkmale: m };
+  if (o.kundenkonto) return { agb: f(AGB.filter((s) => !NICHT_IN_LEADANGEBOTEN.includes(s.title))), besondere: PPL_KUNDENKONTO_BEDINGUNGEN, lead: true, merkmale: m };
+  return { agb: f(agbPplSoftware({ zugaenge: o.zugaenge, zusatzmodule: o.zusatzmodule })), besondere: null, lead: true, merkmale: m };
+}
+
+export type AgbPaket = { id: string; titel: string; hinweis?: string; agb: LegalSection[]; besondere: LegalSection[] | null };
+
+/**
+ * Öffentliche AGB /rechtliches/agb (Ole, 26.11.2026): vollständig, je Paket die Fassung mit allem, was ein Angebot dieses
+ * Pakets enthalten oder zur Wahl stellen kann. Reihenfolge wie auf der Seite.
+ */
+export function agbOeffentlichJePaket(): AgbPaket[] {
+  const kk = agbFuerAngebot({ package: "ppl_software", kundenkonto: true });
+  return [
+    {
+      id: "betreuung",
+      titel: "Betreuung + Software und Nur Betreuung",
+      hinweis:
+        "Enthält Ihr Angebot zusätzlich Leads per Stück, gelten außerdem die Abschnitte zu Leads und der Absatz „Umsatzsteuer auf Leads“ aus „Pay-per-Lead + Software“.",
+      agb: agbFuerAngebot({ package: "software", annualChoice: true }).agb,
+      besondere: null,
+    },
+    { id: "pay-per-lead-software", titel: "Pay-per-Lead + Software", agb: agbFuerAngebot({ package: "ppl_software", zugaenge: true, zusatzmodule: true }).agb, besondere: null },
+    { id: "eigenes-werbekonto", titel: "Pay-per-Lead + Software: Kampagnen im eigenen Werbekonto", agb: kk.agb, besondere: kk.besondere },
+    { id: "nur-leads", titel: "Nur Leads", agb: agbFuerAngebot({ package: "ppl" }).agb, besondere: null },
+  ];
 }
 
 export const AVV: LegalSection[] = [
@@ -623,7 +829,8 @@ export const AVV: LegalSection[] = [
   {
     title: "Unterauftragsverarbeiter",
     items: [
-      "Der Auftraggeber genehmigt die in Anlage 2 genannten Unterauftragsverarbeiter. Über beabsichtigte Änderungen informiert der Auftragnehmer in Textform; der Auftraggeber kann innerhalb von 14 Tagen aus wichtigem datenschutzrechtlichem Grund widersprechen.",
+      // 24.11.2026 (Fassung 2): „oder im Kundenbereich“ (Mitteilung per Banner mit Widerspruch, lib/datennutzung.ts)
+      "Der Auftraggeber genehmigt die in Anlage 2 genannten Unterauftragsverarbeiter. Über beabsichtigte Änderungen informiert der Auftragnehmer in Textform oder im Kundenbereich; der Auftraggeber kann innerhalb von 14 Tagen aus wichtigem datenschutzrechtlichem Grund widersprechen.",
       "Der Auftragnehmer verpflichtet Unterauftragsverarbeiter vertraglich auf ein gleichwertiges Schutzniveau, einschließlich der Verschwiegenheit nach § 203 StGB, soweit diese einschlägig ist.",
     ],
   },
@@ -672,11 +879,12 @@ export const TOMS: string[] = [
   "Löschfunktion je Lead für Betroffenenanfragen; nach Vertragsende Ruhephase mit reiner Speicherung (kein Zugang außer Export und Reaktivierung, keine automatische Verarbeitung) und automatische, protokollierte Löschung nach der gewählten Aufbewahrung.",
   "Pseudonyme Nutzungsstatistik ohne Lead-Inhalte, automatische Löschung nach 180 Tagen.",
   "Zugriff auf Kundendaten nur durch berechtigte, zur Vertraulichkeit und zur Verschwiegenheit nach § 203 StGB verpflichtete und belehrte Personen und nur, soweit für Betrieb und Support erforderlich.",
+  "Support-Zugriff auf Dokumente in Chats nur im Einzelfall und nur, wenn es für die Hilfe nötig ist: mit angegebenem Grund, unveränderbar protokolliert (Person, Zeitpunkt, Grund, Datei; Aufbewahrung 1 Jahr), mit sofortiger Mitteilung an den Auftraggeber per E-Mail und im Protokoll in der Software einsehbar. Der Inhalt ist dafür nur über einen kurz gültigen, persönlichen Link abrufbar. Unterlagen mit Gesundheitsbezug sind davon ausgenommen.",
   // Prüfen: TOMs für Unterlagen vom Kunden, Unterschriften und Gesundheitsdaten (Art. 9 DSGVO), Ole 18.11.2026
   "Verschlüsselung im Ruhezustand: Versicherungsunterlagen vom Kunden werden je Datei verschlüsselt (AES-256-GCM, eigener Schlüssel je Datei, verpackt mit einem Schlüssel je Auftraggeber, Schlüssel getrennt von der Datenbank) und nur in einem privaten Speicher in der EU abgelegt; kein öffentlicher Link, Abruf nur über kurz gültige, an die Anmeldung gebundene Links. Mit dem Löschen wird der Schlüssel der Datei vernichtet, so dass auch Kopien in Sicherungen nicht mehr lesbar sind. Unterschriftsbilder und unterschriebene Dokumente werden verschlüsselt in der Datenbank in der EU gespeichert.",
   "Zugriff auf diese Unterlagen nur für den Auftraggeber und seine berechtigten Mitarbeiter (Inhaber und zuständiger Berater), Öffnen von Unterlagen mit Gesundheitsbezug nur mit Zwei-Faktor-Anmeldung. Personal des Auftragnehmers sieht weder Inhalt noch Dateinamen; ein Zugriff im dokumentierten Notfall wird protokolliert und dem Auftraggeber mitgeteilt.",
   "Zugriffsprotokoll: Jedes Öffnen und Herunterladen von Versicherungsunterlagen sowie Einwilligung, Widerruf, Unterschrift und Löschung werden mit Person und Zeitpunkt ohne Inhalte protokolliert (Aufbewahrung 1 Jahr); Nachweise von Einwilligungen werden nur ergänzt, nicht nachträglich geändert.",
-  "Keine Inhalte von Unterlagen, keine Gesundheitsdaten und keine Dateinamen in Anwendungsprotokollen, Fehlerberichten, Benachrichtigungen oder Sitzungsaufnahmen; die Seiten für Interessenten und Kunden (z. B. Unterschrift der Maklervollmacht) werden nicht aufgezeichnet.",
+  "Keine Inhalte von Unterlagen, keine Gesundheitsdaten und keine Dateinamen in Anwendungsprotokollen, Fehlerberichten, Benachrichtigungen oder Sitzungsaufnahmen (ausgenommen der Name eines Dokuments ohne Gesundheitsbezug in der Mitteilung über einen Support-Zugriff an den Auftraggeber); die Seiten für Interessenten und Kunden (z. B. Unterschrift der Maklervollmacht) werden nicht aufgezeichnet.",
   "Prüfung eingehender Dateien auf Schadsoftware vor der Ablage; ungeprüfte Dateien werden nicht angeboten.",
   "Automatische, protokollierte Löschung der Unterlagen nach den Fristen im Abschnitt „Löschung und Rückgabe“; das Löschprotokoll wird nach einer Wiederherstellung aus der Sicherung erneut angewendet.",
 ];
@@ -692,13 +900,16 @@ export function policenSpeicherAnbieter(endpoint = process.env.POLICEN_S3_ENDPOI
 
 const speicher = policenSpeicherAnbieter();
 
+/** Anlage 2 als PDF (app/rechtliches/unterauftragnehmer/pdf, lib/unterauftragnehmer-pdf.ts), öffentlich wie /rechtliches/avv. */
+export const SUBPROCESSORS_PDF_PFAD = "/rechtliches/unterauftragnehmer/pdf";
+
 export const SUBPROCESSORS: { name: string; purpose: string; location: string }[] = [
   { name: "Railway Corporation", purpose: "Hosting von Anwendung und Datenbank", location: "Serverstandort EU (Amsterdam); Unternehmen USA" },
   { name: "Anthropic, PBC", purpose: "KI-System für den digitalen Assistenten: Verarbeitung der Chatnachrichten (ohne Gesundheitsangaben aus Lead-Formularen); Auslesen vom Auftraggeber hochgeladener Versicherungsangebote (nur Sach-, Haftpflicht-, Rechtsschutz-, Unfall- und Tierversicherungen); keine Nutzung zum Training", location: "USA" },
   { name: "360dialog GmbH", purpose: "Anbindung der WhatsApp Business API", location: "Deutschland" },
   { name: "Meta Platforms Ireland Ltd.", purpose: "WhatsApp-Nachrichtenversand; Lead-Formulare; Rückmeldung der Lead-Stufen an das Meta-Dataset des Auftraggebers (Meta-Lead-ID, Stufe, Zeitpunkt, Vertragswert; keine Kontaktdaten, kein Produkt; abschaltbar)", location: "Irland / USA" },
   { name: "Resend (Plus Five Five, Inc.)", purpose: "Versand von E-Mails (z. B. Terminbestätigungen)", location: "USA" },
-  { name: "seven communications GmbH & Co. KG (seven.io)", purpose: "Versand von SMS an Leads (Hinweis mit Link zur Terminwahl), nur wenn der Lead nicht per WhatsApp erreichbar ist", location: "Deutschland" },
+  { name: "seven communications GmbH & Co. KG (seven.io)", purpose: "Versand von SMS an Leads (Hinweis mit Link zur Terminwahl bzw. Terminerinnerung), nur wenn der Lead nicht per WhatsApp erreichbar ist", location: "Deutschland" },
   { name: "Formagrid Inc. (Airtable)", purpose: "Lead-Datenhaltung, nur noch bis zur vollständigen Umstellung auf den direkten Lead-Eingang", location: "USA" },
   { name: "Zapier, Inc.", purpose: "Übertragung der Leads aus den Meta-Formularen, nur noch bis zur vollständigen Umstellung auf den direkten Lead-Eingang", location: "USA" },
   { name: "OpenAI, L.L.C. / OpenAI Ireland Ltd.", purpose: "Erstellung von Werbemotiven, Videos und Untertiteln für die Kampagnen des Auftraggebers; keine Lead-Daten", location: "Irland / USA" },
@@ -707,6 +918,12 @@ export const SUBPROCESSORS: { name: string; purpose: string; location: string }[
     purpose: "Auslesen von Versicherungsunterlagen, die Leads oder Kunden des Auftraggebers schicken (Sachversicherungen; Kranken-, BU- und Lebensversicherungen nur nach gesonderter Freischaltung), über den EU-Endpunkt mit Datenresidenz EU; keine Nutzung zum Training",
     location: "EU (Datenresidenz EU); Konzern USA",
   },
+  // 24.11.2026 (Fassung 2, Rechtsprüfung F12): Bedrock als KI-Dienst; Kunden per Banner informiert (lib/datennutzung.ts)
+  {
+    name: "Amazon Web Services EMEA SARL (Bedrock)",
+    purpose: "KI-Dienst für Gesprächszusammenfassungen, Beratungsdokumentation und das Auslesen von Versicherungsunterlagen; keine Nutzung zum Training",
+    location: "Region Frankfurt (EU); Konzern USA",
+  },
   ...(speicher ? [{ name: speicher.name, purpose: "Verschlüsselte Ablage der Versicherungsunterlagen, die Leads oder Kunden des Auftraggebers schicken", location: speicher.location }] : []),
   { name: "Cloudflare, Inc. (R2)", purpose: "Speicherung der Werbemotive für die Kampagnen; keine Lead-Daten", location: "EU / USA" },
   { name: "Functional Software, Inc. (Sentry)", purpose: "Fehlerüberwachung; Sitzungsaufnahmen im Kundenbereich nur mit Einwilligung des einzelnen Nutzers, mit im Browser unkenntlich gemachten Texten, Eingaben und Bildern und ohne Kennungen von Leads (keine Inhalte aus Leads)", location: "Datenregion EU (Deutschland); Unternehmen USA" },
@@ -714,11 +931,10 @@ export const SUBPROCESSORS: { name: string; purpose: string; location: string }[
 ];import { euEndpunkt } from "@/lib/policen/ablage";
 
 /**
- * AGB-Link an der Annahme (Ole, 24.11.2026): bei Leadangeboten auf die Fassung nur mit den geltenden Abschnitten
- * (/rechtliches/agb?paket=…). Eigene AGB-URLs (OFFER_TERMS_URL) bleiben unverändert.
+ * AGB-Link an der Annahme (Ole, 24.11.2026; seit 26.11.2026 für alle Angebote): die Fassung des Angebots mit nur den
+ * geltenden Abschnitten unter /angebot/[token]/agb. Eigene AGB-URLs (OFFER_TERMS_URL) bleiben unverändert.
  */
-export function agbLinkFuerAngebot(termsUrl: string, o: { package: string; kundenkonto?: boolean }): string {
-  if ((o.package !== "ppl" && o.package !== "ppl_software") || !/\/rechtliches\/agb$/.test(termsUrl)) return termsUrl;
-  return `${termsUrl}?paket=${o.package}${o.kundenkonto && o.package === "ppl_software" ? "&variante=kundenkonto" : ""}`;
+export function agbLinkFuerAngebot(termsUrl: string, token: string): string {
+  if (!/\/rechtliches\/agb$/.test(termsUrl)) return termsUrl;
+  return `/angebot/${token}/agb`;
 }
-

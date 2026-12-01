@@ -402,6 +402,8 @@ model Customer {
   campaignRuns                   CampaignRun[]
   // Monatsberichte (lib/monatsbericht): je Kunde abschaltbar
   monthlyReportsOff              Boolean                   @default(false)
+  // Wochen-Mail „Ihr Team diese Woche“ (lib/team-woche.ts): zuletzt gesendete Woche (Montag YYYY-MM-DD), gegen Doppelversand
+  teamWocheGesendet              String?
   monthlyReports                 MonthlyReport[]
   campaignWishes                 CampaignWish[]
   campaignHealth                 CampaignHealth[]
@@ -430,6 +432,50 @@ model Customer {
   beratungsdokuGefragtAt         DateTime?
   beratungsdokus                 Beratungsdoku[]
   praesentationEreignisse        PraesentationEreignis[]
+  // ─── Hinweis „KI-Hilfe und gemeinsames Anzeigenlernen“ (Ole, 24.11.2026, lib/datennutzung.ts) ───
+  // Banner im Kundenbereich für Inhaber von Software-Kunden: neuer Unterauftragsverarbeiter (Amazon Web Services,
+  // Bedrock Frankfurt) und gemeinsames Anzeigenlernen, mit Widerspruch je Punkt. Hier der Stand für die schnelle
+  // Prüfung, der Nachweis (wer, wann, Textversion, Wortlaut) steht in DatennutzungNachweis (nur anhängen).
+  // Erste Anzeige des Banners bei einem Inhaber (Beginn der 14 Tage), je Textversion
+  datennutzungAngezeigtAt        DateTime?
+  datennutzungAngezeigtVersion   String?
+  // „Verstanden“: Zeitpunkt, Textversion (DATENNUTZUNG_VERSION) und Login. Banner weg, solange die Version passt.
+  datennutzungVerstandenAt       DateTime?
+  datennutzungVerstandenVersion  String?
+  datennutzungVerstandenUserId   String?
+  // Widerspruch gegen das gemeinsame Anzeigenlernen (null = kein Widerspruch): vom Lernen ausgenommen, eigene
+  // Anzeigen werden nicht für andere Kunden genutzt (lib/anzeigenlernen.ts vomLernenAusgenommen)
+  anzeigenlernenWiderspruchAt     DateTime?
+  anzeigenlernenWiderspruchUserId String?
+  // Widerspruch gegen Amazon Web Services (null = kein Widerspruch): KI für Gesprächszusammenfassungen, KI-Vorschläge
+  // der Beratungsdokumentation und Auslesen von Unterlagen laufen für diesen Kunden nicht (lib/datennutzung-sperre.ts)
+  awsWiderspruchAt               DateTime?
+  awsWiderspruchUserId           String?
+}
+
+// Nachweis zum Hinweis „KI-Hilfe und gemeinsames Anzeigenlernen“ (Ole, 24.11.2026, lib/datennutzung-server.ts). Nur
+// anhängen (Trigger "DatennutzungNachweis_nur_anhaengen", Migration 20261124231600): erste Anzeige des Banners,
+// „Verstanden“, Widerspruch und Rücknahme je Punkt, jeweils mit Login, Zeitpunkt, Textversion und Wortlaut. Ohne
+// Fremdschlüssel wie PolicenNachweis: der Nachweis bleibt, auch wenn Login oder Kunde gelöscht werden. Das
+// Änderungsprotokoll (AuditLog) wird nach einem Jahr gelöscht, dieser Nachweis nicht.
+model DatennutzungNachweis {
+  id          String   @id @default(cuid())
+  customerId  String
+  // angezeigt | verstanden | widerspruch | ruecknahme
+  art         String
+  // anzeigenlernen | aws (nur bei widerspruch und ruecknahme)
+  punkt       String?
+  textVersion String
+  // Wortlaut, wie angezeigt: Banner (Überschrift und Text) bzw. die Zeile im Dialog
+  wortlaut    String?
+  // Login des Inhabers (E-Mail als Text, damit der Nachweis ohne den Login lesbar bleibt)
+  userId      String?
+  userEmail   String?
+  // Wo: banner | detailseite | widerspruch („Verstanden“ durch einen Widerspruch, ohne Klick auf den Knopf)
+  quelle      String?
+  createdAt   DateTime @default(now())
+
+  @@index([customerId, createdAt])
 }
 
 // Tagesbudget je Produkt (Kundenbereich → Konto → Werbebudget). Ohne Eintrag gilt das
@@ -774,6 +820,11 @@ model Lead {
   // Bestehende Verträge laut Lead (Komplettcheck im WhatsApp-Assistenten, Ole 17.11.2026, lib/whatsapp/vorvertraege.ts):
   // { at, liste: [{ sparte, gesellschaft?, fuer?, tarif? }], keine? }. Nur Sparte, Gesellschaft, Tarifname und Person, nie Gesundheitsangaben.
   vorvertraege         Json?
+  // Angaben aus der Terminvorbereitung im Chat (Fragen-Engine, Ole 26.11.2026, lib/vorbereitung/fragen.ts):
+  // { at, werte: { "<sparte>.<frage>": { sparte, label, wert } }, offen: [Bezeichnung], rest? }. Keine Gesundheitsangaben.
+  vorbereitungsAngaben Json?
+  // Tierkrankenversicherung: gewünschter Umfang (Ole, 19.11.2026, lib/tkv-umfang.ts): op | voll | offen; null = nicht gefragt
+  tkvUmfang            String?
   // WhatsApp-Erstanschreiben (Outreach-Job): Zeitpunkt + Ergebnis
   // (sent | skipped_booked | skipped_contact | no_template | failed: …).
   outreachAt           DateTime?
@@ -785,6 +836,8 @@ model Lead {
   waUnavailableMailAt  DateTime?
   // „Nur Betreuung“: Lead per E-Mail an den Kunden zugestellt
   emailedAt            DateTime?
+  // E-Mail „Neuer Lead“ an das Team (lib/lead-benachrichtigung.ts) verschickt: höchstens einmal je Lead
+  teamMailAt           DateTime?
   // Meta-Lead-ID (leadgen_id) bei direkt eingegangenen Leads – gegen Dubletten
   externalId           String?           @unique
   // Zuständiger Berater (Team-Kunden); leer = Inhaber/alle
@@ -842,6 +895,11 @@ model Lead {
   orderId              String?
   order                LeadOrder?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
   deliveredAt          DateTime?
+  // Rückmeldung des Käufers mit einem Tipp (Ole, 25.11.2026, lib/ppl/rueckmeldung.ts): erreicht | nicht_erreicht | termin,
+  // wann und woher (mail = Knopf in der Liefer-E-Mail ohne Login, app = Leadliste im Kundenbereich)
+  kaeuferRueckmeldung       String?
+  kaeuferRueckmeldungAt     DateTime?
+  kaeuferRueckmeldungQuelle String?
   // Storno beim Pay-per-Lead: requested → approved | rejected | review (Prüfung durch Admin)
   stornoState          String?
   /// Lead-ID bei Heinrich von Kleist (HvK-Abrechnung, lib/ppl/hvk-abrechnung.ts): nur sicher zugeordnete, nie überschrieben
@@ -1080,6 +1138,11 @@ model User {
   id                         String              @id @default(cuid())
   // Einführungsvideo auf „Heute“ angesehen oder weggeklickt (Ole, 13.11.2026)
   introVideoSeenAt           DateTime?
+  // iPhone-App (Ole, 24.11.2026, lib/app-store.ts): erste Anmeldung in der App-Store-App, zuerst mit einem iPhone gesehen
+  // (Browser oder App), Hinweiskarte „iPhone-App“ auf der Startseite weggeklickt
+  appLoginAt                 DateTime?
+  iphoneSeenAt               DateTime?
+  appHinweisAusAt            DateTime?
   // Nutzungsanalyse (Sentry Session Replay, maskiert) nur mit Einwilligung: ja | nein, Zeitpunkt, Textversion
   analyseEinwilligung        String?
   analyseEinwilligungAt      DateTime?
@@ -1124,6 +1187,13 @@ model User {
   // Tägliche Erinnerung um 8 Uhr: Leads ohne nächsten Schritt (lib/next-step-reminder.ts); Tag des letzten Laufs (Berlin)
   nextStepReminder           Boolean             @default(true)
   nextStepReminderDay        String?
+  // Benachrichtigung bei neuen Leads (Ole, 26.11.2026, lib/lead-benachrichtigung.ts): meine | alle (nur Inhaber), bei
+  // der E-Mail auch aus. null = Standard nach Rolle (Inhaber alle, Berater meine; E-Mail aus, wenn „Neue Leads per E-Mail“
+  // am Konto aus ist). Gilt nur in Teams (mehr als ein Login).
+  leadMailScope              String?
+  leadPushScope              String?
+  // Wochen-Mail „Ihr Team diese Woche“ an Inhaber mit Team (Ole, 27.11.2026, lib/team-woche.ts): abbestellt
+  teamWocheMailOff           Boolean             @default(false)
   linkedInConnection         LinkedInConnection?
 
   customer       Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
@@ -1138,6 +1208,7 @@ model User {
   substituteFor       UserAbsence[]        @relation("AbsenceSubstitute")
   deviceTokens        DeviceToken[]
   appHandoffs         AppHandoff[]
+  appGeraeteLogins    AppGeraeteLogin[]
   emailChangeRequests EmailChangeRequest[]
   adminUsageEvents    AdminUsageEvent[]
 
@@ -1267,6 +1338,12 @@ model WhatsAppAccount {
   // Vorlagen automatisch einreichen/nachziehen (lib/whatsapp/template-submit.ts):
   // letzter Abgleich mit 360dialog (gedrosselt im WhatsApp-Cron).
   templatesCheckedAt DateTime?
+  /// Unternehmensverifizierung bei Meta (360dialog waba_account.fb_account_status, z. B. verified | not_verified),
+  /// zwischengespeichert vom WhatsApp-Cron (lib/whatsapp/meta-verifizierung.ts); Flows brauchen „verified“.
+  metaBusinessStatus    String?
+  /// Name des Business-Portfolios bei Meta (on_behalf_of_business_info.name)
+  metaBusinessName      String?
+  metaBusinessCheckedAt DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -1284,6 +1361,9 @@ model CalendarConnection {
   customerId      String    @unique
   provider        String    @default("google") // google | microsoft
   accountEmail    String? // verbundenes Kalender-Konto (Anzeige)
+  // Login, über den der Kalender verbunden bzw. zuletzt getrennt wurde (Ole, 30.11.2026): Dieser Berater darf ihn
+  // selbst trennen und neu verbinden (lib/calendar/agentur-kalender-recht.ts). Null = Admin oder alte Verbindung.
+  connectedByUserId String?
   calendarId      String    @default("primary")
   accessTokenEnc  String? // app-seitig verschlüsselt
   refreshTokenEnc String? // app-seitig verschlüsselt
@@ -1301,6 +1381,12 @@ model CalendarConnection {
   // Davon zuletzt nicht abrufbar (z. B. Tippfehler → notFound); werden übersprungen, Hinweis in den Einstellungen
   // (Ole, 18.11.2026). Leer = alle lesbar.
   busyCalendarErrors String[] @default([])
+  // Warnung „Buchungsseite ohne freie Zeiten“ (Ole, 25.11.2026, lib/buchungsseite-leer-server.ts): Der Cron prüft
+  // tagsüber höchstens alle 30 Minuten, ob suggestSlots (lead, 14 Tage) Zeiten liefert. keineZeitenSeit = erster
+  // leerer bzw. fehlerhafter Lauf (null = Zeiten da), Grund kurz (z. B. Allianz-Termin-Art ohne freie Zeiten).
+  keineZeitenSeit       DateTime?
+  keineZeitenGrund      String?
+  keineZeitenGeprueftAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -1340,6 +1426,9 @@ model AgentConfig {
   // Fester Video-Link für alle Video-Termine (z. B. persönlicher Webex-Raum).
   // Leer = Google Meet bzw. Microsoft Teams wird pro Termin erzeugt.
   videoRoomUrl             String?
+  // Microsoft verbunden, aber beim letzten Videotermin kam kein Teams-Link zurück (keine Teams-Lizenz, 26.11.2026):
+  // Hinweis im Kalender-Schritt, Push nur beim ersten Mal. Wird beim nächsten Termin mit Teams-Link wieder leer.
+  teamsLinkFehltAt         DateTime?
   // Berater-Adresse (z. B. Allianz-Mail): bekommt jeden gebuchten Termin als
   // Kalendereinladung → landet direkt in seinem Firmenkalender (Outlook).
   advisorEmail             String?
@@ -1356,6 +1445,9 @@ model AgentConfig {
   allianzLastOkAt          DateTime?
   allianzLastError         String?
   allianzAlertAt           DateTime?
+  // „Ich habe keinen Online-Kalender“ (25.11.2026): App-Kalender mit festen Beratungszeiten, Termine als Einladung per
+  // Mail, eigene Termine per Weiterleitung blockiert. Zählt als Quelle (appKalenderPruefen schaltet nicht ab).
+  ohneOnlineKalenderAt     DateTime?
   createdAt                DateTime  @default(now())
   updatedAt                DateTime  @updatedAt
 
@@ -1405,6 +1497,11 @@ model Conversation {
   needsAttention       Boolean   @default(false)
   attentionReason      String?
   attentionAt          DateTime?
+  // Beginn der aktuellen Wartephase (Ole, 25.11.2026, lib/antwort-eskalation.ts): gesetzt, wenn needsAttention neu
+  // gesetzt wird (attentionAt wandert mit jeder weiteren Nachricht mit). Push an den Inhaber nach 30 Minuten ohne
+  // menschliche Antwort, höchstens einmal je Wartephase (attentionEscalatedAt >= attentionSince).
+  attentionSince       DateTime?
+  attentionEscalatedAt DateTime?
   windowExpiresAt      DateTime? // Ende des 24h-Service-Fensters
   lastMessageAt        DateTime?
   // „STOPP“ per WhatsApp (lib/whatsapp/stopp.ts): ab hier keine Nachrichten mehr an diese Nummer (Assistent,
@@ -1462,6 +1559,15 @@ model Message {
   // SMS-Ersatz (lib/sms/ersatz.ts): WhatsApp-Terminnachricht im Vertrieb nicht zugestellt, derselbe Text per SMS
   smsAt           DateTime?
   smsStatus       String?
+  // Datei im Chat (Dokument, Bild, Video; Ole 25.11.2026, lib/chat-dateien.ts): Metadaten für den Admin-Chat und den
+  // Support-Zugriff. mediaId = WhatsApp-Media-ID (Echo aus der WhatsApp-App bzw. Support-Nummer), nur zum Abruf per
+  // Support-Zugriff, nie im Log. Eingehende Dateien in Lead-Chats (Policen-Ablage) nur mit Typ, ohne Namen und ID.
+  // mediaLink = eigene Adresse, unter der Meta die Datei geladen hat (Erstinformation). mediaSize in Bytes.
+  mediaId         String?
+  mediaName       String?
+  mediaMime       String?
+  mediaSize       Int?
+  mediaLink       String?
   createdAt       DateTime  @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -1471,6 +1577,27 @@ model Message {
   @@index([purpose, createdAt])
   // Live-Aktualisierung der Admin-Chats: jüngste Nachricht über alle Chats (lib/live.ts)
   @@index([createdAt])
+}
+
+// Support-Zugriff auf ein Dokument im Chat (Ole, 25.11.2026, lib/support-zugriff.ts): Admin, Zeit, Grund, Datei und die
+// Mitteilung an den Vermittler, wie sie rausging. Nur anhängen: Ein Datenbank-Trigger verbietet UPDATE und DELETE
+// (Migration 20261125130100). Keine Fremdschlüssel, damit das Löschen von Chat oder Lead den Nachweis nicht mitnimmt.
+// Für den Vermittler einsehbar unter Einstellungen → Support-Zugriffe. Nie für Policen-Ablage oder Gesundheitsbezug.
+model SupportZugriff {
+  id             String   @id @default(cuid())
+  customerId     String
+  conversationId String
+  messageId      String
+  leadId         String?
+  adminUserId    String
+  adminName      String
+  grund          String
+  dateiName      String
+  // Wortlaut der Mitteilung an den Vermittler (supportZugriffText)
+  mitteilung     String
+  createdAt      DateTime @default(now())
+
+  @@index([customerId, createdAt])
 }
 
 // Admin-Alarm zu WhatsApp-Zustellfehlern, die nicht „kein WhatsApp“ bedeuten (Zahlung, Vorlage, Limits …):
@@ -1516,6 +1643,12 @@ model Appointment {
   // Push „Ist … da?“ zum Terminbeginn bzw. „Ist … noch gekommen?“ nach dem Termin (je einmal)
   startPushAt           DateTime?
   afterPushAt           DateTime?
+  // Push „Wie lief der Termin mit …?“ am nächsten Werktag ab 8 Uhr, solange das Ergebnis fehlt (Ole, 25.11.2026,
+  // lib/termin-ergebnis-push.ts): höchstens einmal je Termin
+  ergebnisPushAt        DateTime?
+  // Dieser Push ist bei mindestens einem Gerät angekommen: dann fällt der Termin aus der Sammel-Erinnerung um 8 Uhr
+  // (lib/next-step-reminder.ts), sonst bleibt er dort (Ole, 25.11.2026)
+  ergebnisPushOkAt      DateTime?
   // Vom Vermittler übersprungene Erinnerungen (Paket P6): vortag | vortag_mail | stunde | gleich
   erinnerungenUebersprungen String[] @default([])
   // Komplettcheck = Ja: auf 45 Min. verlängert („verlaengert“) bzw. Hinweis an den Vermittler („hinweis“)
@@ -1716,6 +1849,9 @@ model Offer {
   // („kostenloser Start“), sonst anteilig mit der ersten Abbuchung.
   billingDay              Int?
   billingFreeStart        Boolean       @default(false)
+  // Längster kostenloser Start in Tagen, eingefroren aus Oles Start (lib/abrechnungstag.ts, Ole 25.11.2026): wählt der
+  // Kunde einen späteren Start, wird die kostenlose Zeit nicht länger, sonst anteilig. null = höchstens 15 Tage
+  billingFreeStartTage    Int?
   // Zahlung nachträglich (Ole, 19.11.2026, Sonderkondition): Vergütung jeweils nachträglich für den abgelaufenen
   // Leistungsmonat, erste Abbuchung Start + 1 Monat (gleicher Tag), auch nach der Mindestlaufzeit; die letzte Zahlung folgt
   // nach Vertragsende. Nur monatlich (nicht mit Vorauszahlung, Abrechnungstag oder kostenlosem Start), Start am 1. bis 28.
@@ -1758,6 +1894,12 @@ model Offer {
   acceptedPriceStep       Boolean       @default(false)
   termsUrl                String?
   dpaUrl                  String?
+  // Nachweis der gezeigten AGB-Fassung bei der Annahme (Ole, 26.11.2026, lib/agb-angebot.ts agbNachweis): Stand
+  // (LEGAL_VERSION bzw. Archiv „25.11.2026“), Merkmale des Filters { paket, ppl, kampagnen, vorauszahlung, archiv,
+  // abschnitte } und SHA-256 über den gezeigten Wortlaut. null = vor dem 26.11.2026 angenommen oder nicht angenommen.
+  agbVersion              String?
+  agbMerkmale             Json?
+  agbHash                 String?
   // Zusätze (seit 11.11.2026; null = Alt-Angebot ohne Platz-Abrechnung)
   // Logins gesamt (Inhaber + Berater) und davon inklusive
   seats                   Int?
@@ -3495,11 +3637,16 @@ model BankTransaction {
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
   zahlungsVorschlaege ZahlungsVorschlag[]
-  beleg               Beleg?
+  beleg               Beleg?              @relation("BelegZahlung")
+  /// Teilzahlung zu einem Beleg, der schon an einer anderen Abbuchung hängt (z. B. eine Rechnung in zwei Lastschriften,
+  /// Ole 24.11.2026); gilt für „ohne Beleg“ als belegt
+  belegTeilVonId      String?
+  belegTeilVon        Beleg?              @relation("BelegTeilzahlungen", fields: [belegTeilVonId], references: [id], onDelete: SetNull)
 
   @@unique([accountKey, externalId])
   @@index([status, bookingDate])
   @@index([bookingDate])
+  @@index([belegTeilVonId])
 }
 
 /// Geräte der App-Store-App (iOS/Android) für native Push-Benachrichtigungen
@@ -3520,6 +3667,25 @@ model DeviceToken {
 /// Einmal-Übergabe der Anmeldung aus der App in den System-Browser (z. B. für
 /// Google-/Microsoft-Kalender verbinden, das Google in eingebetteten Ansichten
 /// nicht erlaubt). Gültig 5 Minuten, nur einmal einlösbar.
+/// App-Store-App: dauerhafte Anmeldung je Gerät, im Schlüsselbund des Handys hinter Face ID gespeichert
+/// (lib/app-geraete-login.ts). Nur der Hash liegt hier. Jede Nutzung tauscht den Schlüssel aus; gültig nur,
+/// solange die Sitzungsversion des Logins gleich ist („Überall abmelden“, Passwortwechsel beenden ihn).
+model AppGeraeteLogin {
+  id             String    @id @default(cuid())
+  tokenHash      String    @unique
+  userId         String
+  sessionVersion Int
+  platform       String?
+  createdAt      DateTime  @default(now())
+  lastUsedAt     DateTime  @default(now())
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
 model AppHandoff {
   id        String    @id @default(cuid())
   tokenHash String    @unique
@@ -4432,9 +4598,11 @@ model PolicenFlow {
   // Name bei Meta (policen_senden_<hash>) und SHA-256 des veröffentlichten Flow JSON (Änderung = neuer Flow)
   name        String?
   jsonHash    String?
-  // entwurf | veroeffentlicht | fehler
+  // entwurf | veroeffentlicht | fehler | gestoert | meta_gesperrt (Integritätssperre, lib/policen/flow/meta-sperre.ts)
   status      String    @default("entwurf")
   fehler      String?
+  // Meta-Sperre: frühestens dann wieder anlegen (einmal täglich, sofort nach bestätigter Unternehmensverifizierung)
+  naechsterVersuchAt DateTime?
   // Vorlagen mit Flow-Knopf: { [name]: { status, category, grund } }
   vorlagen    Json?
   publishedAt DateTime?
@@ -5500,7 +5668,7 @@ model DatenschutzFallEreignis {
   fallId     String
   /// Vertriebskontakt bzw. Hülle (ohne Fremdschlüssel)
   contactId  String?
-  /// eingang | antwort | loeschung
+  /// eingang | antwort | loeschung | ziel (Antwortziel in Instantly nachträglich gefunden)
   ereignis   String
   /// auskunft | loeschung | widerspruch | abmahnung
   art        String
@@ -5608,13 +5776,55 @@ model Beleg {
   dateiname         String?
   ocrFertig         Boolean          @default(false)
   bankTransactionId String?          @unique
-  bankTransaction   BankTransaction? @relation(fields: [bankTransactionId], references: [id], onDelete: SetNull)
+  bankTransaction   BankTransaction? @relation("BelegZahlung", fields: [bankTransactionId], references: [id], onDelete: SetNull)
+  /// weitere Abbuchungen zu diesem Beleg (Teilzahlungen, nur von Hand)
+  teilzahlungen     BankTransaction[] @relation("BelegTeilzahlungen")
   // auto | hand
   zuordnung         String?
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
   @@index([datum])
+}
+
+// Ausgangsrechnungen aus Papierkram (Ole, 25.11.2026: BWA nach Rechnungen statt nach dem Umsatzbuch-Modell).
+// Import per CSV-Export (lib/ausgangsrechnungen.ts), Entwürfe werden nicht übernommen. Beträge wie in Papierkram.
+model Ausgangsrechnung {
+  id          String   @id @default(cuid())
+  nummer      String   @unique
+  datum       DateTime @db.Date
+  kunde       String
+  kundennr    String?
+  land        String?
+  netto       Decimal  @db.Decimal(12, 2)
+  ust         Decimal  @db.Decimal(12, 2)
+  brutto      Decimal  @db.Decimal(12, 2)
+  status      String
+  typ         String
+  notiz       String?
+  quelle      String   @default("papierkram")
+  // Geschäftsbereich für die BWA (Ole, 25.11.2026): funnel | ppl | software | sonstiges; leer = Vorschlag aus
+  // lib/ausgangsrechnungen.ts (bereichVorschlag)
+  bereich     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([datum])
+}
+
+// Belegpaket zum Herunterladen per Link (Ole, 24.11.2026: Download-Link statt 11 Mails). Hält fest, welche Belege
+// verschickt wurden (Monatspaket oder Nachtrag); der Link ist signiert und läuft ab (lib/belege/paket-link.ts).
+model BelegPaket {
+  id         String    @id @default(cuid())
+  titel      String
+  // monat | nachtrag
+  art        String
+  monat      String?
+  belegIds   String[]
+  empfaenger String?
+  gesendetAm DateTime?
+  abgerufen  Int       @default(0)
+  createdAt  DateTime  @default(now())
 }
 
 // Monatspaket an das Steuerbüro (Ole, 23.11.2026): Belege eines Monats als ZIP plus Liste und USt-Vorschau, gesendet

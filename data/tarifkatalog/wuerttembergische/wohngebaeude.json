@@ -35,7 +35,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/wohnen/wohngebaeudeversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude Komfort",
@@ -63,7 +63,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/wohnen/wohngebaeudeversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude Premium",
@@ -91,7 +91,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/wohnen/wohngebaeudeversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

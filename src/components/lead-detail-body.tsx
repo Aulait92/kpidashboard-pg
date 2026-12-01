@@ -37,7 +37,7 @@ import { listLeadFiles } from "@/lib/lead-files";
 import { listUnterlagen } from "@/lib/policen/server";
 import { mailFeaturesOffFor, postfachOf } from "@/lib/mail/postfach";
 import { ABLAUF_VORLAGEN, leseMailAblauf } from "@/lib/mail/ablauf";
-import { leadVersandKontext, resendBereit } from "@/lib/mail/lead-versand";
+import { leadVersandKontext, resendBereit, resendSignatur } from "@/lib/mail/lead-versand";
 import { leadAnzeigename, leadSignatur } from "@/lib/mail/lead-absender";
 import { loadVorlagen } from "@/lib/mail/vorlagen";
 import { passendeVorlagen } from "@/lib/mail/phasen";
@@ -292,6 +292,7 @@ export async function LeadDetailBody({
   const stornoOptions = stornoOptionsMap.get(lead.id) ?? [];
   // Team: Inhaber sieht und ändert, wer zuständig ist.
   const members = isAdvisor(team) ? [] : await teamMembers(customerId);
+  const adminVorschau = !team.userId && !!(await import("@/lib/buyer-context").then((m) => m.getBuyerContext()).then((c) => c?.preview && !c.demo).catch(() => false));
   // Zuteilen an ein Mitglied ohne „bekommt Leads“ macht es heute zum aktiven Verkäufer (lib/seats.ts): Kostenhinweis
   const assignCost = members.length > 1 ? await assignCostHints(customerId, members) : new Map<string, string>();
   // Löschen (Datenschutz): Inhaber oder Admin in der Kundenansicht.
@@ -404,6 +405,8 @@ export async function LeadDetailBody({
           herkunft: !lead.followUpNote && lead.status !== "Angebot gesendet" && conv?.attentionReason ? "chat" : "notiz",
           source: lead.source,
           known: conv?.qualificationSummary ?? null,
+          // Status geht vor (Ole, 27.11.2026): „Angebot gesendet“ → „Entscheidung zum Angebot“
+          status: lead.status,
         })
       : null;
   const [history, rates, files, postfachRaw, me, mailOff, unterlagen, angebotStaende] = await Promise.all([
@@ -461,7 +464,9 @@ export async function LeadDetailBody({
   const terminlink = !nextAppt && cal?.status === "connected" && cal.bookingSlug ? bookingPageUrl(cal.bookingSlug, { lead: lead.id }) : null;
   const appVersand = !mailOff && (!!postfach || resendBereit());
   // Signatur im Text: eigene des Postfachs, sonst aus den Anbieterangaben (wie beim automatischen Versand)
-  const mailSignatur = (postfach ? me?.mailSignature?.trim() : "") || leadSignatur(versand.daten).text;
+  const mailSignatur = postfach
+    ? me?.mailSignature?.trim() || leadSignatur(versand.daten).text
+    : (resendSignatur(me?.mailSignature, versand.daten.erstinfoUrl) ?? leadSignatur(versand.daten)).text;
   const mailVon = !appVersand
     ? "Über Ihr eigenes Mailprogramm"
     : postfach
@@ -652,6 +657,7 @@ export async function LeadDetailBody({
       {team.userId ? <NextStepPrompt leadId={lead.id} name={lead.name ?? "Lead"} source={lead.source} resultMissingAppointmentId={resultMissingAppt} /> : null}
       {lead.erasedAt ? null : (
         <LeadMailComposer
+          key={lead.id}
           leadId={lead.id}
           lead={{ name: lead.name, source: lead.source, salutation: anredeRohAusForm(formWithOverrides(lead.formData, lead.contactOverrides)), ...namePartsFromForm(formWithOverrides(lead.formData, lead.contactOverrides)) }}
           to={lead.email}
@@ -751,7 +757,8 @@ export async function LeadDetailBody({
           leadId={lead.id}
           current={lead.assignedUserId}
           members={members.map((m) => ({ id: m.id, name: m.displayName ?? m.email, costHint: assignCost.get(m.id) ?? null }))}
-          readOnly={!team.userId}
+          // Admin-Vorschau darf umverteilen (Ole, 27.11.2026), sonst nur mit eigenem Login
+          readOnly={!team.userId && !adminVorschau}
         />
       ) : null}
 
@@ -900,7 +907,7 @@ function ReadOnlyCard({
       </dl>
       {extra.length > 0 ? (
         <>
-          <div className="bg-[color:var(--brand-soft)]/30 px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--muted)]">
+          <div className="bg-[color:var(--brand-soft)]/30 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--muted)]">
             Weitere Angaben
           </div>
           <dl className="divide-y divide-[color:var(--border)]">

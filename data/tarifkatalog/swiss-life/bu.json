@@ -34,7 +34,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.swisslife.de/content/dam/de/documents/49/8855.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Swiss Life BU plus",
@@ -61,7 +61,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.swisslife.de/content/dam/de/documents/49/8855.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -70,13 +70,13 @@
     "https://www.swisslife.de/content/dam/de/documents/8e/8856.pdf"
   ],
   "offen": [
-    "Quelle sind nur die Allgemeinen Bedingungen (AVB_EV_SBU_2025_01, Stand 01.2025) und die Dynamik-Bedingungen (10.2025); die Produktseiten auf swisslife.de waren für automatische Abrufe gesperrt. Werte bitte an der Produktseite gegenprüfen.",
+    "Quelle sind nur die Allgemeinen Bedingungen (jetzt AVB_EV_SBU_2027_01, Stand 01.2027; Werte am 29.11.2026 an der neuen Fassung bestätigt) und die Dynamik-Bedingungen (10.2025); die Produktseiten auf swisslife.de waren für automatische Abrufe gesperrt. Werte bitte an der Produktseite gegenprüfen.",
     "plus heißt: mit Leistung bei Arbeitsunfähigkeit (gegen Mehrbeitrag, Leistungsdauer 24 oder 36 Monate wählbar). Die Varianten BU 4U und BU 4U plus unterscheiden sich laut Bedingungen nur in der Kalkulation (andere Invalidisierungstafeln) und sind nicht als Stufen geführt.",
     "Pflegerente als care-Option: laut Bedingungen über die Nachversicherungsgarantie gegen Mehrbeitrag einschließbar; ob sie auch bei Abschluss wählbar ist, nicht belegt.",
     "Rückwirkende Leistung: Anspruch entsteht mit Beginn des Monats nach Eintritt der Berufsunfähigkeit; eine Frist für verspätete Meldung ist nicht genannt.",
     "Umorganisation: Verzicht bei Arbeitnehmern immer, bei Selbstständigen unter 5 Mitarbeitern oder mit akademischem Abschluss und mindestens 90 % kaufmännischer Tätigkeit.",
     "Akuthilfe: 18 Monate BU-Rente bei schwerer Krankheit (z. B. Krebs). Leistung bei voller Erwerbsminderung nur unter Voraussetzungen (u. a. ab Alter 50).",
     "Swiss Life markiert keine Variante. Die Grundfähigkeitsversicherung heißt Swiss Life Vitalschutz (siehe grundfaehigkeit.json).",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
+    "Geprüft am 29.11.2026 an Broschüre bzw. Bedingungen (Produktseiten swisslife.de weiter gesperrt, 403)."
   ]
 }

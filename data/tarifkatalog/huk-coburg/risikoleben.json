@@ -23,7 +23,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/existenzsicherung/risikolebensversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Risikoleben Premium Schutz",
@@ -41,7 +41,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/existenzsicherung/risikolebensversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Risikoleben Premium Plus Schutz",
@@ -59,7 +59,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/existenzsicherung/risikolebensversicherung.html",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -72,6 +72,6 @@
     "Kinder: Erhöhungsoption bei Geburt in allen Varianten; Premium Plus erhöht die Summe bei Geburt oder Immobilienkauf zusätzlich automatisch um 20 % für 12 Monate (Kinder- und Baubonus).",
     "Fallende Summe: Risikolebensversicherung nach Tilgungsplan (linear oder progressiv fallend) laut Produktseite; Zuordnung je Variante nicht belegt. Verbundene Leben nur als Ratgeberhinweis (über Kreuz), nicht als Tarif belegt.",
     "Vorläufiger Schutz bei Unfalltod ab Online-Antrag bis 100.000 €. HUK markiert keine Variante; Premium als mittlere Stufe.",
-    "Geprüft am 17.11.2026 an der Tariftabelle auf huk.de (Spalten dort in der Reihenfolge Premium Plus, Premium, Classic). Korrigiert: Classic vorgezogene Leistung und Verlängerungsoption nicht mehr „nein“, da die Tabelle nur einen Strich zeigt (Screenreader „keine Angabe“)."
+    "Geprüft am 17.11.2026 (erneut am 29.11.2026) an der Tariftabelle auf huk.de (Spalten dort in der Reihenfolge Premium Plus, Premium, Classic). Korrigiert: Classic vorgezogene Leistung und Verlängerungsoption nicht mehr „nein“, da die Tabelle nur einen Strich zeigt (Screenreader „keine Angabe“)."
   ]
 }

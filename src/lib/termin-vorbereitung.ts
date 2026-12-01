@@ -7,6 +7,7 @@
 import { formatPhone } from "@/lib/format";
 import { qualificationPoints, type QualificationKey } from "@/lib/whatsapp/qualification";
 import { KFZ_FORMULAR, produktCheckliste } from "@/lib/whatsapp/produkt-fragen";
+import { kennzeichnungAusFormular } from "@/lib/tier-kennzeichnung";
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -17,7 +18,8 @@ export type Feld = { label: string; wert: string | null };
 export type Abschnitt = { titel: string; hinweis?: string; felder: Feld[] };
 
 export type VorbereitungDaten = {
-  lead: { name: string; telefon: string | null; email: string | null; adresse: string | null; produkt: string };
+  /** tkvUmfang: Tierkranken, gewünschter Umfang (Lead.tkvUmfang, lib/tkv-umfang.ts) */
+  lead: { name: string; telefon: string | null; email: string | null; adresse: string | null; produkt: string; tkvUmfang?: string | null };
   termin: { startsAt: Date; mode: string; berater: string; meetUrl: string | null };
   zusammenfassung: string | null;
   formular: { label: string; value: string }[];
@@ -38,7 +40,7 @@ const SPARTEN: { key: Sparte; label: string; match: RegExp }[] = [
   { key: "haftpflicht", label: "Privathaftpflicht", match: /haftpflicht(?!.*tier)|privathaftpflicht/i },
   { key: "hausrat", label: "Hausrat", match: /hausrat/i },
   { key: "rechtsschutz", label: "Rechtsschutz", match: /rechtsschutz/i },
-  { key: "wohngebaeude", label: "Wohngebäude", match: /wohngeb(ä|a)ude|geb(ä|a)ude/i },
+  { key: "wohngebaeude", label: "Wohngebäude", match: /wohngeb(ä|ae|a)ude|geb(ä|ae|a)ude/i },
   { key: "tier", label: "Tierkranken / Tierhalterhaftpflicht", match: /tier|hund|katze|pferd/i },
   { key: "unfall", label: "Unfall", match: /unfall/i },
 ];
@@ -75,7 +77,7 @@ export function abschnitte(d: VorbereitungDaten): Abschnitt[] {
     const ausChat = (label: string) => q("tier")?.match(new RegExp(`(?:^|;\\s*)${label}:\\s*([^;]+)`, "i"))?.[1]?.trim() || null;
     const tierRest = q("tier")
       ?.split(/;\s*/)
-      .filter((x) => !/^(geboren|rasse|geschlecht|haltung):/i.test(x))
+      .filter((x) => !/^(geboren|rasse|geschlecht|haltung|kennzeichnung):/i.test(x))
       .join("; ");
     return [
       {
@@ -98,6 +100,8 @@ export function abschnitte(d: VorbereitungDaten): Abschnitt[] {
         titel: "Für Angebot und Antrag",
         felder: [
           { label: "Gewünschter Schutz (OP oder voll)", wert: q("tarifwunsch") },
+          // Chip bzw. Tätowierung (Ole, 26.11.2026): nicht im Allianz-Rechner, aber wichtig fürs Angebot
+          { label: "Kennzeichnung (Chip, Tätowierung)", wert: kennzeichnungAusFormular(d.formular)?.text ?? ausChat("Kennzeichnung") },
           { label: "Geburtsdatum des Halters", wert: q("geburt") },
           { label: "Bestehende Tierversicherung", wert: q("vorhanden") },
         ],

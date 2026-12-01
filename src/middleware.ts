@@ -24,6 +24,7 @@ const PUBLIC_PREFIXES = [
   "/api/push", // service worker registriert Subscriptions
   "/api/app/handoff", // Einmal-Link App → System-Browser (dort noch ohne Sitzung; GET prüft Token, POST prüft Sitzung selbst)
   "/api/app/login-handoff", // Google/Microsoft-Login in der App: Einmal-Code aus dem System-Browser einlösen (lib/app-handoff.ts)
+  "/api/app/geraete-login/einloesen", // Face-ID-Anmeldung der App: Geräte-Schlüssel aus dem Schlüsselbund einlösen (lib/app-geraete-login.ts)
   "/api/telegram", // Telegram Bot webhook (Whitelist intern via TELEGRAM_ADMIN_USER_ID + Secret-Token-Header)
   "/api/whatsapp", // 360dialog-Webhook + Dev-Seed (per WHATSAPP_WEBHOOK_SECRET-Token gesichert)
   "/book", // öffentliche Terminbuchung für Leads (lesbarer Slug je Kunde)
@@ -50,6 +51,7 @@ const PUBLIC_PREFIXES = [
   "/ihr-angebot", // Angebots-PDF nach dem Termin (geheimer Link je Termin, lib/angebot-senden-server.ts)
   "/rueckruf", // „Rückruf wünschen“ aus der Nachfass-Mail zum Angebot (geheimer Link je Lead)
   "/t", // Antwortseite der Mail-Strecke für Leads ohne WhatsApp (signierter Token, lib/mail-strecke)
+  "/belege/paket", // Belegpaket fürs Steuerbüro als ZIP (signierter Link mit Ablauf, lib/belege/paket-link.ts)
   "/dokumentation", // Beratungsdokumentation für den Kunden mit Bestätigung per Klick (geheimer Link je Fassung, 30 Tage)
   "/api/mail-strecke", // Minuten-Cron der Mail-Strecke (per WHATSAPP_WEBHOOK_SECRET gesichert)
   "/api/login-info", // Bilder und Klick-Zählung der Infokarten auf der Login-Seite (öffentlich, keine Personendaten)
@@ -66,6 +68,7 @@ const PUBLIC_PREFIXES = [
   "/api/funnel", // Messung je Schritt und Absenden der eigenen Funnels (Rate-Limit, Bot-Schutz)
   "/marken", // Logo, Icons und Bilder der Funnel-Marken (public/marken, lib/funnel/marken.ts)
   "/feedback", // Kunden-Feedback per Mail-Link (geheimer Token, ohne Login)
+  "/rueckmeldung", // Rückmeldung des Pay-per-Lead-Käufers aus der Liefer-E-Mail (signierter Link je Lead, 30 Tage)
   "/api/vertrieb", // Vertriebs-Webhooks (Instantly, Calendly, Leads, LinkedIn) – per Token gesichert
   "/api/carddav", // Adressbuch fürs iPhone (CardDAV, nur lesend, HTTP Basic mit CARDDAV_PASSWORD, lib/carddav/dav.ts)
   "/manifest.webmanifest",
@@ -343,7 +346,8 @@ export async function middleware(req: NextRequest) {
     pathname === "/microsoft-freigabe" ||
     pathname === "/status" ||
     pathname.startsWith("/empfehlen/") ||
-    pathname.startsWith("/feedback/")
+    pathname.startsWith("/feedback/") ||
+    pathname.startsWith("/rueckmeldung/")
   ) {
     const headers = new Headers(req.headers);
     headers.set("x-bare-layout", "1");

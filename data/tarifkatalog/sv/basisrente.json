@@ -24,7 +24,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/ruerup-rente.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "BasisRente IndexGarant",
@@ -41,7 +41,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/ruerup-rente.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

@@ -8,6 +8,8 @@ import { BellRing, CheckCircle2, UserPen, FileCheck2, FileText, Loader2, Mail, P
 import { Button, Card } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { addLeadNoteAction, deleteLeadNoteAction, setPolicyDoneAction } from "@/app/buyer/lead-history-actions";
+import { falscheNummerResult } from "@/app/buyer/next-step-actions";
+import { useRouter } from "next/navigation";
 import type { LeadHistoryEntry, LeadHistoryKind } from "@/lib/lead-history";
 import { cn } from "@/lib/utils";
 import { oeffneLeadMail } from "@/components/lead-mail";
@@ -45,6 +47,7 @@ export function LeadHistory({
   readOnly?: boolean;
 }) {
   const toast = useToast();
+  const router = useRouter();
   const [history, setHistory] = useState(initial);
   const [text, setText] = useState("");
   const [pending, start] = useTransition();
@@ -61,7 +64,24 @@ export function LeadHistory({
       if (!res.ok) return toast.show({ message: res.error, tone: "error" });
       setHistory(res.history);
       setText("");
-      toast.show({ message: "Notiz gespeichert" });
+      // Notiz als Anruf-Ergebnis erkannt (Ole, 27.11.2026): Versuch gezählt bzw. bei falscher Nummer der nächste Schritt
+      const h = res.hinweis;
+      if (h?.art === "falsche_nummer") {
+        toast.show({
+          message: `Notiz gespeichert. ${h.text}`,
+          durationMs: 10000,
+          actionLabel: h.mail ? "Richtige Nummer per E-Mail erfragen" : "Als falsche Daten abschließen",
+          onAction: () =>
+            start(async () => {
+              const r = await falscheNummerResult(leadId);
+              if (!r.ok) return toast.show({ message: r.error, tone: "error" });
+              toast.show({ message: r.weg === "mail" ? "E-Mail mit der Bitte um die richtige Nummer gesendet" : "Verloren: falsche Daten" });
+              router.refresh();
+              emitLeadAction(leadId);
+            }),
+        });
+      } else toast.show({ message: h ? `Notiz gespeichert. ${h.text}` : "Notiz gespeichert" });
+      if (h) router.refresh();
       emitLeadAction(leadId);
     });
   const remove = (id: string) =>
@@ -79,7 +99,7 @@ export function LeadHistory({
         {mailReady && !readOnly ? (
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new Event("pg-lead-mail-open"))}
+            onClick={() => oeffneLeadMail(undefined, undefined, leadId)}
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[color:var(--border-strong)] px-3 text-sm font-medium hover:border-[color:var(--brand)]"
             data-lead-mail-open
           >
@@ -230,7 +250,7 @@ export function AbschlussCard({
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
             <span>Police fertig gemacht am {day(doneAt)}</span>
             {vorschlag ? (
-              <Button variant="primary" size="sm" onClick={() => oeffneLeadMail("willkommen")} data-willkommen-mail>
+              <Button variant="primary" size="sm" onClick={() => oeffneLeadMail("willkommen", undefined, leadId)} data-willkommen-mail>
                 <Mail className="h-4 w-4" /> Willkommens-Mail schreiben
               </Button>
             ) : null}
@@ -246,7 +266,7 @@ export function AbschlussCard({
             <span className="font-medium">Nächster Schritt: Police fertig machen</span>
             {!readOnly && unterlagenMail ? (
               // Paket M6: fehlende Angaben per E-Mail anfordern (Ankreuzliste im Dialog, Erinnerung nach 3 Tagen automatisch)
-              <Button variant="ghost" size="sm" className="ml-auto" icon={Mail} onClick={() => oeffneLeadMail("unterlagen_fehlen")} data-unterlagen-mail>
+              <Button variant="ghost" size="sm" className="ml-auto" icon={Mail} onClick={() => oeffneLeadMail("unterlagen_fehlen", undefined, leadId)} data-unterlagen-mail>
                 Unterlagen fehlen?
               </Button>
             ) : null}

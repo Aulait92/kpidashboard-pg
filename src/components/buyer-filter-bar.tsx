@@ -26,10 +26,15 @@ export function BuyerFilterBar({
   currentRange,
   customFrom,
   customTo,
+  produkte,
+  currentProdukt,
 }: {
   currentRange: RangeKey;
   customFrom?: string;
   customTo?: string;
+  /** Produktfilter (Ole, 24.11.2026): nur gezeigt, wenn der Kunde mehr als ein Produkt hat */
+  produkte?: { value: string; label: string }[];
+  currentProdukt?: string | null;
 }) {
   const router = useRouter();
   const pathname = usePathname() ?? "/buyer";
@@ -80,7 +85,7 @@ export function BuyerFilterBar({
             ))}
             <DropdownDivider />
             <div className="px-2 pt-1 pb-2">
-              <div className="mb-1.5 px-1 text-[11px] uppercase tracking-wide text-[color:var(--muted)]">
+              <div className="mb-1.5 px-1 text-xs uppercase tracking-wide text-[color:var(--muted)]">
                 Eigener Zeitraum
               </div>
               <div className="flex items-center gap-1.5">
@@ -106,8 +111,38 @@ export function BuyerFilterBar({
           </>
         )}
       </Dropdown>
+      {produkte && produkte.length > 1 ? (
+        <Dropdown label="Produkt" value={produkte.find((x) => x.value === currentProdukt)?.label ?? "Alle"}>
+          {(close) => (
+            <>
+              <DropdownItem
+                active={!currentProdukt}
+                onClick={() => {
+                  update({ produkt: null });
+                  close();
+                }}
+              >
+                Alle Produkte
+              </DropdownItem>
+              <DropdownDivider />
+              {produkte.map((x) => (
+                <DropdownItem
+                  key={x.value}
+                  active={currentProdukt === x.value}
+                  onClick={() => {
+                    update({ produkt: x.value });
+                    close();
+                  }}
+                >
+                  {x.label}
+                </DropdownItem>
+              ))}
+            </>
+          )}
+        </Dropdown>
+      ) : null}
       {isPending ? (
-        <span className="text-[11px] text-[color:var(--brand)]">
+        <span className="text-xs text-[color:var(--brand)]">
           Aktualisiere…
         </span>
       ) : null}

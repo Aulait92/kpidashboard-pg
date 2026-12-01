@@ -9,6 +9,7 @@ import {
   connectAllianz,
   deleteBlock,
   disconnectAllianz,
+  saveIcsLink,
   updateLeadTimes,
   type SourceResult,
 } from "@/lib/calendar/sources";
@@ -33,6 +34,18 @@ export async function adminConnectAllianzAction(_prev: SourceResult, fd: FormDat
   const res = await connectAllianz(customerId, String(fd.get("vertretung") ?? ""), fd.get("consent") === "on");
   if (res.ok) {
     await audit("calendar.allianz_connect", { customerId, entity: "AgentConfig", details: { by: "admin" } });
+    done(customerId);
+  }
+  return res;
+}
+
+/** Kalender-Link (ICS) für den Agentur-Kalender eintragen (Ole, 30.11.2026: Outlook vom Firmen-Admin gesperrt). */
+export async function adminSaveIcsAction(_prev: SourceResult, fd: FormData): Promise<SourceResult> {
+  const customerId = await adminCustomer(fd);
+  if (!customerId) return { error: "Nicht erlaubt." };
+  const res = await saveIcsLink(customerId, String(fd.get("icsUrl") ?? ""));
+  if (res.ok) {
+    await audit("calendar.ics_save", { customerId, entity: "AgentConfig", details: { by: "admin" } });
     done(customerId);
   }
   return res;

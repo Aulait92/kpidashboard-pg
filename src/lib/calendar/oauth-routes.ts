@@ -3,14 +3,9 @@
 
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { userCalendarKey } from "@/lib/calendar/tokens";
+import { userCalendarKey, userIdOfKey } from "@/lib/calendar/tokens";
 import { neuPfadAusReferer, neuRuecksprungCookie, ruecksprungZiel } from "@/lib/admin-neu/ruecksprung";
-
-/** Rolle im Team (Agentur-Kalender verbindet nur der Inhaber). */
-async function teamRoleOf(userId: string): Promise<"owner" | "advisor"> {
-  const u = await prisma.user.findUnique({ where: { id: userId }, select: { teamRole: true } });
-  return u?.teamRole === "advisor" ? "advisor" : "owner";
-}
+import { darfAgenturKalenderWechselnFuer } from "@/lib/calendar/agentur-kalender-recht";
 
 /** Öffentliche Origin (hinter dem Railway-Proxy liefert req.url teils localhost). */
 export function publicOrigin(req: Request): string {
@@ -42,6 +37,7 @@ function cookieValue(req: Request, name: string): string | null {
   return null;
 }
 
+// Agentur-Kalender verbindet der Inhaber, dazu der Berater, über dessen Konto er läuft (Ole, 30.11.2026).
 export async function connectRoute(
   req: Request,
   authUrl: (customerId: string) => string,
@@ -55,7 +51,7 @@ export async function connectRoute(
   const own = new URL(req.url).searchParams.get("fuer") === "mich";
   let customerId: string;
   if (session.role === "BUYER") {
-    if (!own && (await teamRoleOf(session.userId)) === "advisor") {
+    if (!own && !(await darfAgenturKalenderWechselnFuer(session.customerId!, session.userId))) {
       return Response.json({ error: "Nicht erlaubt." }, { status: 403 });
     }
     customerId = own ? userCalendarKey(session.userId) : session.customerId!;
@@ -72,6 +68,13 @@ export async function connectRoute(
     if (session.role === "ADMIN") headers.append("Set-Cookie", neuRuecksprungCookie(neuPfadAusReferer(req.headers.get("referer"))));
     return new Response(null, { status: 302, headers });
   } catch (err) {
+    // Kunden sehen kein rohes JSON (Go-live-Prüfung 19.11.2026): zurück in die App mit „Das hat nicht geklappt …“
+    if (session.role === "BUYER") {
+      console.error("[calendar connect]", err instanceof Error ? err.message.slice(0, 160) : err);
+      const back = new URL(req.url).searchParams.get("zurueck");
+      const ziel = back === "kalender" ? "/buyer/kalender?gcal=error" : "/buyer/einrichtung?gcal=error&schritt=calendar#calendar";
+      return new Response(null, { status: 302, headers: { Location: ziel } });
+    }
     return Response.json(
       { error: err instanceof Error ? err.message : "Fehler" },
       { status: 500 },
@@ -94,9 +97,9 @@ export async function callbackRoute(
   const customerId = url.searchParams.get("state"); // state = customerId
   const oauthError = url.searchParams.get("error");
   // Kunden dürfen nur ihr eigenes Konto verbinden: den Agentur-Kalender
-  // (nur Inhaber) oder den eigenen Kalender des Logins.
+  // (Inhaber bzw. der Berater, über den er läuft) oder den eigenen Kalender des Logins.
   const ownKey = isBuyer ? userCalendarKey(session.userId) : null;
-  if (isBuyer && customerId !== ownKey && (customerId !== session.customerId || (await teamRoleOf(session.userId)) === "advisor")) {
+  if (isBuyer && customerId !== ownKey && (customerId !== session.customerId || !(await darfAgenturKalenderWechselnFuer(customerId, session.userId)))) {
     return Response.json({ error: "Nicht erlaubt." }, { status: 403 });
   }
   const wanted = (isBuyer ? BACK_TARGETS : ADMIN_BACK_TARGETS)[cookieValue(req, BACK_COOKIE) ?? ""];
@@ -121,6 +124,12 @@ export async function callbackRoute(
   if (!code || !customerId) return back("error");
   try {
     await exchange(code, customerId);
+    // Agentur-Kalender: merken, über wessen Login er verbunden wurde (Admin: unbekannt)
+    if (!userIdOfKey(customerId)) {
+      await prisma.calendarConnection
+        .updateMany({ where: { customerId }, data: { connectedByUserId: isBuyer ? session.userId : null } })
+        .catch(() => {});
+    }
     return back("connected");
   } catch (err) {
     console.error(`[${label} callback]`, err);

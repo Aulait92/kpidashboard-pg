@@ -21,12 +21,14 @@ import { includedPhrase } from "@/lib/seats";
 import { contractCancelInfo } from "@/lib/vertrag-kuendigung";
 import { helpCallSlots } from "@/lib/help-call";
 import { VertragKuendigen } from "./vertrag-kuendigen";
+import { AGB_ARCHIV_STAND, agbMitGarantien } from "@/lib/agb-2026-11-25";
 import { Aufbewahrung } from "./aufbewahrung";
 import { loadRetentionView } from "@/lib/ruhend";
 import { loadHalteKonto } from "@/lib/halteangebote-server";
 import { addMonthsIso, fmtIso, naechsteNachtraeglicheAbbuchung, naechsteRegulaereRechnung } from "@/lib/vertrag-laufzeit";
 import { abrechnungsplan } from "@/lib/abrechnungstag";
 import { bestandVisible } from "@/lib/bestand/sichtbar";
+import { anbieterAnzeigeName } from "@/lib/erstinformation-shared";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Konto & Rechnungen | performancegrowth" };
@@ -57,6 +59,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     where: { id: ctx.customerId },
     select: {
       name: true,
+      erstinformation: { select: { firma: true, name: true } },
       plan: true,
       retainerMonthly: true,
       retainerStart: true,
@@ -86,7 +89,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   });
   if (!customer) redirect("/buyer");
   const offer = customer.onboarding?.offerId
-    ? await prisma.offer.findUnique({ where: { id: customer.onboarding.offerId }, select: { term: true, softwareFee: true, number: true, token: true, annualFreeMonths: true, paymentInArrears: true, startDate: true, introMonths: true, billingDay: true, acceptedAt: true, paidAt: true } })
+    ? await prisma.offer.findUnique({ where: { id: customer.onboarding.offerId }, select: { term: true, softwareFee: true, number: true, token: true, status: true, package: true, createdAt: true, garantieStichtag: true, annualFreeMonths: true, paymentInArrears: true, startDate: true, introMonths: true, billingDay: true, acceptedAt: true, paidAt: true } })
     : null;
 
   let invoices: CustomerInvoice[] = [];
@@ -157,7 +160,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader back="/buyer/einstellungen" title="Konto & Rechnungen" subtitle={customer.name} />
+      <PageHeader back="/buyer/einstellungen" title="Konto & Rechnungen" subtitle={anbieterAnzeigeName(customer.erstinformation, customer.name)} />
       <FreePeriodNotices customerId={ctx.customerId} readOnly={ctx.preview} />
       <div className="space-y-5">
         <Card>
@@ -291,6 +294,25 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                     Angebot {offer.number} ansehen
                   </a>
                 </dd>
+                {/* AGB des Vertrags (Ole, 26.11.2026): nur die geltenden Abschnitte; Verträge aus Angeboten vor
+                    GUARANTEES_UNTIL mit der archivierten Fassung mit Garantien */}
+                {offer.status === "accepted" ? (
+                  <>
+                    <dt className="text-[color:var(--muted)]">AGB</dt>
+                    <dd>
+                      <a
+                        href={`/angebot/${offer.token}/agb`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-medium text-[color:var(--brand)] underline"
+                        data-konto-agb
+                        {...(agbMitGarantien(offer) ? { "data-konto-agb-archiv": "" } : {})}
+                      >
+                        {agbMitGarantien(offer) ? `Ihre AGB (Stand ${AGB_ARCHIV_STAND})` : "Ihre AGB"}
+                      </a>
+                    </dd>
+                  </>
+                ) : null}
               </>
             ) : null}
           </dl>
@@ -326,7 +348,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
         {customer.whatsAppAccount && !PRICE_LIST.whatsappIncluded ? <WhatsAppFeesCard customerId={ctx.customerId} /> : null}
 
-        {!service && (showEmpfehlung || showBestand || customer.seatsIncluded != null) ? (
+        {/* Nur Leads (Ole, 30.11.2026): keine Software, also keine Zusatzmodule und keine Logins im Paket */}
+        {!service && !nurLeads && (showEmpfehlung || showBestand || customer.seatsIncluded != null) ? (
           <Card>
             <div id="zusatzmodule" className="scroll-mt-20" />
             <CardHeader title="Zusatzmodule" icon={Puzzle} />
@@ -474,11 +497,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             {billingEnabled() && customer.stripeCustomerId ? (
               <form action={paymentSetupAction} className="max-w-md space-y-4" data-konto-zahlart>
                 <ZahlartAuswahl />
-                <button
-                  type="submit"
-                  disabled={ctx.preview}
-                  className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
-                >
+                <button type="submit" disabled={ctx.preview} className={buttonClass("primary", "md")}>
                   Zahlungsart hinterlegen
                 </button>
               </form>

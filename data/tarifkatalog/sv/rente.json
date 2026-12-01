@@ -22,7 +22,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/private-rentenversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "IndexGarant",
@@ -38,7 +38,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/indexgarant.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "VermögensPolice Invest",
@@ -54,7 +54,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/fondsgebundene-rentenversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

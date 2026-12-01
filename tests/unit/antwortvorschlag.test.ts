@@ -111,54 +111,18 @@ describe("Texte", () => {
         expect(v!.betreff, art).not.toMatch(/[–—]/);
         expect(v!.text, art).not.toMatch(/garantie/i);
         expect(v!.text, art).toContain(PROVIDER.manager);
-        expect(v!.text.startsWith(du ? "Hallo Max," : "Guten Tag Herr Muster,"), art).toBe(true);
-        if (du) expect(v!.text, art).not.toMatch(/\b(Sie|Ihnen|Ihre[mnrs]?)\b/);
+        // Rechtstexte nur in Sie-Form
+        const sieForm = !du || ["auskunft", "loeschung", "widerspruch"].includes(art);
+        expect(v!.text.startsWith(sieForm ? "Guten Tag Herr Muster," : "Hallo Max,"), art).toBe(true);
+        if (!sieForm) expect(v!.text, art).not.toMatch(/\b(Sie|Ihnen|Ihre[mnrs]?)\b/);
         else expect(v!.text, art).not.toMatch(DU_WORTE);
       }
     }
   });
 
-  it("Auskunft (Art. 15): alle Pflichtangaben und Antwort auf die Fragen vorab", () => {
+  it("Auskunft (Art. 15): Kernangaben aus der gemeinsamen Vorlage", () => {
     const v = antwortVorschlag({ art: "auskunft", rechtsArt: "auskunft", loeschen: false }, ctx()).vorlage!;
-    expect(v.betreff).toBe("Auskunft nach Art. 15 DSGVO");
-    for (const teil of [
-      "Kurz vorab zu Ihren Fragen",
-      `Wer wir sind: ${PROVIDER.name}`,
-      "Bisheriger Kontakt: Wir haben Ihnen E-Mails geschrieben (am 05.11.2026, 09.11.2026). Persönlichen Kontakt hatten wir nicht.",
-      "Warum wir Sie angeschrieben haben",
-      "1. Gespeicherte Daten",
-      "- E-Mail: max@agentur-beispiel.de",
-      "2. Herkunft",
-      "öffentlich zugänglichen Vermittlerverzeichnis",
-      "Quell-URL: https://vertretung.example/max",
-      "abgerufen am 01.11.2026",
-      "3. Zweck",
-      "Art. 6 Abs. 1 lit. f DSGVO",
-      "5. Empfänger",
-      "Instantly",
-      "Standardvertragsklauseln",
-      "6. Speicherdauer",
-      "Löschung (Art. 17)",
-      "widersprechen (Art. 21 DSGVO)",
-      "Aufsichtsbehörde beschweren (Art. 77 DSGVO)",
-      "keine weiteren Werbe-E-Mails",
-      `8. Verantwortlicher\n${PROVIDER.name}`,
-    ]) {
-      expect(v.text, teil).toContain(teil);
-    }
-  });
-
-  it("Auskunft mit Löschverlangen kündigt die Löschung an; mit Ausnahme nicht", () => {
-    const mit = antwortVorschlag({ art: "auskunft", rechtsArt: "auskunft", loeschen: true }, ctx()).vorlage!;
-    expect(mit.text).toContain("löschen wir Ihre Daten direkt nach dieser Auskunft");
-    const ausnahme = antwortVorschlag({ art: "auskunft", rechtsArt: "auskunft", loeschen: true }, ctx({ loeschAusnahme: true })).vorlage!;
-    expect(ausnahme.text).not.toContain("direkt nach dieser Auskunft");
-  });
-
-  it("Auskunft mit Telefonat bzw. Termin laut Akte", () => {
-    const v = antwortVorschlag({ art: "auskunft", rechtsArt: "auskunft", loeschen: false }, ctx({ persoenlicherKontakt: true })).vorlage!;
-    expect(v.text).toContain("ein Telefonat bzw. einen Termin");
-    expect(v.text).not.toContain("Persönlichen Kontakt hatten wir nicht");
+    for (const teil of [PROVIDER.name, "Art. 6 Abs. 1 lit. f", "Instantly", "Art. 77"]) expect(v.text, teil).toContain(teil);
   });
 
   it("Löschung bestätigt Datum und Sperrvermerk; bei Ausnahme nur Widerspruch", () => {

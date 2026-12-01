@@ -31,7 +31,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Berufsunfähigkeitsversicherung Premium-Plus",
@@ -55,7 +55,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Berufsunfähigkeitsversicherung Premium-Exklusiv",
@@ -79,7 +79,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -96,6 +96,6 @@
     "Infektionsklausel auf Produktseite und in der Produktübersicht nicht genannt.",
     "Pflege: Rente bei voraussichtlich 6 Monaten Pflegebedürftigkeit. Stundung zinslos insgesamt bis 36 Monate. Dynamik: Beitragsdynamik 1 bis 5 %, Leistungsdynamik 1 bis 3 %, in allen drei Tarifen.",
     "Starter-Tarif bis 35 Jahre (geringere Beiträge in den ersten 5 Jahren) ist eine Beitragsvariante, keine Stufe.",
-    "Geprüft am 18.11.2026 an Produktseite und Bedingungen bzw. Leistungsübersicht."
+    "Geprüft am 29.11.2026 an Produktseite und Produktübersicht bzw. Broschüre."
   ]
 }

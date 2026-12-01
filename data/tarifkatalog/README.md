@@ -1,4 +1,4 @@
-# Tarifkatalog (Stand 16.11.2026)
+# Tarifkatalog (Stand 29.11.2026)
 
 Tarifdaten für die Terminvorbereitung (Entwurf: `docs/ux/2026-11-15-aufraeumen-und-terminvorbereitung.md`, Teil 2 bis 4).
 Je Sparte bis zu 3 Tarife einer Gesellschaft auf der Vergleichsfolie, höchstens 5 Merkmale und 2 Bausteine.
@@ -76,15 +76,17 @@ erkennt „Barmenia“, „Gothaer“ und „BarmeniaGothaer“; früher gespeic
   `"abAnzahl": true` gilt für diese und jede höhere Anzahl. Leere `staffel` = nicht veröffentlicht (Grund in `offen`).
   Stand: Allianz Staffel belegt (2: 5 %, 3: 10 %, 4: 15 %, ab 5: 20 %, Linien Komfort und Premium, Mindestlaufzeit nicht
   als Bedingung genannt); AXA und SIGNAL IDUNA veröffentlichen keine Staffel. ERGO: Staffel nur für Wohngebäude
-  (2: 8 %, 3: 10 %); R+V PrivatPolice (2: 3 %, 3: 6 %, ab 4: 9 %). Ohne Staffel (Grund in `offen`): HUK-COBURG, DEVK,
-  Generali, Zurich, BarmeniaGothaer, VHV, Die Haftpflichtkasse, LVM, Provinzial, ARAG, ROLAND, ADVOCARD.
+  (2: 8 %, 3: 10 %); R+V PrivatPolice (2: 3 %, 3: 6 %, ab 4: 9 %); HUK-COBURG Kombi-Bonus nur auf die Pkw-Versicherung
+  (ab 3 Verträgen 5 %, 29.11.2026); Die Haftpflichtkasse nur auf die Unfall (5 % bei PHV oder Hausrat, 10 % bei beiden,
+  29.11.2026). Ohne Staffel (Grund in `offen`): DEVK, Generali, Zurich, BarmeniaGothaer, VHV, LVM, Provinzial, ARAG,
+  ROLAND, ADVOCARD.
 
 ## Quellenregel
 - Nur öffentliche Quellen der Gesellschaft: Produktseite mit Tarifvergleich, Produktsteckbrief, Produktinformationsblatt
   (IPID), Leistungsvergleich. Vergleichsportale höchstens als Hinweis, nie als einzige Quelle.
 - Jeder Tarif hat `quelle` (exakte URL) und `stand` (Datum des Abrufs, hier 15.11.2026). Stand der Dokumente steht unten.
 - Nichts erfunden: Was nicht belegbar ist, fehlt und steht in `offen`. Lieber weniger, aber richtig.
-- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr).
+- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 29.11.2026 (Abschnitt „Änderungen 29.11.2026“).
 
 ## Stand je Datei
 
@@ -98,7 +100,7 @@ vollständig = alle Standardmerkmale belegt; teilweise = Standardmerkmale fehlen
 | hund-op | vollständig (4 Stufen) | fehlt (kein Produkt auf axa.de) | fehlt (kein Produkt auf signal-iduna.de) |
 | pferd-op | vollständig (4 Stufen) | fehlt (kein Produkt auf axa.de) | fehlt (kein Produkt auf signal-iduna.de) |
 | pferd-kranken | vollständig (4 Stufen) | fehlt (kein Produkt auf axa.de) | fehlt (kein Produkt auf signal-iduna.de) |
-| haftpflicht | vollständig (4 Stufen) | teilweise (3 Stufen, geliehene Sachen L offen) | vollständig (3 Stufen) |
+| haftpflicht | vollständig (4 Stufen) | vollständig (3 Stufen) | vollständig (3 Stufen) |
 | hausrat | vollständig (4 Stufen) | teilweise (3 Stufen, einfacher Diebstahl offen) | teilweise (3 Stufen, einfacher Diebstahl offen) |
 | rechtsschutz | vollständig (4 Stufen) | teilweise (3 Stufen, Strafkaution offen) | teilweise (2 Stufen, Summe und Strafkaution offen) |
 | wohngebaeude | vollständig (4 Stufen) | vollständig (2 Stufen) | vollständig (2 Stufen) |
@@ -130,7 +132,7 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 |---|---|---|---|---|---|
 | haftpflicht | vollständig (2, Mietsachschäden offen) | vollständig (3) | vollständig (3) | vollständig (3) | vollständig (1 Tarif) |
 | hausrat | teilweise (2, einf. Diebstahl) | teilweise (3, einf. Diebstahl) | teilweise (3, Basis kaum belegt, GF) | teilweise (3, Wertsachen, Fahrrad) | teilweise (2, Wertsachen) |
-| rechtsschutz | teilweise (2, Kaution Smart) | vollständig (2, Bausteinkonzept) | teilweise (2, Strafkaution) | teilweise (2, Strafkaution) | vollständig (1 Tarif, ADVOCARD) |
+| rechtsschutz | vollständig (3, Basic neu) | vollständig (2, Bausteinkonzept) | teilweise (2, Strafkaution) | teilweise (2, Strafkaution) | vollständig (1 Tarif, ADVOCARD) |
 | wohngebaeude | vollständig (2, Broschüre 9.2024) | vollständig (2) | vollständig (2) | teilweise (3, Ableitungsrohre) | teilweise (1 Tarif, Rohre, Kosten) |
 | unfall | vollständig (3, Summe wählbar) | teilweise (3, Rente, Tagegeld) | vollständig (2) | teilweise (3, Grundsumme individuell) | teilweise (1 Tarif, Rente, Tagegeld) |
 | tierhalter-hund | siehe Tierversicherer | siehe Tierversicherer | vollständig (1 Tarif) | teilweise (2, fremde Hüter) | teilweise (1 Tarif, SB, Welpen) |
@@ -221,7 +223,7 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 - Privatschutz: Tarifvergleiche der Produktseiten auf ergo.de (Abruf 16.11.2026); Wohngebäude aus der Broschüre
   (Stand 9.2024, Tabelle als Bild ausgewertet), Hausrat ergänzt aus der Broschüre (Stand 9.2025). Die
   Leistungsübersichten auf ergo-meine-druckstuecke.de waren für automatische Abrufe gesperrt und sind nicht verwendet.
-- Stufen: Haftpflicht, Hausrat, Rechtsschutz, Wohngebäude Smart und Best; Unfall Basic, Smart, Best.
+- Stufen: Haftpflicht, Hausrat, Wohngebäude Smart und Best; Rechtsschutz (seit 11/2026) und Unfall Basic, Smart, Best.
 - Rechtsschutz ist ERGOs eigener Rechtsschutz: Die D.A.S. heißt seit 2019 ERGO Rechtsschutzversicherung (laut ergo.de).
   Privat, Beruf, Wohnen, Verkehr sind frei kombinierbar, daher Beruf, Wohnen und Verkehr als „optional“.
 - Empfehlung: ERGO markiert Best als „Bestseller“ (Haftpflicht, Hausrat, Rechtsschutz). Wohngebäude ohne Markierung
@@ -231,8 +233,8 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 
 ### HanseMerkur
 - Quelle: Leistungstabellen auf hansemerkur.de, Leistungsübersicht Hundehaftpflicht (MS 201, 05/2025).
-  OP- und Krankenversicherung Komfort, Premium („Bestseller“), Premium plus für Hund und Katze; Hundehaftpflicht Komfort
-  und Premium plus („Testsieger“). Kein Pferdeprodukt.
+  OP- und Krankenversicherung Komfort, Premium, Premium plus („Bestseller“, am 29.11.2026 an der Spalte korrigiert) für
+  Hund und Katze; Hundehaftpflicht Komfort und Premium plus („Testsieger“). Kein Pferdeprodukt.
 
 ### R+V
 - Ordner `ruv` (wie die Adresse ruv.de).
@@ -264,7 +266,8 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
   (15 Mio. €, ohne Selbstbeteiligung).
 - Rechtsschutz ist HUK-COBURG selbst (kein Partner genannt). Wohnen ist eine Ergänzung.
 - Empfehlung: HUK markiert keine Stufe; Haftpflicht und Hausrat Classic als mittlere Stufe, sonst `empfehlung: "keine"`.
-- Bündel: auf huk.de kein Bündelrabatt veröffentlicht (nur Neukaufnachlass Wohngebäude).
+- Bündel: Kombi-Bonus 5 % nur auf die Pkw-Versicherung bei 2 weiteren kombifähigen Verträgen (huk.de, 29.11.2026);
+  für die Sachsparten selbst kein Bündelrabatt (nur Neukaufnachlass Wohngebäude).
 
 ### DEVK
 - Quelle: Tarifvergleiche der Produktseiten auf devk.de (Abruf 16.11.2026); Hunde- und Pferdehaftpflicht von der Seite
@@ -326,7 +329,7 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 ### ARAG, ROLAND, ADVOCARD (Rechtsschutz)
 - ARAG: Kompakt, Komfort, Premium aus dem Tarifvergleich auf arag.de; Privat Grundbaustein, Beruf, Verkehr, Wohnen
   wählbar. Strafkaution Europa 300.000 € bzw. unbegrenzt.
-- ROLAND: Top-Rechtsschutz Starter (ohne Beruf), Komfort, Premium (roland-rechtsschutz.de), Wartezeit Starter und
+- ROLAND: Top-Rechtsschutz Starter (ohne Beruf), Komfort, Premium (roland-rechtsschutz.de/privat/rechtsschutzversicherung/), Wartezeit Starter und
   Komfort 6 Monate laut Beiblatt, Premium 3 Monate. Strafkaution je Tarif nicht belegt (ARB-Pakete heißen anders).
 - ADVOCARD: Privat-Modul mit wählbaren Modulen und ADVOCARD-360°-PRIVAT (von ADVOCARD empfohlen), Produktseite.
 
@@ -343,7 +346,7 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 - R+V: Unfall ohne Progression, Unfallrente und Tagegeld (Varianten individuell); Pferd ohne Selbstbeteiligung; Hausrat
   ohne einfachen Diebstahl; Rechtsschutz ohne Selbstbeteiligung und Wartezeit.
 - HUK-COBURG: Hausrat Basis fast ohne Angaben, grobe Fahrlässigkeit und Wertsachen nicht beziffert; Rechtsschutz ohne
-  Strafkaution; Unfall ohne Tarifvergleich (Todesfall und Tagegeld nicht beziffert); kein Bündelrabatt.
+  Strafkaution; Unfall ohne Tarifvergleich (Todesfall und Tagegeld nicht beziffert); Bündel nur Kfz-Kombi-Bonus.
 - DEVK: Hausrat ohne Wertsachen- und Bargeldgrenzen; Wohngebäude ohne Ableitungsrohre und Kosten nach Schaden;
   Rechtsschutz ohne Strafkaution und Selbstbeteiligung; Unfall-Grundsumme individuell.
 - Generali: generali.de zeigt nur Highlights; Wertsachen, Selbstbeteiligung, Unfallrente, Tagegeld und Wohngebäude-Details
@@ -353,12 +356,12 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
   ohne veröffentlichte SB-Beträge bei Hund und Pferdehaftpflicht; BarmeniaGothaer Premium Plus Ausland widersprüchlich
   (12 Monate bzw. unbegrenzt).
 - Pferdekranken gibt es nur bei Allianz und Uelzener; Pferde-OP zusätzlich bei BarmeniaGothaer und R+V.
-- Allianz Hausrat: Überspannung, Hotelkosten, Außenversicherung, Diebstahl aus dem Auto, Selbstbeteiligung stehen nicht
+- Allianz Hausrat: Überspannung, Hotelkosten, Außenversicherung, Diebstahl aus dem Auto stehen nicht
   im aktuellen Tarifvergleich.
 - Allianz Unfall: Ob Invaliditätssumme, Unfallrente und Tagegeld je Stufe fest oder im Rechner wählbar sind, ist nicht belegt.
 - Allianz Pferd: Fohlen, Ausland nicht belegt.
 - AXA: keine Tierkrankenversicherung; Pferdehaftpflicht nur mit Deckungssumme, Fohlen, Forderungsausfall belegt;
-  Rechtsschutz ohne Strafkaution und SB; Haftpflicht L geliehene Sachen widersprüchlich (10.000 € bzw. 20.000 €).
+  Rechtsschutz ohne Strafkaution und SB; Haftpflicht M Nebenberuf widersprüchlich (Produktseite nur L, PDF auch M).
 - SIGNAL IDUNA: keine Tierkrankenversicherung; Tierhalter nur aus einem Flyer von 2012 (Aktualität bestätigen);
   Rechtsschutz ohne Versicherungssumme und Strafkaution; Unfall-Summen werden individuell gewählt.
 - Keine der drei Gesellschaften veröffentlicht ein Bündel mit festen Stufen für alle Sparten; die Stufennamen
@@ -471,7 +474,7 @@ Zahl = Stufen, „·“ = kein Produkt bzw. nicht beauftragt. Alles `ungeprueft:
 | tierhalter-hund | · | 1 | · | · | · | 2 | · | · | · | · | · | · | · | · | · | 1 | · | 2 | · | 2 | 2 | 1 | 1 | · | · | · | · | · |
 
 Zum Gegenprüfen besonders: Basler und Helvetia (seit 05.05.2026 verkauft helvetia.de die früheren Basler-Produkte,
-Risikoträger Baloise; gleiche Werte in beiden Ordnern), Zurich (Produktseiten gesperrt, Werte aus Bedingungen, Kfz
+Risikoträger Baloise; am 29.11.2026 beide Ordner Wert für Wert geprüft, `ungeprueft` entfernt), Zurich (Produktseiten gesperrt, Werte aus Bedingungen, Kfz
 von 2016, Premium fehlt), Generali (dünne Produktseiten), ERV-Reiserücktritt gleich ERGO (keine eigene Datei),
 selbst gebildete Stufen (LVM PKV, SDK PKV, uniVersa PKV). Helvetia ist mit curl abrufbar (früherer Hinweis „gesperrt“ überholt).
 
@@ -529,3 +532,54 @@ Verein, DA Direkt; Sach bei CosmosDirekt, Europa, Dialog, INTER, uniVersa, Alte 
 NÜRNBERGER, Concordia, WGV. Partnerprodukte mit eigener Tarifseite der Gesellschaft sind aufgenommen (z. B. Uelzener-Tier
 bei Debeka und DEVK, UKV-Gesundheit bei Provinzial, Barmenia-Tarife bei der Bayerischen); Werte stehen dann doppelt.
 Keine Datei, wo nur vermittelt wird (z. B. VHV Leben über Hannoversche, CosmosDirekt Rechtsschutz über ADVOCARD).
+
+## Änderungen 29.11.2026
+
+Wöchentliche Quellprüfung: alle 82 Gesellschaften, 1030 Dateien, rund 2.050 Quellen neu gelesen. `stand` steht auf
+2026-11-29, außer wo die Quelle nicht lesbar war (VKB: 8 Tarifvergleichstabellen per Abruf nicht lesbar; Zurich
+`buendel.json`: Produktseite hinter Bot-Schutz). Zahlen und Tarifnamen sind überall gegen die Quelle abgeglichen;
+reine ja/nein-Werte aus Symboltabellen nur bei VHV, Basler, Helvetia, PETPROTECT, INTER und Haftpflichtkasse Zeile für
+Zeile, sonst in Stichproben.
+
+- **Allianz:** Hausrat Premium einfacher Diebstahl bis 30.000 € (statt bis Versicherungssumme), SB 0 bis 2.000 €
+  wählbar in allen Stufen; Haftpflicht-Seite umgezogen (`/recht-und-eigentum/privat-haftpflichtversicherung/`);
+  Pferdehalter Ausland belegt; Reise-Kranken USA/Kanada belegt; Bündel zusätzlich Kfz-Nachlass ab 3 Verträgen (in `offen`).
+- **AXA:** Haftpflicht geliehene Sachen S/M nein, L bis 20.000 €; Nebenberuf L bis 12.000 € Umsatz, M offen.
+- **BarmeniaGothaer:** Empfehlungen der Produkttabellen übernommen (u. a. Hausrat Premium, Unfall Klassik, Zahn Kompakt
+  100, Krankenhaus 1-Bett); Unfall-Sofortleistung inklusive statt optional. Offen: Produktseite Unfall nennt Basis,
+  Klassik, Premium, die Datei folgt den Bedingungen (Klassik, Plus, Premium).
+- **Basler, Helvetia:** Wert für Wert geprüft, `ungeprueft` entfernt; Wohngebäude PV, Kfz Basis (GAP, E-Auto,
+  Rabattschutz nein), BU weltweit, Risikoleben Soforthilfe nur Premium; Helvetia Rente ohne Markierung (mittlere Stufe).
+- **Concordia:** Hausrat 650 €/m², Tier Erstattung bis 100 %.
+- **Continentale:** Unfall-Bedingungen und Ambulant-Seite umgezogen, Werte gleich.
+- **CosmosDirekt:** Haftpflicht Comfort Nebenberuf Umsatz bis 12.000 € (statt Deckung 50.000 €).
+- **DA Direkt, Volkswohl Bund, Rhion, ROLAND, die Bayerische:** Quell-URLs umgezogen, Werte gleich (Rhion jetzt rhion.digital).
+- **Debeka:** Unfall-Progression 225/500/1.000 %; PKV-Bedingungen ab 01.01.2027 (Kinder-Selbstbehalt höher).
+- **DEVK:** Katzen-OP Nachbehandlung bis 42 Tage.
+- **DFV:** Rechtsschutz-Wartezeit belegt.
+- **ERGO:** Rechtsschutz neu in drei Stufen Basic, Smart, Best (Smart und Best unbegrenzt, Basic 1 Mio. €).
+- **Europa:** Basisrente neue Variante E-BRIG (Stufe 2, mittlere Stufe).
+- **HanseMerkur:** „Bestseller“ sitzt bei Premium plus (Tier, Haftpflicht) bzw. Top (Hausrat), nicht eine Stufe tiefer;
+  Kastration ergänzt.
+- **Die Haftpflichtkasse:** Bündel Unfall 5/10 % neu belegt.
+- **HUK-COBURG:** Kombi-Bonus Kfz 5 % neu.
+- **INTER:** mehrere ja/nein-Werte aus den Tarifübersichten korrigiert (u. a. Zahn Z70 ohne Implantate und KFO).
+- **Itzehoer:** Haftpflicht TOP geliehene Sachen bis 100.000 € (statt 200.000 €).
+- **NÜRNBERGER, ARAG, VGH:** Empfehlungen der Gesellschaft übernommen (Zahn Komfort 100, PKV MAX6+, Rechtsschutz Komfort, KTG-G).
+- **S-Direkt:** Katze Erstattung 100/80/60 % nach Alter.
+- **SantéVet:** neue Tarifgeneration Basis, Komfort, Premium (AVB 01.10.2026), 100 % Erstattung, Wartezeit 30 Tage.
+- **SIGNAL IDUNA:** Hausrat Phishing/Online je Stufe belegt.
+- **SV:** Kfz Teilkasko Akku-Schutz belegt.
+- **Swiss Life:** neue Bedingungen BU und Grundfähigkeit 2027, Werte gleich.
+- **UKV:** Reise-Kranken heißt AKD-16 / AKE-16.
+- **uniVersa:** Kfz-Leistungsvergleiche 04/2026 als Quelle ergänzt.
+- **VHV:** Symboltabellen Zeile für Zeile gelesen, mehrere Werte ergänzt bzw. korrigiert (u. a. Klassik-Garant Neuwert
+  und Nebenberuf nein, SB ohne oder 150 €); `ungeprueft` bleibt laut Datentest bis zur Prüfung durch Ole.
+- **VKB:** neuer Tarif BasisRente FlexVario (Stufe 2).
+- **PETPROTECT:** Pferde-OP Gelenk-Chips belegt.
+- Ohne Wertänderung: alle übrigen Gesellschaften.
+
+Nicht erreichbar bzw. gesperrt (nicht umgangen): Zurich-Produktseiten, Swiss-Life-Produktseiten,
+ergo-meine-druckstuecke.de, Bedingungs-PDFs der Württembergischen (Fehlerseite), ERV-Produktinformationsblätter
+(Zeitüberschreitung), Volkswohl-Bund-Bedingungen Risikoleben (404), Condor-Produktseite (nur per Skript). curl-Sperren
+bei ukv.de, vkb.de, devk.de und Domcura: dort per WebFetch gelesen.

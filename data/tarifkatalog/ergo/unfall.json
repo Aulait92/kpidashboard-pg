@@ -29,7 +29,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/Unfallversicherung",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Smart",
@@ -52,7 +52,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/Unfallversicherung",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung Best",
@@ -75,7 +75,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.ergo.de/de/Produkte/Unfallversicherung",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

@@ -323,7 +323,8 @@ async function d360kunde(params: URLSearchParams) {
   const mask = (e: string | null | undefined) => (e ? e.replace(/^(.{2}).*(@.*)$/, "$1…$2") : null);
   const acc = await prisma.whatsAppAccount.findUnique({
     where: { customerId },
-    select: { status: true, provider: true, dialog360ClientId: true, dialog360InviteEmail: true, updatedAt: true },
+    // metaBusiness*: Unternehmensverifizierung bei Meta (fb_account_status, Cache aus dem Cron, lib/whatsapp/meta-verifizierung.ts)
+    select: { status: true, provider: true, dialog360ClientId: true, dialog360InviteEmail: true, updatedAt: true, metaBusinessStatus: true, metaBusinessName: true, metaBusinessCheckedAt: true },
   });
   const owner = await prisma.user.findFirst({ where: { customerId, teamRole: "owner" }, select: { email: true, lastLoginAt: true } }).catch(() => null);
   const versuche = await prisma.auditLog.findMany({
@@ -762,21 +763,23 @@ async function sicherheitStatus() {
   };
 }
 
-const QUERIES: Record<string, (params: URLSearchParams) => Promise<unknown>> = { zustellfehler, variablen, uebersicht, stripe, followups, vorlagen, demo, kunden, whatsapp, d360, d360webhook, "d360-kunde": d360kunde, angebote, gedankenstriche, login, meta, capi, ppl, hvk, instantly, "instantly-auswertung": instantlyAuswertung, "vertrieb-termine": vertriebTermine, "spaeter-nachholen": spaeterNachholenDiagnose, kette: async (p) => (await import("@/lib/ops/kette")).kette(p), "ki-eu": async () => (await import("@/lib/ki-eu")).kiEuStatus(), "policen-auslesen": async () => (await import("@/lib/policen/auslesen/server")).auslesenStatus(), "kunde-abrechnung": async (p) => (await import("@/lib/ops/kunde-abrechnung")).kundeAbrechnung(p), "policen-gesundheit": async (p) => (await import("@/lib/ops/policen-gesundheit")).policenGesundheit(p), "media-buyer": async (p) => (await import("@/lib/ops/media-buyer")).mediaBuyerStatus(p), "bank-anbieter": async (p) => (await import("@/lib/ops/bank-anbieter")).bankAnbieter(p), belege: async (p) => (await import("@/lib/ops/belege")).belegeStatus(p), sicherheit: sicherheitStatus, "ppl-rueckmeldung": async (p) => (await import("@/lib/ops/ppl-rueckmeldung")).pplRueckmeldung(p), angebot: async (p) => (await import("@/lib/ops/angebot")).angebotDiagnose(p), kampagnen: async (p) => (await import("@/lib/ops/kampagnen")).kampagnenDiagnose(p) };
+const QUERIES: Record<string, (params: URLSearchParams) => Promise<unknown>> = { zustellfehler, variablen, uebersicht, stripe, followups, vorlagen, demo, kunden, whatsapp, d360, d360webhook, "d360-kunde": d360kunde, angebote, gedankenstriche, login, meta, capi, ppl, hvk, instantly, "instantly-auswertung": instantlyAuswertung, "vertrieb-termine": vertriebTermine, "spaeter-nachholen": spaeterNachholenDiagnose, kette: async (p) => (await import("@/lib/ops/kette")).kette(p), "ki-eu": async () => (await import("@/lib/ki-eu")).kiEuStatus(), "policen-auslesen": async () => (await import("@/lib/policen/auslesen/server")).auslesenStatus(), "kunde-abrechnung": async (p) => (await import("@/lib/ops/kunde-abrechnung")).kundeAbrechnung(p), "policen-gesundheit": async (p) => (await import("@/lib/ops/policen-gesundheit")).policenGesundheit(p), "media-buyer": async (p) => (await import("@/lib/ops/media-buyer")).mediaBuyerStatus(p), "bank-anbieter": async (p) => (await import("@/lib/ops/bank-anbieter")).bankAnbieter(p), "bank-regeln": async (p) => (await import("@/lib/ops/bank-regeln")).bankRegeln(p), belege: async (p) => (await import("@/lib/ops/belege")).belegeStatus(p), bwa: async (p) => (await import("@/lib/ops/bwa")).bwaDiagnose(p), sicherheit: sicherheitStatus, "ppl-rueckmeldung": async (p) => (await import("@/lib/ops/ppl-rueckmeldung")).pplRueckmeldung(p), angebot: async (p) => (await import("@/lib/ops/angebot")).angebotDiagnose(p), kampagnen: async (p) => (await import("@/lib/ops/kampagnen")).kampagnenDiagnose(p) };
 
 // Weitere Abfragen in eigenen Modulen (nur lesend)
 //   q=bank-anbieter[&ab=2026-01-01]        Ausgaben je Gegenpartei aus allen Kontoumsätzen (für Belege je Anbieter, lib/ops/bank-anbieter.ts)
+//   q=bank-regeln[&regel=<muster>]         Bankregeln (DB und Standard): USt, Buchungen, Summe 2026, Verdacht „ohne USt“, Steuerberater-Zeile, Rücklastschriften (lib/ops/bank-regeln.ts)
 //   q=belege                               Belege aus GetMyInvoices: Anzahl, zugeordnet, Ausgaben ohne Beleg je Anbieter (lib/ops/belege.ts)
 //   q=media-buyer[&pool=<text>][&n=50]       Media Buyer: Pools (Ziel, Ist, Hochrechnung, Budget) und letzte Entscheidungen (lib/ops/media-buyer.ts)
 //   q=policen-gesundheit[&kunde=<id>]       Kranken/BU/Leben je Kunde: AVV-Ergänzung, Datenschutz-URL, freigegeben (lib/ops/policen-gesundheit.ts)
 //   q=anzeige-abdeckung[&rueckfuellung=1]  Anzeige am Lead und Kosten je Anzeige je Kunde ab Startdatum (lib/ops/anzeige-abdeckung.ts)
 //   q=vermittler-anrede[&alle=1]  Kunden ohne Anrede in den Anbieterangaben, nur ID und Name (lib/ops/vermittler-anrede.ts)
+//   q=erstinfo-namen[&alle=1]              Erstinformationen mit Kunden- bzw. Firmennamen als Vor- und Nachname, nur Zählung und Kunden-IDs (lib/ops/erstinfo-namen.ts)
 //   q=admin-nutzung[&tage=30]              Nutzung des Admins: Änderungsprotokoll je Aktion, Klicks je Funktion und Seite, nur Zahlen (lib/ops/admin-nutzung.ts)
 //   q=mail-strecke[&tage=7]                Mail-Strecke ohne WhatsApp: Schalter, Schritte, Auslöser, Gründe, Termine, SMS, Kandidaten (lib/ops/mail-strecke.ts)
 //   q=investoren[&sicht=gesamt]           Investoren-Kennzahlen (Geld › Auswertung): Datenlücken, Kennzahlen, KI-Kosten, Gegenprobe mit der Übersicht (lib/ops/investoren.ts)
 //   q=tarif-vorschlaege                    Tarifkatalog lernt von Vermittlern: Vorschläge je Status und Quelle, offene, empfohlene, übernommene, nur Anzahlen (lib/ops/tarif-vorschlaege.ts)
 //   q=mail-eingang[&tage=7]                Antwortadresse mit Eingang: Schalter, Einrichtung, Zählung, letzte Eingänge, Fehler, ohne Inhalte (lib/ops/mail-eingang.ts)
-//   q=kampagnen&kunde=<ID>[&suche=…]       Kampagnen, Anzeigengruppen, Anzeigen eines Kunden-Werbekontos live aus Meta (lib/ops/kampagnen.ts)
+//   q=kampagnen&kunde=<ID>[&suche=…][&heute=1]  Kampagnen, Anzeigengruppen, Anzeigen eines Kunden-Werbekontos live aus Meta; &heute=1 dazu Leads und Ausgaben seit 0 Uhr je Kampagne und aktiver Anzeige (lib/ops/kampagnen.ts)
 //   q=angebot&nummer=PG-…                  Alle Angebote desselben Kontakts: Status, Version, Annahme, Zahlung, Audit (lib/ops/angebot.ts)
 //   q=preise-offen                         Neue Listenpreise 990/1.390/1.790 €: umgestellte und noch alte offene Angebote (Nummer, Name, alt, neu; lib/ops/preise-offen.ts)
 //   q=praesentation-quote[&tage=30][&kunde=<id>]  Beratungspräsentation: Abschlussquote je Präsentation je Vermittler und Splittest-Variante (A alt, B Standard, C Herausforderer im Experiment „praesentation“), Zusagen im Termin und im Kundenlink (lib/praesentation-messung.ts)
@@ -793,13 +796,25 @@ const QUERIES: Record<string, (params: URLSearchParams) => Promise<unknown>> = {
 //                                          dieser lesenden Route: &aufgaben=1 legt für echte, bis heute unbeantwortete Fälle je eine Aufgabe
 //                                          beim Vermittler an (idempotent je Nachricht, Audit-Eintrag), sendet nichts
 //   q=policen-flow[&meta=1]                Policen-Strecke v2: Schalter, Flow je Kunde (Status, Hash aktuell?, Einstieg, Fehler, Vorlagen
-//                                          je Status); &meta=1 fragt den Status bei Meta live ab (nur lesend)
+//                                          je Status, nächster Versuch bei Meta-Sperre, fb_account_status aus dem Cache); &meta=1 fragt den
+//                                          Status bei Meta live ab (nur lesend)
+//   q=lead-namen[&tage=7]                  Name am Lead gegen Chatname (WhatsApp-Profilname), Formularname und erneute Eintragungen mit
+//                                          anderem Namen, echte Leads und Testleads getrennt, nur IDs (lib/lead-name-server.ts)
 //   q=cash[&jahr=2026]                      Geld: Bankverbindungen mit Live-Kontostand, Bewegungen 30/90 Tage je Konto und Zweck, Kosten je Monat, Stripe-Guthaben und offene Rechnungen, USt-Schätzung aus den Kontoauszügen; nur Summen (lib/ops/cash.ts)
+//   q=lead-zeitleiste&kunde=<id>[&tage=14]  Je Lead (L1, L2 …) Eingang, Produkt, erster Kontakt, Zustellfehler, erste Antwort,
+//                                          erste menschliche Reaktion, Anrufe, Status, Termin, Ergebnis, Angebot, nächste Aufgabe,
+//                                          Berater (B1 …); Summen je Berater. Anonym, ohne Namen, Nummern, Inhalte (lib/ops/lead-zeitleiste.ts)
+//   q=nachfassen-phase[&kunde=<id>]       Kontakte, deren Nachfassen bzw. Anrufplan nicht mehr zum Stand passt (lib/lead-phase.ts),
+//                                          je Kunde: Leads, Abfolgen, offene Schritte, Anrufpläne; nur Zahlen (Trockenlauf
+//                                          der Ops-Aktion nachfassen_bereinigen, schreibt nichts)
 const WEITERE: Record<string, (params: URLSearchParams) => Promise<unknown>> = {
+  "nachfassen-phase": async (p) => (await import("@/lib/lead-phase-server")).bereinigeNachfassen({ echt: false, kunde: p.get("kunde")?.trim() || null }),
+  "lead-zeitleiste": async (p) => (await import("@/lib/ops/lead-zeitleiste")).leadZeitleisteDiagnose(p),
   "bot-stumm": async (p) => {
     const tage = Math.min(30, Math.max(1, Math.round(Number(p.get("tage") ?? 7)) || 7));
     return (await import("@/lib/whatsapp/bot-stumm")).botStummDiagnose({ tage, aufgaben: p.get("aufgaben") === "1" });
   },
+  "lead-namen": async (p) => (await import("@/lib/lead-name-server")).leadNamenDiagnose(p),
   "policen-flow": async (p) => (await import("@/lib/policen/flow/server")).policenFlowDiagnose({ meta: p.get("meta") === "1" }),
   pakete: async () => (await import("@/lib/ops/pakete")).paketeDiagnose(),
   investoren: async (p) => (await import("@/lib/ops/investoren")).investorenDiagnose(p),
@@ -807,6 +822,7 @@ const WEITERE: Record<string, (params: URLSearchParams) => Promise<unknown>> = {
   "mail-strecke": async (p) => (await import("@/lib/ops/mail-strecke")).mailStreckeDiagnose(p),
   "anzeige-abdeckung": async (p) => (await import("@/lib/ops/anzeige-abdeckung")).anzeigeAbdeckung(p),
   "vermittler-anrede": async (p) => (await import("@/lib/ops/vermittler-anrede")).vermittlerAnrede(p),
+  "erstinfo-namen": async (p) => (await import("@/lib/ops/erstinfo-namen")).erstinfoNamenDiagnose(p),
   "admin-nutzung": async (p) => (await import("@/lib/ops/admin-nutzung")).adminNutzung(p),
   "tarif-vorschlaege": async () => (await import("@/lib/ops/tarif-vorschlaege")).tarifVorschlaegeDiagnose(),
   "preise-offen": async () => (await import("@/lib/ops/preise-offen")).preiseOffenDiagnose(),
@@ -822,6 +838,8 @@ const WEITERE: Record<string, (params: URLSearchParams) => Promise<unknown>> = {
   "ppl-kosten": async (p) => (await import("@/lib/ops/ppl-kosten")).pplKostenDiagnose(p),
   "ppl-kunde": async (p) => (await import("@/lib/ops/ppl-kunde")).pplKunde(p),
   "push-geraete": async () => (await import("@/lib/ops/push-geraete")).pushGeraeteDiagnose(),
+  // iPhone-App (Ole, 24.11.2026): Logins von Software-Kunden mit App-Anmeldung und mit Push-Erlaubnis, nur Zahlen
+  "app-nutzung": async () => (await import("@/lib/app-store-server")).appKennzahlenSoftware(),
   // PKV-Leads nach Beitragsband und Ergebnis (Ole, 22.11.2026: Funnel-Grenze 650 → 700), nur Anzahlen, ?tage=60
   "pkv-beitrag": async (p) => {
     const tage = Math.min(180, Math.max(1, Number(p.get("tage") ?? 60) || 60));
@@ -862,6 +880,8 @@ const WEITERE: Record<string, (params: URLSearchParams) => Promise<unknown>> = {
   },
   "test-chat": async (p) => (await import("@/lib/ops/test-chat")).testChatDiagnose(p),
   buchungslinks: async () => (await import("@/lib/ops/buchungslinks")).buchungslinksDiagnose(),
+  "kalender-check": async (p) => (await import("@/lib/ops/kalender-check")).kalenderCheckDiagnose(p),
+  "kunde-suche": async (p) => (await import("@/lib/ops/kunde-suche")).kundeSucheDiagnose(p),
   einwilligungstext: async (p) => (await import("@/lib/ops/einwilligungstext")).einwilligungstextDiagnose(p),
 };
 

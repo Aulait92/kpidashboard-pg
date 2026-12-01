@@ -4,7 +4,6 @@
   "produkt": "Risikoversicherung",
   "empfehlung": "keine",
   "inAllenTarifen": [
-    "Soforthilfe 10 %, max. 10.000 €",
     "Bau- und Kinder-Bonus",
     "Vorläufiger Schutz 2 Monate"
   ],
@@ -25,8 +24,7 @@
         "fallend": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/risikolebensversicherung/Baloise-RisikoVersicherung-Produktsteckbrief",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     },
     {
       "name": "Baloise Risikoversicherung Premium",
@@ -44,8 +42,7 @@
         "fallend": "nein"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/risikolebensversicherung/Baloise-RisikoVersicherung-Produktsteckbrief",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -54,10 +51,11 @@
     "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/risikolebensversicherung/Baloise-RisikoVersicherung-Bedingungen"
   ],
   "offen": [
-    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Lebensversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Gleiche Werte wie in der Helvetia-Datei.",
+    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Lebensversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Werte am 29.11.2026 an den Quellen geprüft; die Helvetia-Datei kann abweichen.",
     "Wert „Summe“ ist die Höchstsumme des Tarifs (100.000 € bis 1 Mio. €), nicht die Summe ohne Zusatzprüfung.",
     "Umtauschrecht und weltweiter Schutz stehen nicht im Produktsteckbrief BAL 8590 (05.26).",
     "Premium zusätzlich: Hochzeits- und Existenzgründungs-Bonus, weitere Nachversicherungsanlässe, Erhöhung ohne Anlass (in den ersten drei Jahren bzw. zu Beginn des 6. und des 11. Jahres). Fallende Summe nur im Grundtarif.",
+    "Soforthilfe (10 % der Summe, max. 10.000 €, nach drei Jahren): Der Produktsteckbrief nennt sie allgemein, die Produktseite (29.11.2026) nur für Premium; Zuordnung offen, daher nicht mehr unter „in allen Tarifen“.",
     "Zwei Stufen ohne Markierung, daher keine Empfehlung gesetzt."
   ]
 }

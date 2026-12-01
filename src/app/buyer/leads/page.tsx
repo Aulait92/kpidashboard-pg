@@ -7,6 +7,7 @@ import { LiveUpdated } from "@/components/live-updated";
 import { PullToRefresh } from "@/components/pull-to-refresh";
 import { getBuyerContext } from "@/lib/buyer-context";
 import { isNewUi } from "@/lib/new-ui";
+import { istNurLeadsKonto } from "@/lib/nur-leads";
 import { parseRangeFromSearchParams } from "@/lib/date-ranges";
 import { nowMs } from "@/lib/now";
 
@@ -37,7 +38,9 @@ export default async function BuyerLeadsPage({
 
   const sp = await searchParams;
   // Neue Oberfläche: Leads und Pipeline leben unter „Kontakte“.
-  if (await isNewUi(session.customerId)) {
+  // Nicht bei „Nur Leads“: das Layout lässt /buyer/kontakte dort nicht zu und leitet zurück → Endlosschleife
+  // (Sentry KPIDASHBOARD-PG-13)
+  if ((await isNewUi(session.customerId)) && (session.demo || !(await istNurLeadsKonto(session.customerId)))) {
     const qs = new URLSearchParams(Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === "string"));
     redirect(`/buyer/kontakte${qs.size ? `?${qs.toString()}` : ""}`);
   }

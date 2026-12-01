@@ -75,7 +75,7 @@ describe("Sicherheitsnetz Assistent stumm", () => {
       await prisma.message.create({ data: { conversationId: id, direction: "outbound", kind: "text", body: "Danke!", sentBy: "bot" } });
     });
     const r = await runBotStumm();
-    expect(botTurn).toHaveBeenCalledWith(conv.id);
+    expect(botTurn).toHaveBeenCalledWith(conv.id, { nachholversuch: true });
     expect(r.nachgeholt).toBeGreaterThanOrEqual(1);
     expect(await prisma.message.count({ where: { conversationId: conv.id, kind: BOT_NOCHMAL_MERKER } })).toBe(1);
     expect(await prisma.message.count({ where: { conversationId: conv.id, kind: BOT_STUMM_MERKER } })).toBe(0);
@@ -86,7 +86,7 @@ describe("Sicherheitsnetz Assistent stumm", () => {
     const { conv, lead, msg } = await chat({ minutenAlt: 3 });
     // 1. Lauf: zweiter Versuch (bleibt stumm), noch keine Übergabe
     await runBotStumm();
-    expect(botTurn).toHaveBeenCalledWith(conv.id);
+    expect(botTurn).toHaveBeenCalledWith(conv.id, { nachholversuch: true });
     expect(await prisma.message.count({ where: { conversationId: conv.id, kind: BOT_STUMM_MERKER } })).toBe(0);
     // 2. Lauf: Übergabe
     const r = await runBotStumm();

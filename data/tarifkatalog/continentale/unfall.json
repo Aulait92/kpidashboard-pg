@@ -32,8 +32,8 @@
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xl-versicherungsbedingungen-5376.pdf/f5408d03-fd6c-8347-4dc0-e8f4c9d1024b?version=11.1&t=1793632026012&download=true",
-      "stand": "2026-11-18"
+      "quelle": "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xl-versicherungsbedingungen-5376.pdf/f5408d03-fd6c-8347-4dc0-e8f4c9d1024b?version=12.0&t=1795086100726&download=true",
+      "stand": "2026-11-29"
     },
     {
       "name": "UnfallGiro XXL",
@@ -58,8 +58,8 @@
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xxl-versicherungsbedingungen-5377.pdf/49b85811-fd77-36f8-af20-0ea3aeeb2d98?version=10.1&t=1793632077293&download=true",
-      "stand": "2026-11-18"
+      "quelle": "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xxl-versicherungsbedingungen-5377.pdf/49b85811-fd77-36f8-af20-0ea3aeeb2d98?version=11.0&t=1795086145475&download=true",
+      "stand": "2026-11-29"
     },
     {
       "name": "UnfallGiro XXL mit TOP-Schutz",
@@ -84,14 +84,14 @@
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xxl-versicherungsbedingungen-5377.pdf/49b85811-fd77-36f8-af20-0ea3aeeb2d98?version=10.1&t=1793632077293&download=true",
-      "stand": "2026-11-18"
+      "quelle": "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xxl-versicherungsbedingungen-5377.pdf/49b85811-fd77-36f8-af20-0ea3aeeb2d98?version=11.0&t=1795086145475&download=true",
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
     "https://www.continentale.de/unfallversicherung",
-    "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xl-versicherungsbedingungen-5376.pdf/f5408d03-fd6c-8347-4dc0-e8f4c9d1024b?version=11.1&t=1793632026012&download=true",
-    "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xxl-versicherungsbedingungen-5377.pdf/49b85811-fd77-36f8-af20-0ea3aeeb2d98?version=10.1&t=1793632077293&download=true"
+    "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xl-versicherungsbedingungen-5376.pdf/f5408d03-fd6c-8347-4dc0-e8f4c9d1024b?version=12.0&t=1795086100726&download=true",
+    "https://www.continentale.de/documents/39054/1527910327/continentale-sv-unfallgiro-unfallgirovita-und-unfallgiroteam-xxl-versicherungsbedingungen-5377.pdf/49b85811-fd77-36f8-af20-0ea3aeeb2d98?version=11.0&t=1795086145475&download=true"
   ],
   "offen": [
     "UnfallGiro ist ein Baukasten: Invaliditätsleistung (Progression 225, 350, 500 oder 1.000 %), Unfallrente (Pakete Komfort, Aktiv, Aktiv Plus, Forte), Krankenhaustagegeld Plus, Sofortleistung Plus, Todesfall-Leistung, Schmerzensgeld und Schutzbriefe werden einzeln vereinbart; Summen frei wählbar, daher „optional“ bzw. „frei wählbar“.",

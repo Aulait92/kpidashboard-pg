@@ -31,16 +31,19 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.universa.de/produkte/kfz-versicherung/autoversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
-    "https://www.universa.de/produkte/kfz-versicherung/autoversicherung/"
+    "https://www.universa.de/produkte/kfz-versicherung/autoversicherung/",
+    "https://www.universa.de/site/assets/files/116374/076-511_leistungsvergleich_flexxdrive_04_26.pdf",
+    "https://www.universa.de/site/assets/files/116376/076-508_kfz-highlightblatt_04_2026.pdf"
   ],
   "offen": [
     "Ein Tarif mit Haftpflicht, Teil- und Vollkasko und Bausteinen; keine Leistungsstufen. Je geschädigte Person höchstens 15 Mio. €.",
-    "Grobe Fahrlässigkeit: volle Leistung laut Highlights. Marder: Tierbissschäden inklusive Folgeschäden, Summe nicht genannt. Kurzschluss-Folgeschäden bis 3.000 €.",
+    "Grobe Fahrlässigkeit: volle Leistung laut Highlights. Marder: Tierbissschäden an allen Teilen inklusive Folgeschäden ohne Höchstentschädigungsgrenze (Leistungsvergleich 04.2026). Kurzschluss-Folgeschäden bis 3.000 €.",
     "Werkstatt-Service als Baustein für Pkw (20 % Nachlass auf die Kasko). Akku-Schäden bei Hybrid- und Elektro-Pkw sowie Ladekabel mitversichert. Rabattschutz ab SF 4.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Mallorca-Police für Mietfahrzeuge im Ausland bis 6 Monate, 100 Mio. € pauschal (Leistungsvergleich FLEXXdrive 04.2026).",
+    "Geprüft am 18.11.2026 und 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

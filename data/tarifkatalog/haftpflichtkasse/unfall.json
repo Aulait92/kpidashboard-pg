@@ -24,7 +24,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/229/tarif_2025-07-01.pdf?reController=search&reAction=index&showInView=true",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     },
     {
@@ -42,7 +42,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/229/tarif_2025-07-01.pdf?reController=search&reAction=index&showInView=true",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     },
     {
@@ -58,7 +58,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.haftpflichtkasse.de/extranet/dokuSearch/download/229/tarif_2025-07-01.pdf?reController=search&reAction=index&showInView=true",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     }
   ],
@@ -69,12 +69,12 @@
     "https://www.haftpflichtkasse.de/service-kontakt/wissen/dokumentencenter/"
   ],
   "offen": [
-    "Quelle: Tarifunterlagen Unfall (Stand 07/2025: Bergung, kosmetische OP, Gliedertaxe) und Deckungsübersicht Unfallversicherung Einfach (Stand 01.06.2019: Sofortleistung, Unfallrente, Zecken), beide im Dokumentencenter.",
+    "Quelle: Tarifunterlagen Unfall Stand 07/2025 mit Leistungsübersicht (Sofortleistung, Unfallrente, Zecken, Bergung, kosmetische OP, Gliedertaxe); ältere Deckungsübersicht von 2019 im Dokumentencenter.",
     "Gliedertaxe: Gut Standard, Besser Komfort, Komplett frei wählbar. Plus-Progression, Schmerzensgeld und Krebsgeld nur in Komplett.",
     "Keine Empfehlung markiert; Einfach Besser als mittlere Stufe gesetzt.",
-    "Die Deckungsübersicht kennzeichnet enthaltene Leistungen mit einem Bildsymbol und nicht enthaltene mit einem Strich; Zellen ohne Betrag und ohne Strich sind als „ja“ erfasst.",
+    "Die Leistungsübersicht kennzeichnet enthaltene Leistungen mit einem Haken und nicht enthaltene mit einem Strich; am 29.11.2026 als Bild gegengeprüft.",
     "Sofortleistung bei schweren Verletzungen in Prozent der Invaliditätsgrundsumme.",
-    "Komplett: Bergungskosten und kosmetische Operationen als Symbol dargestellt, Betrag nicht lesbar.",
+    "Komplett: Bergungskosten und kosmetische Operationen nur mit Haken ohne Betrag dargestellt.",
     "Invaliditätssumme, Progression, Krankenhaustagegeld und Todesfallleistung werden individuell vereinbart; Progressionen und Gliedertaxe als eigene PDFs im Dokumentencenter (Stand 2019).",
     "Zeckenstich: Hautverletzungen durch Tiere inkl. Insektenstiche (z. B. Borreliose) ab Einfach Besser."
   ]

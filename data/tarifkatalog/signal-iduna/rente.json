@@ -27,7 +27,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/private-altersvorsorge/private-rentenversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "SI Pur Invest",
@@ -46,7 +46,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/private-altersvorsorge/fondsgebundene-altersvorsorge/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -60,6 +60,6 @@
     "Garant Invest: Anlage verteilt auf Sicherungsvermögen und Fonds je nach Garantieniveau; Optionen Sicherheit+ und Ablaufmanagement+. Dynamik 1 bis 10 %.",
     "Effektivkosten auf den Produktseiten nicht beziffert (Informationsblatt vor Abschluss).",
     "Keine Renditeangaben aufgenommen.",
-    "Geprüft am 17.11.2026 an Tariftabelle und Produktseiten auf signal-iduna.de."
+    "Geprüft am 29.11.2026 an Tariftabelle und Produktseiten auf signal-iduna.de."
   ]
 }

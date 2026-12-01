@@ -22,7 +22,7 @@
         "ersatztagegeld": "50 € je Tag"
       },
       "quelle": "https://www.axa.de/pk/gesundheit/p/krankenhauszusatzversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Krankenhaus Premium (Tarif M)",
@@ -37,7 +37,7 @@
         "ersatztagegeld": "bis 100 € je Tag"
       },
       "quelle": "https://www.axa.de/pk/gesundheit/p/krankenhauszusatzversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Krankenhaus Premium Plus (Tarif L)",
@@ -52,7 +52,7 @@
         "ersatztagegeld": "bis 100 € je Tag"
       },
       "quelle": "https://www.axa.de/pk/gesundheit/p/krankenhauszusatzversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

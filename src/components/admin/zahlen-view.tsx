@@ -757,6 +757,7 @@ function Wirtschaft({ data, investor }: { data: ZahlenData; investor: boolean })
   const u = data.unit;
   const m = data.margins;
   const fmtMonths = (v: number | null) => (v == null ? NOCH_KEINE_DATEN : `${v.toLocaleString("de-DE", { maximumFractionDigits: 1 })} Mon.`);
+  const fmtX = (v: number) => `${v.toLocaleString("de-DE", { maximumFractionDigits: v < 10 ? 1 : 0 })}×`;
   const PURPOSE: Record<string, string> = { ppl: "direkt (Pay-per-Lead)", software: "direkt (Software)", akquise: "Kundengewinnung", betrieb: "sonstiger Betrieb" };
   return (
     <div className="space-y-3.5">
@@ -767,7 +768,13 @@ function Wirtschaft({ data, investor }: { data: ZahlenData; investor: boolean })
               { k: "Kosten je Neukunde (CAC)", v: u.cac != null ? eur(u.cac) : NOCH_KEINE_DATEN, s: u.cacFounder != null ? `mit Gründerzeit ${eur(u.cacFounder)}` : `${u.newCustomers} ${u.newCustomers === 1 ? "neuer Kunde" : "neue Kunden"}` },
               { k: "Rohertrag je Kunde/Monat", v: u.grossProfitPerCustomer != null ? eur(u.grossProfitPerCustomer) : NOCH_KEINE_DATEN, s: "Umsatz − direkte Kosten" },
               { k: "Amortisation", v: fmtMonths(u.payback), s: u.paybackFounder != null ? `mit Gründerzeit ${fmtMonths(u.paybackFounder)}` : undefined },
-              { k: "Kundenwert / CAC", v: u.ltvCac != null ? `${u.ltvCac.toLocaleString("de-DE", { maximumFractionDigits: 0 })}×` : NOCH_KEINE_DATEN, s: "LTV auf 24 Mon. gedeckelt, mit Gründerzeit · Ziel > 3×" },
+              // Eine Rechenbasis je Spalte (Usability-Check 25.11.2026): Wert ohne Gründerzeit wie CAC und Amortisation,
+              // darunter „mit Gründerzeit“. Ohne Kosten der Kundengewinnung ist das Verhältnis nicht sinnvoll.
+              {
+                k: "Kundenwert / CAC",
+                v: u.ltvCacOhne != null ? fmtX(u.ltvCacOhne) : u.cac === 0 ? "keine Kosten" : NOCH_KEINE_DATEN,
+                s: `${u.ltvCac != null ? `mit Gründerzeit ${fmtX(u.ltvCac)} · ` : ""}LTV höchstens 24 Mon. · Ziel > 3×`,
+              },
             ]}
           />
           <div className="mt-3 rounded-[10px] bg-[color:var(--brand-soft)] px-3 py-2.5 text-[13px]">
@@ -1044,6 +1051,8 @@ function VertriebSheet({ v, initial, rangeLabel, onClose }: { v: VertriebZahlen;
 }
 
 // ─── BWA ─────────────────────────────────────────────────────────────────
+/** Leere BWA-Zelle (statt „noch keine Daten“ in jeder Zelle). */
+export const BWA_LEER = "·";
 const eur2 = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
 function BwaTab({ d }: { d: BwaData }) {
@@ -1064,7 +1073,8 @@ function BwaTab({ d }: { d: BwaData }) {
     if (v == null) return "";
     if (r.kind === "pct") return pct(v, 0);
     const shown = displaySign(r) * v;
-    return shown === 0 ? NOCH_KEINE_DATEN : eur2(shown);
+    // Leere Zellen als „·“ (Usability-Check 25.11.2026), der Hinweis steht einmal über der Tabelle
+    return shown === 0 ? BWA_LEER : eur2(shown);
   };
   const tone = (r: BwaRow, v: number | null) => (v != null && r.kind !== "pct" && displaySign(r) * v < 0 ? "text-rose-600" : "");
   return (
@@ -1102,13 +1112,13 @@ function BwaTab({ d }: { d: BwaData }) {
       </div>
       <Card
         title="BWA (vereinfacht, netto)"
-        cap="Umsatz und Kosten je Monat, ohne Hochrechnung. Ergebnis vor Steuern und ohne Unternehmerlohn. Zeile anklicken: woraus besteht das?"
+        cap={`Umsatz und Kosten je Monat, ohne Hochrechnung. Ergebnis vor Steuern und ohne Unternehmerlohn. Zeile anklicken: woraus besteht das? ${BWA_LEER} = noch keine Daten.`}
       >
         <div className="-mx-4 overflow-x-auto sm:-mx-5" data-bwa-tabelle>
           <table className="w-full min-w-max border-collapse text-[13px] tabular-nums">
             <thead>
               <tr className="text-[color:var(--muted)]">
-                <th className="sticky left-0 z-10 bg-white py-1.5 pl-4 pr-3 text-left font-medium sm:pl-5">Position</th>
+                <th className="sticky left-0 z-10 w-[9.5rem] min-w-[9.5rem] bg-white py-1.5 pl-4 pr-3 text-left font-medium sm:w-auto sm:min-w-[13rem] sm:pl-5">Position</th>
                 {bwa.months.map((m) => (
                   <th key={m} className={cn("whitespace-nowrap px-2 text-right font-medium", incomplete.has(m) && "text-slate-400")} title={incomplete.has(m) ? "Vor den ersten Bankdaten: Betriebskosten unvollständig" : undefined}>
                     {shortMonth(m)} {m.slice(2, 4)}
@@ -1136,9 +1146,18 @@ function BwaTab({ d }: { d: BwaData }) {
                       r.kind === "pct" && "text-[color:var(--muted)]",
                     )}
                   >
-                    <td className={cn("sticky left-0 z-10 max-w-[220px] truncate py-1.5 pl-4 pr-3 sm:pl-5", r.kind === "result" ? "bg-slate-50" : "bg-white", r.kind === "line" && "pl-6 sm:pl-7")}>
+                    {/* Zeilentitel ganz lesbar (Usability-Check 25.11.2026): Umbruch statt Abschneiden, am Handy bleibt die Spalte stehen */}
+                    <td
+                      className={cn(
+                        "sticky left-0 z-10 w-[9.5rem] min-w-[9.5rem] max-w-[9.5rem] whitespace-normal break-words py-1.5 pl-4 pr-3 align-top leading-snug sm:w-auto sm:min-w-[13rem] sm:max-w-[20rem] sm:pl-5",
+                        r.kind === "result" ? "bg-slate-50" : "bg-white",
+                        r.kind === "line" && "pl-6 sm:pl-7",
+                      )}
+                      title={r.label}
+                      data-bwa-titel
+                    >
                       {r.lines?.length ? (
-                        <button type="button" onClick={() => setDrill(r)} className="max-w-full truncate text-left hover:text-[color:var(--brand)] hover:underline" title="Woraus besteht das?" data-bwa-zeile={r.key}>
+                        <button type="button" onClick={() => setDrill(r)} className="text-left hover:text-[color:var(--brand)] hover:underline" title={`${r.label}: Woraus besteht das?`} data-bwa-zeile={r.key}>
                           {r.label}
                         </button>
                       ) : (
@@ -1146,11 +1165,11 @@ function BwaTab({ d }: { d: BwaData }) {
                       )}
                     </td>
                     {r.values.map((v, i) => (
-                      <td key={bwa.months[i]} className={cn("whitespace-nowrap px-2 text-right", tone(r, v), incomplete.has(bwa.months[i]) && "opacity-60")}>
+                      <td key={bwa.months[i]} className={cn("whitespace-nowrap px-2 text-right align-top", tone(r, v), cell(r, v) === BWA_LEER && "text-slate-300", incomplete.has(bwa.months[i]) && "opacity-60")}>
                         {cell(r, v)}
                       </td>
                     ))}
-                    <td className={cn("whitespace-nowrap px-2 pr-4 text-right font-semibold sm:pr-5", tone(r, r.total))}>{cell(r, r.total)}</td>
+                    <td className={cn("whitespace-nowrap px-2 pr-4 text-right align-top font-semibold sm:pr-5", tone(r, r.total), cell(r, r.total) === BWA_LEER && "text-slate-300")}>{cell(r, r.total)}</td>
                   </tr>
                 ),
               )}
@@ -1233,7 +1252,7 @@ function BwaDrill({ row, items, months, onClose }: { row: BwaRow; items: BwaItem
                         i.label
                       )}
                     </td>
-                    <td className="whitespace-nowrap py-1.5 pr-2">{i.date ? new Date(`${i.date}T12:00:00Z`).toLocaleDateString("de-DE") : NOCH_KEINE_DATEN}</td>
+                    <td className="whitespace-nowrap py-1.5 pr-2">{i.date ? new Date(`${i.date}T12:00:00Z`).toLocaleDateString("de-DE") : ""}</td>
                     <td className="py-1.5 pr-2 text-[color:var(--muted)]">{i.detail ?? ""}</td>
                     {hasGross ? <td className="whitespace-nowrap px-2 text-right">{i.gross != null ? eur(i.gross, 2) : ""}</td> : null}
                     <td className="whitespace-nowrap px-2 text-right">{eur(i.net, 2)}</td>

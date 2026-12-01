@@ -145,7 +145,9 @@ export type Vorschlag = { vorlage: Vorlage | null; hinweis: string | null };
  * bei Löschverlangen mit Ankündigung der Löschung), Vertriebstexte kurz mit Termin-Link.
  */
 export function antwortVorschlag(e: Einordnung, ctx: VorschlagKontext): Vorschlag {
-  const an = ctx.du ? "du" : "sie";
+  // Rechtstexte (Auskunft, Löschung, Widerspruch) gibt es nur in Sie-Form (datenschutz-recht.ts), Anrede passend dazu
+  const recht = e.art === "auskunft" || e.art === "loeschung" || e.art === "widerspruch";
+  const an = ctx.du && !recht ? "du" : "sie";
   const anrede = anredeZeile(an, ctx.kontakt);
   const t = (sie: string, du: string) => (ctx.du ? du : sie);
   const link = ctx.buchungslink;
@@ -156,14 +158,13 @@ export function antwortVorschlag(e: Einordnung, ctx: VorschlagKontext): Vorschla
       return { vorlage: null, hinweis: `${ABMAHNUNG_HINWEIS} Nicht selbst antworten. Der Kontakt ist gesperrt.` };
     case "auskunft": {
       if (!ctx.akte) return { vorlage: null, hinweis: "Akte für die Auskunft nicht verfügbar." };
-      const loeschenDanach = e.loeschen && !ctx.loeschAusnahme;
-      return { vorlage: vorlageAuskunft(anrede, ctx.akte, { du: ctx.du, fragen: true, loeschenDanach, persoenlicherKontakt: ctx.persoenlicherKontakt }), hinweis: null };
+            return { vorlage: vorlageAuskunft(anrede, ctx.akte), hinweis: null };
     }
     case "loeschung":
-      if (ctx.loeschAusnahme) return { vorlage: vorlageWiderspruch(anrede, { du: ctx.du }), hinweis: null };
-      return { vorlage: vorlageLoeschung(anrede, ctx.now, { du: ctx.du }), hinweis: null };
+      if (ctx.loeschAusnahme) return { vorlage: vorlageWiderspruch(anrede), hinweis: null };
+      return { vorlage: vorlageLoeschung(anrede, ctx.now), hinweis: null };
     case "widerspruch":
-      return { vorlage: vorlageWiderspruch(anrede, { du: ctx.du }), hinweis: null };
+      return { vorlage: vorlageWiderspruch(anrede), hinweis: null };
     case "kein_interesse":
       return {
         vorlage: {

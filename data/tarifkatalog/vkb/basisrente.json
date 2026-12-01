@@ -20,12 +20,26 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/gefoerderte-rente/ruerup-rente.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
+    },
+    {
+      "name": "BasisRente FlexVario",
+      "kurz": "FlexVario",
+      "stufe": 2,
+      "empfohlen": false,
+      "werte": {
+        "anlage": "Fonds, ROK, MSCI World",
+        "flexibel": "Risikoprofil steuerbar"
+      },
+      "bausteine": {},
+      "quelle": "https://www.vkb.de/v/gefoerderte-rente/ruerup-rente.html",
+      "stand": "2026-11-29",
+      "ungeprueft": true
     },
     {
       "name": "BasisRente FlexInvest",
       "kurz": "FlexInvest",
-      "stufe": 2,
+      "stufe": 3,
       "empfohlen": true,
       "werte": {
         "anlage": "Fonds oder ROK",
@@ -33,19 +47,19 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/gefoerderte-rente/ruerup-rente.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "BasisRente VisionInvest",
       "kurz": "VisionInvest",
-      "stufe": 3,
+      "stufe": 4,
       "empfohlen": false,
       "werte": {
         "anlage": "Nachhaltige Fonds"
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/gefoerderte-rente/ruerup-rente.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -53,8 +67,10 @@
   ],
   "offen": [
     "Versicherungskammer Bayern (vkb.de, Bayern und Pfalz). Werte aus dem Tarifvergleich bzw. Text der Produktseite, Abruf 17.11.2026.",
-    "Stufen sind Anlagekonzepte: WachstumGarant (Beitragsgarantie 90 oder 100 %, monatliche Wertzuwächse zu 10 % gesichert), FlexInvest (Einzelfonds oder ROK, Teilertragssicherung), VisionInvest (nachhaltige Fonds). Keine Empfehlung; FlexInvest als mittlere Stufe.",
+    "Stufen sind Anlagekonzepte: WachstumGarant (Beitragsgarantie 90 oder 100 %, monatliche Wertzuwächse zu 10 % gesichert), FlexVario (neu auf der Seite am 29.11.2026: Risikoprofile konservativ, ausgewogen, chancenorientiert; Fonds, ROK oder VK MSCI World), FlexInvest (Einzelfonds oder ROK), VisionInvest (nachhaltige Fonds). Keine Empfehlung; bei 4 Stufen die dritte (FlexInvest).",
     "Garantierter Rentenfaktor, Hinterbliebenenschutz und Beitragsflexibilität je Variante nicht beziffert.",
-    "Geprüft am 18.11.2026 an der Produktseite."
+    "Teilertragssicherung zum Laufzeitende: am 18.11.2026 FlexInvest zugeordnet, am 29.11.2026 laut Seite bei FlexVario genannt; Zuordnung bitte prüfen. Sofort BasisRente auf der Seite erwähnt, nicht aufgenommen.",
+    "vkb.de sperrt automatische Abrufe per curl (CloudFront 403); am 29.11.2026 nur über WebFetch gelesen, Tarifvergleichstabelle dabei nicht vollständig lesbar. FlexVario deshalb ungeprüft.",
+    "Geprüft am 29.11.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt)."
   ]
 }

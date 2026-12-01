@@ -102,7 +102,7 @@ describe("Eigenbeleg", () => {
   });
 });
 
-import { belegeCsv, ohneDoppel, ustVorschau, vormonat, type PaketBeleg } from "@/lib/belege/monatspaket";
+import { belegeCsv, inTeile, ohneDoppel, ustVorschau, vormonat, type PaketBeleg } from "@/lib/belege/monatspaket";
 describe("Monatspaket", () => {
   const b = (o: Partial<PaketBeleg>): PaketBeleg => ({ id: Math.random().toString(), datum: "2026-11-05", typ: "INCOMING_INVOICE", quelle: "mail", firma: "X", nummer: null, netto: 100, ustSatz: 19, brutto: 119, waehrung: "EUR", zugeordnet: true, mimeType: "application/pdf", dateiname: null, ...o });
   it("USt-Vorschau", () => {
@@ -122,6 +122,25 @@ describe("Monatspaket", () => {
     const csv = belegeCsv(l, new Map());
     expect(csv.startsWith("﻿Datum;Art")).toBe(true);
     expect(csv).toContain("100,00");
+  });
+  it("Doppel: Nummer mit Leerzeichen und Meta-Zahlungsbeleg neben der Rechnung", () => {
+    const meta = "Meta Platforms Ireland Limited";
+    const l = ohneDoppel([
+      b({ firma: "Telekom", nummer: "36050663000571", brutto: 49.95 }),
+      b({ firma: "Telekom", nummer: "36 0506 6300 0571", brutto: 49.95 }),
+      b({ firma: meta, nummer: "FBADS-147-1", brutto: 19, datum: "2026-08-05", zugeordnet: false }),
+      b({ firma: meta, nummer: "FSHN4XMR72", brutto: 19, datum: "2026-08-05", zugeordnet: false }),
+      b({ firma: meta, nummer: "FBADS-510-2", brutto: 39, datum: "2026-08-08", zugeordnet: false }),
+      b({ firma: meta, nummer: "L4W5HZMXM2", brutto: 39, datum: "2026-08-10", zugeordnet: true }),
+      b({ firma: meta, nummer: "ABCDEF1234", brutto: 77, datum: "2026-08-10" }),
+    ]);
+    expect(l.map((x) => x.nummer)).toEqual(["36050663000571", "FBADS-147-1", "L4W5HZMXM2", "ABCDEF1234"]);
+  });
+  it("Aufteilen nach Größe", () => {
+    const f = (name: string, n: number) => ({ name, data: new Uint8Array(n) });
+    const t = inTeile([f("a", 6), f("b", 6), f("c", 6), f("d", 20), f("e", 1)], 12);
+    expect(t.map((x) => x.map((y) => y.name))).toEqual([["a", "b"], ["c"], ["d"], ["e"]]);
+    expect(inTeile([], 12)).toEqual([[]]);
   });
   it("Vormonat", () => {
     expect(vormonat(new Date("2026-12-02T08:00:00Z"))).toBe("2026-11");

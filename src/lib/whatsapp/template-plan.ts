@@ -16,9 +16,14 @@
 // Erstinformation raus, die _ohnepdf-Fassungen werden nicht mehr gesendet und ab v7 nicht mehr eingereicht.
 // Erstanschreiben v10 (Ole, 19.11.2026): je Zweck die Fassungen a (v10) und b (v11, pg_<zweck>_v10_b_…) mit PDF-Kopf,
 // Fußzeile „KI-Assistent“ und den Antwortknöpfen der festen Frage (TEMPLATE_BUTTONS); Platzhalter nur Name (TKV + Tier).
+// Fassung mit KI-Fußzeile (Ole, 24.11.2026, templates.ts KI_ERST): Zwecke, die die erste Nachricht an einen Kontakt sein
+// können, deren Text die KI-Kennzeichnung aber nicht trägt (Terminbestätigung, Erinnerung), gibt es je Fassung zusätzlich
+// mit der Fußzeile „Digitaler KI-Assistent“: pg_<zweck>_<version>_ki, …_ki_sie, …_ki_sie_ohne_name. Gesendet wird sie nur
+// als erste Nachricht im Chat, sonst die normale Fassung.
 
 import {
   erstinfoFooterFor,
+  hatKiFassung,
   TEMPLATE_BUTTONS,
   TEMPLATE_HEADER,
   TEMPLATE_VERSION,
@@ -44,6 +49,7 @@ import { salutationOf, type Ansprache } from "@/lib/ansprache";
 import { vermittlerName } from "@/lib/vermittler-nennung";
 import { firmDisplayName, kurzNameFuerLeads, personFromCustomerName } from "@/lib/advisor-name";
 import type { CreateTemplateInput, RemoteTemplate } from "@/lib/whatsapp/dialog360";
+import { KI_FUSSZEILE } from "@/lib/whatsapp/ki-hinweis";
 
 export { TEMPLATE_VERSION };
 export const TEMPLATE_LANGUAGE = "de";
@@ -62,6 +68,8 @@ export const CORE_PURPOSES: NoticePurpose[] = [
   "outreach_kfz_wechsel",
   "outreach_kfz_neu",
   "booking_confirmation",
+  // Nachfrage zur Vorbereitung nach etwa 3 Stunden (Ole, 26.11.2026, Kundenfall Schwarzkopf: Bestätigung ohne Frage, Fenster blieb zu)
+  "booking_prep_nudge",
   "reminder",
   "reminder_soon",
   // Show-up-Paket (Ole, freigegeben 17.11.2026, docs/vorlagen-showup.md): 15 Minuten vorher, „wartet im Videoraum“
@@ -140,23 +148,34 @@ export function kopfFassungen(purpose: NoticePurpose, version = templateVersionF
   return TEMPLATE_HEADER[purpose] && OHNE_KOPF_VERSIONEN.includes(v) ? [true, false] : [true];
 }
 
-/** Alle einzureichenden Vorlagen eines Kunden: je Zweck jede Fassung (Ansprache), jede A/B-Fassung und Kopf-Fassung. */
-export function plannedTemplates(purposes: NoticePurpose[]): { purpose: NoticePurpose; form: TemplateForm; variant: TemplateVariant; kopf: boolean }[] {
+/** KI-Fassungen eines Zwecks: die normale (false), bei Zwecken aus KI_ERST zusätzlich die mit KI-Fußzeile (true). */
+export function kiFassungen(purpose: NoticePurpose): boolean[] {
+  return hatKiFassung(purpose) ? [false, true] : [false];
+}
+
+/**
+ * Alle einzureichenden Vorlagen eines Kunden: je Zweck jede Fassung (Ansprache), jede A/B-Fassung und Kopf-Fassung, bei
+ * Zwecken aus KI_ERST zusätzlich die Fassung mit KI-Fußzeile (ki) für die erste Nachricht.
+ */
+export function plannedTemplates(purposes: NoticePurpose[]): { purpose: NoticePurpose; form: TemplateForm; variant: TemplateVariant; kopf: boolean; ki: boolean }[] {
   return purposes.flatMap((purpose) =>
-    variantsFor(purpose).flatMap((variant) => formsFor(purpose).flatMap((form) => kopfFassungen(purpose).map((kopf) => ({ purpose, form, variant, kopf })))),
+    variantsFor(purpose).flatMap((variant) =>
+      formsFor(purpose).flatMap((form) => kopfFassungen(purpose).flatMap((kopf) => kiFassungen(purpose).map((ki) => ({ purpose, form, variant, kopf, ki })))),
+    ),
   );
 }
 
 /**
  * Stabiler Name je Zweck, Textversion und Fassung, z. B. pg_outreach_v2, pg_outreach_v2_sie,
- * pg_outreach_v2_sie_ohne_name (Meta: Kleinbuchstaben, Ziffern, Unterstrich).
+ * pg_outreach_v2_sie_ohne_name (Meta: Kleinbuchstaben, Ziffern, Unterstrich). ki = Fassung mit KI-Fußzeile für die
+ * erste Nachricht (templates.ts KI_ERST, istKiFassung): pg_booking_confirmation_v4_ki_sie.
  */
-export function templateNameFor(purpose: NoticePurpose, version = TEMPLATE_VERSION, form: TemplateForm | Ansprache = "du", variant: TemplateVariant = "a", kopf = true): string {
+export function templateNameFor(purpose: NoticePurpose, version = TEMPLATE_VERSION, form: TemplateForm | Ansprache = "du", variant: TemplateVariant = "a", kopf = true, ki = false): string {
   // Allgemeine Version → ggf. feste Version des Zwecks (PURPOSE_VERSION, z. B. review_request v3)
   if (version === TEMPLATE_VERSION) version = templateVersionFor(purpose);
   const f = formOf(purpose, form);
   const suffix = f === "du" ? "" : `_${f}`;
-  return `pg_${purpose}_${version}${variant === "b" ? "_b" : ""}${kopf ? "" : "_ohnepdf"}${suffix}`.toLowerCase().replace(/[^a-z0-9_]/g, "_");
+  return `pg_${purpose}_${version}${variant === "b" ? "_b" : ""}${kopf ? "" : "_ohnepdf"}${ki ? "_ki" : ""}${suffix}`.toLowerCase().replace(/[^a-z0-9_]/g, "_");
 }
 
 /**
@@ -164,7 +183,7 @@ export function templateNameFor(purpose: NoticePurpose, version = TEMPLATE_VERSI
  * alles andere ist Ansprache (MARKETING). Meta prüft und stuft ggf. selbst um.
  */
 export function categoryFor(purpose: NoticePurpose): "UTILITY" | "MARKETING" {
-  return ["booking_confirmation", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "appt_halbzeit", "reschedule", "offer_send", "maklervollmacht", "maklervollmacht_erinnerung"].includes(purpose)
+  return ["booking_confirmation", "booking_prep_nudge", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "appt_halbzeit", "reschedule", "offer_send", "maklervollmacht", "maklervollmacht_erinnerung"].includes(purpose)
     ? "UTILITY"
     : "MARKETING";
 }
@@ -231,12 +250,15 @@ const EXAMPLES: Record<string, string> = {
   Angebotslink: "https://app.performancegrowth.de/ihr-angebot/abc123",
   // Erstanschreiben v9 der Tierkrankenversicherung: Tiername aus dem Formular
   Tier: "Minka",
+  // Erinnerung ab v5 (Ole, 24.11.2026): die Anfrage samt Sparte (anfrage-sparte.ts; Bezeichnung = templates.ts ANFRAGE_PARAM)
+  "Anfrage mit Sparte (z. B. Ihrer Anfrage zur Kfz-Versicherung)": "Ihrer Anfrage zur Kfz-Versicherung",
   "Vollmacht-Link": "https://dein-beratungstermin.de/vollmacht/abc123",
   "Termin (Wochentag, Datum, Uhrzeit)": "Montag, 14.12. um 10 Uhr",
 };
 
 /** Beispielwerte der Du-Fassung, wo sie sich von der Sie-Fassung unterscheiden. */
 const EXAMPLES_DU: Record<string, string> = {
+  "Anfrage mit Sparte (z. B. Ihrer Anfrage zur Kfz-Versicherung)": "deiner Anfrage zur Kfz-Versicherung",
   "Link/Hinweis": "Wir rufen dich unter deiner Nummer an.",
   "Vermittler (Nominativ)": "Thomas",
   "Vermittler (Dativ)": "Thomas",
@@ -295,7 +317,17 @@ export function exampleRestFor(purpose: NoticePurpose, an: Ansprache, version?: 
   // Erstanschreiben v6/v7 (noch bei Meta freigegeben): Thema, Vermittler, Erste Frage; v8 Vermittler, Erste Frage
   // (Ole, 19.11.2026: seit v10 steht in PLATZHALTER_AB die Belegung der v9)
   const outreachAlt =
-    version !== undefined && isOutreachPurpose(purpose) ? (version >= 6 && version < 8 ? ERSTANSCHREIBEN_V6_PARAMS : version === 8 ? ERSTANSCHREIBEN_V8_PARAMS : undefined) : undefined;
+    version !== undefined && isOutreachPurpose(purpose)
+      ? version >= 6 && version < 8
+        ? ERSTANSCHREIBEN_V6_PARAMS
+        : version === 8
+          ? ERSTANSCHREIBEN_V8_PARAMS
+          : // Privatschutz hatte v10 bis v13 die feste Frage „Haftpflicht und Hausrat" ohne Platzhalter; das Thema {{2}}
+            // kam erst mit v14 (Ole, 24.11.2026). Ältere freigegebene Fassungen daher ohne Rest-Platzhalter.
+            purpose === "outreach_privatschutz" && version >= 10 && version < 14
+            ? []
+            : undefined
+      : undefined;
   const alt = outreachAlt ?? (version !== undefined && !neuePlatzhalter(purpose, version) ? PLATZHALTER_AB[purpose]?.frueher : undefined);
   if (alt) return exampleValuesFor(purpose, f, null, alt);
   return f === "du" ? exampleValuesFor(purpose, "du").slice(1) : exampleValuesFor(purpose, "sie_ohne_name");
@@ -305,16 +337,18 @@ export function exampleRestFor(purpose: NoticePurpose, an: Ansprache, version?: 
  * Antrag für POST /v1/configs/templates. Mit opts.documentExample (öffentliche Adresse eines Beispiel-PDFs) bekommen
  * Zwecke mit TEMPLATE_HEADER einen Dokument-Kopf (example.header_handle mit Link, wie in der 360dialog-Doku
  * „Template Elements“) und die Fußzeile (erstinfoFooterFor). Ohne Beispiel (null): ohne Kopf und Fußzeile.
+ * opts.ki: Fassung mit der Fußzeile „Digitaler KI-Assistent“ für die erste Nachricht (KI_ERST), gleicher Text und Knöpfe.
  */
 export function buildTemplateRequest(
   purpose: NoticePurpose,
   names: TemplateNames | string,
   version = TEMPLATE_VERSION,
   form: TemplateForm | Ansprache = "du",
-  opts: { variant?: TemplateVariant; documentExample?: string | null; kopf?: boolean } = {},
+  opts: { variant?: TemplateVariant; documentExample?: string | null; kopf?: boolean; ki?: boolean } = {},
 ): CreateTemplateInput {
   const variant = opts.variant ?? "a";
   const kopf = opts.kopf !== false;
+  const ki = opts.ki === true;
   const text = templateBodyFor(purpose, names, form, variant);
   const examples = exampleValuesFor(purpose, form);
   const components: unknown[] = [];
@@ -324,10 +358,11 @@ export function buildTemplateRequest(
   if (examples.length) body.example = { body_text: [examples] };
   components.push(body);
   if (header) components.push({ type: "FOOTER", text: erstinfoFooterFor(version === TEMPLATE_VERSION ? templateVersionFor(purpose) : version) });
+  else if (ki) components.push({ type: "FOOTER", text: KI_FUSSZEILE });
   const buttons = TEMPLATE_BUTTONS[purpose] ?? [];
   if (buttons.length) components.push({ type: "BUTTONS", buttons: buttons.map((text) => ({ type: "QUICK_REPLY", text })) });
   return {
-    name: templateNameFor(purpose, version, form, variant, kopf),
+    name: templateNameFor(purpose, version, form, variant, kopf, ki),
     category: categoryFor(purpose),
     language: TEMPLATE_LANGUAGE,
     components,
@@ -388,7 +423,8 @@ export const CUSTOMER_TITLES: Record<NoticePurpose, { title: string; when: strin
   outreach_kfz: { title: "Erste Nachricht: Kfz", when: "Wenige Minuten nach dem Formular, wenn der Anlass nicht angegeben ist: jetziges oder neues Auto, mit der Erstinformation als PDF." },
   outreach_kfz_wechsel: { title: "Erste Nachricht: Kfz-Wechsel", when: "Wenige Minuten nach dem Formular bei einem Wechsel fürs jetzige Auto: wann der Vertrag ausläuft, mit der Erstinformation als PDF." },
   outreach_kfz_neu: { title: "Erste Nachricht: Kfz für ein neues Auto", when: "Wenige Minuten nach dem Formular bei einem neuen Auto: ob es schon da ist, mit der Erstinformation als PDF." },
-  booking_confirmation: { title: "Terminbestätigung", when: "Sobald ein Lead einen Termin gebucht hat." },
+  booking_confirmation: { title: "Terminbestätigung", when: "Sobald ein Lead einen Termin gebucht hat, mit der Frage, ob er vorab ein paar kurze Fragen beantwortet." },
+  booking_prep_nudge: { title: "Nachfrage zur Vorbereitung", when: "Einmal etwa 3 Stunden nach der Bestätigung (Mo bis Sa 8 bis 20 Uhr), wenn der Lead auf die Frage darin nicht geantwortet hat." },
   reminder: { title: "Terminerinnerung", when: "Etwa 24 Stunden vor dem Termin." },
   reminder_soon: { title: "Kurz vor dem Termin", when: "Etwa eine Stunde vor dem Termin: passt alles?" },
   reminder_start: { title: "Gleich geht es los", when: "15 Minuten vor einem Videotermin, mit dem Link zum Videoraum." },

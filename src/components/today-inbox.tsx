@@ -43,11 +43,13 @@ import {
   type InboxResult,
 } from "@/app/buyer/inbox-actions";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils";
 import { Button, ButtonLink, Card, CardHeader, EmptyState } from "@/components/ui";
 import { ActionSheet, TapRow, type SheetAction } from "@/components/ui/sheet";
 import type { InboxData } from "@/lib/inbox";
 import { CallOutcomeSheet, useCallReturn, type CallOutcomeTarget } from "@/components/call-outcome";
 import { abschlussEinTipp } from "@/components/abschluss-nachher";
+import { heuteLeer } from "@/lib/leo";
 import { BeitragFehltKarte } from "@/components/beitrag-fehlt-karte";
 import { RescheduleDialog } from "@/components/reschedule-dialog";
 import { attemptMessage, emitNotReachedOffer, LostSheet, NextStepSheet } from "@/components/next-step";
@@ -66,6 +68,7 @@ import { eingangAlter, neuerLeadGrund } from "@/lib/eingang-alter";
 import { istWartenderNeuerLead } from "@/lib/neue-leads-shared";
 import { bestandWarmErledigtAction } from "@/app/buyer/bestand/actions";
 import { WARM_TITLE } from "@/lib/bestand/warm-shared";
+import { gebeugt } from "@/lib/ansprache";
 
 // Startseite „Heute": vier Listen, die man leer arbeitet. Jede Zeile hat eine
 // sichtbare Aktion (Anrufen/Antworten); alles Weitere per Antippen im
@@ -98,8 +101,12 @@ type CallItem = {
   urgent?: boolean;
   /** Was der Assistent schon weiß (Chat-Zusammenfassung) */
   known?: string | null;
+  /** Status des Kontakts (Wiedervorlage): bestimmt das Ziel im Anrufmodus (lib/anruf-ziel.ts) */
+  status?: string | null;
   /** Wiedervorlage: „Erledigt, kein weiterer Anruf nötig“ erlaubt (lib/inbox.ts InboxFollowUp.erledigtOk) */
   erledigtOk?: boolean;
+  /** Wiedervorlage: fällig seit (ISO), für „Überfällig seit gestern“ */
+  dueAt?: string;
   /** Neuer Lead (urgent): Zeile in „Neue Leads“ mit Produkt und Wartezeit */
   neu?: { grund: string; seit: string };
   /** Empfohlene Person: Gesprächseinstieg unter der Zeile (Modul Empfehlungen & Bewertungen) */
@@ -123,7 +130,10 @@ export function TodayInbox({
   anrufen = null,
   automatisch = null,
   weiteresProdukt = null,
+  leer = null,
 }: {
+  /** Leerer Zustand mit Leo (lib/leo.ts heuteLeer): Mitteilungen an und Wartezeit des Erstanschreibens (null = aus) */
+  leer?: { push: boolean; assistentMinuten: number | null } | null;
   /** Wiedervorlage „Weiteres Produkt anbieten?“: Zusatz-Knopf zum Bestandskunden-Modul (nur verfügbar und nicht gebucht) */
   weiteresProdukt?: CrossSellVerkauf | null;
   /** „Morgen: 3 automatische Nachrichten“ (Paket P6) */
@@ -192,6 +202,8 @@ export function TodayInbox({
       const undo = res.undo;
       toast.show({
         message: res.attempt ? attemptMessage(message, res.attempt) : message,
+        // Abschluss: Konfetti und Glückwunsch, je Deal einmal (lib/konfetti.ts)
+        feiern: res.gewonnen,
         ...(undo
           ? {
               actionLabel: "Rückgängig",
@@ -244,10 +256,12 @@ export function TodayInbox({
       source: f.source,
       phone: f.phone,
       reason: f.note ?? "Nachfassen",
+      status: f.status,
       overdue: f.overdue,
       conversationId: f.conversationId,
       known: f.known ?? null,
       erledigtOk: f.erledigtOk,
+      dueAt: f.dueAt,
     })),
     ...data.callbacks.filter((c) => !c.urgent).map(toCallback),
   ].filter((c) => !hidden.has(c.key));
@@ -255,7 +269,13 @@ export function TodayInbox({
   // ist die wichtigste Zahl des Tages (UX-Runde 19.11.2026). Die Anrufliste beginnt weiter mit ihnen.
   // Gleiche Regel wie der Zähler „N neu“ an Kontakte (lib/neue-leads.ts)
   const neueLeads = calls.filter(istWartenderNeuerLead);
-  const restCalls = calls.filter((c) => !istWartenderNeuerLead(c));
+  // „Heute fällig“ (Ole, 25.11.2026, Usability-Check: 42 % der Wiedervorlagen über 24 h überfällig): fällige und
+  // überfällige Wiedervorlagen als eigene Karte, überfällige zuerst, je Zeile „Erledigt“ und „Morgen“. Die übrigen Rückrufe
+  // bleiben unter „Anrufen“, die Anrufliste nimmt weiter alle mit.
+  const faellig = calls
+    .filter((c) => c.kind === "followup" && !istWartenderNeuerLead(c))
+    .sort((a, b) => Number(b.overdue) - Number(a.overdue) || (a.dueAt ?? "").localeCompare(b.dueAt ?? ""));
+  const restCalls = calls.filter((c) => c.kind !== "followup" && !istWartenderNeuerLead(c));
   const visibleCalls = showAll ? restCalls : restCalls.slice(0, 6);
   const current = callMode ? callMode.queue[callMode.i] : null;
   const advance = () =>
@@ -425,11 +445,54 @@ export function TodayInbox({
     </TapRow>
   );
 
+  // „Erledigt“: nur wenn danach ein Schritt bleibt (Termin, Abschluss), sonst „Wie geht es weiter?“ (Ole, 16.11.2026)
+  const erledigt = (c: CallItem) =>
+    c.erledigtOk
+      ? run(c.key, `${c.name}: erledigt`, () => clearFollowUpResult(c.leadId))
+      : setSheet({ kind: "step", key: c.key, leadId: c.leadId, name: c.name, source: c.source, appointmentId: null });
+  const anruflisteKnopf =
+    newUi && calls.some((c) => c.phone) ? (
+      // Eine Hauptaktion je Seite (Usability-Check 25.11.2026): immer sekundär, Hauptaktion ist „Anrufen“ bzw. der Kontakt rechts
+      <Button variant="secondary" icon={PlayCircle} onClick={() => setCallMode({ queue: calls.filter((c) => c.phone), i: 0 })}>
+        Anrufliste starten
+      </Button>
+    ) : undefined;
+  const visibleFaellig = showAll ? faellig : faellig.slice(0, 6);
+  // Einstieg aus Kontakte „Zu erledigen“ (Ole, 27.11.2026): /buyer?anrufliste=1 startet die Anrufliste direkt, einmal
+  const anrufbar = calls.filter((c) => c.phone);
+  const autoStart = useRef(false);
+  useEffect(() => {
+    if (autoStart.current || !newUi || !anrufbar.length) return;
+    let wunsch = false;
+    try {
+      const u = new URL(window.location.href);
+      wunsch = u.searchParams.get("anrufliste") === "1";
+      if (wunsch) {
+        u.searchParams.delete("anrufliste");
+        window.history.replaceState(null, "", u.pathname + (u.search ? u.search : "") + u.hash);
+      }
+    } catch {
+      wunsch = false;
+    }
+    autoStart.current = true;
+    if (wunsch) setCallMode({ queue: anrufbar, i: 0 });
+  }, [newUi, anrufbar]);
+
   return (
     <div className="space-y-6">
       {nothing ? (
         <Card>
-          <EmptyState icon={Check} title="Alles erledigt" text="Neue Aufgaben erscheinen hier von selbst." />
+          {(() => {
+            const l = heuteLeer(leer ?? { push: false, assistentMinuten: null });
+            return (
+              <EmptyState
+                leo="ruhig"
+                title={l.titel}
+                text={l.text}
+                action={l.zuKontakten ? <ButtonLink href="/buyer/kontakte">Kontakte ansehen</ButtonLink> : undefined}
+              />
+            );
+          })()}
         </Card>
       ) : null}
       {data.datenschutz?.length ? <DatenschutzKarte items={data.datenschutz} leadUrl={leadUrl} /> : null}
@@ -438,6 +501,49 @@ export function TodayInbox({
           <div id="neue-leads" className="scroll-mt-20" data-neue-leads />
           <CardHeader icon={Phone} title="Neue Leads: jetzt anrufen" count={neueLeads.length} />
           <ul className="divide-y divide-[color:var(--border)]">{neueLeads.map((c) => callRow(c, true))}</ul>
+        </Card>
+      ) : null}
+      {faellig.length > 0 ? (
+        <Card>
+          <div id="faellig" className="scroll-mt-20" data-heute-faellig />
+          <CardHeader icon={BellRing} title="Heute fällig" count={faellig.length} actions={anruflisteKnopf} />
+          <ul className="@container divide-y divide-[color:var(--border)]">
+            {visibleFaellig.map((c) => (
+              // Schmal (Handy, Spalte neben dem Kontakt): Knöpfe in eigener Zeile, sonst wird der Grund abgeschnitten
+              <TapRow key={c.key} className={cn("flex-wrap gap-y-2 @lg:flex-nowrap", sel(c.leadId))} onTap={() => openDetailOnDesktop(c.leadId) || callSheet(c)}>
+                <div className="min-w-0 flex-1 basis-full @lg:basis-auto">
+                  <div className="truncate font-medium">{c.name}</div>
+                  <p className="truncate text-xs text-[color:var(--muted)]">
+                    {c.overdue ? (
+                      <span className="font-medium text-rose-600" data-ueberfaellig>
+                        Überfällig {c.dueAt ? since(c.dueAt) : ""} ·{" "}
+                      </span>
+                    ) : null}
+                    {c.reason}
+                  </p>
+                  {weiteresProdukt && istCrossSellAufgabe(c.reason) ? <CrossSellZusatzKnopf verkauf={weiteresProdukt} /> : null}
+                </div>
+                <span className="flex shrink-0 items-center gap-1.5" onClick={stop} data-faellig-knoepfe>
+                  <Button icon={Check} onClick={() => erledigt(c)} data-erledigt>
+                    Erledigt
+                  </Button>
+                  <Button variant="ghost" icon={Clock} onClick={() => run(c.key, `${c.name}: morgen wieder`, () => setFollowUpResult(c.leadId, { days: 1 }))} data-morgen>
+                    Morgen
+                  </Button>
+                </span>
+                {more}
+              </TapRow>
+            ))}
+          </ul>
+          {faellig.length > 6 ? (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="w-full border-t border-[color:var(--border)] py-2.5 text-xs font-semibold text-[color:var(--brand)] hover:bg-[color:var(--surface-sunken)]"
+            >
+              {showAll ? "Weniger anzeigen" : `Alle ${faellig.length} anzeigen`}
+            </button>
+          ) : null}
         </Card>
       ) : null}
       {chats.length > 0 ? (
@@ -512,7 +618,7 @@ export function TodayInbox({
                 >
                   <div className="w-12 shrink-0">
                     <div className="text-lg font-semibold leading-none tabular-nums">{time(a.startsAt)}</div>
-                    <div className="mt-1 text-[11px] text-[color:var(--muted)]">{a.isToday ? "heute" : day(a.startsAt)}</div>
+                    <div className="mt-1 text-xs text-[color:var(--muted)]">{a.isToday ? "heute" : day(a.startsAt)}</div>
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{a.name}</div>
@@ -592,7 +698,7 @@ export function TodayInbox({
               const open = () =>
                 setSheet({
                   kind: "actions",
-                  title: `Wie lief der Termin mit ${o.name}?`,
+                  title: `Wie lief der Termin mit ${gebeugt(o.name)}?`,
                   actions: [
                     // Paket P3: „Angebot gesendet“ startet das Nachfassen nicht mehr ohne Versand, sondern führt auf die zwei Wege
                     {
@@ -639,6 +745,8 @@ export function TodayInbox({
                     icon={Trophy}
                     onClick={(e) => {
                       e.stopPropagation();
+                      // Usability-Check 25.11.2026 (U6): am Rechner gleich die Ergebnis-Auswahl, der Kontakt geht rechts mit auf
+                      openDetailOnDesktop(o.leadId);
                       open();
                     }}
                   >
@@ -733,14 +841,7 @@ export function TodayInbox({
             icon={Phone}
             title="Anrufen"
             count={restCalls.length}
-            actions={
-              newUi && calls.some((c) => c.phone) ? (
-                // Eine Hauptaktion je Seite: Gibt es neue Leads, ist deren „Anrufen“ die Hauptaktion
-                <Button variant={neueLeads.length ? "secondary" : "primary"} icon={PlayCircle} onClick={() => setCallMode({ queue: calls.filter((c) => c.phone), i: 0 })}>
-                  Anrufliste starten
-                </Button>
-              ) : undefined
-            }
+            actions={faellig.length > 0 ? undefined : anruflisteKnopf}
           />
           <ul className="divide-y divide-[color:var(--border)]">{visibleCalls.map((c) => callRow(c))}</ul>
           {restCalls.length > 6 ? (

@@ -31,7 +31,7 @@
         "rente": "optional"
       },
       "quelle": "https://www.axa.de/pk/existenzsicherung/p/unfallversicherung",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung M Gut versichert",
@@ -55,7 +55,7 @@
         "rente": "optional"
       },
       "quelle": "https://www.axa.de/pk/existenzsicherung/p/unfallversicherung",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     },
     {
       "name": "Unfallversicherung L Rundum versichert",
@@ -79,7 +79,7 @@
         "rente": "inklusive"
       },
       "quelle": "https://www.axa.de/pk/existenzsicherung/p/unfallversicherung",
-      "stand": "2026-11-15"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

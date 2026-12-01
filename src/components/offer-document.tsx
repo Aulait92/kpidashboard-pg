@@ -2,7 +2,9 @@ import { CheckCircle2 } from "lucide-react";
 import { InfoHinweis } from "@/components/info-hinweis";
 import { PREISSTUFE_ERKLAERT } from "@/lib/begriffe";
 import { LegalSections } from "@/components/legal-sections";
-import { agbFuerAngebot, PPL_KUNDENKONTO_BEDINGUNGEN, PPL_NUR_LEADS_BEDINGUNGEN_ALT, PROVIDER } from "@/lib/legal-texts";
+import { PPL_KUNDENKONTO_BEDINGUNGEN, PPL_NUR_LEADS_BEDINGUNGEN_ALT, PROVIDER } from "@/lib/legal-texts";
+import { AGB_ARCHIV_STAND } from "@/lib/agb-2026-11-25";
+import { agbDesAngebots } from "@/lib/agb-angebot";
 import {
   beispielRechnung,
   KUNDENKONTO_ABRECHNUNG,
@@ -57,6 +59,8 @@ export type OfferDoc = {
   status: string;
   /** Leadangebot vor der Nachlieferung angenommen (24.11.2026): alte Bedingungen und volle AGB anzeigen */
   leadAltBedingungen?: boolean;
+  /** Bei der Annahme gespeicherte AGB-Merkmale (Nachweis, lib/agb-angebot.ts) */
+  agbMerkmale?: unknown;
   contactName: string;
   company: string | null;
   street: string | null;
@@ -103,6 +107,7 @@ export type OfferDoc = {
   /** Abrechnungstag (1 bis 28, null = wie Start) und kostenloser Start bis dahin (lib/abrechnungstag.ts). */
   billingDay?: number | null;
   billingFreeStart?: boolean;
+  billingFreeStartTage?: number | null;
   /** Vorauszahlung mit der Annahme fällig (seit 19.11.2026; Annahmen davor: zum Start). */
   prepayAtAcceptance?: boolean;
   /** Zahlung nachträglich für den abgelaufenen Leistungsmonat (Ole, 19.11.2026; nur monatlich). */
@@ -162,6 +167,11 @@ export function offerProducts(products: unknown): OfferProduct[] {
     : [];
 }
 
+/** Werbebudget-Zeile nur mit Produkten und Budget (Usability-Check 25.11.2026: „Werbebudget etwa 0 €“). */
+export function hatWerbebudget(products: { dailyBudget: number }[], monthlyBudget: number): boolean {
+  return products.length > 0 && monthlyBudget > 0;
+}
+
 const TZ = "Europe/Berlin";
 const date = (d: Date) =>
   new Intl.DateTimeFormat("de-DE", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" }).format(d);
@@ -211,6 +221,7 @@ function MonthlyOverview({
           {cell("netto", eur(feeNet))}
           {cell("brutto", eur(withVat(feeNet)))}
         </div>
+        {adNet > 0 ? (
         <div className={`${row} border-t border-[#2563EB]/10`}>
           <span className="col-span-2 sm:col-span-1">
             Werbebudget <span className="text-[#6B7280]">(zahlen Sie direkt an Meta)</span>
@@ -218,6 +229,7 @@ function MonthlyOverview({
           {cell("netto", `≈ ${eur(adNet)}`)}
           {cell("brutto", `≈ ${eur(withVat(adNet))}*`)}
         </div>
+        ) : null}
         <div className={`${row} border-t-2 border-[#2563EB]/30 font-semibold text-[#111827]`}>
           <span className="col-span-2 sm:col-span-1">Gesamt pro Monat</span>
           {cell("netto", `≈ ${eur(totalNet)}`, true)}
@@ -300,14 +312,12 @@ export function OfferDocument({
   const vorausWort = halb ? "Vorauszahlung" : "Jahreszahlung";
   const hasExtras = add.seatsFee > 0 || add.bestandFee > 0 || add.empfehlungFee > 0;
   const hasIntro = offer.introMonthlyFee != null && !!offer.introMonths;
-  // AGB fürs Angebot (Ole, 24.11.2026): Leadangebote nur mit den geltenden Abschnitten, fortlaufend nummeriert
-  const agbAngebot = agbFuerAngebot({
-    package: offer.package,
-    kundenkonto: !!kk,
-    leadAltBedingungen: !!offer.leadAltBedingungen,
-    zugaenge: add.hasSeats,
-    zusatzmodule: add.bestandActive || add.empfehlungActive,
-  });
+  // AGB fürs Angebot (Ole, 24.11.2026 und 26.11.2026): nur die Abschnitte und Absätze, die für dieses Angebot gelten
+  // (Pay-per-Lead ja/nein, Vorauszahlung ja/wählbar/nein), fortlaufend nummeriert. Angebote vor GUARANTEES_UNTIL: archivierte
+  // AGB „Stand 25.11.2026“ mit Abschnitt „Garantien“, gleich gefiltert. Angenommene Angebote: gespeicherte Merkmale.
+  const agbAngebot = agbDesAngebots(offer);
+  const agbArchiv = agbAngebot.archiv;
+  const agbAbschnitte = agbAngebot.abschnitte;
   // Erster Monatsbetrag inkl. Zusätze (Startpreis gilt nur für das Paket)
   const firstMonth = round2((hasIntro ? offer.introMonthlyFee! : offer.monthlyFee) + add.seatsFee + add.bestandFee + add.empfehlungFee);
   const firstCharge = add.annualTotal ?? firstMonth;
@@ -318,6 +328,7 @@ export function OfferDocument({
     startIso,
     billingDay: offer.billingDay,
     freeStart: offer.billingFreeStart,
+    freeMaxTage: offer.billingFreeStartTage,
     annual: add.annualTotal != null,
   });
   const billingDiffers = !!plan?.differs;
@@ -349,7 +360,7 @@ export function OfferDocument({
           </div>
 
           <div className="mt-24 sm:mt-32">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#7aa2ff]">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#7aa2ff]">
               Angebot · {date(offer.createdAt)}
             </p>
             <h1 lang="de" className="mt-5 hyphens-auto break-words text-[28px] font-bold leading-[1.15] tracking-tight sm:text-[38px]">
@@ -427,14 +438,14 @@ export function OfferDocument({
 
           <div className="mt-8 grid gap-6 text-sm sm:grid-cols-2 print:grid-cols-2">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7aa2ff]">Anbieter</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#7aa2ff]">Anbieter</p>
               <p className="mt-3 font-semibold">{SHORT_NAME}</p>
               <p className="text-[#c9d2e3]">
                 {PROVIDER.street}, {PROVIDER.city}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7aa2ff]">Angebot an</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#7aa2ff]">Angebot an</p>
               <p className="mt-3 font-semibold">{offer.contactName}</p>
               {offer.company ? <p className="text-[#c9d2e3]">{offer.company}</p> : null}
               {offer.street || offer.city ? (
@@ -445,7 +456,7 @@ export function OfferDocument({
             </div>
           </div>
 
-          <div className="mt-auto flex flex-wrap justify-between gap-2 pt-12 text-[11px] text-[#6b7894]">
+          <div className="mt-auto flex flex-wrap justify-between gap-2 pt-12 text-xs text-[#6b7894]">
             <span>{PROVIDER_FOOTER}</span>
             <span>
               {offer.number}
@@ -488,6 +499,10 @@ export function OfferDocument({
             </Tr>
           )}
           {/* Ole, 16.11.2026: Produkte nur mit Namen; das Budget steht unter „Werbebudget“, damit es sich nicht wie unser Preis liest */}
+          {/* Ohne Produkte (Usability-Check 25.11.2026) keine leere Zeile; mit Wahl bei der Annahme nur der Hinweis */}
+          {products.length === 0 ? (
+            produkteOpen ? <Tr k="Produkte">Produkte und Tagesbudget wählen Sie unten bei der Annahme.</Tr> : null
+          ) : (
           <Tr k="Produkte">
             {products.length === 1 ? (
               <span className="font-medium text-[#111827]">{products[0].name}</span>
@@ -501,6 +516,7 @@ export function OfferDocument({
               </ul>
             )}
           </Tr>
+          )}
           {add.hasSeats ? (
             <Tr k="Verkäufer">
               {add.seats} {add.seats === 1 ? "aktiver Verkäufer" : "aktive Verkäufer"}, davon {add.seatsIncluded} inklusive. Aktiv ist, wer Leads bekommt.
@@ -515,6 +531,8 @@ export function OfferDocument({
               als Zusatzpaket: {bestandPacksText()}.
             </Tr>
           ) : null}
+          {/* „Werbebudget etwa 0 €“ (Usability-Check 25.11.2026): ohne Produkte bzw. Budget keine Zeile */}
+          {hatWerbebudget(products, list.monthlyBudget) ? (
           <Tr k="Werbebudget">
             {products.length === 1 ? (
               <>
@@ -534,6 +552,7 @@ export function OfferDocument({
             {budgetSatz ? <Note>{budgetSatz}</Note> : null}
             {produkteOpen ? <Note>Vorschlag: Produkte und Tagesbudget wählen Sie unten bei der Annahme.</Note> : null}
           </Tr>
+          ) : null}
           {offer.startDate ? (
             <Tr k="Start">
               {billingDiffers
@@ -869,13 +888,13 @@ export function OfferDocument({
             <summary className="flex cursor-pointer items-center justify-between gap-3 px-5 py-4">
               <span>
                 <span className="block text-lg font-bold">Allgemeine Geschäftsbedingungen (AGB)</span>
-                <span className="text-sm text-[#6b7280]">Bestandteil dieses Angebots. Zum Lesen antippen.</span>
+                <span className="text-sm text-[#6b7280]">Bestandteil dieses Angebots. Zum Lesen öffnen.</span>
               </span>
               <span className="text-xl text-[#6b7280] transition group-open:rotate-45">+</span>
             </summary>
             <div className="border-t border-[#e5e7eb] px-5 pb-5">
             <div className="mt-4">
-          <h2 className="text-xl font-bold">Allgemeine Geschäftsbedingungen (AGB)</h2>
+          <h2 className="text-xl font-bold">Allgemeine Geschäftsbedingungen (AGB{agbArchiv ? `, Stand ${AGB_ARCHIV_STAND}` : ""})</h2>
           <p className="mb-6 mt-1 text-sm text-[#6b7280]">
             Die nachfolgenden Bedingungen sind Bestandteil dieses Angebots.
             {offer.dpaUrl ? (
@@ -888,14 +907,14 @@ export function OfferDocument({
               </>
             ) : null}
           </p>
-          <LegalSections sections={agbAngebot.agb} compact />
+          <LegalSections sections={agbAbschnitte} compact />
         </div>
 
             </div>
           </details>
         ) : (
         <div className="offer-agb mt-14">
-          <h2 className="text-xl font-bold">Allgemeine Geschäftsbedingungen (AGB)</h2>
+          <h2 className="text-xl font-bold">Allgemeine Geschäftsbedingungen (AGB{agbArchiv ? `, Stand ${AGB_ARCHIV_STAND}` : ""})</h2>
           <p className="mb-6 mt-1 text-sm text-[#6b7280]">
             Die nachfolgenden Bedingungen sind Bestandteil dieses Angebots.
             {offer.dpaUrl ? (
@@ -908,7 +927,7 @@ export function OfferDocument({
               </>
             ) : null}
           </p>
-          <LegalSections sections={agbAngebot.agb} compact />
+          <LegalSections sections={agbAbschnitte} compact />
         </div>
 
         )}
@@ -1260,7 +1279,7 @@ function NurLeadsBedingungen({ collapse }: { collapse: boolean }) {
       <summary className="flex cursor-pointer items-center justify-between gap-3 px-5 py-4">
         <span>
           <span className="block text-lg font-bold">{titel}</span>
-          <span className="text-sm text-[#6b7280]">Bestandteil dieses Angebots, gehen den AGB vor. Zum Lesen antippen.</span>
+          <span className="text-sm text-[#6b7280]">Bestandteil dieses Angebots, gehen den AGB vor. Zum Lesen öffnen.</span>
         </span>
         <span className="text-xl text-[#6b7280] transition group-open:rotate-45">+</span>
       </summary>
@@ -1312,7 +1331,7 @@ function KundenkontoBedingungen({ collapse }: { collapse: boolean }) {
       <summary className="flex cursor-pointer items-center justify-between gap-3 px-5 py-4">
         <span>
           <span className="block text-lg font-bold">{titel}</span>
-          <span className="text-sm text-[#6b7280]">Bestandteil dieses Angebots, gehen den AGB vor. Zum Lesen antippen.</span>
+          <span className="text-sm text-[#6b7280]">Bestandteil dieses Angebots, gehen den AGB vor. Zum Lesen öffnen.</span>
         </span>
         <span className="text-xl text-[#6b7280] transition group-open:rotate-45">+</span>
       </summary>
@@ -1330,9 +1349,9 @@ function KundenkontoBedingungen({ collapse }: { collapse: boolean }) {
 function Stat({ k, v, sub, accent }: { k: string; v: string; sub: string; accent?: boolean }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7aa2ff]">{k}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#7aa2ff]">{k}</p>
       <p className={`mt-2 text-xl font-bold ${accent ? "text-[#7aa2ff]" : ""}`}>{v}</p>
-      <p className="mt-1 text-[11px] text-[#9aa6bd]">{sub}</p>
+      <p className="mt-1 text-xs text-[#9aa6bd]">{sub}</p>
     </div>
   );
 }

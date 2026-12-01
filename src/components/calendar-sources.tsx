@@ -6,11 +6,12 @@ import { WebexAnleitung } from "@/components/webex-anleitung";
 // Die Server-Actions kommen als Props (Kundenbereich bzw. Admin mit customerId).
 
 import { useActionState, useState, useTransition } from "react";
-import { CheckCircle2, Copy, Loader2, Plus, Trash2, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock, Copy, Forward, Loader2, Mail, Plus, Trash2, X } from "lucide-react";
 import { buttonClass } from "@/components/ui";
 import { TimeSelect } from "@/components/time-select";
 import { CopyField } from "@/components/termin/copy-field";
 import type { SourceResult } from "@/lib/calendar/sources";
+import { videoLinkHinweis, type VideoWeg } from "@/lib/video-raum";
 import { aktiveTage, aufTageVerteilen, gemeinsameZeiten } from "@/lib/calendar/zeiten-gleich";
 
 type FormAction = (prev: SourceResult, fd: FormData) => Promise<SourceResult>;
@@ -146,7 +147,7 @@ export function LeadTimesForm({
    * Zeiten im Allianz-Kalender freigehalten werden (eine echte Blockierung
    * sähen wir über ICS bzw. den Online-Kalender sonst als belegt).
    */
-  source?: "none" | "ics" | "allianz";
+  source?: "none" | "ics" | "allianz" | "ohne";
   /** Speichern als Nebenaktion (Einrichtung Allianz: Hauptaktion ist dort „Verbinden“) */
   zweitrangig?: boolean;
 }) {
@@ -389,7 +390,9 @@ export function LeadTimesForm({
       <p className="rounded-[var(--radius-md)] bg-[color:var(--surface-sunken,#f8fafc)] px-4 py-3 text-sm">
         {source === "allianz"
           ? "Halten Sie diese Zeiten in Ihrem Allianz-Kalender frei. Blocken Sie sie dort bitte nicht, sonst zeigt Ihr Online-Kalender sie als belegt und wir können sie nicht anbieten."
-          : source === "ics"
+          : source === "ohne"
+            ? "Eigene Termine in diesen Zeiten leiten Sie an Ihre Termin-Adresse weiter, dann bieten wir dort keine Termine an."
+            : source === "ics"
             ? "Tragen Sie diese Zeiten als Serie „Leadtermine“ in Ihren Allianz-Kalender ein und stellen Sie „Anzeigen als: Frei“ ein. So bucht dort niemand anderes hinein, und wir sehen die Zeiten weiter als frei."
             : "Termine werden nur angeboten, wenn Sie in Ihrem Kalender frei sind. Wenn Sie diese Zeiten dort markieren möchten (z. B. als Serie „Leadtermine“), dann nur mit „Anzeigen als: Frei“."}
       </p>
@@ -416,6 +419,47 @@ export function LeadTimesForm({
 }
 
 // ─── Zeit blockieren ────────────────────────────────────────────────────
+
+/**
+ * Persönliche Termin-Adresse mit Kurzanleitung (App-Kalender, lib/calendar/termin-weiterleitung.ts): Einladung
+ * weiterleiten oder die Adresse als Teilnehmer einladen, dann ist die Zeit belegt. Anleitung für Outlook, iPhone und
+ * Gmail aufklappbar (Ole, 25.11.2026: nicht als langer Text). Einrichtung und „Mein Kalender“ nutzen dieselbe Box.
+ */
+export function TerminAdresseHilfe({ adresse }: { adresse: string }) {
+  return (
+    <div className="space-y-2 rounded-[var(--radius-md)] bg-[color:var(--surface-sunken,#f1f5f9)] p-3" data-termin-weiterleitung>
+      <p className="text-sm font-medium">Eigene Termine blockieren: an diese Adresse weiterleiten oder sie als Teilnehmer einladen</p>
+      <CopyField value={adresse} />
+      <details className="group/hilfe text-sm" data-termin-anleitung>
+        <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1 font-medium text-[color:var(--brand)] [&::-webkit-details-marker]:hidden">
+          So geht es in Outlook, iPhone und Gmail
+          <ChevronDown className="h-4 w-4 transition group-open/hilfe:rotate-180" />
+        </summary>
+        <dl className="mt-1 space-y-2">
+          <div>
+            <dt className="font-medium">Outlook</dt>
+            <dd className="text-[color:var(--muted)]">
+              Termin öffnen, <b>Weiterleiten</b>, Adresse einfügen, senden. Bei neuen Terminen die Adresse gleich unter <b>Teilnehmer</b> eintragen.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium">iPhone (Kalender)</dt>
+            <dd className="text-[color:var(--muted)]">
+              Termin öffnen, <b>Bearbeiten</b>, <b>Teilnehmer</b>, Adresse einfügen, <b>Fertig</b>.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium">Gmail (Google Kalender)</dt>
+            <dd className="text-[color:var(--muted)]">
+              Termin öffnen, bei <b>Gäste hinzufügen</b> die Adresse eintragen, <b>Speichern</b> und Einladung <b>senden</b>.
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-2 text-xs text-[color:var(--muted)]">Wir übernehmen nur Beginn und Ende. Absagen und Verschieben genauso, dann passen wir die Zeit an.</p>
+      </details>
+    </div>
+  );
+}
 
 const fmtBlock = (start: Date, end: Date) => {
   const day = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }).format(start);
@@ -450,13 +494,7 @@ export function BlockTimes({
   const hiddenInputs = hidden ? Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />) : null;
   return (
     <div className="space-y-4">
-      {terminAdresse ? (
-        <div className="space-y-2 rounded-[var(--radius-md)] bg-[color:var(--surface-sunken,#f1f5f9)] p-3" data-termin-weiterleitung>
-          <p className="text-sm font-medium">Termine aus Outlook blockieren: Einladung an diese Adresse weiterleiten</p>
-          <CopyField value={terminAdresse} />
-          <p className="text-xs text-[color:var(--muted)]">Wir übernehmen nur Beginn und Ende. Leiten Sie eine Absage weiter, ist die Zeit wieder frei.</p>
-        </div>
-      ) : null}
+      {terminAdresse ? <TerminAdresseHilfe adresse={terminAdresse} /> : null}
       {!offen && !state.error && !state.ok ? (
         <button type="button" disabled={readOnly} onClick={() => setOffen(true)} className={buttonClass("secondary", "md")} data-block-oeffnen>
           Zeit blockieren
@@ -516,6 +554,8 @@ export function BlockTimes({
 export type SourceStatus = {
   native: { connected: boolean; label: string | null; account?: string | null; app?: boolean };
   hasIcs: boolean;
+  /** „Ich habe keinen Online-Kalender“ gewählt (25.11.2026) */
+  ohneOnlineKalender?: boolean;
   allianz: { orgName: string; templateName: string; durationMin: number; lastError: string | null; abFruehestemTag?: boolean } | null;
 };
 
@@ -640,6 +680,10 @@ export function SourcePicker({
   hidden,
   allianzOption = true,
   ohneAllianz = false,
+  ohneKalenderAction,
+  beratungszeiten,
+  einladungAn,
+  terminAdresse,
 }: {
   status: SourceStatus;
   readOnly: boolean;
@@ -655,7 +699,19 @@ export function SourcePicker({
   allianzOption?: boolean;
   /** Allianz-Kalender steht schon darüber (Einrichtung für Allianz-Vertreter): hier nur Google, Outlook und Kalender-Link */
   ohneAllianz?: boolean;
+  /** „Ich habe keinen Online-Kalender“ anbieten (alle Gesellschaften, 25.11.2026) */
+  ohneKalenderAction?: FormAction;
+  /** Beratungszeiten als Text, z. B. „Mo bis Fr, 10 bis 17 Uhr“ (Formular darunter unter #beratungszeiten) */
+  beratungszeiten?: string | null;
+  /** Adresse, an die Einladungen gehen */
+  einladungAn?: string | null;
+  /** Persönliche Termin-Adresse (nur App-Kalender), mit Kurzanleitung */
+  terminAdresse?: string | null;
 }) {
+  // Ein Weg für „kein Google oder Outlook“ (Usability-Check 25.11.2026, U8): eine Frage, zwei Antworten
+  // (Firmenkalender bzw. gar kein Online-Kalender) statt „Ich habe keinen Online-Kalender“ neben „Andere Quelle“.
+  const [ohneOffen, setOhneOffen] = useState(false);
+  const [anderswo, setAnderswo] = useState<"firma" | "ohne" | null>(null);
   const showAllianz = !ohneAllianz && (allianzOption || !!status.allianz);
   const [way, setWay] = useState<"ics" | "allianz">(status.allianz ? "allianz" : status.hasIcs || !showAllianz ? "ics" : "allianz");
   const hiddenInputs = hidden ? Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />) : null;
@@ -664,15 +720,80 @@ export function SourcePicker({
     ["ics", "Kalender-Link (ICS)", "Ein veröffentlichter Link zeigt uns, wann Sie belegt sind.", status.hasIcs],
   ];
   if (showAllianz) options.unshift(["allianz", "Allianz-Online-Kalender", "Wir lesen Ihre freien Termine aus der Online-Terminbuchung Ihrer Vertreter-Seite.", !!status.allianz]);
+  const firmenkalender = (
+    <>
+          {options.length > 1 ? (
+        <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+          {options.map(([k, title, text, active]) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={way === k}
+              onClick={() => setWay(k)}
+              className={`rounded-[var(--radius-md)] border px-4 py-3 text-left transition ${
+                way === k ? "border-[color:var(--brand)] bg-[#EFF6FF]" : "border-[color:var(--border)] bg-white hover:border-[color:var(--border-strong)]"
+              }`}
+            >
+              <span className="flex items-center gap-1.5 text-[15px] font-semibold">
+                {title}
+                {active ? <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-label="eingerichtet" /> : null}
+              </span>
+              <span className="mt-1 block text-sm text-[color:var(--muted)]">{text}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {way === "ics" ? (
+        status.hasIcs ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+              <CheckCircle2 className="h-4 w-4" /> Kalender-Link hinterlegt
+            </span>
+            <form action={removeIcsAction}>
+              {hiddenInputs}
+              <button type="submit" disabled={readOnly} className={buttonClass("ghost", "sm")}>
+                Entfernen
+              </button>
+            </form>
+          </div>
+        ) : (
+          <IcsForm action={icsAction} readOnly={readOnly} hidden={hidden} />
+        )
+      ) : null}
+
+      {way === "allianz" ? (
+        status.allianz ? (
+          <AllianzVerbunden allianz={status.allianz} disconnectAction={disconnectAllianzAction} readOnly={readOnly} hidden={hidden} />
+        ) : (
+          <AllianzForm action={allianzAction} readOnly={readOnly} hidden={hidden} onUseIcs={() => setWay("ics")} />
+        )
+      ) : null}
+    </>
+  );
+  const nichtsVerbunden = !status.native.app && !status.native.connected;
   return (
     <div className="space-y-4">
       <div className="rounded-[var(--radius-md)] border border-[color:var(--border)] p-4" data-ihr-kalender>
         {status.native.app ? (
-          <div className="space-y-2">
-            <span className="flex items-center gap-1.5 text-[15px] font-medium text-emerald-700">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              Termine bekommen Sie als Einladung per Mail
+          <div className="space-y-3">
+            <span className="flex items-start gap-1.5 text-[15px] font-medium text-emerald-700" data-app-kalender>
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <span className="min-w-0">
+                Termine bekommen Sie als Einladung {einladungAn ? "an " : "per Mail"}
+                {einladungAn ? <span className="inline-block max-w-full break-all">{einladungAn}</span> : null}
+              </span>
             </span>
+            {status.ohneOnlineKalender && beratungszeiten ? (
+              <p className="text-sm text-[color:var(--muted)]" data-ohne-kalender-zeiten>
+                Leads buchen in Ihren Beratungszeiten: <b className="text-[color:var(--foreground)]">{beratungszeiten}</b>.{" "}
+                <a href="#beratungszeiten" className="font-medium text-[color:var(--brand)] hover:underline">
+                  Ändern
+                </a>
+              </p>
+            ) : null}
+            {terminAdresse ? <TerminAdresseHilfe adresse={terminAdresse} /> : null}
             <p className="text-sm text-[color:var(--muted)]">
               Lieber direkt im Kalender?{" "}
               <a href={connectLinks.google} className={`font-medium text-[color:var(--brand)] hover:underline ${readOnly ? "pointer-events-none opacity-60" : ""}`}>
@@ -708,13 +829,70 @@ export function SourcePicker({
           <div className="space-y-3">
             <p className="text-sm text-[color:var(--muted)]">Verbinden Sie Ihren Kalender. Termine landen dann nur in Ihren freien Zeiten direkt dort.</p>
             <div className="flex flex-wrap gap-2">
-              <a href={connectLinks.google} className={buttonClass(ohneAllianz ? "secondary" : "primary", "md", readOnly ? "pointer-events-none opacity-60" : "")}>
+              <a href={connectLinks.google} className={buttonClass(ohneAllianz || ohneOffen ? "secondary" : "primary", "md", readOnly ? "pointer-events-none opacity-60" : "")}>
                 Google-Kalender verbinden
               </a>
               <a href={connectLinks.microsoft} className={buttonClass("secondary", "md", readOnly ? "pointer-events-none opacity-60" : "")}>
                 Outlook / Microsoft 365 verbinden
               </a>
             </div>
+            {/* Ohne Allianz-Weg darüber: eine Frage für alle, die kein Google oder Outlook haben */}
+            {ohneKalenderAction || !ohneAllianz ? (
+              <div data-ohne-kalender>
+                <button
+                  type="button"
+                  aria-expanded={ohneOffen || otherActive}
+                  onClick={() => setOhneOffen(!ohneOffen)}
+                  className="inline-flex min-h-10 items-center gap-1 text-left text-sm font-semibold text-[color:var(--brand)] hover:underline"
+                  data-ohne-kalender-oeffnen
+                >
+                  Kein Google- oder Outlook-Kalender?
+                  <ChevronDown className={`h-4 w-4 transition ${ohneOffen || otherActive ? "rotate-180" : ""}`} />
+                </button>
+                {ohneOffen || otherActive ? (
+                  <div className="mt-2 space-y-3 border-t border-[color:var(--border)] pt-3">
+                    {ohneKalenderAction && !ohneAllianz ? (
+                      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Wo stehen Ihre Termine?">
+                        {(
+                          [
+                            ["firma", "In einem Firmenkalender", showAllianz ? "z. B. Allianz-Online-Kalender oder Kalender-Link" : "über einen Kalender-Link"],
+                            ["ohne", "Ich habe keinen Online-Kalender", "Termine kommen als Einladung per Mail"],
+                          ] as const
+                        ).map(([k, title, text]) => {
+                          const an = (anderswo ?? (otherActive ? "firma" : null)) === k;
+                          return (
+                            <button
+                              key={k}
+                              type="button"
+                              role="radio"
+                              aria-checked={an}
+                              onClick={() => setAnderswo(k)}
+                              className={`rounded-[var(--radius-md)] border px-4 py-3 text-left transition ${
+                                an ? "border-[color:var(--brand)] bg-[#EFF6FF]" : "border-[color:var(--border)] bg-white hover:border-[color:var(--border-strong)]"
+                              }`}
+                              data-anderswo={k}
+                            >
+                              <span className="block text-[15px] font-semibold">{title}</span>
+                              <span className="mt-1 block text-sm text-[color:var(--muted)]">{text}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                    {ohneKalenderAction && (ohneAllianz || (anderswo ?? (otherActive ? "firma" : null)) === "ohne") ? (
+                      <OhneOnlineKalender
+                        action={ohneKalenderAction}
+                        readOnly={readOnly}
+                        hidden={hidden}
+                        beratungszeiten={beratungszeiten ?? null}
+                        einladungAn={einladungAn ?? null}
+                      />
+                    ) : null}
+                    {!ohneAllianz && (!ohneKalenderAction || (anderswo ?? (otherActive ? "firma" : null)) === "firma") ? firmenkalender : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         )}
       </div>
@@ -739,7 +917,7 @@ export function SourcePicker({
             <IcsForm action={icsAction} readOnly={readOnly} hidden={hidden} />
           )}
         </div>
-      ) : (
+      ) : nichtsVerbunden ? null : (
       <details open={otherActive} className="group rounded-[var(--radius-md)] border border-[color:var(--border)] [&>summary::-webkit-details-marker]:hidden">
         <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3">
           <span className="flex items-center gap-1.5 text-[15px] font-medium">
@@ -750,59 +928,71 @@ export function SourcePicker({
         </summary>
         <div className="space-y-3 border-t border-[color:var(--border)] p-4">
           <p className="text-sm text-[color:var(--muted)]">
-            Dürfen wir Ihren Firmenkalender nicht direkt lesen, erkennen wir Ihre belegten Zeiten auch so. Termine tragen wir trotzdem in den oben verbundenen Kalender ein.
+            Dürfen wir Ihren Firmenkalender nicht direkt lesen, erkennen wir Ihre belegten Zeiten auch so.
+            {status.native.connected ? " Termine tragen wir trotzdem in den oben verbundenen Kalender ein." : status.native.app ? " Termine kommen weiter als Einladung per Mail." : ""}
           </p>
-          {options.length > 1 ? (
-            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
-              {options.map(([k, title, text, active]) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="radio"
-                  aria-checked={way === k}
-                  onClick={() => setWay(k)}
-                  className={`rounded-[var(--radius-md)] border px-4 py-3 text-left transition ${
-                    way === k ? "border-[color:var(--brand)] bg-[#EFF6FF]" : "border-[color:var(--border)] bg-white hover:border-[color:var(--border-strong)]"
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 text-[15px] font-semibold">
-                    {title}
-                    {active ? <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-label="eingerichtet" /> : null}
-                  </span>
-                  <span className="mt-1 block text-sm text-[color:var(--muted)]">{text}</span>
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          {way === "ics" ? (
-            status.hasIcs ? (
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
-                  <CheckCircle2 className="h-4 w-4" /> Kalender-Link hinterlegt
-                </span>
-                <form action={removeIcsAction}>
-                  {hiddenInputs}
-                  <button type="submit" disabled={readOnly} className={buttonClass("ghost", "sm")}>
-                    Entfernen
-                  </button>
-                </form>
-              </div>
-            ) : (
-              <IcsForm action={icsAction} readOnly={readOnly} hidden={hidden} />
-            )
-          ) : null}
-
-          {way === "allianz" ? (
-            status.allianz ? (
-              <AllianzVerbunden allianz={status.allianz} disconnectAction={disconnectAllianzAction} readOnly={readOnly} hidden={hidden} />
-            ) : (
-              <AllianzForm action={allianzAction} readOnly={readOnly} hidden={hidden} onUseIcs={() => setWay("ics")} />
-            )
-          ) : null}
+          {firmenkalender}
         </div>
       </details>
       )}
+    </div>
+  );
+}
+
+/**
+ * „Ich habe keinen Online-Kalender“ (Ole, 25.11.2026, z. B. Vertreter ohne freigegebenen Firmenkalender): App-Kalender
+ * mit festen Beratungszeiten. Gebuchte Termine kommen als Einladung per Mail, eigene Termine blockiert der Vermittler per
+ * Weiterleitung an seine Termin-Adresse. Aufgeklappt wird die Wahl zur Hauptaktion (Google/Outlook werden zweitrangig).
+ * Seit 25.11.2026 eine der zwei Antworten auf „Kein Google- oder Outlook-Kalender?“ (SourcePicker).
+ */
+function OhneOnlineKalender({
+  action,
+  readOnly,
+  hidden,
+  beratungszeiten,
+  einladungAn,
+}: {
+  action: FormAction;
+  readOnly: boolean;
+  hidden?: Record<string, string>;
+  beratungszeiten: string | null;
+  einladungAn: string | null;
+}) {
+  const [state, formAction, pending] = useActionState<SourceResult, FormData>(action, {});
+  return (
+    <div data-ohne-kalender-form>
+        <form action={formAction} className="space-y-3">
+          {hidden ? Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />) : null}
+          <ul className="space-y-2 text-sm">
+            <li className="flex items-start gap-2">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--muted)]" />
+              <span className="min-w-0">
+                Gebuchte Termine kommen als Kalendereinladung an {einladungAn ? <b className="inline-block max-w-full break-all">{einladungAn}</b> : "Ihre E-Mail-Adresse"}.
+              </span>
+            </li>
+            {beratungszeiten ? (
+              <li className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--muted)]" />
+                <span className="min-w-0">
+                  Leads buchen in Ihren Beratungszeiten: <b>{beratungszeiten}</b>.{" "}
+                  <a href="#beratungszeiten" className="font-medium text-[color:var(--brand)] hover:underline">
+                    Ändern
+                  </a>
+                </span>
+              </li>
+            ) : null}
+            <li className="flex items-start gap-2">
+              <Forward className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--muted)]" />
+              <span className="min-w-0">Eigene Termine blockieren Sie, indem Sie sie an Ihre persönliche Termin-Adresse weiterleiten.</span>
+            </li>
+          </ul>
+          <div className="flex flex-wrap items-center gap-3">
+            <Submit pending={pending} disabled={readOnly}>
+              Ohne Online-Kalender starten
+            </Submit>
+            <Result state={state} />
+          </div>
+        </form>
     </div>
   );
 }
@@ -882,23 +1072,34 @@ export function AllianzTemplateForm({
  * Fester Video-Link für Videotermine (Ole, 20.11.2026: Webex-Link gehört unbedingt ins Onboarding). Ohne Google/Outlook
  * (App-Kalender) gibt es sonst keinen Link; mit Google/Outlook ersetzt er Meet bzw. Teams.
  */
-export function VideoRaumForm({ action, readOnly, initial, noetig }: { action: FormAction; readOnly: boolean; initial: string | null; noetig: boolean }) {
+export function VideoRaumForm({
+  action,
+  readOnly,
+  initial,
+  weg,
+  teamsLinkFehlt = false,
+}: {
+  action: FormAction;
+  readOnly: boolean;
+  initial: string | null;
+  /** Woher der Videoraum kommt (lib/video-raum.ts): Hinweis erst dringend, wenn ein Weg ohne Google/Microsoft gewählt ist */
+  weg: VideoWeg;
+  teamsLinkFehlt?: boolean;
+}) {
   const [state, formAction, pending] = useActionState<SourceResult, FormData>(action, {});
+  const hinweis = videoLinkHinweis(weg, !!initial, teamsLinkFehlt);
   return (
-    <form action={formAction} className="space-y-2" data-video-raum>
+    <form action={formAction} className="space-y-2" data-video-raum data-video-weg={weg}>
       <label className="block text-[15px] font-medium" htmlFor="videoRoomUrl">
         Ihr Link für Videotermine (z. B. Webex)
       </label>
-      {noetig && !initial ? (
-        <p className="text-sm font-medium text-amber-700">Bitte eintragen: Ohne Link haben Videotermine keinen Raum.</p>
-      ) : (
-        <p className="text-sm text-[color:var(--muted)]">
-          {noetig ? "Diesen Link bekommen Ihre Kunden für jeden Videotermin." : "Leer lassen, dann erstellen wir für jeden Termin einen Meet- bzw. Teams-Link."}
-        </p>
-      )}
+      <p className={hinweis.dringend ? "text-sm font-medium text-amber-700" : "text-sm text-[color:var(--muted)]"} data-video-hinweis>
+        {hinweis.text}
+      </p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input id="videoRoomUrl" name="videoRoomUrl" inputMode="url" defaultValue={initial ?? ""} className={input} placeholder="https://allianz.webex.com/meet/vorname.nachname" autoComplete="off" />
-        <Submit pending={pending} disabled={readOnly}>
+        {/* Nebenaktion im Kalender-Schritt: blau ist dort nur „Kalender verbinden“ bzw. „Zeiten speichern“ */}
+        <Submit pending={pending} disabled={readOnly} variant="secondary">
           Speichern
         </Submit>
       </div>

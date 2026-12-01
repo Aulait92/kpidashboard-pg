@@ -25,7 +25,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.inter.de/gesundheit/krankentagegeld/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Krankentagegeld für Selbstständige (KTS)",
@@ -43,7 +43,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.inter.de/gesundheit/krankentagegeld/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -53,6 +53,6 @@
     "Zwei Tarife für verschiedene Zielgruppen, keine Leistungsstufen; Tarife für Ärzte (KTMA, KTMN) nicht aufgenommen. KTA bis 80 % des Bruttoentgelts, KTS bis 80 % des Gewinns vor Steuern.",
     "Leistung bis zur Genesung oder Feststellung der Berufsunfähigkeit; danach laut Produktseite 6 Monate Nachleistung. Ausland: bei vollstationärer Behandlung weltweit bis 6 Monate. Auch Leistung bei Wiedereingliederung, Reha und schwangerschaftsbedingten Erkrankungen.",
     "Karriereklausel in der Tabelle als Symbol, nicht ausgewertet; Dynamik nicht belegt.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
+    "Geprüft am 29.11.2026 an der Tarifübersicht der Produktseite (Tabelle mit Haken und Kreuzen)."
   ]
 }

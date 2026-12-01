@@ -23,7 +23,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/leben/sterbegeldversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -33,6 +33,6 @@
     "Versicherungskammer Bayern (vkb.de, Bayern und Pfalz). Werte aus dem Tarifvergleich bzw. Text der Produktseite, Abruf 17.11.2026.",
     "Ein Tarif. Volle Versicherungssumme nach drei Jahren; bei Unfalltod auch in den ersten drei Jahren die volle Summe (keine doppelte Leistung genannt).",
     "Beiträge laut FAQ längstens bis zum 85. Geburtstag. Freie Wahl der Bezugsberechtigung steht nicht ausdrücklich auf der Seite (nur Auszahlung an die Begünstigten). Bestattungsvorsorge-Service nicht genannt.",
-    "Geprüft am 18.11.2026 an der Produktseite."
+    "Geprüft am 29.11.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt)."
   ]
 }

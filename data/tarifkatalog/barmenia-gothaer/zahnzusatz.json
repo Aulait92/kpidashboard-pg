@@ -2,7 +2,7 @@
   "gesellschaft": "BarmeniaGothaer",
   "sparte": "zahnzusatz",
   "produkt": "Zahnzusatzversicherung Mehr Zahn Kompakt",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Keine Wartezeit",
     "Bleaching 250 € alle 2 Jahre",
@@ -25,13 +25,13 @@
         "inlays": "80 %"
       },
       "quelle": "https://www.barmeniagothaer.de/zahnzusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Mehr Zahn Kompakt 90",
       "kurz": "Kompakt 90",
       "stufe": 2,
-      "empfohlen": true,
+      "empfohlen": false,
       "werte": {
         "zahnersatz": "90 %",
         "implantate": "90 %",
@@ -43,13 +43,13 @@
         "inlays": "90 %"
       },
       "quelle": "https://www.barmeniagothaer.de/zahnzusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Mehr Zahn Kompakt 100",
       "kurz": "Kompakt 100",
       "stufe": 3,
-      "empfohlen": false,
+      "empfohlen": true,
       "werte": {
         "zahnersatz": "100 %",
         "implantate": "100 %",
@@ -61,7 +61,7 @@
         "inlays": "100 %"
       },
       "quelle": "https://www.barmeniagothaer.de/zahnzusatzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -72,7 +72,7 @@
     "Leistungsbegrenzung (außer Prophylaxe): 1.000 € im 1., 2.000 € bis 2., 4.000 € bis 3., 5.000 € bis 4. Kalenderjahr, danach unbegrenzt; entfällt bei Unfall.",
     "Kieferorthopädie Kinder (Beginn vor 18): 80/90/100 %, höchstens 2.500 € (1. Jahr 500 €, bis 2. Jahr 1.000 €); Erwachsene nach Unfall oder schwerer Krankheit bis 5.000 €.",
     "Nur für gesetzlich Versicherte und Heilfürsorgeberechtigte. Mindestlaufzeit 24 Monate.",
-    "BarmeniaGothaer markiert keine Stufe; Kompakt 90 als mittlere Stufe.",
-    "Geprüft am 17.11.2026 an der Produkttabelle auf barmeniagothaer.de."
+    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Kompakt 100 mit dem Hinweis „Empfehlung“ (Abruf 29.11.2026).",
+    "Geprüft am 29.11.2026 an der Produkttabelle auf barmeniagothaer.de."
   ]
 }

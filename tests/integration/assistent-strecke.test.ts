@@ -18,6 +18,7 @@ vi.mock("@/lib/whatsapp/dialog360", async (orig) => {
     sendText: (...a: unknown[]) => waSend("text", ...a),
     sendTemplate: (...a: unknown[]) => waSend("template", ...a),
     sendButtons: (...a: unknown[]) => waSend("buttons", ...a),
+    sendList: (...a: unknown[]) => waSend("list", ...a),
     sendDocument: (...a: unknown[]) => waSend("document", ...a),
   };
 });
@@ -142,9 +143,15 @@ const POLICEN_BITTE_RE = /Termin gut vorbereiten kann: Schick(en Sie)? bitte vor
 /** Termindauer in einem Text an den Lead */
 const DAUER_RE = /\d+\s*(Minuten|Min\.)/i;
 
-type Sent = { art: string; to: string; body: string; buttons: { id: string; title: string }[] | null };
+type Sent = { art: string; to: string; body: string; buttons: { id: string; title: string }[] | null; liste?: { id: string; title: string }[] };
 const gesendet = (): Sent[] =>
-  waSend.mock.calls.map((c) => ({ art: c[0] as string, to: c[2] as string, body: String(c[3] ?? ""), buttons: c[0] === "buttons" ? (c[4] as { id: string; title: string }[]) : null }));
+  waSend.mock.calls.map((c) => ({
+    art: c[0] as string,
+    to: c[2] as string,
+    body: String(c[3] ?? ""),
+    buttons: c[0] === "buttons" ? (c[4] as { id: string; title: string }[]) : null,
+    ...(c[0] === "list" ? { liste: (c[4] as { zeilen: { id: string; title: string }[] }).zeilen } : {}),
+  }));
 
 
 describe("Termin-Strecke mit Knöpfen", () => {
@@ -155,6 +162,7 @@ describe("Termin-Strecke mit Knöpfen", () => {
     handleInboundPayload({ entry: [{ changes: [{ field: "messages", value: value({ contacts: [{ profile: { name: "Julia" } }], messages: [{ from, id: `wamid.in-${uid()}`, ...m }] }) }] }] });
   const text = (from: string, body: string) => inbound(from, { type: "text", text: { body } });
   const knopf = (from: string, id: string, title: string) => inbound(from, { type: "interactive", interactive: { type: "button_reply", button_reply: { id, title } } });
+  const listenWahl = (from: string, id: string, title: string) => inbound(from, { type: "interactive", interactive: { type: "list_reply", list_reply: { id, title } } });
 
   // „Wer entscheidet mit?“ (Ole, 21.11.2026) ist in den übrigen Pfaden schon beantwortet; eigener Test mit entscheidungOffen
   async function leadMitChat(o: { qualificationData?: Record<string, string>; now?: Date; email?: string | null; source?: string; formData?: { label: string; value: string }[]; id?: string; entscheidungOffen?: boolean } = {}) {
@@ -300,10 +308,10 @@ describe("Termin-Strecke mit Knöpfen", () => {
     expect(gesendet().slice(ab2).map((s) => s.body)).toEqual(["Super! Damit Herr Kannapinn Ihnen gleich passende Beiträge zeigen kann: Sind Sie im öffentlichen Dienst tätig?"]);
     expect(mails).toHaveLength(0);
 
-    // Letzte Angabe → Vertragsfrage
+    // Letzte Angabe → Vertragsfrage (Frage fett, Ole 22.11.2026: damit sie zwischen Grund und Beispielen auffällt)
     st.queue.push([{ type: "tool_use", id: "q1", name: "record_qualification", input: { zusammenfassung: "x", angaben: { beruf: "nicht im öffentlichen Dienst" } } }], [{ type: "text", text: "Danke, notiert." }]);
     await knopf(phone, "folge:oeffentlicherDienst:nein", "Nein");
-    expect(gesendet().at(-1)!.body).toMatch(/^Danke! (Damit Herr Kannapinn sieht, ob Sie irgendwo doppelt zahlen: )?Welche Versicherungen haben Sie und Ihre Familie heute schon\?/);
+    expect(gesendet().at(-1)!.body).toMatch(/^Danke! (Damit Herr Kannapinn sieht, ob Sie irgendwo doppelt zahlen: )?\*Welche Versicherungen haben Sie und Ihre Familie heute schon\?\* Zum Beispiel /);
 
     // Verträge ohne Gesellschaft bei BU und Kfz → genau eine Nachfrage (Ole, 19.11.2026)
     await text(phone, "Haftpflicht bei der HUK, eine BU und Kfz");
@@ -412,12 +420,14 @@ describe("Termin-Strecke mit Knöpfen", () => {
     await text(phone, "22.08.1992");
     const nachDatum = gesendet().slice(abDatum).map((s) => s.body);
     expect(nachDatum).toHaveLength(1);
-    expect(nachDatum[0]).toMatch(/Wohnfläche/);
-    expect(await antwort("95", { wohnflaeche: "95 m²" }, "Danke! Sind Sie im öffentlichen Dienst tätig?")).toEqual(["Danke! Sind Sie im öffentlichen Dienst tätig?"]);
-    // Letzte Angebotsfrage: statt eigener Worte die Vertragsfrage der App
+    expect(nachDatum[0]).toMatch(/^Danke! .*Wohnfläche/);
+    // Keine Dank-Floskel bei jeder Angebotsfrage (Ole, 22.11.2026, gespraech.ts angebotsfrageEntschlackt): Die Nachricht
+    // davor begann schon mit „Danke!“, also geht die nächste Frage des Assistenten ohne zweiten Dank raus
+    expect(await antwort("95", { wohnflaeche: "95 m²" }, "Danke! Sind Sie im öffentlichen Dienst tätig?")).toEqual(["Sind Sie im öffentlichen Dienst tätig?"]);
+    // Letzte Angebotsfrage: statt eigener Worte die Vertragsfrage der App (Frage fett, Ole 22.11.2026)
     const letzte = await antwort("Nein", { beruf: "nicht im öffentlichen Dienst" }, "Danke, notiert.");
     expect(letzte).toHaveLength(1);
-    expect(letzte[0]).toMatch(/^Danke! (Damit Herr Kannapinn sieht, ob Sie irgendwo doppelt zahlen: )?Welche Versicherungen haben Sie und Ihre Familie heute schon\?/);
+    expect(letzte[0]).toMatch(/^Danke! (Damit Herr Kannapinn sieht, ob Sie irgendwo doppelt zahlen: )?\*Welche Versicherungen haben Sie und Ihre Familie heute schon\?\* Zum Beispiel /);
 
     const q = (await prisma.conversation.findUniqueOrThrow({ where: { id: conv.id }, select: { qualificationData: true } })).qualificationData as Record<string, string>;
     expect(q).toMatchObject({ geburt: "22.08.1992", wohnflaeche: "95 m²" });
@@ -492,15 +502,18 @@ describe("Termin-Strecke mit Knöpfen", () => {
     await prisma.appointment.update({ where: { id: appt.id }, data: { einladungAusstehend: null } });
   });
 
-  // Ole, 21.11.2026 spät: Frage als eigene Nachricht VOR dem Terminvorschlag (Fassung a, Standard); Fassung b: Halbsatz im
-  // Terminvorschlag und Frage nach der Buchung (Splittest partner_vor_termin, Einheit Lead-ID)
-  describe("Splittest partner_vor_termin: Mitentscheider vor dem Terminvorschlag", () => {
+  // Ole, 21.11.2026 spät: Frage als eigene Nachricht VOR dem Terminvorschlag. Seit 22.11.2026 für jeden Lead (Ole: „ich
+  // möchte die Frage nach Partner immer eigenständig vor der Buchung“): Der Splittest partner_vor_termin ist beendet,
+  // Fassung b (Halbsatz im Terminvorschlag, Frage erst nach der Buchung) ist aus, zugeteilt wird nichts mehr.
+  describe("Mitentscheider vor dem Terminvorschlag: immer eigene Frage (Splittest partner_vor_termin beendet)", () => {
+    /** Lead-ID, die der frühere Splittest der Fassung v zugeteilt hätte (Einheit Lead-ID) */
     const idFuer = (v: "a" | "b") => {
       for (;;) {
         const id = `partner${uid()}${uid()}`;
         if (zuteilen("partner_vor_termin", id) === v) return id;
       }
     };
+    // Auch eine noch aktive Zeile des beendeten Splittests in der Datenbank ändert nichts
     beforeAll(async () => {
       await prisma.experiment.update({ where: { key: "partner_vor_termin" }, data: { aktiv: true } });
       experimenteCacheLeeren();
@@ -512,15 +525,16 @@ describe("Termin-Strecke mit Knöpfen", () => {
     const zuteilung = (leadId: string) => prisma.experimentZuteilung.findUnique({ where: { experiment_einheit: { experiment: "partner_vor_termin", einheit: leadId } } });
     const q = { versichern: "Familie", vorhanden: "neu", geburt: "14.05.1985", wohnflaeche: "95" };
 
-    it("Fassung a: Frage statt des ersten Vorschlags, „Ja, gemeinsam“ → Zeiten „für Sie beide“; nach der Buchung keine Frage mehr", async () => {
-      const x = await leadMitChat({ id: idFuer("a"), entscheidungOffen: true, qualificationData: q });
+    it.each(["a", "b"] as const)("Lead-ID der früheren Fassung %s: Frage statt des ersten Vorschlags, „Ja, gemeinsam“ → Zeiten „für Sie beide“; nach der Buchung keine Frage mehr; keine Zuteilung", async (fruehereFassung) => {
+      const x = await leadMitChat({ id: idFuer(fruehereFassung), entscheidungOffen: true, qualificationData: q });
       st.queue.push([{ type: "tool_use", id: "t1", name: "termin_vorschlagen", input: {} }], [{ type: "text", text: "(ignoriert)" }]);
       await runBotTurn(x.conv.id);
       const frage = gesendet().at(-1)!;
       expect(frage.body).toBe("Danke! Entscheiden Sie bei der Versicherung gemeinsam mit Ihrem Partner?");
       expect(frage.buttons!.map((b) => b.id)).toEqual(["partner:ja", "partner:nein"]);
       expect(await prisma.message.count({ where: { conversationId: x.conv.id, kind: STRECKE.vorschlag } })).toBe(0);
-      expect(await zuteilung(x.lead.id)).toMatchObject({ variante: "a" });
+      // Kein Splittest mehr: dem Lead wird keine Fassung zugeteilt
+      expect(await zuteilung(x.lead.id)).toBeNull();
 
       st.ai = 0;
       await knopf(x.phone, "partner:ja", "Ja, gemeinsam");
@@ -762,13 +776,20 @@ describe("Termin-Strecke mit Knöpfen", () => {
 
       await knopf(x.phone, "tier:rasse:mischling", "Hauskatze/Mischling");
       expect((await angaben(x.conv.id)).tier).toBe("Minka, 4 Jahre; Rasse: Hauskatze/Mischling");
+      // Kennzeichnung (Ole, 26.11.2026): nicht im Formular → Frage als Liste, Auswahl gespeichert
+      const chip = gesendet().at(-1)!;
+      expect(chip.body).toBe("Danke! Ist Minka gechippt oder tätowiert?");
+      expect(chip.art).toBe("list");
+      expect(chip.liste?.map((z) => z.title)).toEqual(["Gechippt", "Tätowiert", "Beides", "Weder noch", "Weiß ich nicht"]);
+      await listenWahl(x.phone, "tier:kennzeichnung:beides", "Beides");
+      expect((await angaben(x.conv.id)).tier).toBe("Minka, 4 Jahre; Rasse: Hauskatze/Mischling; Kennzeichnung: gechippt und tätowiert");
       expect(gesendet().at(-1)!.body).toBe("Danke! Hat Minka schon eine Tierversicherung?");
       await text(x.phone, "nein");
       expect(gesendet().at(-1)!.body).toBe("Danke! Für das Angebot braucht Herr Kannapinn noch Ihr eigenes Geburtsdatum als Versicherungsnehmer. Wie lautet es?");
       // Live-Test 19.11.2026: das Geburtsdatum der Katze kam als Antwort → beim Tier notiert, einmal nach dem eigenen gefragt
       await text(x.phone, "23.09.2025");
       expect((await angaben(x.conv.id)).geburt).toBeUndefined();
-      expect((await angaben(x.conv.id)).tier).toBe("Minka, 4 Jahre; Rasse: Hauskatze/Mischling; Datum aus dem Chat: 23.09.2025");
+      expect((await angaben(x.conv.id)).tier).toBe("Minka, 4 Jahre; Rasse: Hauskatze/Mischling; Kennzeichnung: gechippt und tätowiert; Datum aus dem Chat: 23.09.2025");
       expect(gesendet().at(-1)!.body).toBe(
         "Danke, das ist sicher das Geburtsdatum von Minka, das habe ich notiert. Für den Vertrag braucht Herr Kannapinn noch Ihr eigenes Geburtsdatum.",
       );
@@ -789,6 +810,7 @@ describe("Termin-Strecke mit Knöpfen", () => {
       expect(kundeWill(d).punkte).toContain("Gesundheit des Tieres: War in Behandlung: Zahnsteinentfernung im Mai");
       expect(abschnitte(d)[0].felder[0]).toEqual({ label: "Gesundheit des Tieres", wert: "War in Behandlung: Zahnsteinentfernung im Mai" });
       expect(abschnitte(d)[0].felder.find((f) => f.label === "Rasse")?.wert).toBe("Hauskatze/Mischling");
+      expect(abschnitte(d).flatMap((s) => s.felder).find((f) => f.label === "Kennzeichnung (Chip, Tätowierung)")?.wert).toBe("gechippt und tätowiert");
 
       // Komplettcheck „Nein“: keine Angebotsfragen der Rechner-Tabelle mehr, weiter zur Policen-Bitte bzw. zum Schluss
       await knopf(x.phone, "komplettcheck:nein", "Nein, danke");
@@ -801,8 +823,8 @@ describe("Termin-Strecke mit Knöpfen", () => {
       expect(an.at(-1)).toBe("schluss");
     });
 
-    it("„Ja, gesund“ per Text, Rückfrage dazwischen: Assistent antwortet, die Frage kommt noch einmal; alles da → direkt Komplettcheck", async () => {
-      const x = await tierLead({ formData: katze(), qualificationData: { tier: "Minka, 4 Jahre", tarifwunsch: "nur OP-Schutz", vorhanden: "keine", geburt: "01.01.1990" } });
+    it("„Ja, gesund“ per Text, Rückfrage dazwischen: Assistent antwortet, die Frage kommt noch einmal; alles da (Formular „gechippt“) → direkt Komplettcheck", async () => {
+      const x = await tierLead({ formData: [...katze(), { label: "Ist Ihre Katze gechippt oder tätowiert?", value: "gechippt" }], qualificationData: { tier: "Minka, 4 Jahre", tarifwunsch: "nur OP-Schutz", vorhanden: "keine", geburt: "01.01.1990" } });
       await knopf(x.phone, `slot:${slotsAb(cal.base)[0].start}`, "Heute 16 Uhr");
       expect(gesendet().at(-1)!.body).toBe("Ist Minka aktuell gesund?");
       // Rückfrage: der Assistent antwortet, danach dieselbe Frage mit Knöpfen

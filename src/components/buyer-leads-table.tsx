@@ -17,6 +17,7 @@ import { NextStepButton } from "@/components/next-step";
 import { KeinWhatsAppBadge } from "@/components/kein-whatsapp-badge";
 import { TestLeadBadge } from "@/components/test-lead-badge";
 import { eingangKurz, frischUnberuehrt } from "@/lib/kontakt-liste";
+import { PplRueckmeldung, sichtbareRueckmeldung } from "@/components/ppl-rueckmeldung";
 
 export type { StornogrundOption };
 
@@ -51,6 +52,8 @@ export type BuyerLeadRow = {
   waiting?: boolean;
   /** Assistent ist im Gespräch (zählt als nächster Schritt). */
   botActive?: boolean;
+  /** Pay-per-Lead (offen): Rückmeldung mit einem Tipp (Erreicht, Nicht erreicht, Termin vereinbart). */
+  ppl?: boolean;
 };
 
 function formatAppt(d: Date): string {
@@ -160,6 +163,8 @@ export function BuyerLeadsTable({
             const cancelled = isCancelled(l.status);
             const label = statusText(l, statusLabels, cancelled);
             const schritt = naechsterSchritt(l, formatAppt);
+            // Pay-per-Lead in früher Phase: Rückmeldung statt „Nächsten Schritt festlegen“ (eine Aktion je Zeile)
+            const rueckmeldung = !!l.ppl && !cancelled && !!sichtbareRueckmeldung(l.status);
             return (
               <li key={l.id}>
                 <button
@@ -178,14 +183,15 @@ export function BuyerLeadsTable({
                     </div>
                     {schritt ? <div className={cn("mt-1 text-[13px]", schritt.cls)}>{schritt.text}</div> : null}
                   </div>
-                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset", statusToneClass(cancelled ? "Storno" : l.status))}>
+                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", statusToneClass(cancelled ? "Storno" : l.status))}>
                     {label}
                   </span>
                 </button>
-                {(l.noNextStep && !schritt) || (l.noWhatsApp && l.phone) ? (
+                {(l.noNextStep && !schritt) || (l.noWhatsApp && l.phone) || rueckmeldung ? (
                   <div className="-mt-1 flex flex-wrap items-center gap-2 px-4 pb-3">
+                    {rueckmeldung ? <PplRueckmeldung leadId={l.id} name={l.name ?? "Lead"} status={l.status} /> : null}
                     {l.noWhatsApp && l.phone ? <KeinWhatsAppBadge phone={l.phone} /> : null}
-                    {l.noNextStep && !schritt ? (
+                    {l.noNextStep && !schritt && !rueckmeldung ? (
                       <NextStepButton leadId={l.id} name={l.name ?? "Lead"} source={l.source} resultMissing={!!l.resultMissing} appointmentId={l.pastAppointmentId ?? null} label={l.resultMissing ? "Ergebnis eintragen" : "Nächsten Schritt festlegen"} />
                     ) : null}
                   </div>
@@ -197,7 +203,7 @@ export function BuyerLeadsTable({
 
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
-            <thead className="bg-[color:var(--brand-soft)]/30 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--muted)]">
+            <thead className="bg-[color:var(--brand-soft)]/30 text-xs font-semibold uppercase tracking-wide text-[color:var(--muted)]">
               <tr>
                 <th className="px-3 py-2.5 text-left">Eingang</th>
                 <th className="px-3 py-2.5 text-left">Name</th>
@@ -243,7 +249,7 @@ export function BuyerLeadsTable({
                     <td className="px-3 py-2.5">
                         <span
                           className={cn(
-                            "inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset",
+                            "inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
                             statusToneClass(cancelled ? "Storno" : closed ? "Abschluss" : l.status),
                           )}
                         >
@@ -253,7 +259,13 @@ export function BuyerLeadsTable({
                     <td className="px-3 py-2.5">
                       {(() => {
                         const schritt = naechsterSchritt(l, (d) => `${formatAppt(d)} Uhr`);
-                        return schritt ? (
+                        const rueckmeldung = !!l.ppl && !cancelled && !!sichtbareRueckmeldung(l.status);
+                        return rueckmeldung ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <PplRueckmeldung leadId={l.id} name={l.name ?? "Lead"} status={l.status} />
+                            {schritt ? <span className={cn("text-[13px]", schritt.cls)}>{schritt.text}</span> : null}
+                          </div>
+                        ) : schritt ? (
                           <span className={cn("text-[13px]", schritt.cls)}>{schritt.text}</span>
                         ) : l.noNextStep ? (
                           <NextStepButton leadId={l.id} name={l.name ?? "Lead"} source={l.source} resultMissing={!!l.resultMissing} appointmentId={l.pastAppointmentId ?? null} label={l.resultMissing ? "Ergebnis eintragen" : "Festlegen"} />
@@ -267,14 +279,14 @@ export function BuyerLeadsTable({
                     ) : null}
                     <td className="px-3 py-2.5 text-right">
                       {cancelled ? (
-                        <span className="text-[11px] text-[color:var(--muted)]">
+                        <span className="text-xs text-[color:var(--muted)]">
                           storniert
                         </span>
                       ) : l.stornoOptions.length === 0 ? null : (
                         <button
                           type="button"
                           onClick={() => setOpenStorno(l)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[color:var(--border)] px-2 py-1 text-[11px] font-medium text-rose-700 transition hover:border-rose-300 hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-[color:var(--border)] px-2 py-1 text-xs font-medium text-rose-700 transition hover:border-rose-300 hover:bg-rose-50"
                         >
                           <Ban className="h-3 w-3" />
                           Stornieren

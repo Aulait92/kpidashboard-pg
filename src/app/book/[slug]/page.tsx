@@ -15,11 +15,13 @@ import { SubmitButton } from "@/components/submit-button";
 import { bookingDurationMin, suggestSlots, type Slot } from "@/lib/calendar";
 import { bookPublicAction, komplettcheckBuchungAction } from "./actions";
 import { Gezeigt } from "./gezeigt";
+import { WaWeiterBlock } from "./wa-weiter";
 import { randomUUID } from "node:crypto";
 import { variante, type Variante } from "@/lib/experimente";
 import { nowMs } from "@/lib/now";
 import { erinnerungOptin } from "@/lib/policen/regeln";
 import { dankeKennung, istVonFormular, nummerAusToken } from "@/lib/buchung-formular";
+import { anbieterAnzeigeName } from "@/lib/erstinformation-shared";
 
 // Öffentliche Buchungsseite je Kunde — z. B. als „Custom"-Scheduling-Link im
 // Meta-Leadformular. Zeigt echte freie Zeiten aus dem Google-Kalender.
@@ -89,7 +91,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
     select: {
       customerId: true,
       status: true,
-      customer: { select: { name: true, leadAddress: true, onboarding: { select: { websiteInfo: true } } } },
+      customer: { select: { name: true, leadAddress: true, onboarding: { select: { websiteInfo: true } }, erstinformation: { select: { firma: true, name: true } } } },
     },
   });
   // Früherer Kurzname (Link geändert, Ole 17.11.2026): auf den aktuellen weiterleiten, Parameter bleiben
@@ -180,7 +182,8 @@ export default async function BookingPage({ params, searchParams }: Props) {
     );
   }
 
-  const advisor = conn.customer.name;
+  // Nicht der interne Kundenname („Allianz Max Berger“), sondern die Firma aus der Erstinformation (Usability-Check 25.11.2026)
+  const advisor = anbieterAnzeigeName(conn.customer.erstinformation, conn.customer.name);
   const an = asAnsprache(conn.customer.leadAddress);
 
   // ── Bestätigung ───────────────────────────────────────────────────────
@@ -192,17 +195,44 @@ export default async function BookingPage({ params, searchParams }: Props) {
     if (appt) {
       // Komplettcheck direkt nach der Buchung (Ole, 19.11.2026): wer über die Seite bucht, wurde bisher nicht gefragt.
       // Nur einmal, nur solange offen, nicht für den Vermittler selbst (Rückrufliste).
-      const kcOffen = appt.komplettcheck === null && appt.status === "booked" && appt.startsAt.getTime() > nowMs() && !!appt.manageToken && !sp.lead;
+      const kommend = appt.status === "booked" && appt.startsAt.getTime() > nowMs() && !!appt.manageToken && !sp.lead;
+      const kcOffen = kommend && appt.komplettcheck === null;
+      // „Weiter auf WhatsApp“ (Ole, 26.11.2026): nach der Komplettcheck-Frage (bzw. ohne sie) ein klarer nächster Schritt,
+      // die Vorbereitungsfragen im Chat. Nur mit WhatsApp-Nummer des Vermittlers, aktivem Assistenten im Chat und solange
+      // der Lead die Vorbereitung noch nicht beantwortet hat (lib/whatsapp/buchung-whatsapp.ts).
+      const waWeiter = kommend && !kcOffen ? await import("@/lib/whatsapp/buchung-whatsapp").then((m) => m.waWeiterMoeglich({ ...appt, customerId: conn.customerId })).catch(() => false) : false;
       let kcFrage: string | null = null;
-      if (kcOffen) {
+      let personNom: string | null = null;
+      if (kcOffen || waWeiter) {
         const { komplettcheckFrage, istFamilie, formularAus, vermittlerName } = await import("@/lib/whatsapp/gespraech");
         const { ansprechpartner } = await import("@/lib/lead-anrede");
         const lead = appt.leadId ? await prisma.lead.findUnique({ where: { id: appt.leadId }, select: { formData: true, name: true, needData: true, source: true } }) : null;
         const who = await ansprechpartner({ customerId: conn.customerId, leadId: appt.leadId, phone: null, name: lead?.name ?? null });
         const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || advisor });
-        const v = await variante("komplettcheck_text", appt.leadId ?? appt.conversationId ?? appt.id);
-        kcFrage = komplettcheckFrage(an, person, istFamilie(formularAus(lead?.formData), lead?.needData), v, lead?.source).replace(/^Danke! /, "");
+        personNom = person.nom;
+        if (kcOffen) {
+          const v = await variante("komplettcheck_text", appt.leadId ?? appt.conversationId ?? appt.id);
+          kcFrage = komplettcheckFrage(an, person, istFamilie(formularAus(lead?.formData), lead?.needData), v, lead?.source).replace(/^Danke! /, "");
+        }
       }
+      // Splittest wa_weiter_knopf (Ole, 26.11.2026, lib/experimente.ts): Zuteilung nur, wenn der Block erscheint; Einheit
+      // wie beim Komplettcheck (Lead, sonst Chat, sonst Termin). Ziel wa_weiter_klick zählt die Klick-Route
+      // (lib/whatsapp/buchung-whatsapp.ts waWeiterKlick mit Lead-, Chat- und Termin-ID).
+      const waZeigen = waWeiter && !!personNom;
+      const waV: Variante = waZeigen ? await variante("wa_weiter_knopf", appt.leadId ?? appt.conversationId ?? appt.id) : "a";
+      const waHref = `/book/manage/${appt.manageToken}/whatsapp`;
+      // Fassung b am Rechner: QR-Code mit der absoluten Klick-Route (gezählt wie der Knopf); ohne Adresse Hinweis statt Code
+      const waQr =
+        waZeigen && waV === "b"
+          ? await import("@/lib/public-url")
+              .then((m) => m.publicBaseOrNull())
+              .then((base) => (base ? import("qrcode").then((q) => q.default.toDataURL(`${base}${waHref}`, { margin: 1, width: 176 })) : null))
+              .catch(() => null)
+          : null;
+      const waB = waZeigen && waV === "b";
+      const waBlock = waZeigen && personNom ? (
+        <WaWeiterBlock an={an} variante={waV} person={personNom} href={waHref} komplettcheck={appt.komplettcheck === true} qr={waQr} />
+      ) : null;
       return (
         <Shell customerId={conn?.customerId}>
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
@@ -226,6 +256,8 @@ export default async function BookingPage({ params, searchParams }: Props) {
               Uhr
             </div>
           </div>
+          {/* Fassung b: Block direkt unter der Terminkarte, damit der Knopf auf dem Handy ohne Scrollen sichtbar ist */}
+          {waB ? waBlock : null}
           <p className="mt-4 text-sm leading-relaxed text-[color:var(--muted)]">
             {/* Nur-Handynummer-Buchung: E-Mail-Adresse nie anzeigen, nur sagen, wohin die Einladung geht */}
             {istVonFormular(sp.von) ? (
@@ -233,7 +265,9 @@ export default async function BookingPage({ params, searchParams }: Props) {
                 {a(an, "Die Einladung geht an die E-Mail-Adresse aus deiner Anfrage.", "Die Einladung geht an die E-Mail-Adresse aus Ihrer Anfrage.")}
               </span>
             ) : null}
-            {appt.mode === "video"
+            {waB
+              ? bestaetigungKurz(an, appt.mode, appt.ort)
+              : appt.mode === "video"
               ? a(an, "Die Bestätigung mit dem Link zum Videocall bekommst du per WhatsApp und E-Mail.", "Die Bestätigung mit dem Link zum Videocall bekommen Sie per WhatsApp und E-Mail.")
               : appt.mode === "onsite"
                 ? `${appt.ort ? `Adresse: ${appt.ort}. ` : ""}${a(an, "Die Bestätigung bekommst du per WhatsApp und E-Mail.", "Die Bestätigung bekommen Sie per WhatsApp und E-Mail.")}`
@@ -252,13 +286,14 @@ export default async function BookingPage({ params, searchParams }: Props) {
                 </button>
               </div>
             </form>
-          ) : sp.kc === "1" ? (
+          ) : sp.kc === "1" && !waB ? (
             <p className="mt-4 text-sm font-medium text-emerald-700" data-komplettcheck-ja>
-              {a(an, "Super, im Termin wird auch kurz geschaut, wo du vielleicht doppelt zahlst und sparen kannst.", "Super, im Termin wird auch kurz geschaut, wo Sie vielleicht doppelt zahlen und sparen können.")}
+              {a(an, "Super, im Termin wird auch geschaut, ob du irgendwo doppelt zahlst.", "Super, im Termin wird auch geschaut, ob Sie irgendwo doppelt zahlen.")}
             </p>
           ) : null}
+          {waB ? null : waBlock}
           {appt.mode === "video" && appt.meetUrl ? (
-            <a href={appt.meetUrl} className={buttonClass(kcFrage ? "secondary" : "primary", "md", "mt-4 w-full")}>
+            <a href={appt.meetUrl} className={buttonClass(kcFrage || waWeiter ? "secondary" : "primary", "md", "mt-4 w-full")}>
               <Video className="h-4 w-4" /> Link zum Videocall
             </a>
           ) : null}
@@ -409,7 +444,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
                     className="relative flex cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white py-3 text-sm font-semibold transition hover:border-[color:var(--brand)] has-checked:border-[color:var(--brand)] has-checked:bg-[color:var(--brand-soft)] has-checked:text-[color:var(--brand-dark)]"
                   >
                     {o.empfohlen ? (
-                      <span className="absolute -top-2 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white" data-empfohlen>
+                      <span className="absolute -top-2 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white" data-empfohlen>
                         Empfohlen
                       </span>
                     ) : null}
@@ -584,6 +619,13 @@ function OhneKalender({ an, kontakt }: { an: Ansprache; kontakt: VermittlerKonta
   );
 }
 
+/** Fassung b (Splittest wa_weiter_knopf): kurzer Satz zur Bestätigung, damit der WhatsApp-Knopf im ersten Bildschirm bleibt. */
+function bestaetigungKurz(an: Ansprache, mode: string, ort: string | null): string {
+  if (mode === "video") return "Bestätigung und Link zum Videocall kommen per WhatsApp und E-Mail.";
+  if (mode === "onsite") return `${ort ? `Adresse: ${ort}. ` : ""}Bestätigung kommt per WhatsApp und E-Mail.`;
+  return a(an, "Wir rufen dich an. Bestätigung kommt per WhatsApp und E-Mail.", "Wir rufen Sie an. Bestätigung kommt per WhatsApp und E-Mail.");
+}
+
 function Shell({ children, customerId }: { children: React.ReactNode; customerId?: string | null }) {
   return (
     <>
@@ -629,7 +671,7 @@ function Field({
 
 function StepNo({ n }: { n: number }) {
   return (
-    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--foreground)] text-[11px] font-bold text-white">
+    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--foreground)] text-xs font-bold text-white">
       {n}
     </span>
   );

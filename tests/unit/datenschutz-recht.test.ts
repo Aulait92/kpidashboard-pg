@@ -6,6 +6,9 @@ import {
   ABMAHNUNG_HINWEIS,
   KONZERN_AB_KONTAKTEN,
   herkunftVollstaendig,
+  herkunftSatz,
+  hatPlatzhalter,
+  HERKUNFT_PLATZHALTER,
   istKonzernDomainFest,
   rechtsArtAusBefund,
   rechtsAufgabeNotiz,
@@ -43,6 +46,12 @@ describe("Unterart", () => {
     ["Ich werde mich bei der Aufsichtsbehörde beschweren.", "abmahnung"],
     // Abmahnung hat Vorrang vor Auskunft
     ["Auskunft nach Art. 15 DSGVO, sonst schalte ich meinen Anwalt ein.", "abmahnung"],
+    // „§ 7 UWG“ allein ist eine Rüge, keine Abmahnung (Ole, 24.11.2026; Fall einer Agentur, gekürzt)
+    [
+      "Unzulässige Werbung (§ 7 UWG) und Auskunftsersuchen nach Art. 15 DSGVO\nDa weder eine Geschäftsbeziehung noch eine ausdrückliche Einwilligung vorliegt, stellt dies eine unzumutbare Belästigung nach § 7 Abs. 2 Nr. 2 UWG dar. Ich fordere Sie auf, jegliche weitere Kontaktaufnahme zu Werbezwecken zu unterlassen, mir gemäß Art. 15 DSGVO mitzuteilen, aus welcher Quelle meine Daten stammen, und meine Daten im Anschluss gemäß Art. 17 DSGVO zu löschen.",
+      "auskunft",
+    ],
+    ["Ihre Mail verstößt gegen das UWG. Bitte keine Werbung mehr.", "widerspruch"],
   ] as const)("%s → %s", (t, erwartet) => {
     expect(art(t)).toBe(erwartet);
   });
@@ -143,7 +152,9 @@ describe("Antwortvorlagen", () => {
       "Anbieter in den USA",
       "Standardvertragsklauseln",
       "Google",
-      "Löschkonzept",
+      "Anthropic",
+      "nicht mehr zu Werbezwecken kontaktieren",
+      "Auf Ihren Wunsch löschen wir Ihre Daten",
       "Sperrvermerk",
       "Berichtigung",
       "Löschung",
@@ -156,5 +167,28 @@ describe("Antwortvorlagen", () => {
     }
     expect(herkunftVollstaendig(AKTE.herkunft)).toBe(true);
     expect(herkunftVollstaendig({ art: "Import Cold CRM bzw. von Hand angelegt", angelegt: "2026-10-01" })).toBe(false);
+  });
+
+  it("Herkunft direkt in Instantly: automatisch öffentliche Angaben, offen ohne Fundstelle, kein Platzhalter (Ole, 24.11.2026)", () => {
+    const h = { art: "Instantly (Liste direkt in Instantly hochgeladen)", angelegt: "2026-11-11", inInstantlySeit: "2026-06-07" };
+    const satz = herkunftSatz(h);
+    expect(satz).toContain("öffentlich zugänglichen Angaben im Internet");
+    expect(satz).toContain("KI-Unterstützung");
+    expect(satz).toContain("nicht gespeichert");
+    expect(satz).toContain("am 07.06.2026 in unser E-Mail-System (Instantly)");
+    expect(satz).toContain("seit 11.11.2026");
+    expect(satz).not.toContain("Adressliste");
+    expect(hatPlatzhalter(satz)).toBe(false);
+    expect(hatPlatzhalter(`aus ${HERKUNFT_PLATZHALTER}`)).toBe(true);
+    expect(herkunftSatz({ art: "laut Verlauf", angelegt: null })).not.toContain("am ");
+    // Automatisch ergänzte Angaben (z. B. Telefon) mit Quelle und Datum (Ole, 24.11.2026)
+    const mitTel = herkunftSatz({ ...h, ergaenztVerlauf: ["+49 6187 9023048 (Festnetz, aus E-Mail-Signatur 24.10.) (am 24.10.2026)"] });
+    expect(mitTel).toContain("Weitere Angaben haben wir automatisch");
+    expect(mitTel).toContain("+49 6187 9023048 (Festnetz, aus E-Mail-Signatur 24.10.)");
+    const ausLog = herkunftSatz({ ...h, ergaenzt: [{ quelle: "webseite", url: "https://agentur.example/impressum", am: "2026-11-12", felder: ["Telefon", "Ort"] }, { quelle: "google", url: null, am: "2026-11-12", felder: ["Google-Bewertung"] }] });
+    expect(ausLog).toContain("Telefon, Ort von Ihrer Webseite (https://agentur.example/impressum) am 12.11.2026");
+    expect(ausLog).toContain("Google-Bewertung aus Ihrem öffentlichen Google-Unternehmensprofil");
+    expect(ausLog).not.toMatch(/[–—]/);
+    expect(satz).not.toMatch(/[–—]/);
   });
 });

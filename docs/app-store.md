@@ -12,14 +12,18 @@ ohne neues Store-Update. Neu bauen muss man die App nur bei Änderungen an
 | Bundle-ID / Paketname | `de.performancegrowth.app` |
 | Start-URL | `https://app.performancegrowth.de/buyer` (lokal überschreibbar mit `CAP_SERVER_URL`) |
 | In der App erlaubt | `app.performancegrowth.de`, `staging.performancegrowth.de` – alles andere öffnet im System-Browser; `tel:`/`mailto:` öffnen Telefon bzw. Mail |
-| Kennung im User-Agent | `performancegrowthApp/1.0` |
+| Kennung im User-Agent | `performancegrowthApp/<Version>` (ab 1.1 mit Face ID) |
+| App Store (iPhone, seit 24.11.2026) | https://apps.apple.com/de/app/performancegrowth/id6838442707 (Konstante `IOS_APP_STORE_URL` in `src/lib/app-store.ts`) |
+| App-Anmeldung je Login | `User.appLoginAt` (erste Seite im Kundenbereich mit App-User-Agent oder App-Gerät), Kennzahl: Admin › Qualität › Nutzung, Diagnose `q=app-nutzung` |
 | Kein Netz | eingebaute Seite „Keine Verbindung“ mit „Erneut versuchen“ |
 
 ## Was die App kann
 
 - **Native Push** (APNs für iPhone, Firebase Cloud Messaging für Android) – zusätzlich
-  zu Web-Push. Die Anfrage zur Erlaubnis kommt erst, wenn man in der App
-  „Benachrichtigungen einschalten“ tippt (wie bisher im Web). Tippen auf eine
+  zu Web-Push. Auf dem iPhone kommt beim Öffnen der App zuerst ein eigener Hinweis
+  „Keinen neuen Lead verpassen“ ([Erlauben] [Später], `src/components/app-push-frage.tsx`);
+  erst „Erlauben“ löst die iOS-Abfrage aus, „Später“ fragt beim
+  nächsten Öffnen wieder. Läuft aus der Web-Oberfläche, keine neue App-Version nötig. Tippen auf eine
   Benachrichtigung öffnet direkt den Lead/die Seite.
 - **Zähler am App-Symbol**: neue, noch nicht kontaktierte Leads der letzten 14 Tage
   (Berater: nur die eigenen). Aktualisiert bei jedem Push, beim Öffnen und bei
@@ -83,9 +87,38 @@ kein grauer Tipp-Blitz, Knöpfe geben beim Drücken leicht nach (97 %).
 - **Kalender verbinden** öffnet im System-Browser (Safari/Chrome) mit einem
   Einmal-Link (5 Minuten gültig, nur einmal nutzbar). Nach dem Verbinden zurück in
   die App wechseln – die Seite lädt sich beim Zurückkehren neu.
-- **Face-ID-Sperre**: bewusst weggelassen. Der Login bleibt wie im Browser
-  angemeldet; eine App-Sperre per Face ID kann später mit einem
-  Biometrie-Plugin ergänzt werden, falls Kunden das wünschen.
+- **Face ID und angemeldet bleiben** (Ole, 25.11.2026: „In der App muss man sich bei
+  jedem Öffnen einloggen. Und Face ID wäre auch gut“): Das WebView auf dem iPhone hält
+  das Sitzungs-Cookie nicht zuverlässig über einen Neustart der App. Deshalb legt die
+  App nach dem Login einen eigenen Geräte-Schlüssel im Schlüsselbund ab, nur nach
+  Face ID lesbar (Plugin `@capgo/capacitor-native-biometric`, `accessControl`
+  BIOMETRY_ANY). Beim Öffnen und nach mehr als einer Minute im Hintergrund:
+  Sperrbildschirm → Face ID → Schlüssel einlösen → neue Sitzung (auf `/login` direkt
+  weiter zum Ziel).
+  - Server: `src/lib/app-geraete-login.ts`, Modell `AppGeraeteLogin`, Routen
+    `/api/app/geraete-login` (ausgeben/beenden, mit Sitzung) und
+    `/api/app/geraete-login/einloesen` (ohne Sitzung, 30 Versuche je IP / 15 Min.).
+    Nur der Hash liegt in der Datenbank; jede Nutzung tauscht den Schlüssel aus;
+    90 Tage ohne Nutzung gültig; höchstens 10 Geräte je Login. Gilt nur mit gleicher
+    Sitzungsversion: „Überall abmelden“, Passwortwechsel und 2FA-Änderungen beenden
+    Face ID auf allen Geräten. Einlösen ersetzt den 2FA-Schritt wie ein vertrautes
+    Gerät (ausgegeben wird nur an eine vollständig angemeldete Sitzung).
+  - App: `src/components/app-sperre.tsx` (Sperre, automatisch einrichten auf dem
+    iPhone), `src/lib/native-bridge.ts` (Abschnitt Face ID). Das Inline-Skript in
+    `src/app/layout.tsx` verdeckt die Seite schon vor dem ersten Bild
+    (`html.pg-gesperrt`) und lässt den Startbildschirm stehen.
+  - Ausschalten: **Einstellungen → Anmeldung & Sicherheit → Face ID** (Karte nur in
+    der App). Abmelden beendet Face ID auf dem Gerät. „Mit Passwort anmelden“ auf der
+    Sperre meldet ab.
+  - Wirkt erst mit dem neuen App-Build (Plugin + `NSFaceIDUsageDescription` in
+    `Info.plist`). Ältere Builds ohne Plugin verhalten sich wie bisher.
+  - Neuigkeit (`ProductUpdate`) erst mit der Freigabe dieses Builds im App Store anlegen
+    (publishedAt = Freigabe), Vorschlag: „Die iPhone-App öffnet sich jetzt mit Face ID,
+    ohne jedes Mal das Passwort. Ausschalten unter **Einstellungen → Anmeldung &
+    Sicherheit**.“ Webseite: Eintrag in `docs/webseite-offen.md` vom 25.11.2026.
+  - Test ohne iPhone: Playwright mit App-User-Agent und nachgebautem
+    `window.Capacitor.Plugins.NativeBiometric`; Integrationstest
+    `tests/integration/app-geraete-login.test.ts`.
 - Der Admin-Bereich funktioniert in der App ebenfalls, ist aber nicht das Ziel.
 - In dieser Umgebung gibt es weder Xcode noch Android-SDK: gebaut wird nur in
   Codemagic.

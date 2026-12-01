@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BellRing, CalendarDays, Image as ImageIcon, ChevronRight, CreditCard, Gift, Mail, MessageSquareText, Percent, Send, ShieldCheck, UsersRound } from "lucide-react";
+import { BellRing, CalendarDays, Eye, Image as ImageIcon, ChevronRight, CreditCard, Gift, Mail, MessageSquareText, Percent, Send, ShieldCheck, Sparkles, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { getBuyerContext } from "@/lib/buyer-context";
 import { loadReferralSettings } from "@/lib/kollegen";
@@ -11,6 +11,9 @@ import { asAnalyseStatus } from "@/lib/nutzungsanalyse";
 import { analysePseudonym } from "@/lib/nutzungsanalyse-server";
 import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
 import { BeratungsdokuSchalter } from "@/components/beratungsdoku-schalter";
+import { DATENNUTZUNG_EINTRAG, DATENNUTZUNG_PFAD, eintragText } from "@/lib/datennutzung";
+import { ladeStand as ladeDatennutzung } from "@/lib/datennutzung-server";
+import { SUPPORT_ZUGRIFFE_PFAD, supportZugriffeFuer } from "@/lib/support-zugriff";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Einstellungen | performancegrowth" };
@@ -28,6 +31,14 @@ export default async function EinstellungenPage() {
   const kunde = owner ? await prisma.customer.findUnique({ where: { id: ctx.customerId }, select: { plan: true, beratungsdokuAn: true } }) : null;
   const bdSchalter = kunde && kunde.plan !== "service" ? { an: kunde.beratungsdokuAn } : null;
   const analyse = ctx.userId && !ctx.preview ? asAnalyseStatus((await prisma.user.findUnique({ where: { id: ctx.userId }, select: { analyseEinwilligung: true } }))?.analyseEinwilligung) : null;
+  // „KI-Hilfe und Anzeigenlernen“ (lib/datennutzung.ts): nur Inhaber von Software-Kunden; führt zur Detailseite mit
+  // dem ganzen Text, „Widersprechen“ und „Widerspruch zurücknehmen“
+  const datennutzung = await ladeDatennutzung(ctx).catch(() => null);
+  // Support-Zugriffe (lib/support-zugriff.ts): Protokoll, wann unser Support ein Dokument im Chat geöffnet hat
+  const zugriffe = ctx.userId && !ctx.preview ? await supportZugriffeFuer(ctx, 1).catch(() => []) : [];
+  const zugriffText = zugriffe[0]
+    ? `Zuletzt am ${new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(zugriffe[0].createdAt)}`
+    : "Bisher kein Zugriff auf Ihre Dokumente";
   const groups: { title: string; items: Item[] }[] = [
     {
       title: "Mein Konto",
@@ -97,8 +108,16 @@ export default async function EinstellungenPage() {
         {ctx.userId && !ctx.preview ? (
           <section>
             <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-[color:var(--muted)]">Datenschutz</h2>
+            {datennutzung?.darf ? (
+              <div className="mb-3 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-sm)]" data-einstellungen-datennutzung>
+                <Zeile i={{ href: DATENNUTZUNG_PFAD, icon: Sparkles, color: "bg-sky-600", title: DATENNUTZUNG_EINTRAG, text: eintragText(datennutzung.widerspruch) }} />
+              </div>
+            ) : null}
             <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-sm)]">
               <AnalyseSchalter status={analyse} pseudonym={ctx.userId ? analysePseudonym(ctx.userId) : null} />
+            </div>
+            <div className="mt-3 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-sm)]" data-einstellungen-support-zugriffe>
+              <Zeile i={{ href: SUPPORT_ZUGRIFFE_PFAD, icon: Eye, color: "bg-slate-500", title: "Support-Zugriffe", text: zugriffText }} />
             </div>
             <PolicenFreischaltungKarte ctx={ctx} ort="einstellungen" className="mt-3 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-sm)]" />
           </section>
@@ -139,7 +158,7 @@ function Zeile({ i }: { i: Item }) {
         <span className="line-clamp-2 block text-sm text-[color:var(--muted)]">{i.text}</span>
       </span>
       {i.badge ? (
-        <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">{i.badge}</span>
+        <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-bold text-white">{i.badge}</span>
       ) : null}
       <ChevronRight className="h-4 w-4 shrink-0 text-[color:var(--border-strong)]" />
     </Link>

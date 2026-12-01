@@ -22,7 +22,7 @@
         "tagegeld": "inklusive"
       },
       "quelle": "https://www.hallesche.de/privatkunden/zusatzversicherung/krankenhauszusatzversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "MEGA.Clinic",
@@ -43,7 +43,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.hallesche.de/privatkunden/zusatzversicherung/krankenhauszusatzversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "GIGA.Clinic",
@@ -65,7 +65,7 @@
         "einbett": "inklusive"
       },
       "quelle": "https://www.hallesche.de/privatkunden/zusatzversicherung/krankenhauszusatzversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -80,6 +80,6 @@
     "Ersatz-Krankenhaustagegeld: MEGA 30 € (Verzicht Zweibettzimmer) bzw. 60 € (Verzicht Privatarzt); GIGA 20 € (Verzicht Einbettzimmer), 50 € (Verzicht Zweibettzimmer) bzw. 60 € (Verzicht Privatarzt).",
     "MEGA und GIGA in zwei Beitragsvarianten (mit oder bis 60 ohne Alterungsrückstellungen); Gesundheitsbonus bei Leistungsfreiheit nur in der Variante mit Alterungsrückstellungen. Einbettzimmer als Baustein bei MEGA nicht genannt.",
     "Keine Stufe von der Hallesche markiert; MEGA.Clinic als mittlere Stufe.",
-    "Geprüft am 18.11.2026 an Produktseite und Bedingungen bzw. Leistungsübersicht."
+    "Geprüft am 29.11.2026 an Produktseite und Bedingungen bzw. Leistungsübersicht."
   ]
 }

@@ -110,11 +110,20 @@ export type ErstinfoView = {
   impressum: { companyName: string | null; address: string | null; registerType: string | null; registerNumber: string | null; status: VermittlerStatus | null } | null;
 };
 
+/** Anzeigename des Inhabers (erster Login mit Rolle Inhaber), Vorschlag für Vor- und Nachname (Go-live-Prüfung 19.11.2026). */
+export async function inhaberName(customerId: string): Promise<string | null> {
+  const u = await prisma.user
+    .findFirst({ where: { customerId, role: "BUYER", teamRole: "owner", displayName: { not: null } }, orderBy: { createdAt: "asc" }, select: { displayName: true } })
+    .catch(() => null);
+  return u?.displayName?.trim() || null;
+}
+
 export async function loadErstinfo(customerId: string): Promise<ErstinfoView> {
   const [c, e] = await Promise.all([
-    prisma.customer.findUnique({ where: { id: customerId }, select: { name: true, vermittlerTyp: true, onboarding: { select: { websiteInfo: true } } } }),
+    prisma.customer.findUnique({ where: { id: customerId }, select: { name: true, vermittlerTyp: true, tarifGesellschaften: true, onboarding: { select: { websiteInfo: true } } } }),
     prisma.erstinformation.findUnique({ where: { customerId }, select: RECORD_SELECT }),
   ]);
+  const inhaber = e?.name ? null : await inhaberName(customerId);
   const web = (c?.onboarding?.websiteInfo ?? null) as ErstinfoWeb;
   const impressum = web
     ? {
@@ -131,7 +140,7 @@ export async function loadErstinfo(customerId: string): Promise<ErstinfoView> {
     await getOrCreateErstinfo(customerId).catch(() => null);
     await prisma.erstinformation.update({ where: { customerId }, data: { registerNummer: impressum.registerNumber } }).catch(() => null);
   }
-  const daten = erstinfoDaten(e, web, { name: c?.name, vermittlerTyp: c?.vermittlerTyp });
+  const daten = erstinfoDaten(e, web, { name: c?.name, vermittlerTyp: c?.vermittlerTyp, inhaberName: inhaber, gesellschaften: c?.tarifGesellschaften });
   const fehlt = erstinfoFehlt(daten, { upload: !!e?.fileName, bestaetigt: !!e?.bestaetigtAt });
   return {
     token: e?.token ?? null,
@@ -222,7 +231,7 @@ export async function saveErstinfo(customerId: string, input: SaveErstinfoInput)
   // Anrede Pflicht in der Einrichtung (Ole, 17.11.2026, Vermittler-Nennung „Herr Kannapinn“): Herr, Frau oder bewusst
   // keine („keine“: Vor- und Nachname). Nur geprüft, wenn das Formular sie mitschickt (undefined = unverändert).
   if (input.anrede !== undefined && !["Herr", "Frau", "keine"].includes(input.anrede ?? "")) {
-    return { ok: false, error: "Bitte Ihre Anrede wählen. Der Assistent nennt Sie gegenüber Kunden z. B. „Herr Kannapinn“." };
+    return { ok: false, error: "Bitte Ihre Anrede wählen. Der Assistent nennt Sie gegenüber Kunden z. B. „Herr Mustermann“." };
   }
   const anrede = input.anrede === undefined ? undefined : input.anrede === "Herr" || input.anrede === "Frau" || input.anrede === "keine" ? input.anrede : null;
   // Ohne eigenes PDF erzeugen wir die Erstinformation aus den Angaben: dann alle Pflichtangaben prüfen
@@ -381,11 +390,11 @@ export async function erstinfoDokument(
  * (/erstinformation/<token>/pdf?v=<hash>; der Token schützt die Adresse, Meta lädt die Datei dort) und Dateiname.
  * null = nicht vollständig bzw. nicht vorhanden.
  */
-export async function erstinfoPdfFuerWhatsApp(customerId: string): Promise<{ link: string; filename: string; hash: string } | null> {
+export async function erstinfoPdfFuerWhatsApp(customerId: string): Promise<{ link: string; filename: string; hash: string; size: number } | null> {
   if (!(await erstinfoBereit(customerId))) return null;
   const doc = await erstinfoDokument({ customerId });
   if (!doc) return null;
-  return { link: `${await erstinfoPdfUrlFor(customerId)}?v=${doc.hash}`, filename: doc.dateiname, hash: doc.hash };
+  return { link: `${await erstinfoPdfUrlFor(customerId)}?v=${doc.hash}`, filename: doc.dateiname, hash: doc.hash, size: doc.bytes.length };
 }
 
 /**
@@ -394,10 +403,10 @@ export async function erstinfoPdfFuerWhatsApp(customerId: string): Promise<{ lin
  * derselbe Inhalt wie die öffentliche Seite hinter dem Link der älteren Fassung. null = nicht erzeugbar.
  * fehlt: Bezeichnungen der fehlenden Pflichtangaben (ohne Werte, für Diagnose und Hinweis an den Vermittler).
  */
-export async function erstinfoPdfStand(customerId: string): Promise<{ link: string; filename: string; hash: string; vollstaendig: boolean; fehlt: string[] } | null> {
+export async function erstinfoPdfStand(customerId: string): Promise<{ link: string; filename: string; hash: string; size: number; vollstaendig: boolean; fehlt: string[] } | null> {
   const doc = await erstinfoDokument({ customerId });
   if (!doc) return null;
-  return { link: `${await erstinfoPdfUrlFor(customerId)}?v=${doc.hash}`, filename: doc.dateiname, hash: doc.hash, vollstaendig: doc.vollstaendig, fehlt: doc.fehlt };
+  return { link: `${await erstinfoPdfUrlFor(customerId)}?v=${doc.hash}`, filename: doc.dateiname, hash: doc.hash, size: doc.bytes.length, vollstaendig: doc.vollstaendig, fehlt: doc.fehlt };
 }
 
 /** Ist die Erstinformation dieses Kunden vollständig (darf als PDF an Leads gehen)? */

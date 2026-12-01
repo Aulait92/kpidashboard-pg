@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { ToastProvider, useToast } from "@/components/ui/toast";
 import { PushHint, PushMenuItem } from "@/components/push-prompt";
+import { AppPushFrage } from "@/components/app-push-frage";
 import { HilfeChat } from "@/components/hilfe-chat";
 import { BuyerSearch, BuyerSearchButton } from "@/components/buyer-search";
 import { AbsenceControl, dayShort, type ShellAbsence } from "@/components/absence-sheet";
@@ -68,10 +69,13 @@ export function BuyerShell({
   updatesUnread = 0,
   noStepBadge = 0,
   demo = false,
+  hinweisOffen = false,
   children,
 }: {
   /** Öffentliche App-Demo (/app-demo): ohne Suche, KI-Hilfe, Profilmenü, Push und Nutzungsmessung. */
   demo?: boolean;
+  /** Über der Seite steht schon ein Hinweis (components/datennutzung-banner.tsx): dann kein Hinweis auf Mitteilungen dazu. */
+  hinweisOffen?: boolean;
   /** Neue Leads, die auf den Vermittler warten (Zähler „N neu“ an „Kontakte“ bzw. „Leads“, lib/neue-leads.ts). */
   noStepBadge?: number;
   /** Ungelesene Neuigkeiten des Logins (Profilmenü). */
@@ -120,6 +124,7 @@ export function BuyerShell({
         updatesUnread={updatesUnread}
         noStepBadge={noStepBadge}
         empfehlungReady={empfehlungReady}
+        hinweisOffen={hinweisOffen}
       >
         {children}
       </BuyerShellA>
@@ -152,7 +157,7 @@ export function BuyerShell({
   }
 
   return (
-    <ToastProvider>
+    <ToastProvider maskottchen>
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-[color:var(--border)] bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
@@ -197,8 +202,10 @@ export function BuyerShell({
 
       <div className="flex-1 pb-20 md:pb-0">
         {absence ? <AbsenceControl data={absence} /> : null}
-        {/* Einrichtung hat dafür einen eigenen Schritt („App aufs Handy und Mitteilungen“), dort kein zweiter Hinweis */}
-        {pathname.startsWith("/buyer/einrichtung") ? null : <PushHint />}
+        {/* Einrichtung hat dafür einen eigenen Schritt („App aufs Handy“), dort kein zweiter Hinweis */}
+        {pathname.startsWith("/buyer/einrichtung") || hinweisOffen ? null : <PushHint />}
+        {/* In der iPhone-App: eigener Hinweis vor der iOS-Abfrage für Mitteilungen */}
+        <AppPushFrage />
         {children}
       </div>
       <BuyerSearch storageKey={displayName} />
@@ -215,7 +222,7 @@ export function BuyerShell({
                   href={it.href}
                   data-haptic="selection"
                   className={cn(
-                    "flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium",
+                    "flex flex-col items-center gap-0.5 py-2 text-xs font-medium",
                     active ? "text-[color:var(--brand)]" : "text-[color:var(--muted)]",
                   )}
                 >
@@ -258,7 +265,7 @@ function Badge({ n, label }: { n: number; label?: string }) {
   const zahl = n > 99 ? "99+" : String(n);
   return (
     <span
-      className="inline-flex h-[18px] min-w-[18px] items-center justify-center whitespace-nowrap rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white"
+      className="inline-flex h-5 min-w-5 items-center justify-center whitespace-nowrap rounded-full bg-rose-600 px-1.5 text-xs font-bold leading-none text-white"
       {...(label ? { "aria-label": `${zahl} ${label}`, "data-badge-label": label } : {})}
     >
       {label ? `${zahl} ${label}` : zahl}
@@ -381,7 +388,7 @@ function ProfileMenu({
           >
             <Settings className="h-4 w-4" /> Einstellungen
             {owner && EMPFEHLUNG_MODULE_AVAILABLE && showNewBadge() ? (
-              <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800" title="Neu: Zusatzmodul Empfehlungen & Bewertungen">
+              <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800" title="Neu: Zusatzmodul Empfehlungen & Bewertungen">
                 Neu
               </span>
             ) : null}
@@ -448,7 +455,7 @@ function ProfileMenu({
             >
               <MessageSquareHeart className="h-4 w-4" /> Empfehlungen
               {empfehlungReady > 0 ? (
-                <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800" title="Kunden bereit für eine Empfehlung">
+                <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800" title="Kunden bereit für eine Empfehlung">
                   {empfehlungReady} bereit
                 </span>
               ) : null}
@@ -503,8 +510,10 @@ function BuyerShellA({
   updatesUnread,
   noStepBadge,
   empfehlungReady = null,
+  hinweisOffen = false,
   children,
 }: {
+  hinweisOffen?: boolean;
   absence: ShellAbsence | null;
   updatesUnread: number;
   noStepBadge: number;
@@ -533,7 +542,7 @@ function BuyerShellA({
   ];
 
   return (
-    <ToastProvider>
+    <ToastProvider maskottchen>
       <div className="min-h-dvh md:pl-60">
         {/* Rechner: Seitenleiste */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-[color:var(--border)] bg-white px-3 pb-3 pt-5 md:flex">
@@ -617,7 +626,8 @@ function BuyerShellA({
 
         <div className="pb-20 md:pb-0">
           {absence ? <AbsenceControl data={absence} /> : null}
-          {demo || pathname.startsWith("/buyer/einrichtung") ? null : <PushHint />}
+          {demo || hinweisOffen || pathname.startsWith("/buyer/einrichtung") ? null : <PushHint />}
+          {demo ? null : <AppPushFrage />}
           {children}
         </div>
         {demo ? null : <BuyerSearch storageKey={displayName} />}
@@ -634,7 +644,7 @@ function BuyerShellA({
                     href={it.href}
                     data-haptic="selection"
                     aria-current={active ? "page" : undefined}
-                    className={cn("flex flex-col items-center gap-0.5 py-2 text-[12px] font-medium", active ? "text-[color:var(--brand)]" : "text-[color:var(--muted)]")}
+                    className={cn("flex flex-col items-center gap-0.5 py-2 text-xs font-medium", active ? "text-[color:var(--brand)]" : "text-[color:var(--muted)]")}
                   >
                     <span className="relative">
                       <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 1.9} />
@@ -732,14 +742,15 @@ export function PageHeader({
         </ZurueckLink>
       </div>
     ) : null}
-    <div className="mb-5 flex items-center justify-between gap-3 sm:mb-6 sm:items-end">
+    {/* Umbruch (Ole, 24.11.2026, Produktfilter): passen die Filter nicht neben den Titel (Handy), rutschen sie darunter */}
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6 sm:items-end">
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {subtitle ? (
           <p className="mt-1 hidden text-sm text-[color:var(--muted)] sm:block">{subtitle}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
     </>
   );

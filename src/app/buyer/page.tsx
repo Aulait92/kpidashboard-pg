@@ -7,8 +7,11 @@ import { TodayInbox } from "@/components/today-inbox";
 import { FirstDay } from "@/components/first-day";
 import { IntroVideoCard } from "@/components/intro-video";
 import { LeadDetailBody } from "@/components/lead-detail-body";
+import { KontaktRahmen } from "@/components/kontakt-rahmen";
 import { HeuteRechtsSchliessen } from "@/components/heute-rechts";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { AppHinweisKarte } from "@/components/iphone-app";
+import { ladeAppHinweis } from "@/lib/app-store-server";
 import { isNewUi } from "@/lib/new-ui";
 import { EmpfehlungHeuteHint } from "@/components/empfehlung/server";
 import { getBuyerContext } from "@/lib/buyer-context";
@@ -28,6 +31,8 @@ import { VollmachtVersandHinweis } from "@/components/vollmacht-versand-hinweis"
 import { grussName } from "@/lib/vermittler-nennung";
 import { vermittlerDuAus } from "@/lib/vermittler-ansprache";
 import { TeamHeuteKarte } from "@/components/team-heute";
+import { DatennutzungHeute } from "@/components/datennutzung-heute";
+import { MetaVerifizierungHinweis } from "@/components/meta-verifizierung";
 
 // Startseite des Kundenbereichs für alle Kunden: „Heute" – eine
 // Aufgabenliste (Termine, Ergebnisse, Chats, Rückrufe), die man leer
@@ -36,6 +41,16 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Heute | performancegrowth" };
 
 type SearchParams = Promise<{ range?: string; from?: string; to?: string; lead?: string; anrufen?: string }>;
+
+/** Für den leeren Zustand: bekommt dieser Login Mitteilungen, und wie schnell schreibt der Assistent neue Leads an? */
+async function ladeHeuteLeer(customerId: string, userId: string | null, whatsapp: boolean): Promise<{ push: boolean; assistentMinuten: number | null }> {
+  const [web, app, agent] = await Promise.all([
+    userId ? prisma.pushSubscription.count({ where: { userId } }) : 0,
+    userId ? prisma.deviceToken.count({ where: { userId } }) : 0,
+    prisma.agentConfig.findUnique({ where: { customerId }, select: { active: true, outreachEnabled: true, outreachDelayMin: true } }),
+  ]);
+  return { push: web + app > 0, assistentMinuten: whatsapp && agent?.active && agent.outreachEnabled ? agent.outreachDelayMin : null };
+}
 
 export default async function BuyerHomePage({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await getBuyerContext();
@@ -61,6 +76,7 @@ export default async function BuyerHomePage({ searchParams }: { searchParams: Se
     return (
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader title="Willkommen" subtitle="Schön, dass Sie da sind." />
+        <DatennutzungHeute ctx={ctx} />
         {vorStart ? null : introCard}
         {vorStart ? null : erstinfoHint}
         <FirstDay customerId={ctx.customerId} owner={ctx.teamRole !== "advisor"} whatsapp={whatsapp} />
@@ -69,7 +85,8 @@ export default async function BuyerHomePage({ searchParams }: { searchParams: Se
     );
   }
   const morgen = morgenBerlin(new Date());
-  const [data, customer, me, nudge, vorb, automatisch] = await Promise.all([
+  const ua = (await headers()).get("user-agent");
+  const [data, customer, me, nudge, vorb, automatisch, appHinweis, leer] = await Promise.all([
     loadInbox(ctx),
     prisma.customer.findUnique({ where: { id: ctx.customerId }, select: { name: true, vermittlerDu: true, erstinformation: { select: { name: true, anrede: true } }, onboarding: { select: { offerId: true } } } }),
     ctx.userId ? prisma.user.findUnique({ where: { id: ctx.userId }, select: { displayName: true } }) : null,
@@ -78,6 +95,10 @@ export default async function BuyerHomePage({ searchParams }: { searchParams: Se
     listVorbereitungen(ctx).catch(() => []),
     // „Morgen: 3 automatische Nachrichten“ (Paket P6)
     ladeAutomatischeNachrichten(leadScope(ctx), morgen.von, morgen.bis).catch(() => null),
+    // iPhone-App (lib/app-store-server.ts): Hinweiskarte nur ohne App-Anmeldung, nie in der App, nicht in Vorschau/Demo
+    ctx.userId && !ctx.preview && !ctx.demo ? ladeAppHinweis(ctx.userId, ua).catch(() => null) : null,
+    // Leerer Zustand mit Leo (lib/leo.ts): nur sagen, was stimmt (Mitteilungen an, Assistent schreibt selbst an)
+    ladeHeuteLeer(ctx.customerId, ctx.userId ?? null, whatsapp).catch(() => null),
   ]);
   // Wiedervorlage „Weiteres Produkt anbieten?“ fällig: kleiner Zusatz-Knopf zum Bestandskunden-Modul (lib/cross-sell-verkauf.ts),
   // nur mit Modul für alle und solange es nicht gebucht ist
@@ -94,10 +115,13 @@ export default async function BuyerHomePage({ searchParams }: { searchParams: Se
   // Hinweise, die nicht dringend sind, stehen unter den Aufgaben (UX, Ole 15.11.2026)
   const hinweise = (
     <div className="mt-6 space-y-4">
+      {appHinweis ? <AppHinweisKarte art={appHinweis} /> : null}
       {/* Freischaltung Kranken/BU/Leben (lib/policen/freischaltung.ts), nur Inhaber, bis zugestimmt oder 3-mal „Später“ */}
       <PolicenFreischaltungKarte ctx={ctx} ort="karte" />
       {/* Makler: „Maklervollmacht: Wer schickt sie?“ bis entschieden (Customer.vollmachtVersand) */}
       <VollmachtVersandHinweis ctx={ctx} />
+      {/* Unternehmensverifizierung bei Meta fehlt (lib/whatsapp/meta-verifizierung.ts): bis Meta „verifiziert“ meldet */}
+      <MetaVerifizierungHinweis ctx={ctx} />
       {nudge ? <ReferralNudgeCard nudgeKey={nudge.key} title={nudge.title} text={nudge.text} /> : null}
       <FreePeriodNotices customerId={ctx.customerId} readOnly={ctx.preview} />
       <EmpfehlungHeuteHint ctx={ctx} />
@@ -158,9 +182,10 @@ export default async function BuyerHomePage({ searchParams }: { searchParams: Se
         <div className={breit ? "mx-auto max-w-3xl" : "xl:grid xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-start xl:gap-6"}>
           <section className={selected ? "hidden xl:block" : undefined}>
             <PageHeader title={`${greet}${first ? `, ${first}` : ""}`} subtitle={today} />
+            <DatennutzungHeute ctx={ctx} />
             {erstinfoHint}
             {teamKarte}
-            <TodayInbox data={data} newUi leadHref="/buyer?lead={id}" selectedLeadId={rechts} zuVorbereiten={zuVorbereiten} anrufen={anrufen} automatisch={automatisch} weiteresProdukt={weiteresProdukt} />
+            <TodayInbox data={data} leer={leer} newUi leadHref="/buyer?lead={id}" selectedLeadId={rechts} zuVorbereiten={zuVorbereiten} anrufen={anrufen} automatisch={automatisch} weiteresProdukt={weiteresProdukt} />
             {hinweise}
           </section>
           {breit ? null : (
@@ -180,9 +205,9 @@ export default async function BuyerHomePage({ searchParams }: { searchParams: Se
                   Heute
                 </Link>
                 {/* Platz für das X (oben rechts), sonst liegt es über „Verloren“ */}
-                <div className="xl:pr-9">
+                <KontaktRahmen key={rechts} leadId={rechts} className="xl:pr-9">
                   <LeadDetailBody leadId={rechts} team={ctx} newUi />
-                </div>
+                </KontaktRahmen>
               </>
             ) : (
               <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-[color:var(--border-strong)] px-6 text-center text-[color:var(--muted)]">
@@ -201,9 +226,10 @@ export default async function BuyerHomePage({ searchParams }: { searchParams: Se
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader title={`${greet}${first ? `, ${first}` : ""}`} subtitle={today} />
+      <DatennutzungHeute ctx={ctx} />
       {erstinfoHint}
       {teamKarte}
-      <TodayInbox data={data} zuVorbereiten={zuVorbereiten} anrufen={anrufen} automatisch={automatisch} weiteresProdukt={weiteresProdukt} />
+      <TodayInbox data={data} leer={leer} zuVorbereiten={zuVorbereiten} anrufen={anrufen} automatisch={automatisch} weiteresProdukt={weiteresProdukt} />
       {hinweise}
     </main>
   );

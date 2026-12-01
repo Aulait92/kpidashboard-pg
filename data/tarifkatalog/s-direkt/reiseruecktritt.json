@@ -23,7 +23,7 @@
         "abbruch": "optional"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/reiseversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Travel-Paket",
@@ -38,7 +38,7 @@
         "abbruch": "inklusive"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/reiseversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Jahresrücktritt plus",
@@ -54,7 +54,7 @@
         "abbruch": "inklusive"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/reiseversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
