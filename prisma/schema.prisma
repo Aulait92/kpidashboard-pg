@@ -369,6 +369,7 @@ model Customer {
   manualRevenues                 ManualRevenue[]
   campaigns                      CustomerCampaign[]
   leadSources                    LeadSource[]
+  pipedriveVerbindung            PipedriveVerbindung?
   salesContact                   SalesContact?
   whatsAppAccount                WhatsAppAccount?
   calendarConnection             CalendarConnection?
@@ -952,6 +953,9 @@ model Lead {
   ersatzFuerId         String?           @unique
   ersatzFuer           Lead?             @relation("LeadErsatz", fields: [ersatzFuerId], references: [id], onDelete: SetNull)
   ersatz               Lead?             @relation("LeadErsatz")
+  pipedriveLieferung   PipedriveLieferung?
+  // Kostenloser Lead aus LeadSubscription.freiLeads: kein Umsatz, keine Bestellung, zählt nicht gegen Ziel/Bestellung
+  freiLead             Boolean           @default(false)
   // DSGVO-Löschung (Art. 17): personenbezogene Felder geleert, Zeile bleibt
   // für Abrechnung und Statistik. Der Airtable-Sync überschreibt sie nicht mehr.
   erasedAt             DateTime?
@@ -2734,6 +2738,9 @@ model LeadSource {
   consentText      String?
   // Einwilligung beim letzten Lead: "ja" | "nein" | "ohne" (Formular ohne Häkchen → Warnung im Admin)
   lastConsentState String?
+  // Pay-per-Lead (Ole, 01.12.2026): Leads dieses Formulars gehen nicht an customerId, sondern in den PPL-Pool
+  // (lib/ppl/engine.ts ingestPoolLead, Produkt productKey) und werden dort verteilt
+  pplPool          Boolean   @default(false)
   active           Boolean   @default(true)
   lastLeadAt       DateTime?
   createdAt        DateTime  @default(now())
@@ -2893,6 +2900,15 @@ model LeadSubscription {
   insurerExclude      String[]  @default([])
   // weitere Regeln: "feld=Wert1,Wert2|feld2=…" (Lead wird ausgeschlossen, wenn ein Wert passt)
   excludeRules        String?
+  // Tieralter (Ole, 01.12.2026, lib/ppl/tieralter.ts): nur Tiere bis X volle Jahre bzw. nur Tiere über X Jahre.
+  // Ohne erkennbare Altersangabe nimmt ein Bezug mit Altersfilter den Lead nicht (Grund „Alter fehlt“).
+  tierAlterBis        Int?
+  tierAlterUeber      Int?
+  // Höchstens so viele Leads je Kalendertag (Berlin), Ersatzleads eingeschlossen; leer = ohne Deckel
+  tagesLimit          Int?
+  // Kostenlose Leads zusätzlich zu Bestellung bzw. Ziel (z. B. Ausgleich früherer Stornos, Ole 01.12.2026): gehen raus,
+  // wenn nichts Bezahltes mehr offen ist, ohne Umsatz und ohne Bestellung (Lead.freiLead)
+  freiLeads           Int?
   // Storno
   stornoDays          Int?
   stornoReasons       String[]  @default([])
@@ -2904,7 +2920,8 @@ model LeadSubscription {
   // in den Folgewochen nachgeliefert. false = alte Bedingungen (Gutschrift auf die nächste Bestellung, nur laufende Woche);
   // alle bei Einführung bestehenden Bezüge stehen auf false (Migration 20261124150000_ppl_nachlieferung).
   stornoErsatz        Boolean   @default(true)
-  // Auslieferung: app (Kundenbereich, Push, E-Mail) | email (nur E-Mail) | webhook
+  // Auslieferung: app (Kundenbereich, Push, E-Mail) | email (nur E-Mail) | webhook | pipedrive (Deal im Pipedrive
+  // des Käufers, lib/ppl/pipedrive.ts; Zugang PipedriveVerbindung am Kunden)
   delivery            String    @default("app")
   deliveryEmail       String?
   // E-Mail-Vorlage für Systeme, die die Mail auslesen (z. B. „Feld: Wert“ je
@@ -5839,4 +5856,60 @@ model MonatsPaket {
   erinnertAm  DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+}
+
+// Pipedrive des Käufers (Pay-per-Lead, Ole 01.12.2026, lib/ppl/pipedrive.ts). Der Kunde gibt seinen API-Token selbst ein
+// (Kundenbereich › Leads bestellen), gespeichert nur verschlüsselt. Pipeline und Stufen werden beim Verbinden per API
+// ermittelt. Webhook „deal updated“ meldet Reklamationen; der Schlüssel im Pfad steht hier nur als SHA-256.
+model PipedriveVerbindung {
+  id                   String    @id @default(cuid())
+  customerId           String    @unique
+  customer             Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tokenEnc             String
+  // z. B. marcorutschversicherungen (aus /v1/users/me), für Links in den Admin
+  domain               String?
+  // Name der Pipeline beginnt so (Gedankenstriche werden wie Bindestriche verglichen)
+  pipelinePrefix       String    @default("Tierleads - Alli")
+  pipelineId           Int?
+  pipelineName         String?
+  stageNeuName         String    @default("Neuer Tierlead")
+  stageNeuId           Int?
+  stageReklamationName String    @default("Reklamation")
+  stageReklamationId   Int?
+  webhookId            Int?
+  webhookKeyHash       String?   @unique
+  // verbunden | fehler
+  status               String    @default("verbunden")
+  fehler               String?
+  getestetAt           DateTime?
+  abgleichAt           DateTime?
+  verbundenVon         String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+// Zustellung eines Pay-per-Leads in Pipedrive (eine je Lead, idempotent: jeder Schritt wird gespeichert).
+model PipedriveLieferung {
+  id               String    @id @default(cuid())
+  leadId           String    @unique
+  lead             Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  customerId       String
+  // offen | laeuft | ok | fehler | aufgegeben
+  status           String    @default("offen")
+  personId         Int?
+  dealId           Int?
+  noteId           Int?
+  versuche         Int       @default(0)
+  naechsterVersuch DateTime?
+  laeuftSeit       DateTime?
+  fehler           String?
+  // Admin-Push „klappt dauerhaft nicht“ verschickt
+  gemeldetAt       DateTime?
+  // Deal stand in der Stufe „Reklamation“ (Webhook oder Abgleich), Reklamation zur Prüfung angelegt
+  reklamiertAt     DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, naechsterVersuch])
+  @@index([customerId, dealId])
 }

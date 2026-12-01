@@ -47,7 +47,7 @@ export async function istReinesBestellkonto(customerId: string): Promise<boolean
 /** Aktive App-Bezüge der Vertriebspartner eines Hauptkunden, nach Partnername. */
 export async function partnerBezuege(hauptkundeId: string) {
   return prisma.leadSubscription.findMany({
-    where: { active: true, delivery: { in: ["app", "app_pdf"] }, customer: { bestelltUeberId: hauptkundeId, dormantSince: null } },
+    where: { active: true, delivery: { in: ["app", "app_pdf", "pipedrive"] }, customer: { bestelltUeberId: hauptkundeId, dormantSince: null } },
     include: { customer: { select: { id: true, name: true } } },
     orderBy: [{ customer: { name: "asc" } }, { createdAt: "asc" }],
   });

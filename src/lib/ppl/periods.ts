@@ -33,6 +33,12 @@ export function weekRange(now = new Date(), offset = 0) {
   return { start: weekStart(now, offset), end: weekStart(now, offset + 1) };
 }
 
+/** Beginn des Kalendertags (00:00 Berlin), z. B. für den Tagesdeckel je Bezug. */
+export function berlinDayStart(now = new Date()): Date {
+  const { y, m, d } = berlinParts(now);
+  return berlinMidnight(y, m, d);
+}
+
 export function monthRange(now = new Date()) {
   const { y, m } = berlinParts(now);
   return { start: berlinMidnight(y, m, 1), end: m === 12 ? berlinMidnight(y + 1, 1, 1) : berlinMidnight(y, m + 1, 1) };

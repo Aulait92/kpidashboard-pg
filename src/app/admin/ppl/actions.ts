@@ -98,11 +98,15 @@ export async function saveSubscriptionAction(_prev: BezugState, fd: FormData): P
     insurerInclude: list(fd.get("insurerInclude")),
     insurerExclude: list(fd.get("insurerExclude")),
     excludeRules: String(fd.get("excludeRules") ?? "").trim() || null,
+    tierAlterBis: int(fd.get("tierAlterBis")),
+    tierAlterUeber: int(fd.get("tierAlterUeber")),
+    tagesLimit: int(fd.get("tagesLimit")),
+    freiLeads: int(fd.get("freiLeads")),
     stornoDays: int(fd.get("stornoDays")),
     stornoReasons: list(fd.get("stornoReasons")),
     stornoAutoApprove: fd.get("stornoAutoApprove") === "on",
     stornoErsatz: fd.get("stornoErsatz") === "on",
-    delivery: ["app", "app_pdf", "email", "webhook"].includes(delivery) ? delivery : "app",
+    delivery: ["app", "app_pdf", "email", "webhook", "pipedrive"].includes(delivery) ? delivery : "app",
     deliveryEmail: addresses.length ? addresses.join(", ") : null,
     ...(mailKind === "maschinenlesbar" ? {} : { emailSubject: String(fd.get("emailSubject") ?? "").trim() || null }),
     ...mailData,
@@ -230,8 +234,8 @@ export async function assignParkedAction(fd: FormData): Promise<void> {
       : null;
   // Nachlieferung (stornoErsatz): offener Ersatzlead bzw. älteste offene Bestellung zuerst, wie die Verteilung
   const q = sub.stornoErsatz ? await quotaFor(sub) : null;
-  const ziel = q && q.quota > q.delivered ? { orderId: q.orderId, ersatzFuerId: q.ersatzFuerId ?? null } : { orderId: order?.id ?? null, ersatzFuerId: null };
-  await deliver(pool.id, sub, ziel.orderId, new Date(), null, ziel.ersatzFuerId).catch((err: unknown) => {
+  const ziel = q && q.quota > q.delivered ? { orderId: q.orderId, ersatzFuerId: q.ersatzFuerId ?? null, frei: q.frei ?? false } : { orderId: order?.id ?? null, ersatzFuerId: null, frei: false };
+  await deliver(pool.id, sub, ziel.orderId, new Date(), null, ziel.ersatzFuerId, ziel.frei).catch((err: unknown) => {
     if (!(err instanceof NotDeliverableError)) throw err;
   });
   revalidatePath("/admin/neu/leads/ppl", "layout");
@@ -332,4 +336,22 @@ export async function slackTestAction(_prev: SlackTestState, _fd: FormData): Pro
   const r = await sendSlackTest();
   await audit("ppl.slack_test", { entity: "LeadSubscription", actor: { id: s.userId, email: s.email, role: s.role }, details: { ...r } });
   return r;
+}
+
+/** Pipedrive des Käufers prüfen (Admin, lib/ppl/pipedrive.ts): Pipeline und Stufen neu ermitteln. */
+export async function pipedriveTestAdminAction(fd: FormData): Promise<void> {
+  await requireAdmin();
+  const { testen } = await import("@/lib/ppl/pipedrive");
+  await testen(String(fd.get("customerId") ?? ""));
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+}
+
+/** Fehlgeschlagene Pipedrive-Lieferungen eines Käufers sofort erneut senden (Admin). */
+export async function pipedriveErneutAction(fd: FormData): Promise<void> {
+  const s = await requireAdmin();
+  const customerId = String(fd.get("customerId") ?? "");
+  const { erneutSenden } = await import("@/lib/ppl/pipedrive");
+  const n = await erneutSenden(customerId);
+  await audit("ppl.pipedrive.erneut", { entity: "Customer", entityId: customerId, customerId, actor: { id: s.userId, email: s.email, role: s.role }, details: { anzahl: n } });
+  revalidatePath("/admin/neu/leads/ppl", "layout");
 }

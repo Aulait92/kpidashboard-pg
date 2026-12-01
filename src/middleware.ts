@@ -64,6 +64,7 @@ const PUBLIC_PREFIXES = [
   "/api/meta/leadgen", // Meta-Webhook Lead Ads (Signatur mit META_APP_SECRET)
   "/api/leads/eingang", // Lead-Webhook (Zapier o. ä., per LEAD_WEBHOOK_TOKEN)
   "/api/leads/pool", // Pay-per-Lead-Eingang (Perspective/Funnels, per LEAD_WEBHOOK_TOKEN)
+  "/api/ppl/pipedrive", // Pipedrive-Webhook des PPL-Käufers (geheimer Schlüssel im Pfad, Deal wird per API nachgelesen)
   "/f", // Eigene Funnels (PKV-Tarifoptimierung, lib/funnel), auch unter beitrag.pkv-tarife.com
   "/api/funnel", // Messung je Schritt und Absenden der eigenen Funnels (Rate-Limit, Bot-Schutz)
   "/marken", // Logo, Icons und Bilder der Funnel-Marken (public/marken, lib/funnel/marken.ts)

@@ -135,6 +135,22 @@ export async function toggleSourceAction(fd: FormData) {
   revalidatePath("/admin/neu/kunden", "layout");
 }
 
+/**
+ * Formular in den Pay-per-Lead-Pool schalten bzw. zurück an den Kunden (Ole, 01.12.2026, lib/ppl/meta-formular.ts):
+ * Leads gehen dann an die Bezüge des Produkts der Zuordnung (Filter, Tagesdeckel, Lieferweg), nicht an den Kunden.
+ */
+export async function togglePplPoolAction(fd: FormData) {
+  await requireAdmin();
+  const id = String(fd.get("id") ?? "");
+  const s = await prisma.leadSource.findUnique({ where: { id }, select: { pplPool: true } });
+  if (s) {
+    const u = await prisma.leadSource.update({ where: { id }, data: { pplPool: !s.pplPool } });
+    await audit("leadsource.ppl", { entity: "LeadSource", entityId: u.formId, customerId: u.customerId, details: { pplPool: u.pplPool, productKey: u.productKey } });
+  }
+  revalidatePath("/admin/neu/leads");
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+}
+
 export async function dismissUnassignedAction(fd: FormData) {
   await requireAdmin();
   const formId = String(fd.get("formId") ?? "");

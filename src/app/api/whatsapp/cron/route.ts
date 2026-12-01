@@ -209,6 +209,13 @@ async function handle(req: Request): Promise<Response> {
         return null;
       }),
     redistributed: await redistributeParked(undefined, now).catch(() => null),
+    // Pipedrive (lib/ppl/pipedrive.ts): fehlgeschlagene Lieferungen wiederholen, stündlich Reklamationen abgleichen
+    pipedrive: await import("@/lib/ppl/pipedrive")
+      .then((m) => m.pipedriveCron(now))
+      .catch((e: unknown) => {
+        reportError(e, "cron-ppl-pipedrive");
+        return null;
+      }),
     // geparkte Leads ab 48 h (PPL_PARK_MAX_HOURS) endgültig verwerfen, Kontaktdaten entfernen (Ole, 20.11.2026)
     expired: await expireParked(now).catch((e: unknown) => {
       reportError(e, "cron-ppl-expire");

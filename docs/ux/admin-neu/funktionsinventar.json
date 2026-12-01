@@ -5470,5 +5470,17 @@
   "bereich": "verkaufen",
   "status_neu": "vorhanden",
   "ort_neu": "src/app/admin/neu/vertrieb/kontakte/[id]/page.tsx"
+ },
+ {
+  "heute": "neu (01.12.2026)",
+  "funktion": "Formular in den Pay-per-Lead-Pool schalten (bzw. zurück an den Kunden)",
+  "quelle": "app/admin/lead-eingang/actions.ts:togglePplPoolAction",
+  "neu": "Liefern › Formulare › Zuordnungen › Pay-per-Lead",
+  "status": "ergänzen",
+  "demo_view": "leads",
+  "id": "actions-togglepplpoolaction--formular-in-pay-per-lead-pool",
+  "bereich": "liefern",
+  "status_neu": "vorhanden",
+  "ort_neu": "src/app/admin/neu/leads/page.tsx"
  }
 ]

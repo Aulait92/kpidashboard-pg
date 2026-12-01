@@ -7,6 +7,8 @@
 //             Standard (lesbar), eigene Vorlage (z. B. Heinrich von Kleist) oder
 //             „Standard maschinenlesbar“ (Make-Mailhook, mit lead.json)
 //   webhook → JSON an webhookUrl (z. B. Convexa), Secret im Header
+//   pipedrive → Person, Deal und Notiz im Pipedrive des Käufers (lib/ppl/pipedrive.ts). Fehler wiederholt der Cron,
+//             darum kein sofortiger Push „von Hand nachliefern“. Test: nur Verbindungsprüfung, kein Deal.
 // Fehler beim Zustellen → Admin-Push (und Slack-Warnung in engine.deliver); der Lead bleibt beim Käufer gespeichert.
 // deliverTo() liefert ohne Datenbank aus, damit der Testdatensatz denselben Weg nimmt.
 
@@ -44,7 +46,7 @@ export type DeliveryLead = {
 
 /** hinweis: zugestellt, aber mit Vorbehalt (z. B. Pivacom über Resend, weil das Versand-Postfach nicht verbunden ist) */
 export type DeliveryTarget = { target: string; ok: boolean; error?: string; blocked?: boolean; hinweis?: string };
-export type DeliveryChannel = "app" | "app_pdf" | "email" | "webhook";
+export type DeliveryChannel = "app" | "app_pdf" | "email" | "webhook" | "pipedrive";
 export type DeliveryReport = {
   channel: DeliveryChannel;
   /** z. B. „E-Mail (maschinenlesbar)“ */
@@ -255,6 +257,18 @@ export async function deliverTo(sub: Sub, lead: DeliveryLead): Promise<DeliveryR
     return { channel: "email", label: MAIL_LABEL[kind], targets, ok: !error, ...(error ? { error } : {}), ...(hinweis ? { hinweis } : {}) };
   }
 
+  if (sub.delivery === "pipedrive") {
+    const pd = await import("@/lib/ppl/pipedrive");
+    if (lead.test) {
+      // Kein Test-Deal im CRM des Kunden: nur Verbindung, Pipeline und Stufe prüfen
+      const t = await pd.testen(sub.customerId);
+      return { channel: "pipedrive", label: "Pipedrive", targets: [{ target: "Pipedrive", ok: t.ok, ...(t.ok ? {} : { error: t.error }) }], ok: t.ok, ...(t.ok ? {} : { error: `Pipedrive: ${t.error}` }) };
+    }
+    const r = await pd.liefereAnPipedrive(lead.id);
+    const error = r.ok ? null : `${r.error}${"aufgegeben" in r && r.aufgegeben ? "" : " (wird automatisch wiederholt)"}`;
+    return { channel: "pipedrive", label: "Pipedrive", targets: [{ target: "Pipedrive", ok: r.ok, ...(error ? { error } : {}) }], ok: r.ok, ...(error ? { error } : {}) };
+  }
+
   // webhook
   if (!sub.webhookUrl) return { channel: "webhook", label: "Webhook", targets: [], ok: false, error: "Keine Webhook-Adresse am Bezug hinterlegt." };
   const [first, ...rest] = (lead.name ?? "").split(" ");
@@ -343,7 +357,8 @@ export async function sendDelivery(leadId: string, sub: Sub): Promise<DeliveryRe
   if (report.channel !== "app" && report.targets.some((t) => t.ok && t.target !== APP_TARGET)) {
     await prisma.lead.update({ where: { id: lead.id }, data: { emailedAt: new Date() } });
   }
-  if (!report.ok) {
+  // Pipedrive: Wiederholung im Cron, Push erst bei Dauerfehler (lib/ppl/pipedrive.ts)
+  if (!report.ok && report.channel !== "pipedrive") {
     await sendToAdmins({
       title: "⚠️ Lead nicht zugestellt",
       body: `${sub.label ?? sub.productKey}: ${report.error ?? "unbekannter Fehler"}. Lead ist gespeichert, bitte von Hand nachliefern.`,

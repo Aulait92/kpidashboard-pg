@@ -85,7 +85,7 @@ export default async function BuyerPage({
   const bestandAn = !!kundeInfo?.existingCustomersEnabled;
   // Pay-per-Lead + Software (Ole, 19.11.2026): kein Werbebudget, keine Produkte, keine Pause; Leads per Stück bestellen
   const kampagnen = mitKampagnen(kundeInfo?.plan);
-  const bestellbar = (await prisma.leadSubscription.count({ where: { customerId: session.customerId, active: true, delivery: { in: ["app", "app_pdf"] } } })) > 0;
+  const bestellbar = (await prisma.leadSubscription.count({ where: { customerId: session.customerId, active: true, delivery: { in: ["app", "app_pdf", "pipedrive"] } } })) > 0;
   // Produktfilter (Ole, 24.11.2026): Produkte aus den Leads des Kunden; Auswahl nur, wenn es mehr als eins gibt
   const quellen = await prisma.lead.groupBy({ by: ["source"], where: { customerId: session.customerId, isTest: false, erasedAt: null, source: { not: null } }, _count: { _all: true }, orderBy: { _count: { source: "desc" } } });
   const produkte = quellen.filter((q): q is typeof q & { source: string } => !!q.source).map((q) => ({ value: q.source, label: displayProduct(q.source) }));

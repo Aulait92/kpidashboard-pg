@@ -140,7 +140,7 @@ export function extract(inc: Pick<IncomingLead, "fields">, labels: Record<string
 
 /** reentry: dieselbe Person beim selben Kunden erneut eingetragen, kein neuer Lead (lib/lead-erneut.ts).
  *  vertrieb: Formular gehört dem Vertrieb (VertriebLeadForm), Lead ging als Vermittler-Lead in den Vertrieb. */
-export type IngestResult = { status: "created" | "duplicate" | "unassigned" | "reentry" | "vertrieb"; leadId?: string; contactId?: string };
+export type IngestResult = { status: "created" | "duplicate" | "unassigned" | "reentry" | "vertrieb" | "ppl"; leadId?: string; contactId?: string };
 
 /** Lead eines Vertriebsformulars im Format, das lib/vertrieb/inbound.ts (parseLead) auch vom Zap bekommt. */
 export function vertriebPayload(inc: IncomingLead, formName: string | null): Record<string, unknown> {
@@ -189,6 +189,11 @@ export async function ingestLead(
   const vertrieb = inc.formId ? await prisma.vertriebLeadForm.findFirst({ where: { formId: inc.formId, active: true }, select: { id: true, formName: true } }) : null;
   if (vertrieb) return ingestVertrieb(inc, vertrieb);
   const source = inc.formId ? await prisma.leadSource.findFirst({ where: { formId: inc.formId, active: true } }) : null;
+  // Pay-per-Lead-Formular (LeadSource.pplPool, Ole 01.12.2026): Lead geht in den PPL-Pool und wird dort verteilt
+  if (source?.pplPool) {
+    const r = await (await import("@/lib/ppl/meta-formular")).ingestPplFormular(inc, source, via);
+    return { status: r.status, ...(r.leadId ? { leadId: r.leadId } : {}) };
+  }
   const customerId = source?.customerId ?? override?.customerId ?? null;
   const productKey = source?.productKey ?? override?.productKey ?? null;
   // Ruhendes Konto (Vertrag beendet, lib/ruhend.ts): nichts mehr verarbeiten, Lead landet im Lead-Eingang

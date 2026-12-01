@@ -13,6 +13,7 @@ import { OrderForm } from "./order-form";
 import { paymentSetupAction, toggleAutoRenewAction } from "./actions";
 import { ZahlartAuswahl } from "@/components/zahlart-auswahl";
 import { partnerBezuege, ZAHLER_SELECT } from "@/lib/ppl/bestellkonto";
+import { PipedriveKarte } from "./pipedrive-karte";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Bestellen | performancegrowth" };
@@ -37,7 +38,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   const { zahlung } = await searchParams;
   const [own, customer, partner] = await Promise.all([
     prisma.leadSubscription.findMany({
-      where: { customerId: ctx.customerId, active: true, delivery: { in: ["app", "app_pdf"] } },
+      where: { customerId: ctx.customerId, active: true, delivery: { in: ["app", "app_pdf", "pipedrive"] } },
       include: { customer: { select: { id: true, name: true } } },
       orderBy: { createdAt: "asc" },
     }),
@@ -46,6 +47,11 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
     partnerBezuege(ctx.customerId),
   ]);
   const subs = [...own, ...partner];
+  // Lieferung in Pipedrive (lib/ppl/pipedrive.ts): Verbindung des eigenen Kontos, Token wird nie geladen
+  const mitPipedrive = own.some((s) => s.delivery === "pipedrive");
+  const pipedrive = mitPipedrive
+    ? await prisma.pipedriveVerbindung.findUnique({ where: { customerId: ctx.customerId }, select: { pipelineName: true, stageNeuName: true, stageNeuId: true, stageReklamationId: true, status: true, fehler: true } })
+    : null;
   const istHauptkunde = partner.length > 0 || (await prisma.customer.count({ where: { bestelltUeberId: ctx.customerId } })) > 0;
   // Vertriebspartner eines Hauptkunden: sieht seine Lieferungen, bestellt aber nicht selbst
   const bestelltVon = customer?.bestelltUeber?.name ?? null;
@@ -75,8 +81,10 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
       const ersatzOffen = s.stornoErsatz ? await offeneErsatzleads(s.id) : 0;
       const q = s.stornoErsatz && s.period === "week" ? await quotaFor(s, now) : null;
       const laufendOffen = current && ["paid", "processing"].includes(current.status) ? Math.max(0, current.quantity - delivered) : 0;
-      const vorwochenOffen = q ? Math.max(0, q.quota - q.delivered - ersatzOffen - laufendOffen) : 0;
-      return { s, current, next, credits, delivered, stornos, quota, ersatzOffen, vorwochenOffen };
+      // Kostenlose Leads (freiLeads, z. B. Ausgleich früherer Stornos) gehen nach dem Bezahlten raus
+      const freiOffen = s.freiLeads ? Math.max(0, s.freiLeads - (await prisma.lead.count({ where: { subscriptionId: s.id, freiLead: true, isTest: false } }))) : 0;
+      const vorwochenOffen = q ? Math.max(0, q.quota - q.delivered - ersatzOffen - laufendOffen - (q.frei ? freiOffen : 0)) : 0;
+      return { s, current, next, credits, delivered, stornos, quota, ersatzOffen, vorwochenOffen, freiOffen };
     }),
   );
 
@@ -112,7 +120,18 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
           </Card>
         ) : null}
 
-        {cards.map(({ s, current, next, credits, delivered, stornos, quota, ersatzOffen, vorwochenOffen }) => {
+        {mitPipedrive ? (
+          <PipedriveKarte
+            verbunden={!!pipedrive?.stageNeuId}
+            pipelineName={pipedrive?.pipelineName ?? null}
+            stufe={pipedrive?.stageNeuName ?? "Neuer Tierlead"}
+            fehler={pipedrive?.status === "fehler" ? (pipedrive.fehler ?? "Verbindung prüfen") : null}
+            reklamationsstufe={!!pipedrive?.stageReklamationId}
+            disabled={ctx.preview || ctx.teamRole !== "owner"}
+          />
+        ) : null}
+
+        {cards.map(({ s, current, next, credits, delivered, stornos, quota, ersatzOffen, vorwochenOffen, freiOffen }) => {
           const pct = quota ? Math.min(100, Math.round((delivered / quota) * 100)) : 0;
           const price = Number(s.price);
           const steuer = effektiveSteuer(s, zahlerReg(s.customerId)).steuer;
@@ -159,12 +178,13 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
                   </p>
                 ) : null}
 
-                {ersatzOffen > 0 || vorwochenOffen > 0 ? (
+                {ersatzOffen > 0 || vorwochenOffen > 0 || freiOffen > 0 ? (
                   <p className="rounded-[var(--radius-sm)] bg-emerald-50 px-3 py-2 text-emerald-900" data-nachlieferung>
                     Wir liefern nach:{" "}
                     {[
                       ersatzOffen > 0 ? `${ersatzOffen} ${ersatzOffen === 1 ? "Ersatzlead" : "Ersatzleads"} für Reklamationen, kostenlos` : null,
                       vorwochenOffen > 0 ? `${vorwochenOffen} ${vorwochenOffen === 1 ? "Lead" : "Leads"} aus früheren Bestellungen` : null,
+                      freiOffen > 0 ? `${freiOffen} ${freiOffen === 1 ? "Lead" : "Leads"} kostenlos zusätzlich` : null,
                     ]
                       .filter(Boolean)
                       .join(" und ")}
@@ -231,7 +251,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
             </Card>
           );
         })}
-        {subs.length ? (
+        {subs.length && !subs.every((s) => s.delivery === "pipedrive") ? (
           <p className="text-xs text-[color:var(--muted)]">
             {subs.every((s) => s.stornoErsatz)
               ? istHauptkunde && !own.length

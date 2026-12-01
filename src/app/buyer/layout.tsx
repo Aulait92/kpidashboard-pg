@@ -116,7 +116,7 @@ export default async function BuyerLayout({
         advisor ? 0 : customerSetupOpenCount(ctx.customerId),
         ctx.userId && (advisor || !ctx.preview) ? prisma.user.findUnique({ where: { id: ctx.userId }, select: { displayName: true, email: true } }) : null,
         prisma.user.count({ where: { customerId: ctx.customerId, role: "BUYER" } }),
-        advisor ? 0 : prisma.leadSubscription.count({ where: { customerId: ctx.customerId, active: true, delivery: { in: ["app", "app_pdf"] } } }),
+        advisor ? 0 : prisma.leadSubscription.count({ where: { customerId: ctx.customerId, active: true, delivery: { in: ["app", "app_pdf", "pipedrive"] } } }),
         // Bestand: nur Inhaber, und vorerst nur mit Schalter oder aktivem Modul (lib/bestand/sichtbar.ts)
         advisor || ctx.demo ? false : loadBestandVisible(ctx.customerId, { preview: ctx.preview }),
       ])

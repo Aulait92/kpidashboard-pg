@@ -6,7 +6,7 @@ import { Seite } from "@/components/admin-neu/ui/seite";
 import { Meldung } from "@/components/admin-neu/leads/ansichten";
 import { ZielWahl } from "@/components/admin-neu/leads/ziel-wahl";
 import { ladeProduktNamen } from "@/components/admin-neu/leads/produkt-namen";
-import { assignFormAction, dismissUnassignedAction, toggleSourceAction, toggleVertriebFormAction } from "@/app/admin/lead-eingang/actions";
+import { assignFormAction, dismissUnassignedAction, togglePplPoolAction, toggleSourceAction, toggleVertriebFormAction } from "@/app/admin/lead-eingang/actions";
 import { VERTRIEB_ZIEL, loadLeadEingang } from "@/app/admin/lead-eingang/daten";
 
 export const metadata = { title: "Formulare | performancegrowth Admin" };
@@ -118,7 +118,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                   <li key={s.id} className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${s.active ? "" : "opacity-60"}`}>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium">
-                        {s.formName ?? `Formular ${s.formId}`} → {s.customer.name}
+                        {s.formName ?? `Formular ${s.formId}`} → {s.pplPool ? "Pay-per-Lead" : s.customer.name}
                       </div>
                       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-[color:var(--muted)]">
                         <span>{name(s.productKey)}</span>
@@ -128,6 +128,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                         {s.lastConsentState === "ohne" ? <Badge tone="warning">ohne Einwilligungs-Häkchen</Badge> : null}
                       </div>
                     </div>
+                    <form action={togglePplPoolAction} data-funktion="actions-togglepplpoolaction--formular-in-pay-per-lead-pool">
+                      <input type="hidden" name="id" value={s.id} />
+                      <SubmitButton pendingLabel="…" className="h-10 px-2 text-xs font-medium text-[color:var(--muted)] hover:underline sm:h-8">
+                        {s.pplPool ? "An Kunde" : "Pay-per-Lead"}
+                      </SubmitButton>
+                    </form>
                     <form action={toggleSourceAction} data-funktion="actions-togglesourceaction--zuordnung-an-aus-schalten">
                       <input type="hidden" name="id" value={s.id} />
                       <SubmitButton pendingLabel="…" className="h-10 px-2 text-xs font-medium text-[color:var(--brand)] hover:underline sm:h-8">

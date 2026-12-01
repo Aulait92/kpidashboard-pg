@@ -70,11 +70,23 @@ ohne Altersangabe wird zurückgehalten. Reklamationen aus der Pipedrive-Stufe �
   geparkt; Tagesdeckel; Reklamation per Webhook und per Abgleich legt eine Prüfung an, Anerkennung liefert einen Ersatz,
   kein Doppelzählen.
 
+## Nachträge Ole 01.12.2026 (umgesetzt)
+
+- Menge: 250 bezahlte Leads je 8 € (Wochenbestellung, Vorkasse über Stripe) plus 30 kostenlose als Ausgleich früherer
+  Stornos: neues Feld `LeadSubscription.freiLeads`, Lead-Kennzeichen `Lead.freiLead` (kein Umsatz, keine Bestellung).
+  Reihenfolge: Ersatzleads, Bezahltes (Reste werden nachgeliefert), dann die kostenlosen. Tagesdeckel 20 gilt für alle.
+- Migration passt den bestehenden Bezug `cmwju3sxb0rna5onvu1f2v63k` an (Preis 8, Woche, Nachlieferung, Pipedrive,
+  Deckel 20, bis 4 Jahre, 30 frei, Gründe „Kein WhatsApp“, „Falsche Nummer“, „Katze zu alt“), bleibt aus. CL bekommt
+  einen eigenen Bezug „Katzen über 4 Jahre (kostenlos)“, ebenfalls aus. Registernummer D-W-136-28S4-13 und Status
+  „vertreter“ bei Marco, nur wenn leer; das Prüfdatum bestätigt ein Admin.
+- Reklamation aus Pipedrive wird nie automatisch ersetzt, sondern liegt zur Prüfung vor (Admin entscheidet).
+- Steuer: nichts Neues, `effektiveSteuer` wie bei jedem Bezug.
+
 ## Offene Fragen an Ole
 
 - Marco hat noch keinen Login: einladen, damit er den Token eingeben kann.
 - Grenze „über 4 Jahre“: umgesetzt als volle Lebensjahre (4 Jahre und 11 Monate geht an Marco). Passt das?
 - Einwilligungstext des Formulars nennt weder Marco noch die Agentur, nur „Katzenversicherungs-Experte“/„Berater“, und
   keinen Kanal. Rechtlich prüfen (docs/recht/), Formular nicht geändert.
-- Bezug in Prod: 250 → 280, aktiv, Wochenbestellung mit Nachlieferung, Lieferung Pipedrive, Tagesdeckel 20, Stornogründe;
-  CL-Bezug anlegen; Formular-Zuordnung „Pfotenschutz“ auf PPL-Pool stellen. Alles Admin-Einstellungen, nicht per Migration.
+- Livegang: Marco einladen, Registerprüfung bestätigen, beide Bezüge einschalten, Formular „Pfotenschutz“ unter
+  Liefern › Formulare auf „Pay-per-Lead“ stellen (Produkt der Zuordnung = Katzenkrankenversicherung).

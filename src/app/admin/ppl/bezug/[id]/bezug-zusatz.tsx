@@ -6,6 +6,7 @@ import { areaQuotas } from "@/lib/ppl/engine";
 import { deleteAreaAction, manualOrderAction, saveAreaAction } from "../../actions";
 import { TestLeadButton } from "./test-lead-button";
 import { SteuerKarte } from "./steuer-karte";
+import { PipedriveStatus } from "./pipedrive-status";
 
 // Lieferung testen, Gebiete mit Vorrang und Bestellungen eines Bezugs: gemeinsam für /admin/ppl/bezug/[id] und
 // den neuen Admin (/admin/neu/leads/ppl/bezug/[id]).
@@ -31,6 +32,7 @@ export async function BezugZusatz({ sub }: { sub: Bezug | null }) {
   return (
     <>
         {sub ? <SteuerKarte sub={sub} /> : null}
+        {sub?.delivery === "pipedrive" ? <PipedriveStatus customerId={sub.customerId} /> : null}
         {sub && testTargets.length ? (
           <TestLeadButton
             subscriptionId={sub.id}

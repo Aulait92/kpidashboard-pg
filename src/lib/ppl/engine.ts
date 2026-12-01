@@ -7,7 +7,7 @@ import { reportError } from "@/lib/monitoring";
 import { sendToAdmins } from "@/lib/push";
 import { extract } from "@/lib/lead-intake";
 import { effectivePlzRanges, isWeak, openAreasFor, pickWithAreas, rejectReason, type AreaCandidate, type AreaQuota, type Candidate, type PoolLeadFacts } from "@/lib/ppl/rules";
-import { monthRange, weekRange } from "@/lib/ppl/periods";
+import { berlinDayStart, monthRange, weekRange } from "@/lib/ppl/periods";
 import { pruefeTelefon } from "@/lib/ppl/telefon-pruefung";
 import type { DeliveryReport } from "@/lib/ppl/delivery";
 import { adData, cleanAd, hasAd, type LeadAd } from "@/lib/anzeige";
@@ -89,17 +89,21 @@ type SubRow = Prisma.LeadSubscriptionGetPayload<object>;
  * (ersatzFuerId, kostenlos, ohne Bestellung), dann Reste bezahlter Bestellungen auch aus Vorwochen (älteste zuerst).
  * Ersatzleads zählen nie gegen Bestellung oder Ziel.
  */
-export async function quotaFor(sub: SubRow, now = new Date()): Promise<(Candidate & { orderId: string | null; ersatzFuerId?: string | null }) | null> {
+export async function quotaFor(sub: SubRow, now = new Date()): Promise<(Candidate & { orderId: string | null; ersatzFuerId?: string | null; frei?: boolean }) | null> {
   if (!sub.active || (sub.startDate && sub.startDate > now)) return null;
+  // Tagesdeckel (Ole, 01.12.2026): höchstens tagesLimit Leads je Kalendertag (Berlin), Ersatzleads eingeschlossen
+  if (sub.tagesLimit != null && (await prisma.lead.count({ where: { subscriptionId: sub.id, isTest: false, deliveredAt: { gte: berlinDayStart(now) } } })) >= sub.tagesLimit) return null;
   const testInfo = async () => {
     if (sub.status !== "test" || !sub.testQuantity) return null;
-    const delivered = await prisma.lead.count({ where: { subscriptionId: sub.id, isTest: false, ersatzFuerId: null } });
+    const delivered = await prisma.lead.count({ where: { subscriptionId: sub.id, isTest: false, ersatzFuerId: null, freiLead: false } });
     const started = sub.startDate ?? sub.createdAt;
     return { quantity: sub.testQuantity, delivered, days: sub.testDays, startedDaysAgo: Math.floor((now.getTime() - started.getTime()) / DAY) };
   };
   const ersatzFuer = sub.stornoErsatz
     ? (await prisma.lead.findMany({ where: offeneErsatzWhere(sub.id), orderBy: { stornoDecidedAt: "asc" }, select: { id: true }, take: 500 })).map((l) => l.id)
     : [];
+  // Kostenlose Leads (freiLeads, Ole 01.12.2026): gehen raus, wenn nichts Ersatz- oder Bezahltes mehr offen ist
+  const freiOffen = sub.freiLeads ? Math.max(0, sub.freiLeads - (await prisma.lead.count({ where: { subscriptionId: sub.id, freiLead: true, isTest: false } }))) : 0;
   if (sub.period === "week" && sub.stornoErsatz) {
     const { start } = weekRange(now);
     const orders = await prisma.leadOrder.findMany({
@@ -113,9 +117,10 @@ export async function quotaFor(sub: SubRow, now = new Date()): Promise<(Candidat
     const stand = orders.map((o) => ({ ...o, delivered: deliveredOf(o.id) }));
     const plan = planNachlieferung(stand, ersatzFuer);
     const current = stand.find((o) => o.periodStart.getTime() === start.getTime());
-    if (!plan.offen && !current) return null;
+    if (!plan.offen && !current && !freiOffen) return null;
     // quota − delivered = alles Offene; delivered = Geliefertes der laufenden Woche (für die Verteilung nach d'Hondt)
     const delivered = current?.delivered ?? 0;
+    if (!plan.offen && freiOffen) return { id: sub.id, quota: delivered + freiOffen, delivered, orderId: null, ersatzFuerId: null, frei: true, test: await testInfo() };
     return { id: sub.id, quota: delivered + plan.offen, delivered, orderId: plan.orderId ?? current?.id ?? null, ersatzFuerId: plan.ersatzFuerId, test: await testInfo() };
   }
   if (sub.period === "week") {
@@ -128,9 +133,10 @@ export async function quotaFor(sub: SubRow, now = new Date()): Promise<(Candidat
   const test = await testInfo();
   const goal = sub.goal ?? (test ? test.quantity : 0);
   const range = sub.period === "month" ? monthRange(now) : { start: sub.startDate ?? new Date(0), end: new Date(8.64e15) };
-  const delivered = await prisma.lead.count({ where: { subscriptionId: sub.id, isTest: false, ersatzFuerId: null, deliveredAt: { gte: range.start, lt: range.end } } });
-  // Offene Ersatzleads kommen zum Ziel dazu und gehen zuerst raus
-  return { id: sub.id, quota: goal + ersatzFuer.length, delivered, orderId: null, ersatzFuerId: ersatzFuer[0] ?? null, test };
+  const delivered = await prisma.lead.count({ where: { subscriptionId: sub.id, isTest: false, ersatzFuerId: null, freiLead: false, deliveredAt: { gte: range.start, lt: range.end } } });
+  // Offene Ersatzleads kommen zum Ziel dazu und gehen zuerst raus; kostenlose Leads nach dem Ziel
+  const frei = !ersatzFuer.length && delivered >= goal && freiOffen > 0;
+  return { id: sub.id, quota: goal + ersatzFuer.length + freiOffen, delivered, orderId: null, ersatzFuerId: ersatzFuer[0] ?? null, ...(frei ? { frei: true } : {}), test };
 }
 
 type AreaRow = Prisma.SubscriptionAreaGetPayload<object>;
@@ -253,13 +259,18 @@ export async function distribute(poolLeadId: string, now = new Date(), notify = 
     where: { productKey: pl.productKey, active: true, customer: { dormantSince: null, ...(nurPartner ? { isTest: false } : {}) } },
     include: { areas: true },
   });
-  const cands: (AreaCandidate & { orderId: string | null; ersatzFuerId?: string | null; sub: SubRow })[] = [];
+  const cands: (AreaCandidate & { orderId: string | null; ersatzFuerId?: string | null; frei?: boolean; sub: SubRow })[] = [];
   const reasons: string[] = [];
   for (const sub of subs) {
     // Gebietskunden bedienen nur ihre Gebiete (eigener PLZ-Filter hat Vorrang)
-    const why = rejectReason({ ...sub, plzRanges: effectivePlzRanges(sub.plzRanges, sub.areas) }, facts);
+    const why = rejectReason({ ...sub, plzRanges: effectivePlzRanges(sub.plzRanges, sub.areas) }, facts, now);
     if (why) {
       reasons.push(why);
+      continue;
+    }
+    // Lieferung in Pipedrive nur mit Verbindung (Kunde hat seinen Token eingegeben, lib/ppl/pipedrive.ts)
+    if (sub.delivery === "pipedrive" && !(await prisma.pipedriveVerbindung.count({ where: { customerId: sub.customerId, pipelineId: { not: null }, stageNeuId: { not: null } } }))) {
+      reasons.push("Pipedrive nicht verbunden");
       continue;
     }
     const q = await quotaFor(sub, now);
@@ -282,7 +293,7 @@ export async function distribute(poolLeadId: string, now = new Date(), notify = 
     return { status: "parked", reason };
   }
   try {
-    const leadId = await deliver(pl.id, pick.sub, pick.orderId, now, pick.area?.id ?? null, pick.ersatzFuerId ?? null);
+    const leadId = await deliver(pl.id, pick.sub, pick.orderId, now, pick.area?.id ?? null, pick.ersatzFuerId ?? null, pick.frei ?? false);
     return { status: "delivered", leadId };
   } catch (err) {
     // Ersatz für diese Reklamation kam parallel schon raus: einmal neu verteilen
@@ -295,7 +306,7 @@ export async function distribute(poolLeadId: string, now = new Date(), notify = 
  * Lead beim Käufer anlegen und über den gewählten Weg zustellen. ersatzFuerId (Nachlieferung, lib/ppl/storno.ts):
  * kostenloser Ersatzlead für diese Reklamation, ohne Bestellung und ohne Umsatz.
  */
-export async function deliver(poolLeadId: string, sub: SubRow, orderId: string | null, now = new Date(), areaId: string | null = null, ersatzFuerId: string | null = null): Promise<string> {
+export async function deliver(poolLeadId: string, sub: SubRow, orderId: string | null, now = new Date(), areaId: string | null = null, ersatzFuerId: string | null = null, frei = false): Promise<string> {
   const pl = await prisma.poolLead.findUniqueOrThrow({ where: { id: poolLeadId } });
   // Sperre (auch für Admin-Knöpfe): nur geparkte Leads innerhalb der Frist, verfallene nie wieder verkaufen
   assertDeliverable(pl, now);
@@ -305,6 +316,7 @@ export async function deliver(poolLeadId: string, sub: SubRow, orderId: string |
   const lead = await prisma.lead.create({
     data: {
       ...(ersatzFuerId ? { ersatzFuerId } : {}),
+      ...(frei && !ersatzFuerId ? { freiLead: true } : {}),
       customerId: sub.customerId,
       source: pl.productKey,
       name: pl.name,
@@ -313,13 +325,14 @@ export async function deliver(poolLeadId: string, sub: SubRow, orderId: string |
       formData: pl.answers ?? Prisma.DbNull,
       status: "Neuer Lead",
       subscriptionId: sub.id,
-      orderId: ersatzFuerId ? null : orderId,
+      orderId: ersatzFuerId || frei ? null : orderId,
       deliveredAt: now,
       createdAt: now,
       // Anzeige/UTM aus dem Funnel (lib/anzeige.ts)
       ...adData(cleanAd(pl.adInfo as Record<string, unknown> | null)),
-      // Einwilligung aus dem eigenen Funnel (L3): Nachweis am Lead; der Text nennt Telefon, E-Mail und WhatsApp
-      ...(einw ? { consentData: leadNachweisAus(einw) as unknown as Prisma.InputJsonValue, ...(einw.kanaele.includes("WhatsApp") ? { waConsent: "ja" } : {}) } : {}),
+      // Einwilligung aus dem eigenen Funnel (L3) bzw. Meta-Formular (LeadSource.pplPool): Nachweis am Lead. WhatsApp nur,
+      // wenn der Text WhatsApp nennt; sonst "nein", damit der Assistent des Käufers nicht per WhatsApp anschreibt
+      ...(einw ? { consentData: leadNachweisAus(einw) as unknown as Prisma.InputJsonValue, waConsent: einw.kanaele.includes("WhatsApp") ? "ja" : "nein" } : {}),
     },
     select: { id: true },
   }).catch((err: unknown) => {
@@ -332,8 +345,8 @@ export async function deliver(poolLeadId: string, sub: SubRow, orderId: string |
       // nur, wenn der Lead noch geparkt ist (kein paralleler Verfall bzw. keine Doppelauslieferung)
       const claimed = await tx.poolLead.updateMany({ where: { id: pl.id, status: "parked" }, data: { status: "delivered", reason: null, leadId: lead.id, deliveredAt: now, areaId } });
       if (claimed.count !== 1) throw new NotDeliverableError("Lead ist nicht mehr geparkt");
-      // Ersatzlead (Nachlieferung) ist kostenlos: kein Umsatz
-      if (!ersatzFuerId) await tx.revenue.create({ data: { customerId: sub.customerId, leadId: lead.id, amount: price, occurredAt: now } });
+      // Ersatzlead (Nachlieferung) und kostenlose Leads (freiLeads): kein Umsatz
+      if (!ersatzFuerId && !frei) await tx.revenue.create({ data: { customerId: sub.customerId, leadId: lead.id, amount: price, occurredAt: now } });
     });
   } catch (err) {
     await prisma.lead.delete({ where: { id: lead.id } }).catch(() => {});

@@ -1,6 +1,8 @@
 // Pay-per-Lead: Filter je Bezug und Lead-Merkmale (rein, ohne Datenbank –
 // gut testbar). Regeln wie bisher im Airtable-„Kunden-Produkt-Bezug“.
 
+import { tierAlterGrund } from "@/lib/ppl/tieralter";
+
 export type PoolLeadFacts = {
   plz: string | null;
   insurer: string | null;
@@ -21,6 +23,9 @@ export type SubscriptionRules = {
   insurerInclude: string[];
   insurerExclude: string[];
   excludeRules: string | null;
+  /** Tieralter (lib/ppl/tieralter.ts): nur bis X volle Jahre bzw. nur über X Jahre; ohne Angabe nicht */
+  tierAlterBis?: number | null;
+  tierAlterUeber?: number | null;
 };
 
 export const DEFAULT_WEAK_THRESHOLD = 700;
@@ -71,7 +76,7 @@ export function excludedByRules(rules: string | null, answers: Record<string, st
 }
 
 /** null = Bezug nimmt den Lead; sonst Grund, warum nicht. */
-export function rejectReason(r: SubscriptionRules, f: PoolLeadFacts): string | null {
+export function rejectReason(r: SubscriptionRules, f: PoolLeadFacts, now = new Date()): string | null {
   if (!plzMatches(r.plzRanges, f.plz)) return "PLZ";
   const weak = isWeak(f, r.weakThreshold);
   if (r.onlyWeak && !weak) return "nur schwache";
@@ -80,6 +85,8 @@ export function rejectReason(r: SubscriptionRules, f: PoolLeadFacts): string | n
   if (r.scoreFloor != null && (f.score ?? 0) < r.scoreFloor) return "Score";
   if (r.insurerInclude.length && !insurerHit(r.insurerInclude, f.insurer)) return "Gesellschaft nicht eingeschlossen";
   if (r.insurerExclude.length && insurerHit(r.insurerExclude, f.insurer)) return "Gesellschaft ausgeschlossen";
+  const alter = tierAlterGrund({ tierAlterBis: r.tierAlterBis ?? null, tierAlterUeber: r.tierAlterUeber ?? null }, f.answers, now);
+  if (alter) return alter;
   return excludedByRules(r.excludeRules, f.answers);
 }
 

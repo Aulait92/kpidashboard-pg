@@ -13,6 +13,7 @@ type Sub = {
   excludeRules: string | null; stornoDays: number | null; stornoReasons: string[]; stornoAutoApprove: boolean; stornoErsatz: boolean; delivery: string; deliveryEmail: string | null;
   webhookUrl: string | null; webhookFormat: string; hasSecret: boolean; emailFormat: string; consentText: string | null; slackNotify: boolean;
   steuer?: string | null;
+  tierAlterBis?: number | null; tierAlterUeber?: number | null; tagesLimit?: number | null; freiLeads?: number | null;
 };
 
 const input = "mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-sm text-[color:var(--foreground)] outline-none focus:border-[color:var(--brand)]";
@@ -146,6 +147,12 @@ export function BezugForm({
           ) : (
             <div />
           )}
+          <F label="Höchstens je Tag (optional)" hint="Weitere Leads warten bis zum nächsten Tag.">
+            <input name="tagesLimit" inputMode="numeric" defaultValue={sub?.tagesLimit ?? ""} className={input} />
+          </F>
+          <F label="Kostenlose Leads zusätzlich (optional)" hint="Z. B. Ausgleich früherer Stornos; gehen nach dem Bezahlten raus, ohne Umsatz.">
+            <input name="freiLeads" inputMode="numeric" defaultValue={sub?.freiLeads ?? ""} className={input} />
+          </F>
           <F label="Start (optional)">
             <input type="date" name="startDate" defaultValue={sub?.startDate ?? ""} className={input} />
           </F>
@@ -168,7 +175,7 @@ export function BezugForm({
         </div>
       </Card>
 
-      <Abschnitt titel="Filter (PLZ, Score, Gesellschaften)" einklappen={einklappen}>
+      <Abschnitt titel="Filter (PLZ, Score, Gesellschaften, Tieralter)" einklappen={einklappen}>
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <F label="PLZ-Bereiche" hint="z. B. 80000-85999|70000-72199 · leer = alle">
             <input name="plzRanges" defaultValue={sub?.plzRanges ?? ""} className={input} />
@@ -192,6 +199,12 @@ export function BezugForm({
           </F>
           <F label="Weitere Ausschlussregeln" hint="feld=Wert1,Wert2|feld2=…">
             <input name="excludeRules" defaultValue={sub?.excludeRules ?? ""} className={input} />
+          </F>
+          <F label="Tier höchstens (volle Jahre)" hint="Tiere ohne Altersangabe bekommt der Bezug dann nicht.">
+            <input name="tierAlterBis" inputMode="numeric" defaultValue={sub?.tierAlterBis ?? ""} className={input} />
+          </F>
+          <F label="Tier älter als (Jahre)" hint="z. B. 4: nur Tiere ab 5 vollen Jahren.">
+            <input name="tierAlterUeber" inputMode="numeric" defaultValue={sub?.tierAlterUeber ?? ""} className={input} />
           </F>
         </div>
       </Abschnitt>
@@ -224,8 +237,12 @@ export function BezugForm({
               <option value="app_pdf">Kundenbereich + PDF per Mail</option>
               <option value="email">Nur E-Mail</option>
               <option value="webhook">Webhook (eigene Anbindung)</option>
+              <option value="pipedrive">Pipedrive des Kunden</option>
             </select>
           </F>
+          {delivery === "pipedrive" ? (
+            <p className="self-end text-xs text-[color:var(--muted)]">Der Kunde verbindet sein Pipedrive selbst unter Leads bestellen. Bis dahin bekommt der Bezug keine Leads.</p>
+          ) : null}
           {delivery === "email" ? (
             <>
               <F label="E-Mail-Adresse(n)" hint="Mehrere mit Komma trennen, jede Adresse bekommt eine eigene Mail.">
