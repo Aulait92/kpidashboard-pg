@@ -19,10 +19,13 @@ export function OrderForm(p: {
   canOrderThisWeek: boolean;
   weekLabels: { this: string; next: string };
   disabled: boolean;
+  /** Tagesdeckel mit Nachlieferung (Ole, 01.12.2026, z. B. Marco Rutsch): eine Bestellung läuft über mehrere Wochen,
+   *  bis die Menge geliefert ist. Dann ab sofort und ohne automatische Wiederholung als Standard. */
+  tagesLimit?: number | null;
 }) {
   const [state, action, pending] = useActionState<OrderFormState, FormData>(orderAction, {});
   const [qty, setQty] = useState(Math.max(p.min, p.defaultQty));
-  const [week, setWeek] = useState<"0" | "1">("1");
+  const [week, setWeek] = useState<"0" | "1">(p.tagesLimit && p.canOrderThisWeek ? "0" : "1");
   // Gleiche Rechnung wie die Abbuchung (placeOrder → chargeNow): Summe und Knopf = Abbuchungsbetrag
   const betrag = bestellBetrag({ price: p.price, quantity: qty, credit: p.credit, steuer: p.steuer });
   const frei = p.steuer === "steuerfrei_4_11";
@@ -75,9 +78,10 @@ export function OrderForm(p: {
         </div>
       </div>
       <label className="flex min-h-10 items-center gap-2 text-sm">
-        <input type="checkbox" name="autoRenew" defaultChecked className="h-5 w-5" />
+        <input type="checkbox" name="autoRenew" defaultChecked={!p.tagesLimit} className="h-5 w-5" />
         Jede Woche wiederholen (bis ich es ändere)
       </label>
+      {p.tagesLimit ? <p className="text-xs text-[color:var(--muted)]">Wir liefern bis zu {p.tagesLimit} Leads pro Tag, bis die bestellte Menge erreicht ist, auch über mehrere Wochen.</p> : null}
       {state.error ? <p className="text-sm text-rose-700">{state.error}</p> : null}
       {state.message ? <p className="text-sm text-emerald-700">{state.message}</p> : null}
       <Button type="submit" variant="primary" size="md" disabled={pending || p.disabled || qty < p.min}>

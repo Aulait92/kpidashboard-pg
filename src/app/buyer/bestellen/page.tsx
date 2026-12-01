@@ -238,6 +238,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
                         canOrderThisWeek={!current || !["paid", "processing"].includes(current.status)}
                         weekLabels={{ this: fmtWeek(thisWeek.start), next: fmtWeek(nextWeek.start) }}
                         disabled={!hasPm || ctx.preview}
+                        tagesLimit={s.stornoErsatz && s.tagesLimit ? s.tagesLimit : null}
                       />
                     )}
                     {current?.autoRenew && !next && ["paid", "processing"].includes(current.status) ? (
