@@ -175,6 +175,8 @@ export const AUDIT_LABEL: Record<string, string> = {
   "kampagne.aufgeraeumt": "Kampagne der Agenten bei Meta aufgeräumt",
   "kampagne.seite": "Facebook-Seite des Kunden hinterlegt",
   "kampagne.automatik": "Kampagnen-Automatik-Einstellungen geändert",
+  "meta.anzeige_hinzugefuegt": "Neue Meta-Anzeige pausiert in bestehender Anzeigengruppe angelegt (Anzeige hinzufügen)",
+  "meta.anzeige_aktiviert": "Meta-Anzeige von Hand aktiviert (Anzeige hinzufügen)",
   "optimierung.lauf": "Optimierung: Maßnahmen geplant",
   "optimierung.freigabe": "Optimierung: Maßnahmen freigegeben",
   "optimierung.abgelehnt": "Optimierung: Maßnahme abgelehnt",

@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Sparkles } from "lucide-react";
 import { ButtonLink, Card } from "@/components/ui";
 import { KundenakteSeite } from "@/components/admin-neu/kunden/akte";
 import { Aufklapp } from "@/components/admin-neu/kunden/aufklapp";
@@ -12,17 +13,19 @@ import { prisma } from "@/lib/prisma";
 export const metadata = { title: "Leads | performancegrowth Admin" };
 
 // Kundenakte › Leads (Umbau 20.11.2026, früher „Kampagne & Leads“ und „Optimierung“ als zwei Reiter):
-// Was man am häufigsten braucht, steht oben: die letzten Leads. Daneben „Kampagne mit KI“ als einzige Hauptaktion,
+// Was man am häufigsten braucht, steht oben: die letzten Leads. Daneben „Kampagne mit KI“ als einzige Hauptaktion
+// (darunter als Zeile „Anzeige hinzufügen“ für eine laufende Kampagne, 01.12.2026),
 // Optimierung (zu, Zusammenfassung nennt wartende Freigaben; offen beim Sprung aus Push oder Mein Tag), Lead-Qualität, Verlustgründe und zugeklappt die Einrichtung
 // (Werbekonto, CAPI, Leadformulare). /kunden/<id>/optimierung leitet hierher (#optimierung).
 export default async function KundeLeads({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ optimierung?: string }> }) {
   await connection();
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const [letzterLauf, geplant, protokoll, stand] = await Promise.all([
+  const [letzterLauf, geplant, protokoll, stand, kunde] = await Promise.all([
     prisma.campaignRun.findFirst({ where: { customerId: id }, orderBy: { createdAt: "desc" }, select: { product: true, createdAt: true } }),
     prisma.optimizationMeasure.count({ where: { OR: [{ customerId: id }, { account: { customerId: id } }], status: "geplant" } }),
     prisma.optimizationMeasure.count({ where: { OR: [{ customerId: id }, { account: { customerId: id } }] } }),
     werbekontoStand(id),
+    prisma.customer.findUnique({ where: { id }, select: { metaAdAccountId: true } }),
   ]);
   return (
     <KundenakteSeite id={id}>
@@ -43,6 +46,16 @@ export default async function KundeLeads({ params, searchParams }: { params: Pro
                 Erstellen
               </ButtonLink>
             </div>
+            {kunde?.metaAdAccountId ? (
+              // Anzeige hinzufügen (Ole, 01.12.2026): neue Texte und Bilder in eine laufende Kampagne, pausiert
+              <Link href={`/admin/neu/kunden/${id}/anzeige`} className="flex min-h-12 items-center gap-3 border-t border-[color:var(--border)] px-5 py-3 text-sm hover:bg-[color:var(--surface-sunken)]">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">Anzeige hinzufügen</span>
+                  <span className="block truncate text-xs text-[color:var(--muted)]">Neue Texte und Bilder in eine laufende Kampagne</span>
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[color:var(--muted)]" />
+              </Link>
+            ) : null}
           </Card>
 
           <div data-funktion="lead-qualitaet-card--lead-qualitaet-disqualifizierte-leads-nach-grund">
