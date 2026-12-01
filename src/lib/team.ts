@@ -91,7 +91,7 @@ export async function teamMembers(customerId: string) {
  * abwesend ist, wird übersprungen.
  */
 export async function assignLead(leadId: string): Promise<string | null> {
-  const lead = await prisma.lead.findUnique({ where: { id: leadId }, select: { customerId: true, assignedUserId: true } });
+  const lead = await prisma.lead.findUnique({ where: { id: leadId }, select: { customerId: true, assignedUserId: true, createdAt: true } });
   if (!lead || lead.assignedUserId) return lead?.assignedUserId ?? null;
   const members = await prisma.user.findMany({
     where: { customerId: lead.customerId, role: "BUYER" },
@@ -107,18 +107,30 @@ export async function assignLead(leadId: string): Promise<string | null> {
   const absent = await absentUserIds(lead.customerId);
   const receivers = members.filter((m) => m.receivesLeads && !absent.has(m.id) && bereit(m));
   if (receivers.length === 0) return null; // niemand eingeteilt/da → Inhaber sieht ihn
-  receivers.sort(
+  // Zuteilung nach Uhrzeit (Ole, 01.12.2026, lib/zuteilung-uhrzeit.ts): greift eine Regel zum Eingang und ist die Person
+  // da und bereit, bekommt sie den Lead. Sonst (abwesend, „bekommt Leads“ aus, keine Regel) wie bisher reihum.
+  const regeln = await prisma.leadZuteilungsRegel.findMany({ where: { customerId: lead.customerId }, select: { userId: true, vonMin: true, bisMin: true, wochentage: true }, orderBy: { createdAt: "asc" } });
+  const { zustaendigNachUhrzeit } = await import("@/lib/zuteilung-uhrzeit");
+  const nachUhrzeit = new Set(zustaendigNachUhrzeit(regeln, lead.createdAt));
+  const perUhrzeit = receivers.filter((m) => nachUhrzeit.has(m.id));
+  const pool = perUhrzeit.length ? perUhrzeit : receivers;
+  pool.sort(
     (a, b) =>
       (a.lastLeadAssignedAt?.getTime() ?? 0) - (b.lastLeadAssignedAt?.getTime() ?? 0) ||
       a.createdAt.getTime() - b.createdAt.getTime(),
   );
-  const pick = receivers[0];
+  const pick = pool[0];
   const now = new Date();
-  await prisma.$transaction([
+  const [res] = await prisma.$transaction([
     prisma.lead.updateMany({ where: { id: leadId, assignedUserId: null }, data: { assignedUserId: pick.id } }),
     // leadReceivedAt: zählt heute als aktiver Verkäufer (Platz-Abrechnung, lib/seats.ts)
     prisma.user.update({ where: { id: pick.id }, data: { lastLeadAssignedAt: now, leadReceivedAt: now } }),
   ]);
+  if (perUhrzeit.length && res.count > 0) {
+    const name = await prisma.user.findUnique({ where: { id: pick.id }, select: { displayName: true, email: true } });
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(leadId, "zuteilung", `Zugeteilt nach Uhrzeit an ${name ? memberName(name) : "Team-Mitglied"}`, { customerId: lead.customerId, userId: null });
+  }
   return pick.id;
 }
 

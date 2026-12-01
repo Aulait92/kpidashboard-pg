@@ -17,6 +17,8 @@ import { loadBeraterPersonen } from "@/lib/calendar/berater-allianz";
 import { ladeTeamUeberblick } from "@/lib/team-ueberblick-server";
 import { offenText, termineKurz } from "@/lib/team-ueberblick";
 import { isNewUi } from "@/lib/new-ui";
+import { minZuUhrzeit, tageText } from "@/lib/zuteilung-uhrzeit";
+import { ZuteilungUhrzeit } from "./zuteilung-uhrzeit";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Team | performancegrowth" };
@@ -60,10 +62,24 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const seats = billing?.seatsIncluded != null && seatPrice > 0 ? { included: billing.seatsIncluded, price: seatPrice, active: activeToday.size } : null;
   // Kostenhinweis vor dem Einschalten: nur, wenn das Mitglied dadurch neu als aktiver Verkäufer zählt
   const enableCost = seats && addsSeatCost(seats) ? addSeatCostHint(seats.price, "Ein weiterer aktiver Verkäufer") : null;
+  // Zuteilung nach Uhrzeit (Ole, 01.12.2026, lib/zuteilung-uhrzeit.ts): ab 2 Personen
+  const regeln =
+    members.length > 1
+      ? (await prisma.leadZuteilungsRegel.findMany({ where: { customerId: ctx.customerId }, orderBy: { createdAt: "asc" } })).flatMap((r) => {
+          const m = members.find((x) => x.id === r.userId);
+          if (!m) return [];
+          // Greift nur, wenn die Person Leads bekommt und bereit ist (lib/team.ts assignLead), sonst reihum
+          const bereit = m.receivesLeads && bereitFuerLeads({ owner: m.teamRole !== "advisor", kalender: m.advisorCalendar?.status === "connected", push: mitPush.has(m.id) }).bereit;
+          const werktags = r.wochentage.length > 0 && r.wochentage.every((t) => t >= 1 && t <= 5);
+          return [{ id: r.id, sort: (werktags ? 0 : r.wochentage.length ? 2 : 1) * 10_000 + r.vonMin, tage: tageText(r.wochentage), von: minZuUhrzeit(r.vonMin), bis: minZuUhrzeit(r.bisMin), name: memberName(m), hinweis: bereit ? null : "Noch nicht bereit für Leads, bis dahin reihum" }];
+        })
+          .sort((a, b) => a.sort - b.sort)
+      : [];
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader back="/buyer/einstellungen" title="Team" subtitle="Neue Leads gehen reihum an alle mit Kalender und App, Abwesende werden übersprungen. Berater sehen nur ihre eigenen." />
+      <PageHeader back="/buyer/einstellungen" title="Team" subtitle={`Neue Leads gehen ${regeln.length ? "nach Uhrzeit, sonst " : ""}reihum an alle mit Kalender und App, Abwesende werden übersprungen. Berater sehen nur ihre eigenen.`}
+      />
       <div className="space-y-5">
         {members.length > 1 && receivers === 0 ? (
           <p className="rounded-[var(--radius-md)] bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200">
@@ -120,6 +136,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         {members.length > 1 ? (
           <LeadsZiehenEinstellung an={billing?.leadsSelbstZiehen ?? true} fremd={fremdModus(billing?.leadsFremdUebernahme)} readOnly={readOnly} />
         ) : null}
+        {members.length > 1 ? <ZuteilungUhrzeit regeln={regeln} personen={members.map((m) => ({ id: m.id, name: memberName(m) }))} readOnly={readOnly} /> : null}
 
         {seats ? (
           <p className="rounded-[var(--radius-md)] bg-[color:var(--surface-sunken)] px-4 py-3 text-sm text-[color:var(--muted)]" data-seat-summary>

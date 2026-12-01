@@ -457,6 +457,8 @@ model Customer {
   // der Beratungsdokumentation und Auslesen von Unterlagen laufen für diesen Kunden nicht (lib/datennutzung-sperre.ts)
   awsWiderspruchAt               DateTime?
   awsWiderspruchUserId           String?
+  // Zuteilung nach Uhrzeit (Ole, 01.12.2026, lib/zuteilung-uhrzeit.ts)
+  zuteilungsRegeln               LeadZuteilungsRegel[]
 }
 
 // Nachweis zum Hinweis „KI-Hilfe und gemeinsames Anzeigenlernen“ (Ole, 24.11.2026, lib/datennutzung-server.ts). Nur
@@ -1220,6 +1222,7 @@ model User {
   appGeraeteLogins    AppGeraeteLogin[]
   emailChangeRequests EmailChangeRequest[]
   adminUsageEvents    AdminUsageEvent[]
+  zuteilungsRegeln    LeadZuteilungsRegel[]
 
   @@index([customerId])
 }
@@ -5917,4 +5920,22 @@ model PipedriveLieferung {
 
   @@index([status, naechsterVersuch])
   @@index([customerId, dealId])
+}
+
+// Zuteilung nach Uhrzeit (Ole, 01.12.2026, Kunde Lohmann): neue Leads, die zwischen vonMin und bisMin (Minuten seit
+// Mitternacht, Berliner Zeit, bis einschließlich) an einem der Wochentage eingehen, bekommt diese Person zuerst. bisMin < vonMin = über
+// Mitternacht. Abwesende, „bekommt Leads“ aus oder nicht bereit: bisherige Verteilung reihum (lib/team.ts assignLead).
+model LeadZuteilungsRegel {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vonMin     Int
+  bisMin     Int
+  // Wochentage (0 = So … 6 = Sa, Berliner Zeit); leer = alle Tage
+  wochentage Int[]    @default([])
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
 }
