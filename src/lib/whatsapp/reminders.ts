@@ -5,7 +5,7 @@
 
 import { sendLeadEmail } from "@/lib/calendar/lead-email";
 import { prisma } from "@/lib/prisma";
-import { firstNameOf, neuePlatzhalter, NoTemplateError, sendWhatsAppNotice } from "@/lib/whatsapp/templates";
+import { firstNameOf, KNOPF, neuePlatzhalter, NoTemplateError, sendWhatsAppNotice, VORBEREITUNG_PAYLOADS } from "@/lib/whatsapp/templates";
 import { a, anredeZeile, asAnsprache, type Ansprache } from "@/lib/ansprache";
 import { ansprechpartner } from "@/lib/lead-anrede";
 import { advisorDisplayName } from "@/lib/advisor-name";
@@ -71,7 +71,15 @@ export function kfzUnterlagenSatz(an: Ansprache): string {
   );
 }
 
-/** Bestätigung nach Buchung (z. B. über die Buchungsseite). */
+/**
+ * Bestätigung nach Buchung (z. B. über die Buchungsseite, Dankeseite des Leadformulars, Vermittler, Assistent).
+ * Fenster zu (Ole, 26.11.2026, Kundenfall Schwarzkopf): Vorlage ab v5 mit „Ihr Termin bei Herrn Schwarzkopf“ und der
+ * Frage nach der Vorbereitung [Ja, gern] [Lieber im Termin]; die Antwort öffnet das 24-h-Fenster, „Ja, gern“ startet die
+ * Vorbereitungsstrecke (termin-strecke.ts vorbereitungAntwort), ohne Antwort einmal nach etwa 3 Std. nachfragen
+ * (runVorbereitungNachfassen). Bis zur Freigabe der v5 bei Meta die freigegebene v4 (ohne Frage, wie bisher).
+ * Fenster offen: Freitext wie bisher, die Strecke startet von selbst (Assistent bzw. runBuchungsseiteNachholen).
+ * Anrede des Leads nur aus Angaben („Guten Tag Herr Müller“), sonst mit vollem Namen; nie aus dem Vornamen geraten.
+ */
 export async function sendBookingConfirmation(opts: {
   customerId: string;
   to: string;
@@ -84,26 +92,29 @@ export async function sendBookingConfirmation(opts: {
   ort?: string | null;
   /** Link zum Absagen/Verschieben: nur noch für E-Mail/Kalender; per WhatsApp wird im Chat verschoben. */
   manageUrl?: string | null;
+  /** Termin (für den Merker der Vorbereitungsfrage); ohne: der kommende Termin zur Startzeit */
+  appointmentId?: string | null;
 }): Promise<void> {
   const an = await anspracheOf(opts.customerId);
   const who = await ansprechpartner({ customerId: opts.customerId, leadId: opts.leadId, phone: opts.to, name: opts.name });
+  const kontakt = who.kontakt;
   // Verschieben per Knopf „Termin verschieben“ (v4) bzw. per Chat (ältere Vorlagen: Satz im Parameter)
-  const lead = opts.leadId ? await prisma.lead.findUnique({ where: { id: opts.leadId }, select: { source: true } }).catch(() => null) : null;
-  const { istKfzProdukt } = await import("@/lib/whatsapp/produkt-fragen");
-  const kfz = istKfzProdukt(lead?.source ?? "") ? kfzUnterlagenSatz(an) : null;
+  // Kfz-Unterlagen nicht mehr in der Bestätigung (Ole, 26.11.2026: „zu früh, erstmal den Lead zum Antworten bringen“).
+  // Die Bitte um Fahrzeugschein und Rechnung kommt in der Strecke nach „Ja, gern“ (lib/policen/bitte.ts).
+  const kfz: string | null = null;
   const params = [firstNameOf(opts.name), formatWhenDE(opts.startsAt), modeLabel(opts.mode), [linkOrHint(opts.mode, opts.meetUrl, an, opts.ort), kfz].filter(Boolean).join(" ")];
   const legacyParams = [...params.slice(0, 3), `${params[3]} ${chatHint(an)}`];
   // „Guten Tag Frau Schneider, Ihr Videocall mit Herrn Kannapinn ist bestätigt: …“ (Nennungsregel, lib/vermittler-nennung.ts)
   const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
   const text =
-    `${anredeZeile(an, who.kontakt)} ${terminWort(opts.mode, an)} mit ${person.dat} ist bestätigt: ${params[1]}. ` +
+    `${anredeZeile(an, kontakt)} ${terminWort(opts.mode, an)} mit ${person.dat} ist bestätigt: ${params[1]}. ` +
     (opts.mode === "video" && opts.meetUrl
       ? `Hier der Link zum Videocall: ${opts.meetUrl}`
       : opts.mode === "onsite"
         ? linkOrHint("onsite", null, an, opts.ort)
       : a(an, `${person.nom} ruft dich zur vereinbarten Zeit an.`, `${person.nom} ruft Sie zur vereinbarten Zeit an.`)) +
     `\n\n${kfz ?? prepHint(an)} Bis dann! 🙂`;
-  await sendWhatsAppNotice({
+  const r = await sendWhatsAppNotice({
     customerId: opts.customerId,
     to: opts.to,
     purpose: "booking_confirmation",
@@ -112,7 +123,51 @@ export async function sendBookingConfirmation(opts: {
     text,
     leadId: opts.leadId ?? null,
     contactName: opts.name,
-    anrede: who.kontakt,
+    anrede: kontakt,
+    // Vorlage ab v5: [Ja, gern] [Lieber im Termin]; im offenen Fenster wie bisher „Termin verschieben“
+    buttonPayloads: [...VORBEREITUNG_PAYLOADS],
+    textButtons: [KNOPF.terminVerschieben],
+    textPayloads: [KNOPF.terminVerschieben],
+  });
+  // Vorlage mit der Frage nach der Vorbereitung: merken (Antwort per Knopf, Nachfrage nach etwa 3 Stunden)
+  if (r.mode === "template" && (r.version ?? 0) >= 5) {
+    const { vorbereitungGefragt } = await import("@/lib/whatsapp/termin-strecke");
+    await vorbereitungGefragt(r.conversationId, { appointmentId: opts.appointmentId ?? null, leadId: opts.leadId ?? null, startsAt: opts.startsAt }, "bestaetigung").catch((e) =>
+      console.error("[bestaetigung vorbereitung]", e instanceof Error ? e.message.slice(0, 120) : e),
+    );
+  }
+}
+
+/** Termin für die Nachfrage nach etwa 3 Stunden: „Montag, 30.11., 16:00 Uhr“ (wie in der Bestätigung). */
+export function terminFuerNachfrage(d: Date): string {
+  return formatWhenDE(d);
+}
+
+/**
+ * Nachfrage zur Vorbereitung nach etwa 3 Stunden (Vorlage booking_prep_nudge, Knöpfe wie die Bestätigung ab v5). Im offenen
+ * Fenster als Freitext mit Knöpfen. NoTemplateError, solange die Vorlage nicht freigegeben ist (der Aufrufer lässt es).
+ */
+export async function sendVorbereitungNachfrage(opts: { customerId: string; to: string; name: string | null; leadId: string | null; startsAt: Date }): Promise<void> {
+  const an = await anspracheOf(opts.customerId);
+  const who = await ansprechpartner({ customerId: opts.customerId, leadId: opts.leadId, phone: opts.to, name: opts.name });
+  const kontakt = who.kontakt;
+  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const wann = terminFuerNachfrage(opts.startsAt);
+  const text = `${anredeZeile(an, kontakt)} ${a(
+    an,
+    `kurze Frage zu deinem Termin am ${wann}: Wenn du mir vorab ein paar kurze Fragen beantwortest, kann ${person.nom} dein Angebot schon vorbereiten und du bekommst es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?`,
+    `kurze Frage zu Ihrem Termin am ${wann}: Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann ${person.nom} Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?`,
+  )}`;
+  await sendWhatsAppNotice({
+    customerId: opts.customerId,
+    to: opts.to,
+    purpose: "booking_prep_nudge",
+    params: [firstNameOf(opts.name), wann],
+    text,
+    leadId: opts.leadId,
+    contactName: opts.name,
+    anrede: kontakt,
+    buttonPayloads: [...VORBEREITUNG_PAYLOADS],
   });
 }
 
@@ -231,7 +286,7 @@ async function erinnerungsKontext(appt: TerminZeile) {
   if (!conv?.contactPhone) return null;
   const [an, lead, customer] = await Promise.all([
     anspracheOf(appt.customerId),
-    appt.leadId ? prisma.lead.findUnique({ where: { id: appt.leadId }, select: { source: true, formData: true, name: true } }).catch(() => null) : null,
+    appt.leadId ? prisma.lead.findUnique({ where: { id: appt.leadId }, select: { source: true, formData: true, name: true, tkvUmfang: true } }).catch(() => null) : null,
     prisma.customer.findUnique({ where: { id: appt.customerId }, select: { name: true } }).catch(() => null),
   ]);
   const who = await ansprechpartner({ customerId: appt.customerId, leadId: appt.leadId, phone: conv.contactPhone, name: lead?.name ?? conv.contactName });
@@ -239,7 +294,7 @@ async function erinnerungsKontext(appt: TerminZeile) {
   const fallback = who.advisor || advisorDisplayName(customer?.name) || a(an, "dein Berater", "Ihr Berater");
   const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback });
   const formular = splitHealthAnswers(formAnswers(lead?.formData)).normal;
-  return { conv, an, who, person, source: lead?.source ?? null, formular, angaben: conv.qualificationData, hi: anredeZeile(an, who.kontakt), optedOut: !!conv.optedOutAt };
+  return { conv, an, who, person, source: lead?.source ?? null, tkvUmfang: lead?.tkvUmfang ?? null, formular, angaben: conv.qualificationData, hi: anredeZeile(an, who.kontakt), optedOut: !!conv.optedOutAt };
 }
 
 /**
@@ -291,7 +346,7 @@ export async function runSoonReminders(now = new Date()): Promise<ReminderResult
     const remParams = [alt[0], formatWhenDE(appt.startsAt), alt[2], alt[3]];
     const remAelter = [...remParams.slice(0, 3), `${remParams[3]} ${chatHint(k.an)}`];
     const remV5 = () => {
-      const nutzen = terminNutzenSatz({ source: k.source, formular: k.formular, angaben: k.angaben, an: k.an, person: k.person, video: appt.mode === "video" });
+      const nutzen = terminNutzenSatz({ source: k.source, formular: k.formular, angaben: k.angaben, an: k.an, person: k.person, video: appt.mode === "video", tkvUmfang: k.tkvUmfang });
       return [alt[0], ...vortagParams({ an: k.an, hi: k.hi, wann: zeitKurz(appt.startsAt, now), nutzen, komplettcheck: appt.komplettcheck === true, mode: appt.mode, meetUrl: appt.meetUrl, ort: appt.ort, person: k.person })];
     };
     const send = (purpose: "reminder_soon" | "reminder") =>
@@ -404,7 +459,7 @@ export async function runReminders(now = new Date()): Promise<ReminderResult> {
   for (const appt of due) {
     const k = await erinnerungsKontext(appt);
     if (!k) continue;
-    const nutzen = terminNutzenSatz({ source: k.source, formular: k.formular, angaben: k.angaben, an: k.an, person: k.person, video: appt.mode === "video" });
+    const nutzen = terminNutzenSatz({ source: k.source, formular: k.formular, angaben: k.angaben, an: k.an, person: k.person, video: appt.mode === "video", tkvUmfang: k.tkvUmfang });
     // Policen-Erinnerung im Nutzensatz (P2: höchstens 2 insgesamt, Schluss bei der ersten Police oder „habe keine“)
     const policen = await import("@/lib/whatsapp/termin-strecke").then((m) => m.policenVortagSatzFuer(appt, k.an, { person: k.person })).catch(() => null);
     const eingabe = { an: k.an, hi: k.hi, wann: zeitKurz(appt.startsAt, now), nutzen, komplettcheck: appt.komplettcheck === true, mode: appt.mode, meetUrl: appt.meetUrl, ort: appt.ort, person: k.person, policen };

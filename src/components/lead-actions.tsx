@@ -2,7 +2,7 @@
 
 import { eingangKurz } from "@/lib/kontakt-liste";
 import { berlinTodayIso } from "@/lib/offer-pricing";
-import { LEAD_MAIL_EVENT, oeffneLeadMail } from "@/components/lead-mail";
+import { oeffneLeadMail } from "@/components/lead-mail";
 import { KUENDIGUNG_TODO, POLICE_TODO, versichererAusKuendigung } from "@/lib/vertraege-shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -16,6 +16,9 @@ import {
   MessageCircle,
   MoreHorizontal,
   Phone,
+  PhoneCall,
+  PhoneMissed,
+  PhoneOff,
   Pencil,
   ShieldX,
   Trash2,
@@ -28,7 +31,8 @@ import { UebertragungKnoepfe } from "@/components/uebertragung-knoepfe";
 import { eraseLeadAction, setLeadStatusAction, updateLeadDetailsAction } from "@/app/buyer/actions";
 import { startLeadChatAction } from "@/app/buyer/lead-manual-actions";
 import { ManualTerminForm, SlotPicker } from "@/components/lead-booking";
-import { clearFollowUpResult, setFollowUpResult } from "@/app/buyer/inbox-actions";
+import { callbackOutcomeResult, clearFollowUpResult, followUpNotReachedResult, setFollowUpResult } from "@/app/buyer/inbox-actions";
+import { falscheNummerResult } from "@/app/buyer/next-step-actions";
 import { Button, Card } from "@/components/ui";
 import { ActionSheet, Sheet, type SheetAction } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
@@ -39,6 +43,7 @@ import { cn } from "@/lib/utils";
 import { CallOutcomeSheet, useCallReturn, useLeadResult } from "@/components/call-outcome";
 import { abschlussEinTipp } from "@/components/abschluss-nachher";
 import { emitLeadAction, LostSheet, useStepDone } from "@/components/next-step";
+import { gebeugt } from "@/lib/ansprache";
 
 // Kopf des Lead-Details: Status antippen → Phase wählen; darunter eine Reihe
 // mit den Aktionen. Alles Seltene steckt unter „Mehr".
@@ -142,7 +147,7 @@ export function LeadHeaderActions(p: Props) {
         ...(sparte ? { sparte } : {}),
       });
       if (!res.ok) return toast.show({ message: res.error, tone: "error" });
-      toast.show({ message: `Status: ${label}` });
+      toast.show({ message: `Status: ${label}`, feiern: res.gewonnen ? p.leadId : null });
       router.refresh();
       emitLeadAction(p.leadId);
     });
@@ -344,7 +349,7 @@ export function LeadHeaderActions(p: Props) {
           <ActionTile
             icon={Mail}
             label="E-Mail"
-            onClick={p.email ? () => window.dispatchEvent(new Event(LEAD_MAIL_EVENT)) : undefined}
+            onClick={p.email ? () => oeffneLeadMail(undefined, undefined, p.leadId) : undefined}
             explain={{ title: "Keine E-Mail-Adresse hinterlegt", text: "Tragen Sie die Adresse bei den Angaben ein, dann können Sie direkt schreiben.", actions: [{ label: "Angaben ändern", onClick: openStammdaten }] }}
           />
           {/* Steht schon ein Termin an, zeigt die Terminkarte ihn (Verschieben, Vorbereiten); kein zweiter Knopf (16.11.2026) */}
@@ -359,6 +364,34 @@ export function LeadHeaderActions(p: Props) {
           />
           <ActionTile icon={MoreHorizontal} label="Mehr" onClick={() => setOpen("more")} />
         </div>
+        {/* Anruf-Ergebnis mit einem Tipp (Ole, 27.11.2026: Lohmanns Team ruft vom Bürotelefon an und schrieb das Ergebnis
+            als Notiz). Sekundär, damit „Anrufen“ die Hauptaktion bleibt; „Erreicht“ öffnet die Auswahl Termin, Angebot … */}
+        {p.phone && p.askAfterCall && !won && !lost && !p.storniert ? (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5" data-anruf-ergebnis>
+            <span className="w-full text-xs text-[color:var(--muted)] sm:w-auto sm:pr-1">Angerufen?</span>
+            <div className="grid flex-1 grid-cols-3 gap-1.5 sm:flex sm:flex-none">
+              <Button variant="secondary" icon={PhoneCall} onClick={() => setAfterCall(true)} className="h-10 px-2 text-sm sm:h-8 sm:px-3">
+                Erreicht
+              </Button>
+              <Button
+                variant="secondary"
+                icon={PhoneMissed}
+                onClick={() => followUp(() => (p.followUpAt ? followUpNotReachedResult(p.leadId) : callbackOutcomeResult(p.leadId, "not_reached")), `${p.name ?? "Lead"}: nicht erreicht`)}
+                className="h-10 px-2 text-sm sm:h-8 sm:px-3"
+              >
+                Nicht erreicht
+              </Button>
+              <Button
+                variant="secondary"
+                icon={PhoneOff}
+                onClick={() => followUp(() => falscheNummerResult(p.leadId), `${p.name ?? "Lead"}: falsche Nummer eingetragen`)}
+                className="h-10 px-2 text-sm sm:h-8 sm:px-3"
+              >
+                Falsche Nummer
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {/* Handy (Ole, 16.11.2026: „Wo kann ich auf gewonnen/verloren setzen?“): oben rechts ist dafür kein Platz.
             UX-Runde 19.11.2026: unter den Aktionen, damit „Anrufen“ als Erstes kommt; ruhiger und flacher */}
         {!p.storniert ? (
@@ -429,7 +462,7 @@ export function LeadHeaderActions(p: Props) {
                   variant="secondary"
                   size="sm"
                   icon={Mail}
-                  onClick={() => oeffneLeadMail(aufgabeVorschlag.vorlage, aufgabeVorschlag.felder)}
+                  onClick={() => oeffneLeadMail(aufgabeVorschlag.vorlage, aufgabeVorschlag.felder, p.leadId)}
                   data-aufgabe-mail={aufgabeVorschlag.vorlage}
                 >
                   {aufgabeVorschlag.label}
@@ -590,7 +623,7 @@ function ActionTile({
   const [why, setWhy] = useState(false);
   const disabled = !href && !onClick;
   const cls = cn(
-    "flex min-w-0 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-1.5 py-2.5 text-center text-[11px] font-semibold leading-tight transition sm:text-xs @2xl:flex-row @2xl:gap-2 @2xl:px-4 @2xl:text-sm",
+    "flex min-w-0 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-1.5 py-2.5 text-center text-xs font-semibold leading-tight transition @2xl:flex-row @2xl:gap-2 @2xl:px-4 @2xl:text-sm",
     primary
       ? "bg-[color:var(--brand)] text-white hover:bg-[color:var(--brand-dark)]"
       : "border border-[color:var(--border)] bg-white text-[color:var(--foreground)] shadow-[var(--shadow-sm)] hover:border-[color:var(--border-strong)]",
@@ -734,7 +767,7 @@ function ChatStartSheet({
         ) : (
           <>
             <p className="text-[color:var(--muted)]">
-              Mit {name ?? "diesem Lead"} gibt es noch keinen Chat. Wir senden die freigegebene Erstnachricht (passend zur Ansprache) an +{phone}. Antwortet der Lead, geht es im Chat weiter.
+              Mit {gebeugt(name) ?? "diesem Lead"} gibt es noch keinen Chat. Wir senden die freigegebene Erstnachricht (passend zur Ansprache) an +{phone}. Antwortet der Lead, geht es im Chat weiter.
             </p>
             {error ? <p className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-rose-800">{error}</p> : null}
             <Button variant="primary" size="md" icon={MessageCircle} className="w-full" disabled={pending} onClick={go}>

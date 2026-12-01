@@ -8,8 +8,9 @@ import { isSupportCustomer } from "@/lib/whatsapp/support-inbox";
 import { decryptSecret } from "@/lib/encryption";
 import { prisma } from "@/lib/prisma";
 import { ohneAutoNachrichten } from "@/lib/lead-kontakt-sperre";
-import { sendButtons, sendFlow, sendTemplate, sendText, type SendResult } from "@/lib/whatsapp/dialog360";
+import { sendButtons, sendFlow, sendList, sendTemplate, sendText, type SendResult } from "@/lib/whatsapp/dialog360";
 import { linkLeadToConversation } from "@/lib/whatsapp/lead-link";
+import { profilNameErlaubt } from "@/lib/lead-name";
 import type { StatusError } from "@/lib/whatsapp/zustellfehler";
 import { waOhneMarker } from "@/lib/wa-format";
 
@@ -74,7 +75,30 @@ type MessageEcho = {
   id?: string;
   type?: string;
   text?: { body?: string };
+  // Dateien aus der WhatsApp-App (lib/chat-dateien.ts): Media-ID, Typ, Name (Größe liefert Meta hier nicht)
+  image?: EchoMedium;
+  document?: EchoMedium;
+  video?: EchoMedium;
 };
+type EchoMedium = { id?: string; mime_type?: string; filename?: string; caption?: string; file_size?: number | string };
+
+/**
+ * Metadaten einer Datei für die Admin-Ansicht (lib/chat-dateien.ts). Eingehend in Lead-Chats nur der Typ: Name und
+ * Inhalt gehören in die Policen-Ablage (lib/policen/server.ts, Gesundheitsbezug, A7). Sonst Name, Typ und Media-ID
+ * (Abruf nur per Support-Zugriff). Nie ins Log.
+ */
+export function dateiMetadaten(
+  type: string,
+  medium: EchoMedium | null | undefined,
+  o: { nurTyp: boolean },
+): { mediaId?: string | null; mediaName?: string | null; mediaMime?: string | null; mediaSize?: number | null } {
+  if (!medium || !["document", "image", "video"].includes(type)) return {};
+  const mime = medium.mime_type?.split(";")[0].trim().slice(0, 100) || null;
+  if (o.nurTyp) return { mediaMime: mime };
+  const name = (medium.filename ?? "").replace(/[\\/\r\n"<>]/g, "_").trim().slice(0, 160) || null;
+  const size = Number(medium.file_size);
+  return { mediaId: medium.id?.slice(0, 200) || null, mediaName: name, mediaMime: mime, mediaSize: Number.isFinite(size) && size > 0 ? Math.round(size) : null };
+}
 // Coexistence-Abgleich beim Verbinden der Business-App (Webhook-Felder „history“ und „smb_app_state_sync“):
 // alter Verlauf bzw. Adressbuch. Wir merken uns davon nur die Nummern (lib/whatsapp/nur-leads.ts), sonst nichts.
 type HistoryChunk = { threads?: Array<{ id?: string; messages?: unknown[] }> };
@@ -237,7 +261,14 @@ async function persistInbound(
 
   // Allowlist (lib/whatsapp/nur-leads.ts): Ein neuer Chat startet mit Assistent AUS. Eingeschaltet wird er erst,
   // wenn ein Lead zugeordnet ist (unten bzw. später beim Lead-Import) oder der Schalter für neue Kontakte greift.
-  const isNew = !(await prisma.conversation.count({ where: { customerId, contactPhone: from } }));
+  const before = await prisma.conversation.findUnique({
+    where: { customerId_contactPhone: { customerId, contactPhone: from } },
+    select: { lead: { select: { name: true } } },
+  });
+  const isNew = !before;
+  // Name (Ole, 19.11.2026, lib/lead-name.ts): Der WhatsApp-Profilname füllt nur Chats ohne Lead bzw. mit einem Lead ohne
+  // Namen. Formularname und von Hand geänderter Name (Lead.name) überschreibt er nie.
+  const profilName = contactName && profilNameErlaubt(before?.lead) ? contactName : null;
   const conversation = await prisma.conversation.upsert({
     where: { customerId_contactPhone: { customerId, contactPhone: from } },
     create: {
@@ -254,7 +285,7 @@ async function persistInbound(
       status: "open",
       lastMessageAt: now,
       windowExpiresAt,
-      ...(contactName ? { contactName } : {}),
+      ...(profilName ? { contactName: profilName } : {}),
     },
   });
 
@@ -276,6 +307,8 @@ async function persistInbound(
       kind: type,
       body,
       waMessageId: m.id ?? null,
+      // Datei: Support-Nummer mit Name und Media-ID, sonst nur der Typ (Lead-Chats: Policen-Ablage, lib/chat-dateien.ts)
+      ...dateiMetadaten(type, type === "image" ? m.image : type === "document" ? m.document : null, { nurTyp: !support }),
     },
   });
 
@@ -490,6 +523,18 @@ async function persistInbound(
     }
   }
 
+  // Getippte Antwort auf die Frage nach der Vorbereitung unter der Bestätigung (Ole, 26.11.2026: „Ja“, „lieber im Termin“)
+  if (botErlaubt && type === "text" && !botHint) {
+    try {
+      const { vorbereitungFreitext, vorbereitungUeberBuchungsseite } = await import("@/lib/whatsapp/termin-strecke");
+      // Vorbefüllte Nachricht aus „Weiter auf WhatsApp“ der Buchungsseite: startet immer (auch ohne gestellte Frage)
+      if (await vorbereitungUeberBuchungsseite(conversation.id, body, now)) return;
+      if (await vorbereitungFreitext(conversation.id, body, now)) return;
+    } catch (e) {
+      console.error("[whatsapp vorbereitung]", e instanceof Error ? e.name : "Fehler");
+    }
+  }
+
   // Freie Antwort auf die Kfz-Einstiegsfrage (Ole, 21.11.2026, knopf.ts erstfrageFreitext): wie ein Knopf festhalten
   if (botErlaubt && type === "text" && !botHint) {
     try {
@@ -586,6 +631,8 @@ async function persistEcho(
       waMessageId: e.id ?? null,
       status: "sent",
       sentBy: "app",
+      // Datei aus der WhatsApp-App: Name, Typ, Media-ID für die Admin-Ansicht und den Support-Zugriff (lib/support-zugriff.ts)
+      ...dateiMetadaten(type, type === "image" ? e.image : type === "document" ? e.document : type === "video" ? e.video : null, { nurTyp: false }),
     },
   });
   if (!conversation.leadId) {
@@ -620,6 +667,36 @@ async function applyStatus(s: StatusUpdate): Promise<void> {
  * Lädt das verbundene WhatsApp-Konto des Kunden, entschlüsselt den API-Key und
  * ruft 360dialog auf. (Freitext — nur innerhalb des 24h-Fensters erlaubt.)
  */
+/** Merker: Nachricht nicht gesendet, weil sie eine der letzten 3 wiederholt hätte */
+export const DOPPELT_MERKER = "antwort_doppelt";
+
+/** Text vergleichbar machen (Leerraum, Groß-/Kleinschreibung). */
+const vergleichstext = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * Gleicher Text wie eine der letzten 3 ausgehenden Nachrichten im Chat (Fall Zosel, Ole 29.11.2026: nach „Danke“ kam die
+ * vorige Nachricht noch einmal; dazu langsamer Zug und Nachholer)? Dann nicht senden.
+ */
+export async function schonGesendet(customerId: string, phone: string, body: string, footer?: string | null): Promise<boolean> {
+  const conv = await prisma.conversation.findUnique({ where: { customerId_contactPhone: { customerId, contactPhone: phone } }, select: { id: true } });
+  if (!conv) return false;
+  const letzte = await prisma.message.findMany({ where: { conversationId: conv.id, direction: "outbound" }, orderBy: { createdAt: "desc" }, select: { body: true, createdAt: true }, take: 3 });
+  const t = vergleichstext(body);
+  if (!t) return false;
+  // gespeichert ggf. mit Fußzeile („Text\n\nFußzeile“)
+  const mitFuss = footer ? vergleichstext(`${body} ${footer}`) : null;
+  const gleich = letzte.find((m) => {
+    const v = vergleichstext(m.body ?? "");
+    return v === t || v === mitFuss;
+  });
+  if (!gleich) return false;
+  // Ausnahme: Hat der Kontakt seitdem etwas mit Inhalt geschrieben (Rückfrage, Knopf), darf die offene Frage einmal
+  // wiederkommen (z. B. Tierfrage nach der Antwort des Assistenten); nach bloßem „Danke“, „ok“ bzw. ohne Nachricht nie.
+  const danach = await prisma.message.findMany({ where: { conversationId: conv.id, direction: "inbound", createdAt: { gt: gleich.createdAt } }, select: { body: true }, take: 20 });
+  const { istNurDank } = await import("@/lib/whatsapp/gespraech");
+  return !danach.some((m) => !istNurDank(m.body));
+}
+
 export async function sendWhatsAppMessage(opts: {
   customerId: string;
   to: string;
@@ -639,6 +716,8 @@ export async function sendWhatsAppMessage(opts: {
    */
   flow?: { flowId: string; token: string; cta: string; screen: string; data: Record<string, string> } | null;
   vorlage?: { name: string; language: string; components: unknown[] } | null;
+  /** Auswahlliste (bis 10 Zeilen, nur im offenen Fenster), Fragen-Engine der Terminvorbereitung; Vorrang vor buttons */
+  liste?: { knopf: string; zeilen: { id: string; title: string; description?: string }[] } | null;
 }): Promise<SendResult> {
   const account = await prisma.whatsAppAccount.findUnique({
     where: { customerId: opts.customerId },
@@ -655,15 +734,26 @@ export async function sendWhatsAppMessage(opts: {
   const apiKey = decryptSecret(account.apiKeyEnc);
   // Keine Gedankenstriche an Leads (auch KI-Antworten des Assistenten)
   opts = { ...opts, body: ohneGedankenstriche(opts.body) };
+  // Nie dieselbe Nachricht noch einmal (Fall Zosel, 29.11.2026): gleicher Text wie eine der letzten 3 ausgehenden im Chat
+  // geht nicht raus. Nur für Assistent und App (nicht von Hand), nicht für Vorlagen (Erinnerungen) und Formulare.
+  if (opts.sentBy !== "agent" && !opts.vorlage && !opts.flow && (await schonGesendet(opts.customerId, opts.to, opts.body, opts.footer ? ohneGedankenstriche(opts.footer) : null))) {
+    console.warn("[whatsapp] doppelte Antwort unterdrückt");
+    // Merker: gilt als Antwort für die Sicherheitsnetze (bot-stumm.ts), sonst folgte statt der Wiederholung eine Nachfrage
+    const c = await prisma.conversation.findUnique({ where: { customerId_contactPhone: { customerId: opts.customerId, contactPhone: opts.to } }, select: { id: true } });
+    if (c) await prisma.message.create({ data: { conversationId: c.id, direction: "internal", kind: DOPPELT_MERKER, body: opts.body.slice(0, 300), sentBy: opts.sentBy ?? "system" } });
+    return { messageId: null, raw: { uebersprungen: "doppelt" } };
+  }
   const knoepfe = opts.buttons?.length && opts.buttons.length <= 3 && opts.buttons.every((b) => b.title.length <= 20) ? opts.buttons : null;
   const footer = (knoepfe || opts.flow || opts.vorlage) && opts.footer ? ohneGedankenstriche(opts.footer) : null;
   const result = opts.vorlage
     ? await sendTemplate(apiKey, opts.to, opts.vorlage.name, opts.vorlage.language, opts.vorlage.components)
     : opts.flow
       ? await sendFlow(apiKey, opts.to, { ...opts.flow, body: opts.body, footer })
-      : knoepfe
-        ? await sendButtons(apiKey, opts.to, opts.body, knoepfe, footer)
-        : await sendText(apiKey, opts.to, opts.body);
+      : opts.liste?.zeilen.length
+        ? await sendList(apiKey, opts.to, opts.body, opts.liste)
+        : knoepfe
+          ? await sendButtons(apiKey, opts.to, opts.body, knoepfe, footer)
+          : await sendText(apiKey, opts.to, opts.body);
 
   const now = new Date();
   const conversation = await prisma.conversation.upsert({

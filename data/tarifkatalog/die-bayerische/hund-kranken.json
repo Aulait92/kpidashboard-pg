@@ -32,7 +32,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Tierkrankenversicherung Top",
@@ -57,7 +57,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Tierkrankenversicherung Premium",
@@ -82,7 +82,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Tierkrankenversicherung Premium Plus",
@@ -100,13 +100,14 @@
         "nachbehandlung": "bis 120 Tage",
         "physio": "bis 10 Behandlungen",
         "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage"
+        "wartezeit": "30 Tage",
+        "ausland": "12 Monate weltweit"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -119,9 +120,8 @@
     "Besondere Operationen (z. B. HD, ED, Patellaluxation): Wartezeit 18 Monate, im Premium Plus 6 Monate.",
     "Operationen in allen Stufen ohne Jahreshöchstgrenze; Heilbehandlungen ohne OP jährlich 400 €, 800 €, bei Premium und Premium Plus 1.200 € oder unbegrenzt.",
     "Akut-Varianten (Top, Premium, Premium Plus) ohne Vorsorge und Zahnbehandlung; Zahnextraktion und Wurzelbehandlung bleiben als OP versichert.",
-    "Ausland Premium Plus: Leistungsübersicht nennt 12 Monate, Produktseite unbegrenzt; deshalb offen.",
     "Tiere ab 2 Monate bis einschließlich 5 Jahre versicherbar.",
     "Physiotherapie: bis zu 10 Behandlungen je 30 Minuten (Leistungsübersicht WS1282 des Risikoträgers Barmenia). Die „7 Behandlungen je 1,5 Stunden“ der Tabelle auf diebayerische.de gehören zur Verhaltenstherapie (korrigiert am 18.11.2026).",
-    "Geprüft am 18.11.2026 an Produktseite, Highlightblatt bzw. Leistungsübersicht des Risikoträgers."
+    "Geprüft am 29.11.2026 an Produktseite, Highlightblatt bzw. Leistungsübersicht des Risikoträgers."
   ]
 }

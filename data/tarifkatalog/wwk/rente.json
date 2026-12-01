@@ -23,7 +23,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.wwk.de/versicherungen/vorsorge-vermoegen/altersvorsorge/rente-konventionell/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "WWK Premium FondsRente protect",
@@ -37,7 +37,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.wwk.de/versicherungen/vorsorge-vermoegen/altersvorsorge/rente-fondsgebunden-mit-garantie/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "WWK Premium FondsRente 2.0",
@@ -51,7 +51,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.wwk.de/versicherungen/vorsorge-vermoegen/altersvorsorge/rente-fondsgebunden/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

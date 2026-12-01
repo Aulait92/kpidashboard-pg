@@ -103,6 +103,9 @@ async function handle(req: Request): Promise<Response> {
   }
   // Einmal täglich (03:00–03:05 UTC): Löschfristen (siehe docs/datenschutz.md), Logins, Garantien.
   const now = new Date();
+  // Einmalige Bereinigung des Nachfassens nach Status (Ole, 28.11.2026: „Ja“ nach Probelauf 5 Kontakte). Läuft genau
+  // einmal, Merker im SystemHeartbeat; sendet nichts, idempotent (lib/lead-phase-server.ts bereinigeNachfassen).
+  await import("@/lib/lead-phase-server").then((m) => m.einmalNachfassenBereinigen(now)).catch((e: unknown) => reportError(e, "cron-nachfassen-bereinigen"));
   // Bestandskunden-Modul: zum Periodenende gekündigte Module abschalten (Kunde hat selbst gekündigt)
   await expireBestandCancellations(now).catch((e: unknown) => reportError(e, "cron-bestand-expire"));
   // Budget ändern: Preisstufe ins Abo übernehmen, sobald ein geplantes Budget gilt
@@ -279,6 +282,13 @@ async function handle(req: Request): Promise<Response> {
       reportError(e, "cron-strecke-buchungsseite");
       return { error: e instanceof Error ? e.message : String(e) };
     });
+  // Bestätigung mit Frage nach der Vorbereitung ohne Antwort: einmal nach etwa 3 Std. nachfragen (Ole, 26.11.2026)
+  const vorbereitungNachfrage = await import("@/lib/whatsapp/termin-strecke")
+    .then((m) => m.runVorbereitungNachfassen(now))
+    .catch((e: unknown) => {
+      reportError(e, "cron-vorbereitung-nachfrage");
+      return { error: e instanceof Error ? e.message : String(e) };
+    });
   // Einladung an den Lead ohne Antwort: 30 Min. (kurzfristig 5 Min.), spätestens 60 Min. vor Beginn; ohne Adresse ein
   // Link zum Eintragen per WhatsApp (lib/whatsapp/einladung-rueckfall.ts). Bei 5-Min.-Takt geht „5 Min.“ nach 5 bis 10 Min.
   const einladungen = await import("@/lib/calendar/einladung")
@@ -335,6 +345,18 @@ async function handle(req: Request): Promise<Response> {
           return null;
         })
       : undefined;
+  // Termin ohne Ergebnis: am nächsten Werktag ab 8 Uhr je Termin ein Push „Wie lief der Termin mit …?“ (lib/termin-ergebnis-push.ts);
+  // vor der Sammel-Erinnerung, damit angekommene Pushes dort nicht doppelt zählen
+  const terminErgebnisPush = await import("@/lib/termin-ergebnis-push").then((m) => m.runTerminErgebnisPush(now)).catch((e: unknown) => {
+    reportError(e, "cron-termin-ergebnis-push");
+    return null;
+  });
+  // Lead wartet im Chat seit 30 Min. ohne menschliche Antwort: ein Push an den Inhaber je Wartephase, Mo bis Sa 8 bis
+  // 20 Uhr, sonst ab 8 Uhr nachgeholt (lib/antwort-eskalation.ts)
+  const antwortEskalation = await import("@/lib/antwort-eskalation").then((m) => m.runAntwortEskalation(now)).catch((e: unknown) => {
+    reportError(e, "cron-antwort-eskalation");
+    return null;
+  });
   // Nächster Schritt: tägliche Erinnerung ab 8 Uhr Berlin an den zuständigen Berater (Sperre je Tag und Login)
   const naechsterSchritt = await import("@/lib/next-step-reminder").then((m) => m.runNextStepReminders(now)).catch((e: unknown) => {
     reportError(e, "cron-next-step-reminder");
@@ -435,13 +457,20 @@ async function handle(req: Request): Promise<Response> {
         await ensureInterestTasks();
         // Eigene Antwort in der Unibox: Aufgabe auf „Nachfassen: Video angesehen?“ in 2 Werktagen umstellen (24.11.2026)
         await (await import("@/lib/vertrieb/instantly-eigene-antwort")).eigeneAntwortenAbgleichen();
+        // Früher gekürzt gespeicherte Mails (nur Vorschau) nach und nach vervollständigen (27.11.2026)
+        await (await import("@/lib/vertrieb/instantly")).gekuerzteMailsNachladen(15);
       } catch (e) {
-        reportError(e, "cron-instantly");
+        // 429 (gedrosselt) höchstens einmal je Lauf nach Sentry (lib/vertrieb/instantly-drossel.ts)
+        (await import("@/lib/vertrieb/instantly-drossel")).meldeInstantlyFehler(e, "cron-instantly");
       }
+      // Unbeantwortete Datenschutz- bzw. Rechtsantworten haben immer eine Rechtsaufgabe („Zuerst erledigen“, 24.11.2026)
+      await import("@/lib/vertrieb/antwortvorschlag-server")
+        .then((m) => m.rechtsAufgabenSicherstellen(now))
+        .catch((e: unknown) => reportError(e, "cron-rechtsaufgaben"));
       // „Nie kontaktieren“: offene bzw. fehlgeschlagene Sperren in Instantly (Blocklist, Kampagnen) wiederholen
       await import("@/lib/vertrieb/nie-kontaktieren-server")
         .then((m) => m.instantlySperrenNachholen())
-        .catch((e: unknown) => reportError(e, "cron-nie-kontaktieren"));
+        .catch(async (e: unknown) => (await import("@/lib/vertrieb/instantly-drossel")).meldeInstantlyFehler(e, "cron-nie-kontaktieren"));
     });
   }
   // Calendly: stündlich die Termine abgleichen (Sicherheitsnetz, falls ein Webhook nicht ankommt; Ole 16.11.2026:
@@ -473,6 +502,9 @@ async function handle(req: Request): Promise<Response> {
       reportError(e, "cron-kampagnen");
     }
   });
+  // Buchungsseiten ohne freie Zeiten erkennen (tagsüber, je Kunde höchstens alle 30 Min.; Admin „Heute“ liest nur das
+  // gespeicherte „leer seit“, lib/buchungsseite-leer-server.ts)
+  after(() => import("@/lib/buchungsseite-leer-server").then((m) => m.pruefeBuchungsseiten(now)).catch((e: unknown) => reportError(e, "cron-buchungsseite-leer")));
   // Optimierung je Werbekonto: Freigegebenes ausführen, wöchentlich planen (wenige Konten je Lauf),
   // Meta-Änderungsprotokoll holen, ab dem 20. Frühwarnung (nach der Antwort, lib/optimierung)
   after(() => import("@/lib/optimierung/server").then((m) => m.runOptimizationCron(now)).catch((e: unknown) => reportError(e, "cron-optimierung")));
@@ -491,6 +523,8 @@ async function handle(req: Request): Promise<Response> {
       after(() => import("@/lib/monatsbericht/server").then((m) => m.runMonthlyReports(now, { limit: 3 })).catch((e: unknown) => reportError(e, "cron-monatsbericht")));
     }
   }
+  // Wochen-Mail „Ihr Team diese Woche“ an Inhaber mit Team (lib/team-woche.ts): montags ab 7 Uhr, je Kunde einmal
+  after(() => import("@/lib/team-woche").then((m) => m.runTeamWochenMail(now)).catch((e: unknown) => reportError(e, "cron-team-woche")));
   // Meta-Kosten je Anzeige und Tag (lib/anzeige-kosten.ts): einmal täglich gegen 5/6 Uhr Berlin die letzten 7 Tage,
   // beim ersten Lauf je Werbekonto bis 90 Tage zurück, nie vor dem Startdatum des Kunden (nach der Antwort)
   if (now.getUTCHours() === 4 && now.getUTCMinutes() < 5) {
@@ -590,6 +624,14 @@ async function handle(req: Request): Promise<Response> {
     reportError(e, "cron-templates");
     return null;
   });
+  // Unternehmensverifizierung bei Meta je Nummer nachziehen (lib/whatsapp/meta-verifizierung.ts, gedrosselt), vor dem
+  // Flow-Abgleich: neu verifiziert hebt die Sperre des Policen-Flows sofort auf
+  const metaVerifizierung = await import("@/lib/whatsapp/meta-verifizierung")
+    .then((m) => m.syncMetaVerifizierung(now))
+    .catch((e: unknown) => {
+      reportError(e, "cron-meta-verifizierung");
+      return null;
+    });
   // Policen-Strecke v2 (nur mit POLICEN_FLOW=1): Flow „Policen senden“ je Kunde anlegen/veröffentlichen, Vorlagen mit
   // Flow-Knopf einreichen und Status nachziehen (lib/policen/flow/server.ts, gedrosselt; ohne Schalter nichts)
   const policenFlows = await import("@/lib/policen/flow/server")
@@ -613,7 +655,7 @@ async function handle(req: Request): Promise<Response> {
       return null;
     });
   if (nachher.length) nextAfter(() => Promise.allSettled(nachher.map(async (fn) => fn())));
-  return Response.json({ ok: true, outreach, responses, reminders, soonReminders, startReminders, terminBeginn, onboarding, pruned, fees, ppl, campaigns, consentAsks, empfehlungen, spaeterFortgesetzt, sequences, angebotVorab, anrufAusloeser, strecke, partnerVorTermin, buchungsseite, einladungen, kalenderFrage, policenErinnerung, abTests, funnelReife, vertriebAbZiele, experimente, naechsterSchritt, abschlussFrage, vollmachtErinnerung, telefonate, vertraege, terminNachfragen, vertriebErinnerungen, zahlungserinnerung, bonusErinnerung, mahnwesen, whatsappConnect, templates, policenFlows, botStumm, supportTemplates, status });
+  return Response.json({ ok: true, outreach, responses, reminders, soonReminders, startReminders, terminBeginn, onboarding, pruned, fees, ppl, campaigns, consentAsks, empfehlungen, spaeterFortgesetzt, sequences, angebotVorab, anrufAusloeser, strecke, partnerVorTermin, buchungsseite, vorbereitungNachfrage, einladungen, kalenderFrage, policenErinnerung, abTests, funnelReife, vertriebAbZiele, experimente, naechsterSchritt, terminErgebnisPush, antwortEskalation, abschlussFrage, vollmachtErinnerung, telefonate, vertraege, terminNachfragen, vertriebErinnerungen, zahlungserinnerung, bonusErinnerung, mahnwesen, whatsappConnect, templates, metaVerifizierung, policenFlows, botStumm, supportTemplates, status });
 }
 
 export const GET = handle;

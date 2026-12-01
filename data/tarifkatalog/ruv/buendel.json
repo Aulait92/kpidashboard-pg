@@ -11,11 +11,12 @@
     { "anzahl": 4, "prozent": 9, "abAnzahl": true }
   ],
   "quelle": "https://www.ruv.de/privatpolice",
-  "stand": "2026-11-16",
+  "stand": "2026-11-29",
   "offen": [
     "Staffel laut Produktseite PrivatPolice: 2 Versicherungen 3 %, 3 Versicherungen 6 %, 4 oder mehr 9 %.",
     "Zählen: Haftpflicht (inkl. Privat-, Tierhalter-, Berufs-, Haus- und Grundbesitzer-, Gewässerschadenhaftpflicht), Hausrat, Wohngebäude, Rechtsschutz, SicherVermieten.",
     "Alle Haftpflichtversicherungen zählen zusammen nur einmal. Unfall zählt nicht.",
-    "Bestehende R+V-Verträge zählen mit; Linien und Mindestlaufzeit sind nicht genannt."
+    "Bestehende R+V-Verträge zählen mit; Linien und Mindestlaufzeit sind nicht genannt.",
+    "Außerhalb der PrivatPolice: 5 % Kombirabatt, wenn die Hunde-OP-Versicherung im Antrag der Hundehalterhaftpflicht hinzugebucht wird (Seite Hunde-OP, 29.11.2026)."
   ]
 }

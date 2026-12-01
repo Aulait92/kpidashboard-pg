@@ -7,7 +7,7 @@ export const VORLAGEN_HYPOTHESE: Record<string, string> = {
   outreach_tkv: "Steht die Frage direkt hinter der Anrede, ist sie in Benachrichtigung und Chatliste sichtbar und es antworten mehr Leads.",
   outreach_zahn: "Steht die Frage direkt hinter der Anrede, ist sie in Benachrichtigung und Chatliste sichtbar und es antworten mehr Leads.",
   outreach_pkv: "Steht die Frage direkt hinter der Anrede, ist sie in Benachrichtigung und Chatliste sichtbar und es antworten mehr Leads.",
-  outreach_privatschutz: "Steht die Frage direkt hinter der Anrede, ist sie in Benachrichtigung und Chatliste sichtbar und es antworten mehr Leads.",
+  outreach_privatschutz: "Beide Fassungen nennen die vom Lead gewählten Sparten (v14, kein falsches „Haftpflicht und Hausrat“ mehr). Steht die Frage direkt hinter der Anrede (b), ist sie in Benachrichtigung und Chatliste sichtbar und es antworten mehr Leads.",
   outreach_hausrat: "Steht die Frage direkt hinter der Anrede, ist sie in Benachrichtigung und Chatliste sichtbar und es antworten mehr Leads.",
   // Kfz-Einstiegsfrage (A/B-Test-Labor 21.11.2026, docs/firma/ab-tests.md): gleiche Hypothese, eigener Test je Anlass
   outreach_kfz: "Kfz: Steht die Einstiegsfrage (jetziges oder neues Auto) direkt hinter der Anrede, sehen Kfz-Leads sie schon in der Benachrichtigung und antworten öfter.",
@@ -53,4 +53,7 @@ export const SPLITTEST_HYPOTHESE: Record<string, string> = {
   absage_nachfassen:
     "Wer nach einer Absage gleich zwei konkrete neue Zeiten sieht, muss nichts überlegen und bucht öfter neu als nach der offenen Frage nach einem neuen Termin.",
   termin_zusage: "Endet die Buchungsbestätigung mit der Zusage-Frage „Kann Herr Kannapinn fest mit Ihnen rechnen?“ [Ja, sicher] [Lieber andere Zeit], erscheinen mehr Leads zum Termin.",
+  // Ole 26.11.2026 (lib/experimente.ts wa_weiter_knopf, Block src/app/book/[slug]/wa-weiter.tsx)
+  wa_weiter_knopf:
+    "Sieht der Knopf aus wie WhatsApp, nennt er die Aufgabe mit Zeitaufwand („Jetzt Fragen beantworten (1 Minute)“) und steht er mit einem fast fertigen Fortschritt direkt unter der Terminkarte im ersten Bildschirm, klicken mehr Leads nach der Buchung weiter auf WhatsApp.",
 };

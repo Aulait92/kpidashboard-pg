@@ -14,13 +14,14 @@
       "stufe": 1,
       "empfohlen": true,
       "werte": {
-        "nachversicherung": "ja"
+        "nachversicherung": "ja",
+        "weltweit": "ja"
       },
       "bausteine": {
         "fallend": "optional"
       },
       "quelle": "https://www.inter.de/vorsorge-vermoegen/risikolebensversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -28,7 +29,7 @@
   ],
   "offen": [
     "Ein Tarif mit konstanter oder fallender Versicherungssumme. Nachversicherung ohne Gesundheitsprüfung bei Heirat, Geburt, Immobilienerwerb, Selbstständigkeit oder deutlicher Gehaltserhöhung (laut Produktseite optional).",
-    "Vorgezogene Leistung bei schwerer Krankheit, Verlängerungsoption, Umtauschrecht, weltweiter Schutz, Endalter und Höchstsummen nicht auf der Produktseite. Für Paare Einzelverträge bzw. Über-Kreuz-Abschluss, keine verbundene Leben genannt.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
+    "Vorgezogene Leistung bei schwerer Krankheit, Verlängerungsoption, Umtauschrecht, Endalter und Höchstsummen nicht auf der Produktseite. Weltweiter Schutz laut FAQ grundsätzlich ja (Ausnahmen Kriegs- und Krisengebiete). Für Paare Einzelverträge bzw. Über-Kreuz-Abschluss, keine verbundene Leben genannt.",
+    "Geprüft am 29.11.2026 an der Tarifübersicht der Produktseite (Tabelle mit Haken und Kreuzen)."
   ]
 }

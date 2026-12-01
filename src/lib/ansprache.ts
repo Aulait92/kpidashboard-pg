@@ -65,6 +65,12 @@ export function salutationOf(v: unknown): Salutation | null {
 const SALUTATION_LABELS = new Set(["anrede", "ihreanrede", "salutation", "geschlecht", "gender", "title"]);
 const normLabel = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z]/g, "");
 
+/** Frage nach Anrede, Vor- oder Nachname (Formularantwort zur Person, lib/lead-erneut.ts mergeFormData). */
+export function istPersonenAngabe(label: string): boolean {
+  const l = normLabel(label);
+  return SALUTATION_LABELS.has(l) || ["vorname", "firstname", "nachname", "lastname", "familienname"].includes(l);
+}
+
 /** Anrede aus Lead.formData ([{ label, value }]) lesen; null, wenn kein passendes Feld da ist. */
 export function salutationFromForm(formData: unknown): Salutation | null {
   if (!Array.isArray(formData)) return null;
@@ -112,7 +118,7 @@ export function namePartsFromForm(formData: unknown): { firstName: string | null
   return out;
 }
 
-const PARTICLES = new Set(["von", "van", "vom", "zu", "zum", "zur", "de", "der", "den", "di", "da", "du", "del", "la", "le", "ten", "ter"]);
+const PARTICLES = new Set(["von", "van", "vom", "zu", "zum", "zur", "de", "der", "den", "di", "da", "du", "del", "la", "le", "ten", "ter", "el", "al", "ben", "bin", "ibn", "abu", "ait", "dos", "das", "do"]);
 const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
 
 /** Vorname, Nachname und Anrede aus den Angaben ableiten (Nachname nur, wenn wirklich bekannt). */
@@ -183,4 +189,13 @@ export function anredeZeile(an: Ansprache, k: AnredeKontakt | null | undefined):
 /** Wie anredeZeile, nur aus einem ganzen Namen (ohne bekannte Anrede). Ohne Komma. */
 export function begruessung(ansprache: Ansprache, name: string | null | undefined): string {
   return anredeZeile(ansprache, { fullName: name }).replace(/,$/, "");
+}
+
+/**
+ * Name nach Präposition (Usability-Check 25.11.2026): Dativ (von, mit, bei, an) und Akkusativ (für) heißen bei „Herr“
+ * beide „Herrn“: „Abschluss mit Herrn Jung“, „für Herrn Jung“. „Frau“ und Namen ohne Anrede bleiben unverändert.
+ */
+export function gebeugt<T extends string | null | undefined>(name: T): T {
+  if (!name) return name;
+  return name.replace(/^(\s*)Herr(?=\s+\S)/, "$1Herrn") as T;
 }

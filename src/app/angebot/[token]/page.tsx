@@ -35,6 +35,8 @@ import { nachtraeglichErsteIso } from "@/lib/vertrag-laufzeit";
 import { ersteWocheAus, ersteWocheName } from "@/lib/ppl/erste-woche-shared";
 import { registerVorschlag } from "@/lib/ppl/erste-woche";
 import { kundenkontoAus, kundenkontoFaellig } from "@/lib/ppl/kundenkonto";
+import { agbLinkFuerAngebot } from "@/lib/legal-texts";
+import { agbMitGarantien } from "@/lib/agb-2026-11-25";
 
 // Öffentliches Angebot per geheimem Link. ?print=1 liefert die reine
 // Druckansicht (für das PDF).
@@ -169,7 +171,11 @@ export default async function OfferPage({
                   {bonus ? <BonusHinweis bonus={bonus} spaeter={offer.allowPayLater} /> : null}
                   <AcceptForm
                     token={token}
-                    termsUrl={offer.termsUrl!}
+                    termsUrl={
+                      // AGB des Angebots (Ole, 26.11.2026): nur die geltenden Abschnitte, bei Angeboten vor GUARANTEES_UNTIL die
+                      // archivierte Fassung mit Garantien, beides unter /angebot/[token]/agb
+                      agbMitGarantien(offer) ? `/angebot/${token}/agb` : agbLinkFuerAngebot(offer.termsUrl!, token)
+                    }
                     dpaUrl={offer.dpaUrl!}
                     defaultName={offer.contactName}
                     defaultCompany={offer.company ?? ""}

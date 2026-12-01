@@ -25,6 +25,7 @@ import { ohneGedankenstriche } from "@/lib/gedankenstriche";
 import {
   ABMAHNUNG_HINWEIS,
   herkunftVollstaendig,
+  hatPlatzhalter,
   vorlageAuskunft,
   vorlageLoeschung,
   vorlageWiderspruch,
@@ -129,7 +130,8 @@ export async function rechtsFallAnlegen(contactId: string, opts: FallOpts): Prom
   if (opts.emailId) await prisma.salesEmail.update({ where: { id: opts.emailId }, data: { rechtsArt: opts.art } }).catch((e) => reportError(e, "recht-einordnung"));
 
   // Gleicher Eingang schon erfasst (Webhook und Abgleich) bzw. offener Fall gleicher Art
-  const schon = await prisma.datenschutzFallEreignis.findFirst({ where: { contactId, ereignis: "eingang", eingangAt: opts.eingang }, select: { fallId: true } });
+  // Je Art: eine Mail kann Abmahnung UND Auskunft enthalten (Ole, 24.11.2026), dann zwei Fälle mit eigener Frist
+  const schon = await prisma.datenschutzFallEreignis.findFirst({ where: { contactId, ereignis: "eingang", eingangAt: opts.eingang, art: opts.art }, select: { fallId: true } });
   let fallId = schon?.fallId ?? null;
   if (!fallId && opts.art !== "abmahnung") {
     const offen = await prisma.datenschutzFallEreignis.findMany({ where: { contactId, ereignis: "eingang", art: opts.art }, select: { fallId: true } });
@@ -202,13 +204,17 @@ export async function rechtsFallAnlegen(contactId: string, opts: FallOpts): Prom
  * Löschung (Art. 17) im Protokoll vermerken: an jedem Fall des Kontakts ohne Löschung; ohne Fall (Knopf in der
  * Kontaktakte, Anruf) entsteht ein Fall „Löschung“.
  */
-export async function loeschungProtokollieren(contactId: string, opts: { eingang: Date; at: Date; wer?: string; quelle: "antwort" | "admin" }): Promise<void> {
+export async function loeschungProtokollieren(
+  contactId: string,
+  opts: { eingang: Date; at: Date; wer?: string; quelle: "antwort" | "admin"; ziel?: { instantlyEmailId: string; postfach: string } | null },
+): Promise<void> {
+  const ziel = { instantlyEmailId: opts.ziel?.instantlyEmailId ?? null, postfach: opts.ziel?.postfach ?? null };
   const wer = opts.wer ?? AUTOMATISCH;
   const eingaenge = await prisma.datenschutzFallEreignis.findMany({ where: { contactId, ereignis: "eingang" }, orderBy: { at: "asc" } });
   if (!eingaenge.length) {
     const fallId = randomUUID();
     const fristAt = rechtsFrist("loeschung", opts.eingang);
-    await prisma.datenschutzFallEreignis.create({ data: { fallId, contactId, ereignis: "eingang", art: "loeschung", eingangAt: opts.eingang, fristAt, at: opts.at, wer, detail: opts.quelle } });
+    await prisma.datenschutzFallEreignis.create({ data: { fallId, contactId, ereignis: "eingang", art: "loeschung", eingangAt: opts.eingang, fristAt, at: opts.at, wer, detail: opts.quelle, ...ziel } });
     eingaenge.push((await prisma.datenschutzFallEreignis.findFirstOrThrow({ where: { fallId } })));
   }
   const geloescht = new Set(
@@ -216,7 +222,7 @@ export async function loeschungProtokollieren(contactId: string, opts: { eingang
   );
   for (const e of eingaenge) {
     if (geloescht.has(e.fallId)) continue;
-    await prisma.datenschutzFallEreignis.create({ data: { fallId: e.fallId, contactId, ereignis: "loeschung", art: e.art, eingangAt: e.eingangAt, fristAt: e.fristAt, at: opts.at, wer } });
+    await prisma.datenschutzFallEreignis.create({ data: { fallId: e.fallId, contactId, ereignis: "loeschung", art: e.art, eingangAt: e.eingangAt, fristAt: e.fristAt, at: opts.at, wer, ...ziel } });
   }
 }
 
@@ -225,6 +231,12 @@ export async function antwortProtokollieren(fallId: string, opts: { at: Date; we
   const e = await prisma.datenschutzFallEreignis.findFirst({ where: { fallId, ereignis: "eingang" } });
   if (!e) return false;
   await prisma.datenschutzFallEreignis.create({ data: { fallId, contactId: e.contactId, ereignis: "antwort", art: e.art, eingangAt: e.eingangAt, fristAt: e.fristAt, at: opts.at, wer: opts.wer, detail: opts.detail } });
+  // Ein Klick erledigt alles (Ole, 24.11.2026): Mit der Antwort auch die zugehörige offene Aufgabe schließen (nach der
+  // Fall-Art, nicht der gewählten Vorlage), damit der Fall nicht in der Karte beantwortet, als Aufgabe aber offen bleibt.
+  // Wichtig für die Abmahnung, die nur über „Als erledigt vermerken“ (ohne Vorlage) läuft.
+  if (istRechtsArt(e.art)) {
+    await prisma.salesTask.updateMany({ where: { contactId: e.contactId, doneAt: null, title: { startsWith: RECHT_AUFGABE[e.art] } }, data: { doneAt: opts.at } });
+  }
   return true;
 }
 
@@ -292,9 +304,47 @@ export async function rechtsFaelleVon(contactId: string, now = new Date()): Prom
   return zuFaellen(await prisma.datenschutzFallEreignis.findMany({ where: { contactId } }), now);
 }
 
-/** Fälle für die Karte in der Kontaktakte (Datum als Text, Berliner Zeit). */
-export function fallZeilen(faelle: RechtsFall[]) {
+/** Zeilen der Karte „Datenschutz und Recht“ eines Kontakts (mit offener Auskunftsaufgabe, siehe fallZeilen). */
+export async function kartenFaelle(contactId: string, now = new Date()) {
+  const [ersteFaelle, auskunft] = await Promise.all([
+    rechtsFaelleVon(contactId, now),
+    prisma.salesTask.findFirst({ where: { contactId, doneAt: null, title: { startsWith: RECHT_AUFGABE.auskunft } }, select: { createdAt: true } }),
+  ]);
+  let faelle = ersteFaelle;
+  // Offene Auskunftsaufgabe ohne Fall (z. B. aus dem Nachhol-Lauf vom 19.11.2026): Fall nachtragen, damit Karte und
+  // Vorlage erscheinen (Ole, 24.11.2026). Eingang = letzte Antwort per Mail, sonst Anlage der Aufgabe.
+  if (auskunft && !faelle.length) {
+    try {
+      const mail = await prisma.salesEmail.findFirst({
+        where: { contactId, direction: "IN" },
+        orderBy: [{ rechtsArt: { sort: "asc", nulls: "last" } }, { sentAt: "desc" }],
+        select: { id: true, sentAt: true, instantlyId: true, eaccount: true },
+      });
+      await rechtsFallAnlegen(contactId, {
+        art: "auskunft",
+        eingang: mail?.sentAt ?? auskunft.createdAt,
+        quelle: "antwort",
+        emailId: mail?.id ?? null,
+        instantlyEmailId: mail?.instantlyId ?? null,
+        postfach: mail?.eaccount ?? null,
+        now,
+      });
+      faelle = await rechtsFaelleVon(contactId, now);
+    } catch (e) {
+      reportError(e, "recht-fall-nachtragen");
+    }
+  }
+  return fallZeilen(faelle, { auskunftOffen: !!auskunft });
+}
+
+/**
+ * Fälle für die Karte in der Kontaktakte (Datum als Text, Berliner Zeit). auskunftOffen: offene Auskunftsaufgabe ohne
+ * eigenen Auskunfts-Fall (ältere Abmahnungen mit Art.-15-Verlangen): die Abmahnung bietet dann auch die Auskunftsvorlage.
+ */
+export function fallZeilen(faelle: RechtsFall[], opts: { auskunftOffen?: boolean } = {}) {
+  const ohneAuskunftsFall = !faelle.some((f) => f.art === "auskunft" && f.status !== "beantwortet");
   return faelle.map((f) => ({
+    auskunftOffen: f.art === "abmahnung" && !!opts.auskunftOffen && ohneAuskunftsFall,
     fallId: f.fallId,
     art: f.art,
     artLabel: f.artLabel,
@@ -327,11 +377,66 @@ async function antwortZiel(contactId: string, fallId: string | null): Promise<Zi
     select: { instantlyId: true, eaccount: true, threadId: true },
   });
   if (mail?.instantlyId && mail.eaccount) return { replyToUuid: mail.instantlyId, eaccount: mail.eaccount, threadId: mail.threadId };
+  // Eingang oder Löschung (dort sichert die Löschung das Ziel, solange die Adresse noch da ist)
   const e = await prisma.datenschutzFallEreignis.findFirst({
-    where: { contactId, ereignis: "eingang", instantlyEmailId: { not: null }, postfach: { not: null }, ...(fallId ? { fallId } : {}) },
+    where: { contactId, ereignis: { in: ["eingang", "loeschung", "ziel"] }, instantlyEmailId: { not: null }, postfach: { not: null }, ...(fallId ? { fallId } : {}) },
     orderBy: { eingangAt: "desc" },
   });
-  return e?.instantlyEmailId && e.postfach ? { replyToUuid: e.instantlyEmailId, eaccount: e.postfach, threadId: null } : null;
+  if (e?.instantlyEmailId && e.postfach) return { replyToUuid: e.instantlyEmailId, eaccount: e.postfach, threadId: null };
+  // Mail ohne Instantly-ID gespeichert (z. B. Nachhol-Lauf): Antwort direkt in der Unibox suchen (Ole, 24.11.2026)
+  if (!process.env.INSTANTLY_API_KEY) return null;
+  const c = await prisma.salesContact.findUnique({ where: { id: contactId }, select: { email: true, art17GeloeschtAt: true, sperrHashes: true } });
+  if (!c) return null;
+  const { letzteAntwortInInstantly, antwortPerHash } = await import("@/lib/vertrieb/instantly");
+  if (!c.art17GeloeschtAt) {
+    if (!c.email) return null;
+    const t = await letzteAntwortInInstantly(c.email);
+    return t ? { replyToUuid: t.id, eaccount: t.eaccount, threadId: t.threadId } : null;
+  }
+  // Hülle ohne gesichertes Ziel (Löschung vor dem 24.11.2026): Antwort am Eingangstag über den Sperrvermerk (Hash der
+  // Adresse) in der Unibox wiederfinden; die Adresse selbst wird nicht gespeichert
+  const eingang = await prisma.datenschutzFallEreignis.findFirst({ where: { contactId, ereignis: "eingang", ...(fallId ? { fallId } : {}) }, orderBy: { eingangAt: "desc" } });
+  if (!eingang || !c.sperrHashes.length) return null;
+  const t = await antwortPerHash(new Set(c.sperrHashes), eingang.eingangAt);
+  if (!t) return null;
+  // Treffer am Fall merken (Ereignis „ziel“, nur Instantly-ID und Postfach), damit nicht jedes Öffnen neu sucht
+  await prisma.datenschutzFallEreignis
+    .create({ data: { fallId: eingang.fallId, contactId, ereignis: "ziel", art: eingang.art, eingangAt: eingang.eingangAt, fristAt: eingang.fristAt, wer: AUTOMATISCH, instantlyEmailId: t.id, postfach: t.eaccount } })
+    .catch((e) => reportError(e, "recht-ziel"));
+  return { replyToUuid: t.id, eaccount: t.eaccount, threadId: t.threadId };
+}
+
+/** Akte für die Auskunft (Art. 15) aus der Diagnose lib/ops/vertrieb-auskunft.ts, null ohne Kontakt bzw. bei einer Hülle. */
+export async function auskunftAkteLaden(contactId: string): Promise<AuskunftAkte | null> {
+  const { vertriebAuskunftDiagnose } = await import("@/lib/ops/vertrieb-auskunft");
+  const d = (await vertriebAuskunftDiagnose(new URLSearchParams({ id: contactId }))) as Record<string, unknown>;
+  if (!d.gefunden || d.geloeschtAufVerlangen) return null;
+  const herkunft = d.herkunft as AuskunftAkte["herkunft"];
+  // Direkt in Instantly hochgeladen: Übernahmedatum aus Instantly (Ole, 24.11.2026)
+  if (herkunft.art !== "öffentliche Vermittlerliste" && process.env.INSTANTLY_API_KEY) {
+    const mail = await prisma.salesContact.findUnique({ where: { id: contactId }, select: { email: true } });
+    if (mail?.email) {
+      const { leadAngelegtAm } = await import("@/lib/vertrieb/instantly");
+      herkunft.inInstantlySeit = await leadAngelegtAm(mail.email).catch(() => null);
+    }
+  }
+  return {
+    felder: (d.felder ?? {}) as Record<string, unknown>,
+    herkunft,
+    weitereEmpfaenger: (d.empfaengerArten ?? []) as AuskunftAkte["weitereEmpfaenger"],
+    mailsAnIhn: (d.mailsAnIhn ?? []) as AuskunftAkte["mailsAnIhn"],
+    antwortenVonIhm: (d.antwortenVonIhm ?? []) as AuskunftAkte["antwortenVonIhm"],
+    gesperrtSeit: (d.sperre as { seit?: string | null } | null)?.seit ?? null,
+  };
+}
+
+/** Antwortziel in Instantly für eine bestimmte Antwort (Antwortvorschlag) bzw. die passende Mail des Kontakts. */
+export async function instantlyAntwortZiel(contactId: string, emailId?: string | null): Promise<Ziel | null> {
+  if (emailId) {
+    const m = await prisma.salesEmail.findFirst({ where: { id: emailId, contactId, direction: "IN" }, select: { instantlyId: true, eaccount: true, threadId: true } });
+    if (m?.instantlyId && m.eaccount) return { replyToUuid: m.instantlyId, eaccount: m.eaccount, threadId: m.threadId };
+  }
+  return antwortZiel(contactId, null);
 }
 
 /** Entwurf einer Antwortvorlage aus der Akte (nichts wird gesendet). */
@@ -347,22 +452,13 @@ export async function rechtsVorlageEntwurf(contactId: string, vorlage: VorlagenA
     return { ok: true, ...vorlageLoeschung(anrede, c.art17GeloeschtAt), hinweis: null, sendbar };
   }
   if (c.art17GeloeschtAt) return { ok: false, fehler: "Die Daten sind schon gelöscht, eine Auskunft ist nicht mehr möglich. Stattdessen die Löschung bestätigen." };
-  const { vertriebAuskunftDiagnose } = await import("@/lib/ops/vertrieb-auskunft");
-  const d = (await vertriebAuskunftDiagnose(new URLSearchParams({ id: contactId }))) as Record<string, unknown>;
-  if (!d.gefunden) return { ok: false, fehler: "Kontakt nicht gefunden." };
-  const herkunft = d.herkunft as AuskunftAkte["herkunft"];
-  const akte: AuskunftAkte = {
-    felder: (d.felder ?? {}) as Record<string, unknown>,
-    herkunft,
-    weitereEmpfaenger: (d.empfaengerArten ?? []) as AuskunftAkte["weitereEmpfaenger"],
-    mailsAnIhn: (d.mailsAnIhn ?? []) as AuskunftAkte["mailsAnIhn"],
-    antwortenVonIhm: (d.antwortenVonIhm ?? []) as AuskunftAkte["antwortenVonIhm"],
-    gesperrtSeit: (d.sperre as { seit?: string | null } | null)?.seit ?? null,
-  };
+  const akte = await auskunftAkteLaden(contactId);
+  if (!akte) return { ok: false, fehler: "Kontakt nicht gefunden." };
+  const herkunft = akte.herkunft;
   return {
     ok: true,
     ...vorlageAuskunft(anrede, akte),
-    hinweis: herkunftVollstaendig(herkunft) ? null : "Herkunft ohne Quelle bzw. Abrufdatum: vor dem Senden unter „2. Herkunft“ ergänzen.",
+    hinweis: herkunftVollstaendig(herkunft) ? null : "Herkunft automatisch: öffentliche Angaben im Internet, Fundstelle nicht gespeichert. Kennen Sie die genaue Quelle, unter „2. Herkunft“ ergänzen.",
     sendbar,
   };
 }
@@ -382,6 +478,8 @@ export async function rechtsVorlageSenden(
   const text = ohneGedankenstriche(opts.text.replace(/\r/g, "").trim());
   const betreff = ohneGedankenstriche(opts.betreff.trim()) || "Ihre Anfrage";
   if (!text) return { ok: false, fehler: "Der Text ist leer." };
+  // Platzhalter (z. B. Herkunft) nicht ersetzt: nicht senden (Ole, 24.11.2026)
+  if (hatPlatzhalter(text)) return { ok: false, fehler: "Bitte zuerst den Platzhalter in eckigen Klammern ersetzen (z. B. die Herkunft der Adresse)." };
   const manuell = "Text kopieren, im Instantly-Postfach als Antwort senden und hier als beantwortet vermerken.";
   if (!process.env.INSTANTLY_API_KEY) return { ok: false, fehler: `Instantly ist nicht verbunden. ${manuell}` };
   const ziel = await antwortZiel(contactId, opts.fallId);
@@ -405,6 +503,8 @@ export async function rechtsVorlageSenden(
       .create({ data: { contactId, type: "EMAIL", outcome: "Datenschutz-Antwort gesendet", note: `${betreff}\n\n${text}`, occurredAt: now } })
       .catch((e) => reportError(e, "recht-vorlage-speichern"));
   }
+  // Die Aufgabe der Fall-Art schließt antwortProtokollieren; zusätzlich die der gesendeten Vorlage (z. B. Auskunft auf
+  // einem Fall „Abmahnung“, der vor dem 24.11.2026 ohne eigenen Auskunfts-Fall angelegt wurde)
   await prisma.salesTask.updateMany({ where: { contactId, doneAt: null, title: { startsWith: RECHT_AUFGABE[opts.vorlage] } }, data: { doneAt: now } });
   await audit("vertrieb.datenschutz_antwort", { entity: "SalesContact", entityId: contactId, details: { fallId: opts.fallId, vorlage: opts.vorlage } });
   return { ok: true };

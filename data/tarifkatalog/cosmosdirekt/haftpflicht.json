@@ -27,7 +27,7 @@
         "nebenberuf": "nein"
       },
       "quelle": "https://www.cosmosdirekt.de/private-haftpflichtversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Privat-Haftpflicht Comfort-Schutz",
@@ -44,13 +44,13 @@
         "gefaelligkeit": "ja",
         "mallorca": "ja",
         "drohne": "bis 250 g",
-        "nebenberuf": "bis 50.000 €"
+        "nebenberuf": "Umsatz bis 12.000 €"
       },
       "bausteine": {
         "oeltank": "inklusive"
       },
       "quelle": "https://www.cosmosdirekt.de/private-haftpflichtversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -63,6 +63,7 @@
     "Selbstbeteiligung wählbar (Preisbeispiel 250 €), Höhen auf der Seite nicht vollständig genannt.",
     "Ehrenamt bzw. Freiwilligenarbeit in beiden Tarifen versichert; Heizöltank (selbst bewohntes Haus) nur Comfort.",
     "Hunde und Pferde nicht in der Privathaftpflicht, sondern in der eigenen Tierhalter-Haftpflicht.",
-    "Geprüft am 18.11.2026 an den Tarifvergleichen der Produktseiten und den Basisinformationen von CosmosDirekt."
+    "Nebenberufliche selbstständige Tätigkeit nur Comfort: bis 12.000 € Jahresumsatz, Deckung bis 50.000 € (bisher irrtümlich als Umsatzgrenze erfasst).",
+    "Geprüft am 29.11.2026 an den Tarifvergleichen der Produktseiten von CosmosDirekt."
   ]
 }

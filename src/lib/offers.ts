@@ -1,6 +1,7 @@
 // Angebote / Auftragsbestätigungen (zu einem Vertriebskontakt oder alten Deal): anlegen (Konditionen
 // werden eingefroren), per geheimem Link anzeigen, online annehmen.
 
+import { agbNachweis } from "@/lib/agb-angebot";
 import { parseZahlungsziel } from "@/lib/mahnwesen";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -43,7 +44,7 @@ import { audit } from "@/lib/audit";
 import { referralSetupDiscount } from "@/lib/kollegen";
 import { checkBusiness, type BusinessInput } from "@/lib/unternehmer";
 import { contractSummaryLines, hasPriceStep, NACHTRAEGLICH_MAX_STARTTAG, nachtraeglichStartOk, type ContractSummaryInput } from "@/lib/vertrag-laufzeit";
-import { parseAbrechnungstag } from "@/lib/abrechnungstag";
+import { kostenlosTage, parseAbrechnungstag } from "@/lib/abrechnungstag";
 import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_STANDARD, ersteWocheAus, ersteWocheMenge, ersteWocheName } from "@/lib/ppl/erste-woche-shared";
 import { normalizeRegisterNummer } from "@/lib/erstinformation-shared";
 import { kundenkontoAus, normalizePplModell, PPL_MODELL_KUNDENKONTO, pruefeKundenkontoProdukte, type KundenkontoProdukt } from "@/lib/ppl/kundenkonto";
@@ -360,6 +361,7 @@ async function angebotsDaten(owner: OfferOwner, input: OfferFormInput) {
     billingDay: abrechnungstag.day,
     // „Gratis“ nur mit eigenem Abrechnungstag (sonst gibt es keine Zeit davor)
     billingFreeStart: abrechnungstag.day != null && input.billingFreeStart === true,
+    billingFreeStartTage: kostenlosTage(input.startDate ?? null, abrechnungstag.day, input.billingFreeStart === true),
     paymentInArrears: nachtraeglich,
     customerChoosesTerm: choosesTerm && !ppl,
     customerChoosesStart: choosesStart,
@@ -595,11 +597,16 @@ export async function acceptOffer(
   if (priceStep && !opts.priceStepAck) return { ok: false, error: "Bitte bestätigen Sie den Übergang vom Startpreis in die reguläre Vergütung." };
 
   const now = new Date();
+  // Nachweis der gezeigten AGB (Ole, 26.11.2026): Fassung, wie sie Angebotsseite und Annahme-Link vor der Annahme zeigen
+  const agb = agbNachweis(offer);
   const updated = await prisma.offer.updateMany({
     where: { id: offer.id, status: { in: ["draft", "sent"] } },
     data: {
       status: "accepted",
       acceptedAt: now,
+      agbVersion: agb.agbVersion,
+      agbMerkmale: agb.agbMerkmale,
+      agbHash: agb.agbHash,
       acceptedName: name.slice(0, 200),
       acceptedIp: opts.ip?.slice(0, 100) ?? null,
       acceptedAgent: opts.agent?.slice(0, 400) ?? null,
@@ -637,6 +644,9 @@ export async function acceptOffer(
       startDate: choice.startIso,
       setupFee: choice.setupFee,
       annualPrepay: choice.annualPrepay,
+      agbVersion: agb.agbVersion,
+      agbMerkmale: agb.agbMerkmale,
+      agbHash: agb.agbHash,
       annualChoice: offer.annualChoice,
       chosenByCustomer: offer.customerChoosesTerm || offer.customerChoosesStart || offer.annualChoice || produktWahl.geaendert,
       ...(produktWahl.geaendert ? { products: produktWahl.products, monthlyFee: produktWahl.monthlyFee } : {}),
@@ -691,9 +701,11 @@ export async function acceptOffer(
     await sendAcceptanceMail({ ...offerEff, company: offer.company?.trim() || business.company }, summary).catch((err) => reportError(err, "offer-accept-mail", { offer: offer.number }));
   }
 
+  // „Neuer Kunde: {Name}, {Paket}“ (Ole, 27.11.2026); Testangebote bleiben als solche erkennbar
+  const kundeName = offer.company?.trim() || business.company?.trim() || offer.contactName;
   await sendToAdmins({
-    title: `✅ Angebot angenommen: ${offer.company ?? offer.contactName}`,
-    body: `${offer.number} · ${name}`,
+    title: offer.isTest ? `✅ Testangebot angenommen: ${kundeName}` : `🎉 Neuer Kunde: ${kundeName}, ${PACKAGE_LABEL[normalizePackage(offer.package)]}`,
+    body: `${offer.number} · angenommen von ${name}`,
     url: offerAdminHref(offer),
     tag: `offer:${offer.id}`,
   }).catch((err) => reportError(err, "offer-accept-push"));
@@ -706,7 +718,7 @@ type OfferRecord = NonNullable<Awaited<ReturnType<typeof getOfferByToken>>>;
 /** Eingaben für {@link contractSummaryLines} aus einem Angebot (Wahl des Kunden geht vor). */
 export function offerSummaryInput(
   offer: Pick<OfferRecord, "term" | "startDate" | "setupFee" | "introMonthlyFee" | "introMonths" | "annualPrepay" | "annualFreeMonths"> &
-    Partial<Pick<OfferRecord, "billingDay" | "billingFreeStart" | "acceptedAt" | "prepayAtAcceptance" | "paymentInArrears" | "allowPayLater" | "isTest" | "package" | "pplProductKey" | "pplLabel" | "pplPrice" | "pplQuantity" | "pplAutoRenew" | "pplModell" | "pplProdukte">> &
+    Partial<Pick<OfferRecord, "billingDay" | "billingFreeStart" | "billingFreeStartTage" | "acceptedAt" | "prepayAtAcceptance" | "paymentInArrears" | "allowPayLater" | "isTest" | "package" | "pplProductKey" | "pplLabel" | "pplPrice" | "pplQuantity" | "pplAutoRenew" | "pplModell" | "pplProdukte">> &
     Parameters<typeof offerAddOnsOf>[0],
   chosen: Partial<{ term: OfferTerm; startIso: string | null; setup: number; annual: boolean; freeMonths: number | null; ersteWoche: { quantity: number; autoRenew: boolean } | null }> = {},
 ): ContractSummaryInput {
@@ -729,6 +741,7 @@ export function offerSummaryInput(
     freeMonths: chosen.freeMonths ?? offer.annualFreeMonths ?? prepayFreeMonthsFor(chosen.term ?? offer.term),
     billingDay: offer.billingDay ?? null,
     freeStart: !!offer.billingFreeStart,
+    freeMaxTage: offer.billingFreeStartTage ?? null,
     prepayAtAcceptance: vorauszahlungMitAnnahme(offer),
     paymentInArrears: !!offer.paymentInArrears,
     paket: offer.package ?? null,

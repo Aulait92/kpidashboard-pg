@@ -24,7 +24,7 @@
         "inlays": "90 %"
       },
       "quelle": "https://www.hansemerkur.de/zahnzusatzversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Zahnzusatz Komfort (Tarif EZK)",
@@ -41,7 +41,7 @@
         "inlays": "90 %"
       },
       "quelle": "https://www.hansemerkur.de/zahnzusatzversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Zahnzusatz Luxus (Tarif EZL)",
@@ -58,7 +58,7 @@
         "inlays": "100 %"
       },
       "quelle": "https://www.hansemerkur.de/zahnzusatzversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -72,6 +72,6 @@
     "Zahnreinigung Komfort und Luxus: bis 130 € im Kalenderjahr, höchstens 65 € je Rechnung.",
     "Nicht aufgenommen: Zahnvorsorge Top (EZP2) und Top Plus (EZP3, mit Bleaching und Schmerzausschaltung), reine Vorsorgetarife ohne Zahnersatz. Kieferorthopädie nur im Kindertarif (Dental, AZB), nicht im Tarifvergleich.",
     "Empfehlung: HanseMerkur markiert Komfort als „Bestseller“.",
-    "Geprüft am 18.11.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge beachtet) und den verlinkten Leistungsübersichten."
+    "Geprüft am 29.11.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge und Markierung im HTML beachtet) und den verlinkten Leistungsübersichten."
   ]
 }

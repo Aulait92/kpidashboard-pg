@@ -1,5 +1,7 @@
+import { htmlZuText } from "@/lib/mail/eingang";
 import Papa from "papaparse";
 import { reportError } from "@/lib/monitoring";
+import { instantlyFetch } from "@/lib/vertrieb/instantly-drossel";
 import { prisma } from "@/lib/prisma";
 import { contactIdsByEmails, findContactIdByEmail } from "@/lib/vertrieb/contact-merge";
 import { CAMPAIGN_STATUS } from "@/lib/vertrieb/crm";
@@ -10,7 +12,6 @@ import { dsgvoAusAntwort, type AntwortSperrGrund } from "@/lib/vertrieb/nie-kont
 import { KATEGORIE_RECHT, RECHTS_ART_LABEL, rechtsArtAusBefund, type RechtsArt } from "@/lib/vertrieb/datenschutz-recht";
 import { instantlySperreErneuern, nieKontaktierenSetzen } from "@/lib/vertrieb/nie-kontaktieren-server";
 
-const API = "https://api.instantly.ai/api/v2";
 
 const INTEREST: Record<number, string> = {
   0: "Abwesend", 1: "Interessiert", 2: "Termin gebucht", 3: "Termin stattgefunden", 4: "Gewonnen",
@@ -20,16 +21,8 @@ const INTEREST: Record<number, string> = {
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const key = process.env.INSTANTLY_API_KEY;
   if (!key) throw new Error("INSTANTLY_API_KEY ist nicht gesetzt.");
-  let res: Response;
-  for (let attempt = 0; ; attempt++) {
-    res = await fetch(API + path, {
-      ...init,
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...init?.headers },
-      cache: "no-store",
-    });
-    if (res.status !== 429 || attempt >= 5) break;
-    await new Promise((r) => setTimeout(r, 4000));
-  }
+  // Drossel und Retry-After (lib/vertrieb/instantly-drossel.ts)
+  const res = await instantlyFetch(path, init);
   if (!res.ok) throw new Error(`Instantly ${path}: ${res.status} ${await res.text().catch(() => "")}`.slice(0, 300));
   return res.json() as Promise<T>;
 }
@@ -168,6 +161,67 @@ export async function leadDetails(email: string): Promise<Parameters<typeof ensu
   }
 }
 
+/** Anlage des Leads in Instantly (früheste über alle Kampagnen, YYYY-MM-DD); ohne Treffer null. Nur lesend. */
+export async function leadAngelegtAm(email: string): Promise<string | null> {
+  try {
+    const page = await api<{ items: (ApiLead & { timestamp_created?: string | null })[] }>("/leads/list", { method: "POST", body: JSON.stringify({ search: email, limit: 10 }) });
+    const daten = (page.items ?? [])
+      .filter((x) => x.email?.trim().toLowerCase() === email.trim().toLowerCase() && x.timestamp_created)
+      .map((x) => x.timestamp_created!.slice(0, 10))
+      .sort();
+    return daten[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Letzte Mail des Kontakts in der Instantly-Unibox (Antwortziel), wenn die App sie ohne Instantly-ID bzw. Postfach
+ * gespeichert hat (z. B. Nachhol-Lauf). Nur lesend; ohne Treffer null.
+ */
+export async function letzteAntwortInInstantly(email: string): Promise<{ id: string; eaccount: string; threadId: string | null } | null> {
+  try {
+    const page = await listEmails(new URLSearchParams({ search: email, limit: "50" }));
+    const von = email.trim().toLowerCase();
+    const treffer = (page.items ?? [])
+      .filter((e) => e.from_address_email?.trim().toLowerCase() === von && e.eaccount && !e.is_auto_reply)
+      .sort((a, b) => b.timestamp_email.localeCompare(a.timestamp_email))[0];
+    return treffer ? { id: treffer.id, eaccount: treffer.eaccount!, threadId: treffer.thread_id } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Empfangene Mail einer gelöschten Adresse wiederfinden: Absender als Hash (wie im Sperrvermerk) vergleichen, nur Mails
+ * vom Eingangstag (± 1 Tag). Blättert höchstens 60 Seiten zurück. Nur lesend; ohne Treffer null.
+ */
+export async function antwortPerHash(hashes: Set<string>, eingang: Date): Promise<{ id: string; eaccount: string; threadId: string | null } | null> {
+  const { emailHash } = await import("@/lib/vertrieb/sperrliste");
+  const von = eingang.getTime() - 86_400_000;
+  const bis = eingang.getTime() + 86_400_000;
+  let cursor: string | undefined;
+  try {
+    for (let seite = 0; seite < 60; seite++) {
+      const q = new URLSearchParams({ email_type: "received", limit: "100" });
+      if (cursor) q.set("starting_after", cursor);
+      const page = await listEmails(q);
+      const items = page.items ?? [];
+      for (const e of items) {
+        const t = Date.parse(e.timestamp_email);
+        if (t < von || t > bis || !e.from_address_email || !e.eaccount || e.is_auto_reply) continue;
+        if (hashes.has(emailHash(e.from_address_email))) return { id: e.id, eaccount: e.eaccount, threadId: e.thread_id };
+      }
+      const letzte = items.length ? Date.parse(items[items.length - 1].timestamp_email) : 0;
+      if (!items.length || letzte < von || !page.next_starting_after) return null;
+      cursor = page.next_starting_after;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 /** Interessenstatus eines Leads laut Instantly je Kampagne (Diagnose, nur lesend). */
 export async function leadInterest(email: string): Promise<{ kampagne: string | null; interesse: string | null; status: number | null; antworten: number }[]> {
   const page = await api<{ items: (ApiLead & { campaign?: string | null })[] }>("/leads/list", { method: "POST", body: JSON.stringify({ search: email, limit: 10 }) });
@@ -283,6 +337,60 @@ export type ApiEmail = {
   i_status?: number | null;
 };
 
+/**
+ * Voller Text einer Instantly-Mail (Ole, 27.11.2026): body.text, sonst Text aus body.html, sonst die Vorschau
+ * (content_preview, von Instantly nach rund 60 bis 100 Zeichen mitten im Wort abgeschnitten).
+ */
+export function mailTextAus(e: Pick<ApiEmail, "body" | "content_preview">): string | null {
+  const text = e.body?.text?.trim();
+  if (text) return e.body!.text!;
+  const html = e.body?.html?.trim();
+  if (html) return htmlZuText(html) || null;
+  return e.content_preview ?? null;
+}
+
+/** Fehlt der Inhalt (nur Vorschau), die Mail einzeln abrufen (GET /emails/{id} liefert body). Fehler: wie geliefert. */
+export async function volleMail(e: ApiEmail): Promise<ApiEmail> {
+  if (e.body?.text?.trim() || e.body?.html?.trim()) return e;
+  try {
+    const voll = await api<ApiEmail>(`/emails/${encodeURIComponent(e.id)}`);
+    return voll?.body ? { ...e, body: voll.body } : e;
+  } catch {
+    return e;
+  }
+}
+
+/**
+ * Früher gekürzt gespeicherte Instantly-Mails nachladen (Ole, 27.11.2026): Einträge ohne HTML mit kurzem Text einzeln
+ * abrufen und vervollständigen. html "" markiert „geprüft, nichts Volleres da“, damit nicht jeder Lauf neu fragt.
+ */
+export async function gekuerzteMailsNachladen(limit = 15): Promise<number> {
+  const kandidaten = (
+    await prisma.salesEmail.findMany({
+      where: { instantlyId: { not: null }, html: null },
+      orderBy: { sentAt: "desc" },
+      take: 300,
+      select: { id: true, instantlyId: true, text: true },
+    })
+  )
+    .filter((m) => (m.text ?? "").length <= 300)
+    .slice(0, limit);
+  let n = 0;
+  for (const m of kandidaten) {
+    let voll: ApiEmail | null = null;
+    try {
+      voll = await api<ApiEmail>(`/emails/${encodeURIComponent(m.instantlyId!)}`);
+    } catch (err) {
+      if (/: 429\b/.test(err instanceof Error ? err.message : "")) break;
+    }
+    const text = voll ? mailTextAus(voll) : null;
+    const besser = !!text && text.trim().length > (m.text ?? "").trim().length;
+    await prisma.salesEmail.update({ where: { id: m.id }, data: besser ? { text, html: voll?.body?.html ?? "" } : { html: "" } });
+    if (besser) n++;
+  }
+  return n;
+}
+
 /** Holt empfangene E-Mails (Antworten) aus der Instantly-Unibox und speichert sie am Kontakt. */
 export async function syncReplies(full = false): Promise<number> {
   const last = full ? null : await prisma.salesEmail.findFirst({ where: { direction: "IN", instantlyId: { not: null } }, orderBy: { sentAt: "desc" } });
@@ -311,11 +419,12 @@ export async function syncReplies(full = false): Promise<number> {
         contactId = (await ensureInstantlyContact(leadEmail, await leadDetails(leadEmail), campaignNames.get(e.campaign_id) ?? "Instantly")).id;
         ids.set(leadEmail, contactId);
       }
+      const voll = await volleMail(e);
       const isNew = await recordReply(contactId, {
         instantlyId: e.id,
         subject: e.subject,
-        text: e.body?.text ?? e.content_preview ?? null,
-        html: e.body?.html ?? null,
+        text: mailTextAus(voll),
+        html: voll.body?.html ?? null,
         fromEmail: e.from_address_email,
         threadId: e.thread_id,
         eaccount: e.eaccount ?? null,
@@ -386,7 +495,7 @@ export async function recordReply(contactId: string, r: Reply, opts: { planen?: 
       const art = rechtsArtAusBefund(b);
       if (art) {
         await prisma.salesEmail.update({ where: { id: dup.id }, data: { isAutoReply: false, sentiment: "NEGATIV" } });
-        await rechtsFallAusAntwort(contactId, { ...r, instantlyId: dup.instantlyId ?? r.instantlyId, eaccount: dup.eaccount ?? r.eaccount }, dup.id, art, b.grund);
+        await rechtsFallAusAntwort(contactId, { ...r, instantlyId: dup.instantlyId ?? r.instantlyId, eaccount: dup.eaccount ?? r.eaccount }, dup.id, art, b.grund, b.auskunft);
         // Abmahnung (Ole, 19.11.2026): nie automatisch löschen, Belege sichern; Löschung erst nach Prüfung per Knopf
         if (b.loeschen && art !== "abmahnung") {
           await import("@/lib/vertrieb/art17")
@@ -448,10 +557,12 @@ export async function recordReply(contactId: string, r: Reply, opts: { planen?: 
     select: { id: true },
   });
 
+  // Datenschutz, Widerspruch, Austragen (Ole, 24.11.2026): aus solchen Mails keine Kontaktdaten übernehmen. Sonst sammelt
+  // die App aus einer Beschwerde neue Nummern (Fall Signal Iduna: zwei Nummern aus der Signatur, eine davon falsch).
   // Telefonsuche: Nummern aus der Signatur am Mail-Eintrag (findet den Kontakt, auch wenn die Nummer nicht übernommen wird)
-  await indexMailPhones(saved.id).catch((e) => reportError(e, "telefonsuche-index"));
+  if (!sperrGrund) await indexMailPhones(saved.id).catch((e) => reportError(e, "telefonsuche-index"));
   // Absenderadresse und Telefonnummern aus der Signatur übernehmen (nicht aus Abwesenheitsnotizen, lib/vertrieb/kontaktdaten-server.ts)
-  if (!r.isAutoReply) {
+  if (!r.isAutoReply && !sperrGrund) {
     await captureFromMail(contactId, { direction: "IN", fromEmail: r.fromEmail, text: r.text, html: r.html, isAutoReply: false, sentAt: r.sentAt }).catch((e) =>
       reportError(e, "kontaktdaten-mail"),
     );
@@ -483,7 +594,7 @@ export async function recordReply(contactId: string, r: Reply, opts: { planen?: 
   await captureFromActivity(contactId, { type: "COLD_MAIL", outcome: label, note: snippet, occurredAt: r.sentAt });
   // Sperren (Follow-up stoppen, bei Datenschutzfragen Aufgabe „Auskunft nach Art. 15“, Instantly-Blocklist). Rechtsfall:
   // zusätzlich eigene Domain, Aufgabe mit Frist, bei Abmahnung Push, Nachweisprotokoll (lib/vertrieb/datenschutz-recht-server.ts)
-  if (rechtsArt) await rechtsFallAusAntwort(contactId, r, saved.id, rechtsArt, sperrGrund);
+  if (rechtsArt) await rechtsFallAusAntwort(contactId, r, saved.id, rechtsArt, sperrGrund, !!befund?.auskunft);
   else if (sperrGrund) {
     await nieKontaktierenSetzen(contactId, sperrGrund, { at: r.sentAt, quelle: "Antwort per Mail" }).catch((e) => reportError(e, "nie-kontaktieren"));
   }
@@ -509,7 +620,7 @@ export async function recordReply(contactId: string, r: Reply, opts: { planen?: 
 }
 
 /** Fall „Datenschutz und Recht“ aus einer Antwort; bei einem Fehler wenigstens sperren (Vorrang). */
-async function rechtsFallAusAntwort(contactId: string, r: Reply, emailId: string, art: RechtsArt, grund: AntwortSperrGrund | null) {
+async function rechtsFallAusAntwort(contactId: string, r: Reply, emailId: string, art: RechtsArt, grund: AntwortSperrGrund | null, auskunft = false) {
   try {
     const { rechtsFallAnlegen } = await import("@/lib/vertrieb/datenschutz-recht-server");
     await rechtsFallAnlegen(contactId, {
@@ -521,6 +632,11 @@ async function rechtsFallAusAntwort(contactId: string, r: Reply, emailId: string
       instantlyEmailId: r.instantlyId ?? null,
       postfach: r.eaccount ?? null,
     });
+    // Abmahnung mit Auskunftsverlangen (Art. 15): eigener Fall „Auskunft“ mit Vorlage und Frist (Ole, 24.11.2026). Die
+    // Auskunft ist eine eigene Pflicht und erledigt sich nicht mit der Abmahnung (Rechtsprüfung 24.11.2026).
+    if (art === "abmahnung" && auskunft) {
+      await rechtsFallAnlegen(contactId, { art: "auskunft", grund: "datenschutz", eingang: r.sentAt, quelle: "antwort", instantlyEmailId: r.instantlyId ?? null, postfach: r.eaccount ?? null });
+    }
   } catch (e) {
     reportError(e, "datenschutz-recht");
     await nieKontaktierenSetzen(contactId, grund ?? "widerspruch", { at: r.sentAt, quelle: "Antwort per Mail" }).catch((err) => reportError(err, "nie-kontaktieren"));

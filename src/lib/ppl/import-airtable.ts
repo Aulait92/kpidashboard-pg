@@ -245,6 +245,7 @@ export async function importSubscriptions(opts: { dryRun: boolean }): Promise<Im
       // Nur Airtable-Felder; Zeitraum, Lieferweg, Vorlage usw. aus der App bleiben (KEEP_ON_REIMPORT)
       await prisma.leadSubscription.update({ where: { id: existing.id }, data: { ...plan.data, airtableId: b.id } as Parameters<typeof prisma.leadSubscription.update>[0]["data"] });
     } else {
+      // Stornos werden immer nachgeliefert, auch bei alten Airtable-Bezügen (Ole, 27.11.2026), daher Standard (Nachlieferung)
       await prisma.leadSubscription.create({ data: { ...row, ...(webhookSecret && delivery === "webhook" ? { webhookSecretEnc: encryptSecret(webhookSecret) } : {}) } });
     }
   }

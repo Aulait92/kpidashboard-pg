@@ -32,7 +32,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/-/media/druckstuecke/deklarationsvergleich/pp/142/deklarationsvergleichwohngebaeudepp142pdf/deklarationsvergleich-wohngebaeude-pp142.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude classic",
@@ -58,7 +58,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/-/media/druckstuecke/deklarationsvergleich/pp/142/deklarationsvergleichwohngebaeudepp142pdf/deklarationsvergleich-wohngebaeude-pp142.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude comfort",
@@ -83,7 +83,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/-/media/druckstuecke/deklarationsvergleich/pp/142/deklarationsvergleichwohngebaeudepp142pdf/deklarationsvergleich-wohngebaeude-pp142.pdf",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -95,6 +95,6 @@
     "Ableitungsrohre: Frost- und Bruchschäden innerhalb und außerhalb des Grundstücks. Hotel compact höchstens 120 Tage, classic und comfort 365 Tage.",
     "Photovoltaik als Gebäudebestandteil in allen Stufen versichert; Pakete Photovoltaik und Erneuerbare Energien (Allgefahren, SB 300 €) gegen Aufpreis. Elementar als Paket (SB 10 %, mind. 500 €).",
     "Gleitender Neuwert nicht im Vergleich genannt. Tarif #selbermacher (comfort mit 1.200 € SB) nicht als Stufe geführt. Keine Empfehlung markiert.",
-    "Geprüft am 18.11.2026 an Produktseite, Deklarationsvergleich bzw. Bedingungen der Alte Leipziger."
+    "Geprüft am 29.11.2026 an Produktseite, Deklarationsvergleich bzw. Bedingungen der Alte Leipziger."
   ]
 }

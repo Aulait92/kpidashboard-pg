@@ -60,8 +60,14 @@ const PHONE = /(?:Tel(?:efon)?|Fon|Phone|Festnetz|Büro|Mobil(?:funk)?|Handy)\.?
 
 const clean = (v: string) => v.replace(/\s+/g, " ").replace(/^(Anschrift|Adresse|Sitz|Büro|Agentur)\s*:\s*/i, "").trim();
 
-/** Erste Agentur-Anschrift (und Telefon) aus dem Impressum-Text lesen. */
-export function extractAddress(text: string): ExtractedAddress {
+/**
+ * Erste Agentur-Anschrift (und Telefon) aus dem Impressum-Text lesen. `skipAddress`/`skipPhone`:
+ * bekannte fremde Werte überspringen (z. B. Konzernsitz des Versicherers) und weitersuchen.
+ */
+export function extractAddress(
+  text: string,
+  opts: { skipAddress?: (a: { street: string | null; zip: string; city: string }) => boolean; skipPhone?: (raw: string) => boolean } = {},
+): ExtractedAddress {
   const lines = text
     .split(/\n/)
     .flatMap((l) => l.split(/\s[|·•]\s/))
@@ -87,6 +93,7 @@ export function extractAddress(text: string): ExtractedAddress {
       const prev = clean(lines[i - 1]).split(/,\s*/).pop() ?? "";
       if (STREET.test(prev) && !FOREIGN_CONTEXT.test(prev)) street = prev;
     }
+    if (opts.skipAddress?.({ street, zip: m[1], city })) continue;
     out.zip = m[1];
     out.city = city;
     out.street = street;
@@ -96,7 +103,7 @@ export function extractAddress(text: string): ExtractedAddress {
     const p = l.match(PHONE);
     if (p && !FOREIGN_CONTEXT.test(l)) {
       const digits = p[1].replace(/\D/g, "");
-      if (digits.length >= 6 && !/^0?180/.test(digits)) {
+      if (digits.length >= 6 && !/^0?180/.test(digits) && !opts.skipPhone?.(p[1])) {
         out.phone = p[1].replace(/\s+/g, " ").trim();
         break;
       }

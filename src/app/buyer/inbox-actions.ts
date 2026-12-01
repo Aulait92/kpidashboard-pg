@@ -33,6 +33,8 @@ type LeadPrev = {
   /** Dokumentierte Anrufversuche (lib/call-attempts.ts) */
   callAttempts?: number;
   lastCallAttemptAt?: string | null;
+  /** Rückmeldung des Pay-per-Lead-Käufers (lib/ppl/rueckmeldung.ts) */
+  rueckmeldung?: { art: string | null; at: string | null; quelle: string | null };
   /** Verloren-Grund (lib/lead-lost.ts) */
   lost?: { reason: string | null; note: string | null; at: string | null; early: boolean; disqualifyReason: string | null };
 };
@@ -57,6 +59,8 @@ export type InboxResult =
       attempt?: CallAttemptResult & { nextLabel: string | null };
       /** Einmal fragen: Beratungsdokumentation vorbereiten? (nach dem ersten Termin-Ergebnis, BeratungsdokuFrageHost) */
       bdFrage?: boolean;
+      /** Lead steht mit dieser Aktion neu auf „Abschluss“ (Lead-ID): Konfetti im Toast (lib/konfetti.ts), sonst fehlt es. */
+      gewonnen?: string;
     }
   | { ok: false; error: string };
 
@@ -173,7 +177,7 @@ export async function callbackOutcomeResult(
   }
   await recordUsage("action", `callback.${outcome}`);
   refresh();
-  return { ok: true, undo: { kind: "lead", leadId, prev } };
+  return { ok: true, undo: { kind: "lead", leadId, prev }, ...(outcome === "won" && lead.status !== "Abschluss" ? { gewonnen: lead.id } : {}) };
 }
 
 const OUTCOME_STATUS: Record<string, string> = {
@@ -264,6 +268,7 @@ export async function appointmentOutcomeResult(
     ok: true,
     undo: { kind: "lead", leadId: lead.id, prev, appointment: { id: appt.id, status: appt.status, attendance: appt.attendance } },
     ...(bdFrage ? { bdFrage } : {}),
+    ...(outcome === "closed" && lead.status !== "Abschluss" ? { gewonnen: lead.id } : {}),
   };
 }
 
@@ -356,6 +361,9 @@ export async function undoInboxAction(undo: UndoSnapshot): Promise<InboxResult> 
       ...(p.callAttempts !== undefined
         ? { callAttempts: p.callAttempts, lastCallAttemptAt: p.lastCallAttemptAt ? new Date(p.lastCallAttemptAt) : null }
         : {}),
+      ...(p.rueckmeldung
+        ? { kaeuferRueckmeldung: p.rueckmeldung.art, kaeuferRueckmeldungAt: p.rueckmeldung.at ? new Date(p.rueckmeldung.at) : null, kaeuferRueckmeldungQuelle: p.rueckmeldung.quelle }
+        : {}),
       ...(p.lost
         ? { lostReason: p.lost.reason, lostNote: p.lost.note, lostAt: p.lost.at ? new Date(p.lost.at) : null, lostEarly: p.lost.early, disqualifyReason: p.lost.disqualifyReason }
         : {}),
@@ -363,6 +371,8 @@ export async function undoInboxAction(undo: UndoSnapshot): Promise<InboxResult> 
   });
   // Gerade gestartete Nachfass-Abfolge mit zurücknehmen.
   await stopSequences(lead.id, "Rückgängig gemacht", { since: new Date(Date.now() - 15 * 60 * 1000) }).catch((e) => console.error("[lead-sequences]", e));
+  // Rückgängig: Nachfassen und Anrufplan passend zum wiederhergestellten Stand (ohne neue Wiedervorlage)
+  await import("@/lib/lead-phase-server").then((m) => m.phasenWechsel(lead.id)).catch((e) => console.error("[phase]", e));
   await recordUsage("action", `undo.${undo.kind}`);
   refresh();
   return { ok: true };

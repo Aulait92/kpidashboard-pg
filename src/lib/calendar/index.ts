@@ -116,6 +116,8 @@ export async function adapterFor(customerId: string) {
         };
 
   return {
+    /** Anbieter des Buchungskalenders (google, microsoft, app) */
+    provider: conn.provider as string,
     // Belegt = Buchungskalender UND (falls hinterlegt) veröffentlichter
     // Firmenkalender UND Allianz-Online-Kalender UND „Zeit blockieren".
     // Fällt eine Quelle aus, wird geworfen — nie still „frei".
@@ -270,6 +272,17 @@ export async function bookingPausedUntil(customerId: string, leadId?: string | n
  *   bekommen und ihren Kalender verbunden haben, wer am längsten keinen Lead
  *   bekam zuerst; dazu der Agentur-Kalender. Ohne Team: nur Agentur-Kalender.
  */
+/** Gleicher Refresh-Token (verschlüsselt gleich oder entschlüsselt gleich); Fehler beim Entschlüsseln = nicht gleich. */
+function gleichesToken(a: string | null, b: string | null): boolean {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  try {
+    return decryptSecret(a) === decryptSecret(b);
+  } catch {
+    return false;
+  }
+}
+
 export async function bookingKeys(customerId: string, leadId?: string | null): Promise<string[]> {
   if (leadId) {
     const lead = await prisma.lead.findUnique({
@@ -282,12 +295,20 @@ export async function bookingKeys(customerId: string, leadId?: string | null): P
   }
   const advisors = await prisma.user.findMany({
     where: { customerId, role: "BUYER", receivesLeads: true, advisorCalendar: { status: "connected" } },
-    select: { id: true, lastLeadAssignedAt: true },
+    select: { id: true, lastLeadAssignedAt: true, advisorCalendar: { select: { provider: true, accountEmail: true, calendarId: true, refreshTokenEnc: true } } },
     orderBy: [{ lastLeadAssignedAt: { sort: "asc", nulls: "first" } }, { createdAt: "asc" }],
   });
-  const main = await prisma.calendarConnection.findUnique({ where: { customerId }, select: { status: true } });
+  const main = await prisma.calendarConnection.findUnique({ where: { customerId }, select: { status: true, provider: true, accountEmail: true, calendarId: true, refreshTokenEnc: true } });
   const keys = advisors.map((a) => userCalendarKey(a.id));
-  if (main?.status === "connected" || keys.length === 0) keys.push(customerId);
+  // Agentur-Kalender, der derselbe Kalender wie der einer Beraterin ist (ops beraterkalender_als_agentur,
+  // Fall CL Capital Living 26.11.2026), nicht doppelt zählen: sonst gelten zusätzlich die Standard-Zeiten
+  // der Agentur und Leads buchen außerhalb der Zeiten der Beraterin.
+  // Gleich = dieselben (1:1 kopierten) Zugangsdaten oder dasselbe Konto mit demselben Kalender.
+  const gleich = (a: { provider: string; accountEmail: string | null; calendarId: string; refreshTokenEnc: string | null } | null) =>
+    !!a && !!main && a.provider === main.provider && a.calendarId === main.calendarId &&
+    (gleichesToken(a.refreshTokenEnc, main.refreshTokenEnc) || (!!a.accountEmail && a.accountEmail === main.accountEmail));
+  const doppelt = advisors.some((a) => gleich(a.advisorCalendar));
+  if ((main?.status === "connected" && !doppelt) || keys.length === 0) keys.push(customerId);
   return keys;
 }
 
@@ -347,6 +368,26 @@ export async function findFreeCalendar(
   }
   if (lastErr && keys.length === 1) throw lastErr;
   throw new SlotBusyError();
+}
+
+export const TEAMS_LINK_FEHLT_PUSH = {
+  title: "Kein Teams-Link erstellt",
+  body: "Für Ihren Termin konnte kein Teams-Link erstellt werden. Bitte tragen Sie in der Einrichtung Ihren Videolink ein.",
+  url: "/buyer/einrichtung?schritt=calendar#calendar",
+};
+
+/** Ergebnis eines Videotermins über Microsoft merken; beim ersten fehlenden Teams-Link einmal Push an den Vermittler. */
+export async function teamsLinkErgebnis(customerId: string, hatLink: boolean, advisorUserId: string | null): Promise<void> {
+  if (hatLink) {
+    await prisma.agentConfig.updateMany({ where: { customerId, teamsLinkFehltAt: { not: null } }, data: { teamsLinkFehltAt: null } });
+    return;
+  }
+  // Nur der erste Fehlschlag (seit dem letzten Erfolg) löst den Push aus
+  const n = await prisma.agentConfig.updateMany({ where: { customerId, teamsLinkFehltAt: null }, data: { teamsLinkFehltAt: new Date() } });
+  if (!n.count) return;
+  const payload = { ...TEAMS_LINK_FEHLT_PUSH, tag: `teams-link:${customerId}` };
+  if (advisorUserId) await sendToUser(advisorUserId, payload);
+  else await sendToBuyersOfCustomer(customerId, payload);
 }
 
 /** Termin anlegen: Kalender-Event (Video-Link bei Video) + Appointment-Zeile. */
@@ -435,6 +476,10 @@ export async function bookAppointment(opts: {
           : null),
   });
   const videoUrl = room ?? event.videoUrl;
+  // Teams-Link fehlt (26.11.2026): Ohne Teams-Lizenz liefert Microsoft keinen Videoraum. Einmal Push, Hinweis im Kalender-Schritt.
+  if (opts.mode === "video" && !room && adapter.provider === "microsoft") {
+    await teamsLinkErgebnis(opts.customerId, !!event.videoUrl, advisorUserId).catch((e) => console.error("[teams link]", e));
+  }
 
   const appt = await prisma.appointment.create({
     data: {
@@ -486,6 +531,9 @@ export async function bookAppointment(opts: {
     // Splittests der Lead-Reise (lib/experimente.ts): Ziel „termin_gebucht“ für alle Tests dieses Leads bzw. Chats
     await import("@/lib/experimente").then((m) => m.zielErreicht([opts.leadId, opts.conversationId], "termin_gebucht")).catch(() => null);
   }
+  // Termin steht an (Ole, 27.11.2026, lib/lead-phase.ts): Nachfassen und Anrufplan der Phase davor enden sofort, nicht erst
+  // beim nächsten Schritt
+  if (opts.leadId) await import("@/lib/lead-phase-server").then((m) => m.phasenWechsel(opts.leadId!)).catch((e) => console.error("[phase]", e));
   // Lead-Mail (Bestätigung/Verschiebung) — darf die Buchung nie scheitern lassen.
   const notify = opts.notifyLead === undefined ? "booked" : opts.notifyLead;
   if (notify) {
@@ -641,7 +689,8 @@ export async function rescheduleAppointment(opts: {
   const lead = old.leadId
     ? await prisma.lead.findUnique({ where: { id: old.leadId }, select: { source: true } })
     : null;
-  const mode = opts.mode ?? (old.mode === "video" ? "video" : old.mode === "onsite" ? "onsite" : "phone");
+  // Video ist Standard (Ole, 26.11.2026): Telefon nur, wenn der Termin ausdrücklich ein Telefonat war
+  const mode = opts.mode ?? (old.mode === "phone" ? "phone" : old.mode === "onsite" ? "onsite" : "video");
   const name = conv?.contactName ?? conv?.contactPhone ?? "Lead";
   const booked = await bookAppointment({
     customerId: opts.customerId,

@@ -11,13 +11,14 @@
     { "anzahl": 5, "prozent": 20, "abAnzahl": true }
   ],
   "quelle": "https://www.allianz.de/recht-und-eigentum/privatschutz/",
-  "stand": "2026-11-15",
+  "stand": "2026-11-29",
   "offen": [
     "Staffel laut Produktseite: 5 % bei zwei, 10 % bei drei, 15 % bei vier, 20 % bei fünf oder mehr Versicherungen gegenüber dem Einzelabschluss; bis zu sieben Versicherungen kombinierbar.",
     "Linien: Online-Bündel nur im Tarif Komfort oder Premium; Produktsteckbriefe nennen Preisvorteile für Komfort und Premium.",
     "Mindestlaufzeit 3 Jahre: so auf der Allianz-Seite „So einfach geht sparen“ (Screenshot von Ole, 15.11.2026: „jeweils mit 3-Jahres-Vertrag“); auf der Produktseite nicht als Bedingung genannt, die Preisbeispiele (Stand 10/2026) rechnen mit 3 Jahren. Bitte prüfen.",
     "Tierkrankenversicherung ist als eine Versicherung genannt (Katze, Hund, Pferd); ob Kranken- und OP-Schutz getrennt zählen, ist nicht belegt.",
     "Beispielpakete: Bronze (Hausrat, Haftpflicht) 5 %, Silber (plus Rechtsschutz) 10 %, Gold (plus Wohngebäude) 15 %, jeweils im Komfort-Tarif.",
-    "Rundung: Das Beispiel der Allianz (Haftpflicht, Hausrat, Rechtsschutz mit 10 %: statt 36,23 € nur 32,60 €) ergibt sich, wenn der Endbeitrag auf den Cent abgerundet wird; so rechnet lib/kombi-rabatt.ts."
+    "Rundung: Das Beispiel der Allianz (Hausrat und Haftpflicht mit 5 %: statt 9,09 € nur 8,63 €, Stand 29.11.2026) ergibt sich, wenn der Endbeitrag auf den Cent abgerundet wird; so rechnet lib/kombi-rabatt.ts.",
+    "Zusätzlich laut Produktseite: ab drei Versicherungen im Privatschutz-Paket 5 % Nachlass auf die Allianz Kfz-Versicherung, bei vier 10 %; nicht in der Staffel abgebildet."
   ]
 }

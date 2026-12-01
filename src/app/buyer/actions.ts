@@ -98,7 +98,9 @@ export async function cancelLeadAction(
     revalidatePath("/buyer", "layout");
     return { ok: true, leadId, ...(res.state === "review"
         ? { message: "Storno ist eingereicht und wird geprüft." }
-        : res.anteil && res.anteil < 1
+        : res.ersatz
+          ? { message: "Reklamation ist anerkannt. Wir liefern Ihnen kostenlos einen Ersatzlead nach." }
+          : res.anteil && res.anteil < 1
           ? { message: `Storno ist erfasst. Als Kulanz schreiben wir Ihnen ${Math.round(res.anteil * 100)} % des Leadpreises gut.` }
           : {}) };
   }
@@ -153,6 +155,7 @@ export async function cancelLeadAction(
   ]);
 
   await audit("lead.storno", { entity: "Lead", entityId: lead.id, customerId: writeCustomerId, details: { grund: stornogrundRecordId } });
+  await syncFollowUpWithStatus(lead.id, "Storno");
 
   // Push-Notification an Admins. Fehler hier dürfen den Storno nicht
   // scheitern lassen — nur warnen. Stornogrund-Label aus der vorab
@@ -198,7 +201,7 @@ export async function setLeadStatusAction(
   leadId: string,
   status: LeadStatus,
   opts?: { closeValue?: number | null; disqualifyReason?: string | null; sparte?: string | null },
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<{ ok: true; gewonnen?: boolean } | { ok: false; error: string }> {
   const writeCustomerId = await writableCustomerId(leadId);
   if (!writeCustomerId) {
     return { ok: false, error: previewError(await getCurrentSession()) };
@@ -291,7 +294,8 @@ export async function setLeadStatusAction(
   revalidatePath("/buyer/kanban");
   revalidatePath("/buyer/leads");
   revalidatePath(`/buyer/leads/${lead.id}`);
-  return { ok: true };
+  // Neu auf „Abschluss“: Konfetti im Toast (lib/konfetti.ts)
+  return isClosed && lead.status !== status ? { ok: true, gewonnen: true } : { ok: true };
 }
 
 // Speichert die in der Lead-Detail-Ansicht editierbaren Felder zurück
@@ -489,6 +493,7 @@ export async function callbackOutcomeAction(formData: FormData): Promise<void> {
       where: { id: lead.id },
       data: { status: "Kein Interesse", reached: true },
     });
+    await syncFollowUpWithStatus(lead.id, "Kein Interesse");
   }
   revalidatePath("/buyer/leads");
   revalidatePath("/buyer/kanban");
@@ -549,6 +554,7 @@ export async function appointmentOutcomeAction(formData: FormData): Promise<void
       ...(outcome === "no_show" ? { callbackSnoozedUntil: null } : {}),
     },
   });
+  await syncFollowUpWithStatus(appt.leadId, nextStatus);
   if (outcome === "closed") await syncPrimaryContract(appt.leadId, { reopen: true }).catch((e) => console.error("[vertraege]", e));
   revalidatePath("/buyer");
   revalidatePath("/buyer/leads");

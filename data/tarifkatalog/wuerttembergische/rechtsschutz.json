@@ -31,7 +31,7 @@
         "vermieter": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/existenz/rechtsschutzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Rechtsschutz Premiumschutz",
@@ -55,7 +55,7 @@
         "vermieter": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/existenz/rechtsschutzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Rechtsschutz Premiumschutz mit PremiumPlus",
@@ -79,7 +79,7 @@
         "vermieter": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/existenz/rechtsschutzversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

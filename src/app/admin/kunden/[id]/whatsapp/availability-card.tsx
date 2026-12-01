@@ -1,6 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui";
-import { AllianzForm, AllianzTemplateForm, BeraterAllianzForm, BlockTimes, LeadTimesForm } from "@/components/calendar-sources";
+import { AllianzForm, AllianzTemplateForm, BeraterAllianzForm, BlockTimes, IcsForm, LeadTimesForm } from "@/components/calendar-sources";
 import { loadCalendarSetup } from "@/lib/calendar/setup-view";
 import { loadBeraterPersonen } from "@/lib/calendar/berater-allianz";
 import { prisma } from "@/lib/prisma";
@@ -10,6 +10,7 @@ import {
   adminConnectAllianzAction,
   adminDeleteBlockAction,
   adminDisconnectAllianzAction,
+  adminSaveIcsAction,
   adminSaveLeadTimesAction,
   adminSetBeraterAllianzAction,
 } from "./calendar-actions";
@@ -111,6 +112,10 @@ export async function AvailabilityCard({ customerId }: { customerId: string }) {
           </div>
         </div>
         <div className="space-y-5">
+          <div>
+            <div className="mb-2 font-medium">Kalender-Link (ICS)</div>
+            <IcsForm action={adminSaveIcsAction} readOnly={false} hidden={hidden} />
+          </div>
           <div>
             <div className="mb-2 font-medium">Wann dürfen Leads Termine buchen?</div>
             <LeadTimesForm initial={setup.leadTimes} action={adminSaveLeadTimesAction} readOnly={false} hidden={hidden} source={setup.source} />

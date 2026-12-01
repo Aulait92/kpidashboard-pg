@@ -23,7 +23,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.ruv.de/private-krankenversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "AGIL comfort",
@@ -41,7 +41,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.ruv.de/private-krankenversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "AGIL premium",
@@ -60,7 +60,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.ruv.de/private-krankenversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

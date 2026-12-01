@@ -11,6 +11,7 @@ import { splitHealthAnswers } from "@/lib/gesundheitsdaten";
 import { firstNameOf } from "@/lib/whatsapp/templates";
 import { terminNutzenSatz, vermittlerName, zeitKurz } from "@/lib/whatsapp/gespraech";
 import { istAngebotsAbfolge, topicOf } from "@/lib/lead-sequences";
+import { anfrageMitSparte } from "@/lib/whatsapp/anfrage-sparte";
 import { leadLabel } from "@/lib/showup";
 import { ANTWORT_WARTEZEIT_MS, anrufStartZeitpunkt } from "@/lib/anruf-ausloeser";
 import { planeNachrichten, zaehleAutomatische, type PlanEintrag, type PlanEingabe } from "@/lib/nachrichtenplan";
@@ -72,6 +73,7 @@ export async function loadNachrichtenPlan(leadId: string, now = new Date()): Pro
       email: true,
       source: true,
       formData: true,
+      tkvUmfang: true,
       contactOverrides: true,
       erasedAt: true,
       waConsent: true,
@@ -133,7 +135,7 @@ export async function loadNachrichtenPlan(leadId: string, now = new Date()): Pro
   const mailBetreff: Record<string, string> = {};
   const { erinnerungsBetreff } = await import("@/lib/calendar/lead-email");
   for (const t of termine) {
-    nutzen[t.id] = terminNutzenSatz({ source: lead.source, formular, angaben: conv?.qualificationData, an, person, video: t.mode === "video" });
+    nutzen[t.id] = terminNutzenSatz({ source: lead.source, formular, angaben: conv?.qualificationData, an, person, video: t.mode === "video", tkvUmfang: lead.tkvUmfang });
     // Gesendet wird ca. 24 h vorher: aus dieser Sicht „morgen um …“
     const vortag = new Date(t.startsAt.getTime() - 24 * 60 * 60 * 1000);
     wann[t.id] = zeitKurz(t.startsAt, vortag);
@@ -150,8 +152,11 @@ export async function loadNachrichtenPlan(leadId: string, now = new Date()): Pro
   }
   const { arbeitstageFuer } = await import("@/lib/call-attempts");
   const sms = await smsStreckeEintraege(leadId, lead.customerId, now).catch(() => [] as PlanEintrag[]);
+  const { ladePhase } = await import("@/lib/lead-phase-server");
+  const phase = (await ladePhase(leadId, now)) ?? undefined;
   const plan = planeNachrichten({
     now,
+    phase,
     arbeitstage: await arbeitstageFuer(lead.customerId),
     an,
     hi: anredeZeile(an, who.kontakt),
@@ -189,6 +194,9 @@ export async function loadNachrichtenPlan(leadId: string, now = new Date()): Pro
         topicOf(lead.formData, lead.source, an),
       an,
       person,
+      // Erinnerung (Ole, 24.11.2026): „hier ist noch einmal [Firma]. Sollen wir mit Ihrer Anfrage zur … weitermachen?“
+      firm: who.firm,
+      anfrage: anfrageMitSparte(an, { source: lead.source, formular: lead.formData, tkvUmfang: lead.tkvUmfang }),
     },
     anrufplan: { followUpAt: lead.followUpAt, followUpNote: lead.followUpNote, callAttempts: lead.callAttempts, callPlanStartedAt: lead.callPlanStartedAt, lastCallAttemptAt: lead.lastCallAttemptAt },
     anrufAusloeserAt,
@@ -273,7 +281,7 @@ export async function ladeAutomatischeNachrichten(scope: Prisma.LeadWhereInput, 
   const ids = [...new Set([...termine.map((t) => t.leadId!), ...abfolgen.map((a) => a.leadId)])];
   if (!ids.length) return { anzahl: 0, leads: [] };
   const [leads, convs, kommend] = await Promise.all([
-    prisma.lead.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, phone: true, email: true, waConsent: true, waUnavailableAt: true } }),
+    prisma.lead.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, phone: true, email: true, waConsent: true, waUnavailableAt: true, status: true, stornoState: true, erasedAt: true } }),
     prisma.conversation.findMany({
       where: { leadId: { in: ids } },
       orderBy: { lastMessageAt: "desc" },
@@ -285,6 +293,8 @@ export async function ladeAutomatischeNachrichten(scope: Prisma.LeadWhereInput, 
   const convByLead = new Map<string, (typeof convs)[number]>();
   for (const c of convs) if (c.leadId && !convByLead.has(c.leadId)) convByLead.set(c.leadId, c);
   const mitTermin = new Set(kommend.map((k) => k.leadId));
+  // Phase je Kontakt (lib/lead-phase.ts): was nicht mehr passt, geht nicht raus und zählt nicht
+  const phasen = await import("@/lib/lead-phase-server").then((m) => m.phasenFuer(leads, now));
   const person = { nom: "", dat: "" };
   const out: AutomatischeNachrichten["leads"] = [];
   for (const lead of leads) {
@@ -292,6 +302,7 @@ export async function ladeAutomatischeNachrichten(scope: Prisma.LeadWhereInput, 
     const eigene = termine.filter((t) => t.leadId === lead.id);
     const eingabe: PlanEingabe = {
       now,
+      phase: phasen.get(lead.id),
       an: "sie",
       hi: "",
       person,

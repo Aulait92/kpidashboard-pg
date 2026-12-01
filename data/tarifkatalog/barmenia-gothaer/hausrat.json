@@ -2,7 +2,7 @@
   "gesellschaft": "BarmeniaGothaer",
   "sparte": "hausrat",
   "produkt": "Privat Kompakt Hausratversicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Verzicht auf Kürzung bei grober Fahrlässigkeit",
     "Überspannung durch Blitz",
@@ -35,13 +35,13 @@
         "glas": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216997",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat Plus",
       "kurz": "Plus",
       "stufe": 2,
-      "empfohlen": true,
+      "empfohlen": false,
       "werte": {
         "gf": "ja",
         "wert": "40 % der VS",
@@ -63,13 +63,13 @@
         "glas": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216998",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat Premium",
       "kurz": "Premium",
       "stufe": 3,
-      "empfohlen": false,
+      "empfohlen": true,
       "werte": {
         "gf": "ja",
         "wert": "100 % der VS",
@@ -91,7 +91,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216999",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -103,7 +103,7 @@
   "offen": [
     "Produkte der Marke BarmeniaGothaer (barmenia.de und gothaer.de leiten auf barmeniagothaer.de um); Versicherer laut Bedingungen: Gothaer Allgemeine Versicherung AG.",
     "Quelle: Leistungsübersicht „im Überblick“ in den Bedingungen Privat Kompakt Hausrat Klassik, Plus, Premium (Druckstück 06/2026, Teil B Stand 03/2024).",
-    "Keine Empfehlung markiert; Plus als mittlere Stufe gesetzt.",
+    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Premium mit dem Hinweis „Empfehlung“ (Abruf 29.11.2026).",
     "Einfacher Diebstahl in der Wohnung nicht als eigene Leistung genannt; Plus enthält Trickdiebstahl bis 5.000 €.",
     "Diebstahl im Garten: Gartenmöbel, Grills, Geräte vom Versicherungsgrundstück (Klassik 2.000 €, Plus 5.000 €, Premium bis zur Versicherungssumme).",
     "Diebstahl aus dem Kfz: Klassik und Plus ohne Wertsachen; Premium Wertsachen und Elektronik bis 3.000 €.",

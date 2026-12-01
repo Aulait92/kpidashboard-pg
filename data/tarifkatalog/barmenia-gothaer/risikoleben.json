@@ -23,7 +23,7 @@
         "verbunden": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/risikolebensversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Risikolebensversicherung Plus",
@@ -39,7 +39,7 @@
         "verbunden": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/risikolebensversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Risikolebensversicherung Premium",
@@ -55,7 +55,7 @@
         "verbunden": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/risikolebensversicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -67,6 +67,6 @@
     "Premium zusätzlich: Sofortschutz ab Antrag (Basis und Plus nur nach Unfall), kostenfreie Erhöhung der Summe in den ersten 3 Monaten nach besonderen Ereignissen.",
     "Partner-Police: zwei Personen in einem Vertrag (als „verbundene Leben“ erfasst); Kombination mit BU-Zusatz möglich. Fallende Summe nicht genannt.",
     "BarmeniaGothaer markiert keine Stufe; Plus als mittlere Stufe.",
-    "Geprüft am 17.11.2026 an der Produkttabelle auf barmeniagothaer.de."
+    "Geprüft am 29.11.2026 an der Produkttabelle auf barmeniagothaer.de."
   ]
 }

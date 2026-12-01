@@ -22,6 +22,10 @@ mit `INSERT INTO "ProductUpdate" (...) VALUES (...) ON CONFLICT ("id") DO NOTHIN
 - Kein Eintrag für: reine Admin-Funktionen, interne Technik, Sicherheits-Updates ohne sichtbare Änderung,
   kleine Korrekturen ohne spürbaren Unterschied. Fehlerbehebungen nur, wenn Kunden den Fehler bemerkt haben.
 - Mehrere kleine Änderungen eines Tages zu einem Eintrag zusammenfassen.
+- Höchstens 3 Neuigkeiten je Woche (Ole, 25.11.2026): nur Spürbares als eigener Eintrag, Kleinigkeiten in einer
+  Wochenzusammenfassung („Kleinere Verbesserungen dieser Woche“, ein Eintrag, Punkte als Absätze). Die Seite zeigt je
+  Woche höchstens 3 einzeln, den Rest aufklappbar (`wochenBloecke` in `src/lib/neuigkeiten-shared.ts`). Admin-Interna
+  nie als Kunden-Neuigkeit.
 
 ## Webseite mitpflegen (Ole, 14.11.2026)
 
@@ -92,6 +96,9 @@ Vermittler sie gern oft nutzen, ist sie unnötig komplex, ohne Hilfe nutzbar, Fu
 schnell erlernbar, nicht umständlich, sicher bedienbar, ohne Vorwissen nutzbar) und den geschätzten Wert in der
 Rückmeldung nennen. Unter 90: erst nachbessern (weniger Elemente, klarere Beschriftung, eine Hauptaktion, bessere
 Standardwerte), dann committen. Die wöchentliche UX-Auswertung der Sitzungsaufnahmen prüft, ob das in der Praxis hält.
+
+Skill (25.11.2026): Für jede Arbeit an einer Oberfläche den Skill `pg-design` laden (`.claude/skills/pg-design/`:
+Bausteine, Ablauf, Screenshot-Skripte, SUS-Prüfung); technische Prüfung der `.tsx`-Dateien mit `web-design-guidelines`.
 
 Prüfung vor dem Commit:
 - Screenshot Desktop und Handy (390 px) der betroffenen Seite ansehen und ehrlich fragen: Ist die Seite übersichtlicher

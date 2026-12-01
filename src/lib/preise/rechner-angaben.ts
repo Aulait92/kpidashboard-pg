@@ -8,8 +8,10 @@
 // Lebensbereiche (Rechtsschutz, P2): Der Rechner braucht sie für den Beitrag (docs/preise-pilot.md), der Lead kann sie
 // beantworten, also fragt der Assistent danach (nicht mehr „termin“).
 
+import { tkvUmfangVon } from "@/lib/tkv-umfang";
 import { a, type Ansprache } from "@/lib/ansprache";
 import { qualificationPoints, type QualificationKey } from "@/lib/whatsapp/qualification";
+import { INTERESSE_LABEL_RE } from "@/lib/interesse-formular";
 import { istKfzProdukt, KFZ_FORMULAR } from "@/lib/whatsapp/produkt-fragen";
 
 /** Sparten mit Rechner (Schlüssel wie im Tarifkatalog bzw. RECHNER in pilot.ts). */
@@ -263,21 +265,23 @@ export function spartenDesLeads(source: string | null | undefined, src: AngabenQ
   const s = (source ?? "").toLowerCase();
   // Kfz-Versicherung als Produkt (lib/whatsapp/produkt-fragen.ts istKfzProdukt)
   if (istKfzProdukt(source)) return ["kfz"];
-  const op = /\bop\b|op-/.test(s);
   if (!/privatschutz/.test(s) && /\btkv\b|tierkranken|tier-?op|katze|hundekranken|hunde-?op|pferd/.test(s) && !/futter|halter/.test(s)) {
+    // Gewünschter Umfang (lib/tkv-umfang.ts) vor dem Produkt: OP, Kranken, unentschieden beides
+    const u = tkvUmfangVon({ angaben: src.angaben, source });
+    const tkv = (art: "katze" | "hund"): RechnerSparte[] => (u === "offen" ? [`${art}-kranken`, `${art}-op`] : [u === "op" ? `${art}-op` : `${art}-kranken`]);
     if (/katze/.test(s) || /\btkv\b|tierkranken|tier-?op/.test(s)) {
       const art = (src.formular.find((x) => /tierart/i.test(x.label))?.value ?? (/hund/.test(s) ? "hund" : "katze")).toLowerCase();
-      if (/hund/.test(art)) return [op ? "hund-op" : "hund-kranken"];
+      if (/hund/.test(art)) return tkv("hund");
       if (/pferd/.test(art)) return [];
-      return [op ? "katze-op" : "katze-kranken"];
+      return tkv("katze");
     }
-    if (/hund/.test(s)) return [op ? "hund-op" : "hund-kranken"];
+    if (/hund/.test(s)) return tkv("hund");
     return []; // Pferdekranken: noch kein Rechner im Pilot
   }
   const a = Object.fromEntries(qualificationPoints(src.angaben).map((p) => [p.key, p.value])) as Partial<Record<QualificationKey, string>>;
   // Interesse aus dem Formular: auch „Welche Versicherung interessiert Sie am meisten?“ und das ältere Lohmann-Formular
   // „An welchen Versicherungen bist Du interessiert?“ (Ole, 21.11.2026); „Alles in einem Paket“ = alle Privatschutz-Bausteine
-  const roh = [src.formular.find((x) => /versicherungsinteresse|^interesse\b|sparte|welche versicherung|an welchen versicherungen|interessiert (sie|dich)/i.test(x.label))?.value, a.interesse, /privatschutz/.test(s) ? "" : source]
+  const roh = [src.formular.find((x) => INTERESSE_LABEL_RE.test(x.label))?.value, a.interesse, /privatschutz/.test(s) ? "" : source]
     .filter(Boolean)
     .join(", ");
   const interesse = /alles in einem|paket|bundle/i.test(roh) ? `${roh}, Haftpflicht, Hausrat, Rechtsschutz, Unfall` : roh;
@@ -286,7 +290,7 @@ export function spartenDesLeads(source: string | null | undefined, src: AngabenQ
   if (/haftpflicht/i.test(ohneTier)) out.push("haftpflicht");
   if (/hausrat/i.test(interesse)) out.push("hausrat");
   if (/rechts?schutz/i.test(interesse)) out.push("rechtsschutz");
-  if (/wohngeb(ä|a)ude/i.test(interesse)) out.push("wohngebaeude");
+  if (/wohngeb(ä|ae|a)ude/i.test(interesse)) out.push("wohngebaeude");
   if (/unfall/i.test(interesse)) out.push("unfall");
   // Tierhalterhaftpflicht nur mit klarer Tierart (Ole, 17.11.2026: kein Hund oder Pferd ohne Tierhalterhaftpflicht)
   const tierText = `${interesse} ${a.tier ?? ""}`;
@@ -295,10 +299,32 @@ export function spartenDesLeads(source: string | null | undefined, src: AngabenQ
   // Tierkranken im Privatschutz (Formularauswahl „Tierkrankenversicherung / Tierhalterhaftpflicht“): Tierart und
   // Kranken klärt der Assistent im Chat (angaben.tier, z. B. „Katze, Krankenversicherung“), Ole 21.11.2026
   const tierAngabe = a.tier ?? "";
-  if (/kranken|\bop\b|op-schutz/i.test(tierAngabe)) {
-    const op = /\bop\b|op-schutz|nur op/i.test(tierAngabe) && !/voll|behandlung/i.test(tierAngabe);
-    if (/katze|kater/i.test(tierAngabe)) out.push(op ? "katze-op" : "katze-kranken");
-    if (/hund/i.test(tierAngabe) && !/halter/i.test(tierAngabe.replace(/[^;]*kranken[^;]*/gi, ""))) out.push(op ? "hund-op" : "hund-kranken");
+  // Umfang aus angaben.tarifwunsch bzw. angaben.tier (lib/tkv-umfang.ts): OP, Kranken, unentschieden beides
+  const umfang = tkvUmfangVon({ angaben: src.angaben });
+  if (/kranken|\bop\b|op-schutz/i.test(tierAngabe) || (umfang && /tierkranken/i.test(interesse))) {
+    const varianten = (art: "katze" | "hund"): RechnerSparte[] => (umfang === "offen" ? [`${art}-kranken`, `${art}-op`] : [umfang === "op" ? `${art}-op` : `${art}-kranken`]);
+    if (/katze|kater/i.test(tierAngabe)) out.push(...varianten("katze"));
+    if (/hund/i.test(tierAngabe) && !/halter/i.test(tierAngabe.replace(/[^;]*kranken[^;]*/gi, ""))) out.push(...varianten("hund"));
+  }
+  return out;
+}
+
+/**
+ * Mehrteilige Angaben (Kfz-Fahrer, Kfz-Fahrzeugdaten, Kfz-Vertrag, Gebäude) zusammenhalten (Fall Lohmann, Ole 27.11.2026):
+ * Speichert der Assistent für die zweite Teilfrage nur den neuen Teil („bezahlt“ statt „12.000 km, bezahlt“), ginge der
+ * erste Teil verloren, die App hielte die schon beantwortete Frage für offen und die Bitte um die Unterlagen käme zu spät.
+ * Ein Teil, den der bisherige Wert enthielt und der neue nicht, bleibt vorne stehen. Rein.
+ */
+export function teilangabenErhalten(prev: Record<string, unknown> | null | undefined, next: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...next };
+  for (const def of Object.values(ANGABEN) as AngabeDef[]) {
+    const teile = (def.fragen ?? []).filter((x) => x.bekannt);
+    if (teile.length < 2) continue;
+    const feld = teile[0].feld;
+    const alt = typeof prev?.[feld] === "string" ? (prev[feld] as string).trim() : "";
+    const neu = typeof out[feld] === "string" ? (out[feld] as string).trim() : "";
+    if (!alt || !neu || alt === neu || neu.includes(alt)) continue;
+    if (teile.some((x) => x.bekannt!.test(alt) && !x.bekannt!.test(neu))) out[feld] = `${alt}, ${neu}`;
   }
   return out;
 }

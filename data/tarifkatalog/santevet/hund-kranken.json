@@ -10,54 +10,54 @@
   ],
   "tarife": [
     {
-      "name": "SantéVet Light",
-      "kurz": "Light",
+      "name": "SantéVet Basis",
+      "kurz": "Basis",
       "stufe": 1,
       "empfohlen": false,
       "werte": {
-        "erstattung": "70 %",
+        "erstattung": "100 %",
         "got": "bis 4-fach",
-        "jhl": "3.000 €",
+        "jhl": "2.500 €",
         "ohneOp": "ja",
-        "vorsorge": "30 € im Jahr",
+        "vorsorge": "optional",
         "zahn": "ja, Zahnstein ab 3. J.",
         "kastration": "med. ja, sonst Vorsorge",
         "physio": "ja",
         "nachbehandlung": "ja",
-        "sb": "keine",
-        "wartezeit": "45 Tage",
+        "sb": "0, 250 oder 500 €",
+        "wartezeit": "30 Tage",
         "ausland": "bis 3 Monate"
       },
       "bausteine": {
-        "vorsorge": "inklusive"
+        "vorsorge": "optional"
       },
       "quelle": "https://www.santevet.de/hundekrankenversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
-      "name": "SantéVet Comfort",
-      "kurz": "Comfort",
+      "name": "SantéVet Komfort",
+      "kurz": "Komfort",
       "stufe": 2,
       "empfohlen": true,
       "werte": {
-        "erstattung": "80 %",
+        "erstattung": "100 %",
         "got": "bis 4-fach",
-        "jhl": "5.000 €, später 7.000 €",
+        "jhl": "7.000 €",
         "ohneOp": "ja",
-        "vorsorge": "50 € im Jahr",
+        "vorsorge": "optional",
         "zahn": "ja, Zahnstein ab 3. J.",
         "kastration": "med. ja, sonst Vorsorge",
         "physio": "ja",
         "nachbehandlung": "ja",
-        "sb": "keine",
-        "wartezeit": "45 Tage",
+        "sb": "0, 250 oder 500 €",
+        "wartezeit": "30 Tage",
         "ausland": "bis 3 Monate"
       },
       "bausteine": {
-        "vorsorge": "inklusive"
+        "vorsorge": "optional"
       },
       "quelle": "https://www.santevet.de/hundekrankenversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "SantéVet Premium",
@@ -65,41 +65,44 @@
       "stufe": 3,
       "empfohlen": false,
       "werte": {
-        "erstattung": "90 %",
+        "erstattung": "100 %",
         "got": "bis 4-fach",
-        "jhl": "8.000 €, später 10.000 €",
+        "jhl": "unbegrenzt",
         "ohneOp": "ja",
-        "vorsorge": "90 € im Jahr",
+        "vorsorge": "100 € im Jahr",
         "zahn": "ja, Zahnstein ab 3. J.",
         "kastration": "med. ja, sonst Vorsorge",
         "physio": "ja",
         "nachbehandlung": "ja",
-        "sb": "keine",
-        "wartezeit": "45 Tage",
+        "sb": "0, 250 oder 500 €",
+        "wartezeit": "30 Tage",
         "ausland": "bis 3 Monate"
       },
       "bausteine": {
         "vorsorge": "inklusive"
       },
       "quelle": "https://www.santevet.de/hundekrankenversicherung",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
     "https://www.santevet.de/hundekrankenversicherung",
-    "https://www.santevet.de/wp-content/uploads/2026/03/260211_SVDE_DIN.pdf",
-    "https://www.santevet.de/wp-content/uploads/2026/03/AV_-_AZ_-_SVG_DE_-_01042025__1_.pdf"
+    "https://www.santevet.de/wp-content/uploads/2026/11/DG-SVDE-AZ-01102026-web.pdf",
+    "https://www.santevet.de/wp-content/uploads/2026/11/IPID-SVDE-AZ-01102026-web.pdf",
+    "https://www.santevet.de/wp-content/uploads/2026/11/Santevet_DE_Flyer_Kunden.pdf"
   ],
   "offen": [
-    "SantéVet markiert keinen Tarif; Comfort als mittlere Stufe.",
-    "Jahreslimit laut Produktseite ab dem 3. Vertragsjahr bei Comfort 7.000 € und bei Premium 10.000 €; die AVB (Stand 01.01.2025) nennen nur 3.000, 5.000 bzw. 8.000 €.",
-    "Wartezeit: Unfall 48 Stunden, Krankheit 45 Tage, Operationen nach Krankheit sowie Kreuzbandriss und Tränendrüse 3 Monate; Vorsorgepauschale sofort.",
-    "Zahnsteinentfernung ab dem 3. Versicherungsjahr einmal im Jahr, vorher über die Vorsorgepauschale; medizinisch notwendige Zahnbehandlung im Rahmen des Tarifs.",
+    "SantéVet markiert keinen Tarif; Komfort als mittlere Stufe.",
+    "Neue Tarifgeneration (AVB Stand 01.10.2026): Basis, Komfort, Premium ersetzen Light, Comfort, Premium; Erstattung jetzt 100 % in allen drei Stufen.",
+    "Jährliche Selbstbeteiligung 0 €, 250 € oder 500 € bei Abschluss wählbar (AVB Anhang 1); die Produktseite zeigt 250 € als Beispiel.",
+    "Vorsorgepauschale: Premium 100 € im Jahr enthalten, Basis und Komfort ohne; zusätzliche Vorsorgepauschale (plus 100 € im Jahr) in jedem Tarif wählbar.",
+    "Wartezeit: Unfall 48 Stunden, Krankheit 30 Tage, Operationen sowie Kreuzbandriss und Tränendrüse 3 Monate; Vorsorgepauschale sofort.",
+    "Zahnsteinentfernung ab dem 3. Versicherungsjahr einmal im Jahr, vorher nur über eine Vorsorgepauschale.",
     "Kastration ohne medizinischen Grund nur über die Vorsorgepauschale.",
-    "Ausgeschlossen u. a. Hüftdysplasie, alle Ellbogenerkrankungen, Kniescheibenluxation und Brachyzephales Syndrom (Produktinformationsblatt).",
+    "Einige erblich oder rassebedingte Erkrankungen (u. a. Brachyzephales Syndrom, Entropium) nur im Premium versichert, dort 12 Monate Wartezeit.",
     "Kein reiner OP-Tarif. Versicherer ist die Allianz IARD (Frankreich), Vermittler VetAssur unter der Marke SantéVet.",
-    "Ausland: Reisen unter drei aufeinanderfolgenden Monaten.",
-    "Neuabschluss je nach Rasse bis zum 5. bzw. 7. Geburtstag.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
+    "Ausland: Reisen unter 90 aufeinanderfolgenden Tagen.",
+    "Neuabschluss je nach Rasse vor dem 5. bzw. 7. Geburtstag.",
+    "Geprüft am 29.11.2026 an Produktseite, AVB und IPID (Stand 01.10.2026) und Kundenflyer."
   ]
 }

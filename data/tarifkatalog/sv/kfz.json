@@ -26,7 +26,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/kfz-versicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Kfz-Haftpflicht inkl. Teilkasko",
@@ -39,14 +39,14 @@
         "neuwert": "24 Monate",
         "marder": "Folgeschäden 5.000 €",
         "mallorca": "ja",
-        "elektro": "nein"
+        "elektro": "Akku 10.000 € All-Risk"
       },
       "bausteine": {
         "rabattschutz": "optional",
         "schutzbrief": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/kfz-versicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Kfz-Haftpflicht inkl. Vollkasko",
@@ -67,7 +67,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/kfz-versicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -80,6 +80,7 @@
     "SV markiert Haftpflicht inkl. Vollkasko als „Empfehlung“.",
     "Baustein Topschutz (zur Vollkasko): Neupreis bzw. Kaufpreis 48 Monate, Tierbiss-Folgeschäden 20.000 €, Eigenschäden. Verzicht auf den Einwand grober Fahrlässigkeit steht in der Leistungsübersicht, die Zuordnung zu Kasko oder Topschutz ist nicht lesbar.",
     "Weitere Bausteine: Fahrerschutz, Auslandsschadenschutz, SV Copilot, GAP (mit Vollkasko), Werkstatt-Bonus. Personenschäden 15 Mio. € je Person.",
+    "Akku-Schutz bis 10.000 € in Teil- und Vollkasko laut FAQ der Produktseite (Stand 29.11.2026); in der Leistungsübersicht steht der Betrag nur in der VK-Spalte. Mit Baustein Topschutz unbegrenzt.",
     "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
   ]
 }

@@ -34,8 +34,7 @@
         "notfall": "nein"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/hausratversicherung/Baloise-Hausratversicherung-Leistungen",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat Ambiente Top",
@@ -63,8 +62,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/hausratversicherung/Baloise-Hausratversicherung-Leistungen",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -73,7 +71,7 @@
     "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/hausratversicherung/Baloise-Hausratversicherung-Bedingungen--BAS3584-.pdf"
   ],
   "offen": [
-    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Sachversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Gleiche Werte wie in der Helvetia-Datei.",
+    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Sachversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Werte am 29.11.2026 an den Quellen geprüft; die Helvetia-Datei kann abweichen.",
     "Werte aus der Leistungsübersicht BAS 3111 (05.26); Zuordnung nach Spaltenposition. Einfacher Diebstahl in der Wohnung nicht genannt; Taschen- und Trickdiebstahl nur Top (bis 1.000 €).",
     "Wertsachen bei Ambiente nicht beziffert (Top erhöht auf 50 % der VS). Grobe Fahrlässigkeit: Verzicht auf Kürzung bis 10.000 € nur in Top genannt.",
     "Unbenannte Gefahren (Allgefahren) in Top mit 500 € SB. Elementar gegen Mehrbeitrag mit 1 % der VS SB (500 bis 2.500 €). Fahrradkasko und Sofortschutzbrief nur zu Top.",

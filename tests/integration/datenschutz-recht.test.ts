@@ -20,7 +20,7 @@ import { nieKontaktierenAufheben, vorUploadPruefen } from "@/lib/vertrieb/nie-ko
 import { planFollowup, sendFollowupStep } from "@/lib/vertrieb/followup";
 import { importContactsCsv, importVermittlerListe } from "@/lib/vertrieb/import-contacts";
 import { instantlyPortion } from "@/lib/vertrieb/instantly-portion";
-import { rechtsFaelle, rechtsFaelleVon, rechtsVorlageEntwurf, rechtsVorlageSenden, antwortProtokollieren } from "@/lib/vertrieb/datenschutz-recht-server";
+import { rechtsFaelle, rechtsFaelleVon, rechtsVorlageEntwurf, rechtsVorlageSenden, antwortProtokollieren, kartenFaelle } from "@/lib/vertrieb/datenschutz-recht-server";
 import { vertriebArt17Loeschen } from "@/lib/vertrieb/art17";
 import { requireTestDb } from "./db";
 
@@ -58,6 +58,7 @@ async function antwort(contactId: string, text: string, sentAt = new Date()) {
   return prisma.salesContact.findUniqueOrThrow({ where: { id: contactId }, include: { tasks: true, emails: true } });
 }
 
+let unibox: Record<string, unknown>[] = [];
 const posts = (p: string) => calls.filter((c) => c.method === "POST" && c.path.startsWith(p));
 const blockWerte = () => posts("/block-lists-entries").map((p) => String(p.body?.bl_value));
 
@@ -83,6 +84,7 @@ beforeAll(async () => {
     if (path.startsWith("/leads/list")) return json({ items: [{ id: "lead-a", email: body?.search }] });
     if (path.startsWith("/leads/") && method === "DELETE") return json({ id: path.split("/")[2] });
     if (path.startsWith("/emails/reply")) return json({ id: `out-${Math.random()}`, thread_id: "thr-x" });
+    if (path.startsWith("/emails?") && method === "GET") return json({ items: unibox });
     if (path.startsWith("/accounts/")) return json({ email: BOX, first_name: "Ole", last_name: "Muster", signature: "Ole" });
     return json({ items: [] });
   });
@@ -134,6 +136,62 @@ describe("Datenschutz und Recht: Erkennen und Fall anlegen", () => {
     const { rechtsFallAnlegen } = await import("@/lib/vertrieb/datenschutz-recht-server");
     expect((await rechtsFallAnlegen(c.id, { art: "abmahnung", eingang, quelle: "antwort" })).neu).toBe(false);
     expect(await rechtsFaelleVon(c.id)).toHaveLength(1);
+  });
+
+  it("Ein Klick erledigt alles (Ole, 24.11.2026): „Als erledigt vermerken“ schließt die Abmahnungs-Aufgabe mit", async () => {
+    const c = await makeContact(`buero@${dom("abmahn-klick")}`);
+    const nach = await antwort(c.id, "Das ist unzulässige Werbung nach § 7 UWG, meine Anwältin prüft das.");
+    const aufgabe = nach.tasks.find((t) => t.title.startsWith("Abmahnung bzw. rechtliche Drohung"));
+    expect(aufgabe?.doneAt).toBeNull(); // vorher offen
+    const [fall] = await rechtsFaelleVon(c.id);
+    // „Als erledigt vermerken“ in der Karte (ohne Vorlage) läuft über antwortProtokollieren
+    expect(await antwortProtokollieren(fall.fallId, { at: new Date(), wer: "admin@growth.test", detail: "manuell" })).toBe(true);
+    const danach = await prisma.salesTask.findUniqueOrThrow({ where: { id: aufgabe!.id } });
+    expect(danach.doneAt).not.toBeNull(); // Aufgabe mitgeschlossen, nicht nur der Fall
+    expect(await prisma.salesTask.count({ where: { contactId: c.id, doneAt: null, title: { startsWith: "Abmahnung" } } })).toBe(0);
+  });
+
+  it("Abmahnung mit Auskunftsverlangen: zwei Fälle (Abmahnung und Auskunft) mit eigener Aufgabe (Ole, 24.11.2026)", async () => {
+    const c = await makeContact(`kontakt@${dom("abmahn-auskunft")}`);
+    const nach = await antwort(c.id, "Ich habe Ihre Mail an meine Kanzlei weitergeleitet. Teilen Sie mir gemäß Art. 15 DSGVO mit, woher Sie meine Daten haben.");
+    const arten = (await rechtsFaelleVon(c.id)).map((f) => f.art).sort();
+    expect(arten).toEqual(["abmahnung", "auskunft"]);
+    expect(nach.emails[0].rechtsArt).toBe("abmahnung");
+    const titel = (await prisma.salesTask.findMany({ where: { contactId: c.id, doneAt: null } })).map((t) => t.title);
+    expect(titel.some((t) => t.startsWith("Abmahnung bzw. rechtliche Drohung"))).toBe(true);
+    expect(titel.some((t) => t.startsWith("Auskunft nach Art. 15"))).toBe(true);
+    // Abmahnung erledigt: die Auskunft bleibt offen (eigene Pflicht)
+    const abm = (await rechtsFaelleVon(c.id)).find((f) => f.art === "abmahnung")!;
+    await antwortProtokollieren(abm.fallId, { at: new Date(), wer: "admin@growth.test", detail: "manuell" });
+    const offen = (await prisma.salesTask.findMany({ where: { contactId: c.id, doneAt: null } })).map((t) => t.title);
+    expect(offen.some((t) => t.startsWith("Auskunft nach Art. 15"))).toBe(true);
+    expect(offen.some((t) => t.startsWith("Abmahnung"))).toBe(false);
+  });
+
+  it("ältere Abmahnung mit offener Auskunftsaufgabe: Karte bietet die Auskunftsvorlage an", async () => {
+    const c = await makeContact(`buero@${dom("alt-abmahn")}`);
+    const { rechtsFallAnlegen } = await import("@/lib/vertrieb/datenschutz-recht-server");
+    await rechtsFallAnlegen(c.id, { art: "abmahnung", grund: "widerspruch", eingang: new Date("2026-11-23T11:06:00Z"), quelle: "antwort" });
+    expect((await kartenFaelle(c.id))[0].auskunftOffen).toBe(false);
+    await prisma.salesTask.create({ data: { contactId: c.id, title: "Auskunft nach Art. 15 beantworten, Frist 30.11.2026", type: "SONSTIGES", dueAt: new Date() } });
+    expect((await kartenFaelle(c.id))[0]).toMatchObject({ art: "abmahnung", auskunftOffen: true });
+  });
+
+  it("offene Auskunftsaufgabe ohne Fall (Nachhol-Lauf): Karte trägt den Fall nach, Frist ab der Antwort (Ole, 24.11.2026)", async () => {
+    const c = await makeContact(`info@${dom("nachhol")}`);
+    await prisma.salesEmail.create({ data: { contactId: c.id, direction: "IN", subject: "AW", text: "Woher haben Sie meine Daten?", fromEmail: c.email, eaccount: BOX, instantlyId: `in-nachhol-${c.id}`, sentAt: new Date("2026-10-24T09:00:00Z") } });
+    await prisma.salesTask.create({ data: { contactId: c.id, title: "Auskunft nach Art. 15 beantworten, Frist 24.11.2026", type: "SONSTIGES", dueAt: new Date() } });
+    const zeilen = await kartenFaelle(c.id);
+    expect(zeilen).toHaveLength(1);
+    expect(zeilen[0]).toMatchObject({ art: "auskunft", eingang: "24.10.2026" });
+    expect(await prisma.salesTask.count({ where: { contactId: c.id, doneAt: null } })).toBe(1);
+    expect(await kartenFaelle(c.id)).toHaveLength(1);
+  });
+
+  it("§ 7 UWG ohne Anwalt mit Auskunftsverlangen: nur Fall „Auskunft“, keine Abmahnung", async () => {
+    const c = await makeContact(`info@${dom("uwg-ruege")}`);
+    await antwort(c.id, "Das ist unzulässige Werbung nach § 7 UWG. Teilen Sie mir gemäß Art. 15 DSGVO mit, aus welcher Quelle meine Daten stammen.");
+    expect((await rechtsFaelleVon(c.id)).map((f) => f.art)).toEqual(["auskunft"]);
   });
 
   it("Abmahnung mit Löschverlangen: keine automatische Löschung, nur Sperre, Aufgabe mit Hinweis (Ole, 19.11.2026)", async () => {
@@ -315,6 +373,35 @@ describe("Löschung, Auskunft und Antwortvorlagen", () => {
     expect(fall.loeschAt).not.toBeNull();
     const h = await prisma.salesContact.findUniqueOrThrow({ where: { id: c.id } });
     expect(h.sperrHashes).toContain(domainHash(dom("knopf")));
+  });
+
+  it("Löschbestätigung mit einem Klick (Ole, 24.11.2026): Ziel vor der Löschung gesichert, ältere Hülle über den Hash gefunden", async () => {
+    // (a) Antwort gespeichert, Fall per Knopf ohne Instantly-ID: Löschung sichert das Ziel
+    const a = await makeContact(`klick@${dom("klick")}`);
+    await prisma.salesEmail.create({ data: { contactId: a.id, direction: "IN", subject: "AW", text: "Bitte löschen", fromEmail: a.email, eaccount: BOX, instantlyId: `in-klick-${a.id}`, sentAt: new Date() } });
+    expect((await vertriebArt17Loeschen(a.id, { quelle: "admin", wer: "admin@growth.test" })).status).toBe("geloescht");
+    const ea = await rechtsVorlageEntwurf(a.id, "loeschung");
+    expect(ea.ok && ea.sendbar).toBe(true);
+
+    // (b) Hülle von vor dem Update (kein Ziel gespeichert): Unibox am Eingangstag, Absender per Hash erkannt
+    const b = await makeContact(`alt@${dom("althuelle")}`);
+    const adresse = b.email;
+    expect((await vertriebArt17Loeschen(b.id, { quelle: "admin", wer: "admin@growth.test" })).status).toBe("geloescht");
+    expect(await prisma.datenschutzFallEreignis.count({ where: { contactId: b.id, instantlyEmailId: { not: null } } })).toBe(0);
+    unibox = [
+      { id: "fremd", eaccount: BOX, timestamp_email: new Date().toISOString(), from_address_email: `jemand@${dom("andere")}`, thread_id: "t0", is_auto_reply: 0 },
+      { id: "treffer", eaccount: BOX, timestamp_email: new Date().toISOString(), from_address_email: adresse, thread_id: "t1", is_auto_reply: 0 },
+    ];
+    const eb = await rechtsVorlageEntwurf(b.id, "loeschung");
+    unibox = [];
+    expect(eb.ok && eb.sendbar).toBe(true);
+    expect(await prisma.datenschutzFallEreignis.findFirst({ where: { contactId: b.id, ereignis: "ziel" } })).toMatchObject({ instantlyEmailId: "treffer", postfach: BOX });
+    // danach ohne neue Suche (Ziel am Fall)
+    calls = [];
+    expect(((await rechtsVorlageEntwurf(b.id, "loeschung")) as { sendbar?: boolean }).sendbar).toBe(true);
+    expect(calls.filter((c) => c.path.startsWith("/emails?"))).toHaveLength(0);
+    // Status bleibt „offen“ (Ziel ist kein Antwort-Ereignis)
+    expect((await rechtsFaelleVon(b.id))[0].status).not.toBe("beantwortet");
   });
 
   it("Auskunft: Entwurf aus der Akte, Senden nur auf Knopfdruck, danach beantwortet", async () => {

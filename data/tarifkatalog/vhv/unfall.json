@@ -19,6 +19,7 @@
         "progression": "wählbar bis 500 %",
         "unfallrente": "optional, ab 30 o. 50 %",
         "khtg": "optional",
+        "todesfall": "optional",
         "sofort": "bis 10.000 €",
         "kosmetik": "bis 75.000 €",
         "bergung": "bis 75.000 €",
@@ -30,7 +31,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.vhv.de/ds/300.0031.92.pdf",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     },
     {
@@ -43,6 +44,7 @@
         "progression": "wählbar bis 500 %",
         "unfallrente": "optional, ab 30 o. 50 %",
         "khtg": "optional",
+        "todesfall": "optional",
         "sofort": "bis 20.000 €",
         "kosmetik": "in voller Höhe",
         "bergung": "in voller Höhe",
@@ -54,7 +56,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.vhv.de/ds/300.0031.92.pdf",
-      "stand": "2026-11-16",
+      "stand": "2026-11-29",
       "ungeprueft": true
     }
   ],
@@ -70,6 +72,7 @@
     "Progressionen 225, 350, 500 % und PLUS-Progressionen frei wählbar; Höchstleistung bis zum Fünffachen laut Produktseite.",
     "Krankenhaustagegeld bis 1.000 Tage (KLASSIK-GARANT) bzw. 1.827 Tage (EXKLUSIV) binnen 5 Jahren.",
     "Kosmetische OP: KLASSIK-GARANT ohne, EXKLUSIV mit Implantaten. Leistungskürzung bei Vorerkrankung erst ab 75 % bzw. 100 % Mitwirkung.",
-    "Gliedertaxen KLASSIK, EXKLUSIV, EXKLUSIV PLUS frei wählbar. Zeckenstich über die verbesserte Infektionsklausel."
+    "Gliedertaxen KLASSIK, EXKLUSIV, EXKLUSIV PLUS frei wählbar. Zeckenstich über die verbesserte Infektionsklausel.",
+    "Symbole der Produktübersicht am 29.11.2026 am gerenderten Bild abgelesen (gefüllter Punkt enthalten, leerer Kreis optional, Strich nicht enthalten); alle Werte gegengeprüft."
   ]
 }

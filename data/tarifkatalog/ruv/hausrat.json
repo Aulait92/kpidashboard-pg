@@ -36,7 +36,7 @@
         "reise": "optional"
       },
       "quelle": "https://www.ruv.de/hausratversicherung",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat comfort",
@@ -65,7 +65,7 @@
         "reise": "optional"
       },
       "quelle": "https://www.ruv.de/hausratversicherung",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Hausrat premium",
@@ -94,7 +94,7 @@
         "reise": "optional"
       },
       "quelle": "https://www.ruv.de/hausratversicherung",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

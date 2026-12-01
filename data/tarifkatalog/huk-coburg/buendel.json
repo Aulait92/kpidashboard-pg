@@ -1,14 +1,18 @@
 {
   "gesellschaft": "HUK-COBURG",
-  "name": null,
+  "name": "HUK Kombi-Bonus",
   "linien": [],
   "mindestLaufzeitJahre": null,
-  "sparten": [],
-  "staffel": [],
-  "quelle": "https://www.huk.de/haus-haftung-recht/haus-wohnung/wohngebaeudeversicherung.html",
-  "stand": "2026-11-16",
+  "sparten": ["kfz"],
+  "staffel": [
+    { "anzahl": 3, "prozent": 5, "abAnzahl": true }
+  ],
+  "quelle": "https://www.huk.de/fahrzeuge/kfz-versicherung/kombi-bonus.html",
+  "stand": "2026-11-29",
   "offen": [
-    "Auf huk.de ist kein Bündel- oder Kombirabatt mit Staffel veröffentlicht (Seiten Haftpflicht, Hausrat, Wohngebäude, Rechtsschutz, Unfall, Hund, Pferd geprüft).",
+    "Kombi-Bonus (huk.de, Abruf 29.11.2026): 5 % auf Pkw-Haftpflicht und Kasko, wenn neben der Autoversicherung 2 kombifähige Verträge aus unterschiedlichen Produktgruppen bestehen (also 3 Verträge). Eine höhere Staffel ist nicht genannt.",
+    "Kombifähig laut Seite u. a. Privat- und Tierhalterhaftpflicht, Rechtsschutz, Kranken- und Krankenzusatz (Jahresbeitrag mind. 100 €), Pflegezusatz, Rente, Risikoleben, BU, Existenzschutz, DU, Hausrat, Unfall. Verträge bei HUK24 zählen nicht, Verträge des Ehe- oder Lebenspartners unter bestimmten Voraussetzungen schon.",
+    "Der Nachlass gilt nur für die Pkw-Versicherung; für Haftpflicht, Hausrat, Wohngebäude, Rechtsschutz und Unfall selbst ist kein Bündelrabatt veröffentlicht.",
     "Wohngebäude: Neukaufnachlass 20 % im Jahr des Hauskaufs, 10 % im zweiten Jahr (kein Bündel).",
     "Hausrat: Die Kombination mit der Fahrradversicherung soll günstiger sein, ohne Höhe."
   ]

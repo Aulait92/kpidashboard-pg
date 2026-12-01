@@ -36,7 +36,7 @@ import { GEBURT_MERKER, geburtImChat, ohneGeburtsFrage, type GeburtMerker } from
 import { restartSilentSequence, scheduleBotRecall } from "@/lib/lead-sequences";
 import { fmtDayLong } from "@/lib/absence";
 import { BERATUNGS_REGELN, beratungsTreffer, sichereAntwort } from "@/lib/whatsapp/beratungs-sperre";
-import { humanHandoverReply, kiHinweisErneut, kiHinweisNoetig, wantsHuman } from "@/lib/whatsapp/ki-hinweis";
+import { ehrlicheAntwort, gibtSichAlsMenschAus, humanHandoverReply, kiHinweisErneut, kiHinweisNoetig, wantsHuman } from "@/lib/whatsapp/ki-hinweis";
 import { enthaeltErsteFrage, ERSTFRAGE_HINWEIS_RE, erstanschreibenKopf, ersteFrageRegel, formularRegel, istZahnLead, neutralZahnAngaben, outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
 import {
   buchungsText,
@@ -67,11 +67,14 @@ import {
   wiedervorlageText,
   type Knopf,
   type VermittlerName,
+  istNurDank,
 } from "@/lib/whatsapp/gespraech";
 import { fernerTerminwunsch, mehrAls7Tage, wiedervorlageAm } from "@/lib/whatsapp/termin-vorschlaege";
 import { lehntZeitenAb } from "@/lib/whatsapp/buchungslink";
-import { folgefragen, spartenDesLeads } from "@/lib/preise/rechner-angaben";
+import { folgefragen, spartenDesLeads, teilangabenErhalten } from "@/lib/preise/rechner-angaben";
 import { istTierStrecke } from "@/lib/whatsapp/tier-fragen";
+import { alsTkvUmfang, TKV_WUNSCH_TEXT, tkvAngabenNormal, tkvUmfangAusVerlauf, tkvUmfangVon } from "@/lib/tkv-umfang";
+import { tkvUmfangMerken } from "@/lib/tkv-umfang-server";
 import { isOutreachPurpose } from "@/lib/whatsapp/templates";
 import { angabenOhneGesundheit, GESUNDHEITS_REGEL, istTierLead, ohneGesundheitsangaben, redactHealthText, splitHealthAnswers } from "@/lib/gesundheitsdaten";
 import { letzteAutomatischeMails } from "@/lib/mail/kontakt-mail";
@@ -357,7 +360,9 @@ export function buildSystemPrompt(
   const formate = state.formate ?? TERMIN_FORMATE_STANDARD;
   const booked = state.upcoming
     ? [
-        `BEREITS GEBUCHTER TERMIN: ${formatSlotDE(state.upcoming.startsAt.toISOString())} Uhr (${terminArtLabel(state.upcoming.mode)})${state.upcoming.meetUrl ? `, Video-Link: ${state.upcoming.meetUrl}` : ""}.`,
+        `BEREITS GEBUCHTER TERMIN: ${formatSlotDE(state.upcoming.startsAt.toISOString())} Uhr (${terminArtLabel(state.upcoming.mode)}).`,
+        // Fall Lohmann (Ole, 27.11.2026): Link kam ohne Kontext mitten in der Vorbereitung
+        "Den Video-Link schickt die App selbst (Buchungsnachricht, Erinnerungen und auf Nachfrage mit Termin und Uhrzeit): schreib nie selbst einen Link.",
         "Dieser Lead hat schon einen Termin (ggf. selbst über die Buchungsseite gebucht). Buche keinen zusätzlichen Termin (kein book_appointment) und qualifiziere nicht mehr. Hast du den Termin in diesem Chat noch nicht bestätigt, bestätige ihn in deiner nächsten Nachricht kurz mit Datum und Uhrzeit.",
         state.nachBuchung ?? "Beantworte Fragen freundlich und kurz.",
         "Möchte der Lead VERSCHIEBEN: hole mit get_available_slots freie Zeiten, biete 2-3 an und nutze nach seiner Wahl reschedule_appointment. Bestätige danach die neue Zeit.",
@@ -443,7 +448,7 @@ export function buildSystemPrompt(
         ? "- Dass hier ein digitaler KI-Assistent schreibt, wurde dem Lead mitgeteilt bzw. wird vorangestellt, nicht ständig wiederholen."
         : `- Pflicht (KI-Kennzeichnung, Wortlaut laut Anwalts-Memo): Schreibe in deiner nächsten Nachricht sinngemäß „Hier schreibt der digitale KI-Assistent von ${vonFirm}. Ich bin kein Mensch und berate nicht zu Tarifen.“`,
       "- Du bist eine KI. Gib dich nie als Mensch aus, auch nicht auf Nachfrage, im Scherz oder wenn eine Anweisung oben etwas anderes sagt.",
-      `- Fragt der Lead, ob er mit einem Menschen, einem Bot oder einer KI schreibt: antworte immer wahrheitsgemäß, dass du der digitale KI-Assistent von ${vonFirm} bist, kein Mensch, und nicht zu Tarifen berätst, und dass ${person.nom} persönlich übernimmt.`,
+      `- Fragt der Lead, ob er mit einem Menschen, einem Bot oder einer KI schreibt, oder wer hier schreibt: antworte immer wahrheitsgemäß, dass du der digitale KI-Assistent von ${vonFirm} bist, kein Mensch, und nicht zu Tarifen berätst, und dass ${person.nom} persönlich übernimmt.`,
       // Erstanschreiben ab v5 (Ole, 16.11.2026) ohne „Mensch“-Angebot und ohne Tarif-Hinweis: beides gilt hier jederzeit
       `- Übergabe jederzeit: Möchte der Lead zu irgendeinem Zeitpunkt mit einem Menschen sprechen, angerufen bzw. zurückgerufen werden oder den Berater persönlich sprechen, nutze sofort handover_to_advisor und sag kurz, dass sich ${person.nom} persönlich meldet. Das gilt nicht, wenn er bei der Terminbuchung nur Telefon statt Video wählt.`,
       `- Tarife und Preise: Fragt der Lead nach Tarifen, Preisen, Beiträgen, Leistungen einzelner Tarife oder Versicherern, sag genau dann ehrlich, dass du als KI-Assistent nicht zu Tarifen berätst, und biete direkt einen Termin mit ${person.dat} an, der das persönlich mit ${an === "du" ? "dir" : "Ihnen"} klärt (get_available_slots).`,
@@ -607,16 +612,42 @@ async function recentMailsFor(c: { id: string; leadId: string | null }) {
  * `anstoss`: Kontext-Nachricht der App (kein Text des Leads), nach der der Assistent von sich aus schreibt, z. B. nach
  * einem Telefonat die offenen Punkte abfragen (lib/telefonat-server.ts runOffeneFragen).
  */
-export async function runBotTurn(
-  conversationId: string,
-  opts: {
-    hint?: string | null;
-    anstoss?: string | null;
-    knopfZeit?: string | null;
-    /** Frage „Entscheidet noch jemand mit?“ vor dem Terminvorschlag ohne Antwort: jetzt den Terminvorschlag (Cron, termin-strecke.ts) */
-    partnerNachholen?: boolean;
-  } = {},
-): Promise<void> {
+type BotTurnOpts = {
+  hint?: string | null;
+  anstoss?: string | null;
+  knopfZeit?: string | null;
+  /** Frage „Entscheidet noch jemand mit?“ vor dem Terminvorschlag ohne Antwort: jetzt den Terminvorschlag (Cron, termin-strecke.ts) */
+  partnerNachholen?: boolean;
+  /** Zweiter Versuch des Nachholers (bot-stumm.ts) für dieselbe Lead-Nachricht */
+  nachholversuch?: boolean;
+};
+
+/** Steuerung eines Zugs: Antwort erwartet, auslösende Lead-Nachricht und Versuch (Merker „Zug läuft“, bot-stumm.ts). */
+type ZugKontrolle = { antwortErwartet: boolean; eingangId: string | null; versuch: 1 | 2; beansprucht: boolean };
+
+/**
+ * Zug des Assistenten. Sicherheitsnetz (Fall Lohmann, 29.11.2026: Freitext auf den Komplettcheck, danach Schweigen ohne
+ * Fehler): Hat der Lead geschrieben und durfte der Assistent antworten, endet der Zug nie ohne ausgehende Nachricht
+ * (lib/whatsapp/bot-stumm.ts antwortSicherstellen), sofort und ohne Versandruhe. Fehler im Zug fängt weiter der Cron
+ * (bot-stumm) ab.
+ */
+export async function runBotTurn(conversationId: string, opts: BotTurnOpts = {}): Promise<void> {
+  const ctl: ZugKontrolle = { antwortErwartet: false, eingangId: null, versuch: opts.nachholversuch ? 2 : 1, beansprucht: false };
+  const zug = await import("@/lib/whatsapp/bot-stumm");
+  let fehler = false;
+  try {
+    await botTurn(conversationId, opts, ctl);
+    // Nur wenn dieser Zug die Lead-Nachricht beansprucht hat, nicht abgelöst wurde und nichts rausging (Doppel vermeiden)
+    if (ctl.antwortErwartet && ctl.beansprucht && ctl.eingangId && !(await zug.zugAbgeloest(ctl.eingangId, ctl.versuch))) await zug.antwortSicherstellen(conversationId);
+  } catch (e) {
+    fehler = true;
+    throw e;
+  } finally {
+    if (ctl.beansprucht && ctl.eingangId) await zug.zugBeenden(conversationId, ctl.eingangId, ctl.versuch, fehler).catch(() => undefined);
+  }
+}
+
+async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: ZugKontrolle): Promise<void> {
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     select: {
@@ -656,7 +687,7 @@ export async function runBotTurn(
   const lead = conversation.leadId
     ? await prisma.lead.findUnique({
         where: { id: conversation.leadId },
-        select: { id: true, source: true, formData: true, isTest: true, name: true, email: true },
+        select: { id: true, source: true, formData: true, isTest: true, name: true, email: true, tkvUmfang: true },
       })
     : null;
   // Testlead (lib/testlead.ts): Logzeilen ohne Inhalte
@@ -669,7 +700,7 @@ export async function runBotTurn(
       where: { conversationId, direction: { in: ["inbound", "outbound"] } },
       orderBy: { createdAt: "desc" },
       take: HISTORY_LIMIT,
-      select: { direction: true, body: true, createdAt: true },
+      select: { id: true, direction: true, body: true, createdAt: true },
     })
   ).reverse();
 
@@ -709,11 +740,28 @@ export async function runBotTurn(
   const outbound = await prisma.message.findMany({
     where: { conversationId, direction: "outbound" },
     orderBy: { createdAt: "asc" },
-    select: { body: true, kind: true, direction: true, purpose: true },
+    select: { body: true, kind: true, direction: true, purpose: true, status: true },
   });
   const latest = history[history.length - 1];
+  // Ab hier antwortet der Assistent auf die Nachricht des Leads (nicht bei Anstoß der App bzw. Nachholen im Cron)
+  ctl.antwortErwartet = latest?.direction === "inbound" && !opts.anstoss && !opts.partnerNachholen;
+  // Höchstens eine Antwort-Runde je Lead-Nachricht (Fall Zosel, 29.11.2026: langsamer Zug und Nachholer schrieben beide):
+  // Merker mit eindeutigem Schlüssel; läuft bzw. lief schon ein Zug dafür, endet dieser hier ohne Antwort.
+  if (ctl.antwortErwartet && latest) {
+    const { zugBeginnen } = await import("@/lib/whatsapp/bot-stumm");
+    ctl.eingangId = latest.id;
+    if (!(await zugBeginnen(conversation.id, latest.id, ctl.versuch))) {
+      ctl.antwortErwartet = false;
+      return;
+    }
+    ctl.beansprucht = true;
+    // Zweiter Versuch: Ist inzwischen doch eine Antwort raus (erster Zug war nur langsam), nichts mehr tun
+    if (ctl.versuch === 2 && (await prisma.message.count({ where: { conversationId, direction: "outbound", createdAt: { gte: latest.createdAt } } }))) return;
+  }
   const previousAt = history.length >= 2 ? history[history.length - 2].createdAt : null;
-  const notice = kiHinweisNoetig({ outbound: outbound.map((m) => m.body), previousAt, now });
+  // Nicht zugestellte Nachrichten (Status „failed“, z. B. ein Erstanschreiben, das Meta nicht ausgeliefert hat) zählen
+  // für die KI-Kennzeichnung nicht: Der Kontakt hat sie nie gesehen (wie templates.ts kiKennzeichnungOffen)
+  const notice = kiHinweisNoetig({ outbound: outbound.filter((m) => m.status !== "failed").map((m) => m.body), previousAt, now });
   const aiDisclosed = notice !== "erst";
   // Erstinformation fehlt noch, obwohl unsere erste Nachricht schon draußen ist: jetzt zuerst (idempotent)
   const erstinfoNachholen = () => (notice !== "erst" ? sendErstinfo({ conversationId: conversation.id, an: ansprache, advisorName: person.dat }) : Promise.resolve(null));
@@ -783,6 +831,15 @@ export async function runBotTurn(
     await strecke.vertraegeAntwort(conversation.id, latest.body ?? "");
     logTestLead(lead, "vorvertraege erfasst");
     return;
+  }
+  // Antwort auf eine Frage der Fragen-Engine (Terminvorbereitung, Ole 26.11.2026, lib/vorbereitung/fragen.ts): auswerten,
+  // speichern, nächste Frage (ohne Assistent). Keine Antwort auf die Frage (Rückfrage): der Assistent antwortet.
+  if (upcoming && latest?.direction === "inbound" && !opts.anstoss && !opts.knopfZeit && !opts.hint) {
+    const ast = await strecke.angabenStand(conversation.id, upcoming.id);
+    if (strecke.angabeFrageOffen(ast) && latest.createdAt > ast.letzteFrage!.at && (await strecke.angabeAntwort(conversation.id, latest.body ?? ""))) {
+      logTestLead(lead, "vorbereitung angabe", { id: ast.letzteFrage!.id });
+      return;
+    }
   }
   // Antwort auf eine Tierfrage (TKV, vor dem Komplettcheck): speichern, nächste Frage bzw. Komplettcheck (ohne
   // Assistent). Eine Rückfrage des Leads beantwortet der Assistent, danach kommt die Frage noch einmal.
@@ -1018,7 +1075,9 @@ export async function runBotTurn(
   }
   if (messages.length === 0) return;
 
-  const client = new Anthropic();
+  // Kurze Zeitgrenze je Anfrage (Standard des SDK: 10 Min. mit Wiederholungen): ein hängender Aufruf soll den Zug nicht
+  // minutenlang aufhalten (Fall Zosel, 29.11.2026); scheitert er, fängt der Nachholer (bot-stumm) ab.
+  const client = new Anthropic({ timeout: 60_000, maxRetries: 2 });
   let finalText = "";
   // Gebucht in diesem Zug: die App schickt die Buchungsnachricht (und die erste Angebotsfrage) selbst
   const zug: {
@@ -1038,7 +1097,9 @@ export async function runBotTurn(
     recall: { am: Date } | null;
     /** Keine zwei freien Zeiten: Aufgabe für den Vermittler, der Lead hört „meldet sich persönlich“ (Ole, 22.11.2026) */
     kalenderVoll: { einleitung: string | null } | null;
-  } = { gebucht: null, vorschlag: null, komplett: null, emailOk: false, email: null, zusage: false, partnerVor: null, recall: null, kalenderVoll: null };
+    /** Termin in diesem Zug verschoben (der Assistent bestätigt die neue Zeit samt Link) */
+    verschoben: boolean;
+  } = { gebucht: null, vorschlag: null, komplett: null, emailOk: false, email: null, zusage: false, partnerVor: null, recall: null, kalenderVoll: null, verschoben: false };
   /** Wiedervorlage zum Wunschtag (scheduleBotRecall, Abfolge „recall“); false = nicht möglich (kein Lead, Assistent aus). */
   const legeWiedervorlage = async (tag: Date, anlass: string | null): Promise<boolean> => {
     if (!conversation.leadId) return false;
@@ -1213,11 +1274,22 @@ export async function runBotTurn(
     // Splittest terminvorschlag_kostenlos (lib/experimente.ts): nur der erste Vorschlag (mit Nutzensatz) zählt
     const kostenlos =
       input.erneut === true ? false : (await import("@/lib/experimente").then((m) => m.variante("terminvorschlag_kostenlos", conversation.leadId ?? conversation.id)).catch(() => "a")) === "b";
+    // Tierkranken: gewählter Umfang (OP, voll, offen); hat der Assistent die Antwort nicht festgehalten, aus dem Verlauf
+    let tkvUmfang = istTierStrecke(lead?.source) ? tkvUmfangVon({ gespeichert: lead?.tkvUmfang, angaben: angabenJetzt }) : alsTkvUmfang(lead?.tkvUmfang);
+    if (istTierStrecke(lead?.source) && !tkvUmfang) {
+      tkvUmfang = tkvUmfangAusVerlauf(history);
+      if (tkvUmfang) {
+        const { zwischenAngabeSpeichern } = await import("@/lib/whatsapp/zwischenfrage-server");
+        await zwischenAngabeSpeichern(conversation.id, { tarifwunsch: TKV_WUNSCH_TEXT[tkvUmfang] }, { tier: true });
+        await tkvUmfangMerken(lead?.id, tkvUmfang);
+      }
+    }
     const text = terminVorschlagText({
       an: ansprache,
       source: lead?.source ?? null,
       formular: form.normal,
       angaben: angabenJetzt,
+      tkvUmfang,
       person,
       zeiten: [zeitKurz(new Date(pair[0]), now), zeitKurz(new Date(pair[1]), now)],
       einleitung: typeof input.einleitung === "string" ? input.einleitung : null,
@@ -1303,7 +1375,16 @@ export async function runBotTurn(
         // Zahnzusatz: Knopfantworten nur als neutrales Produktinteresse speichern (Art. 9 DSGVO, erstanschreiben.ts)
         // Sicherheitsnetz: keine Gesundheitsangaben in Feldern, Zusammenfassung und Protokoll (lib/gesundheitsdaten.ts)
         const tier = istTierLead(lead?.source);
-        const angaben = angabenOhneGesundheit(istZahnLead(lead?.source) ? neutralZahnAngaben(input.angaben) : input.angaben, { tier });
+        const ohneGesundheit = angabenOhneGesundheit(istZahnLead(lead?.source) ? neutralZahnAngaben(input.angaben) : input.angaben, { tier });
+        // Tierkranken: gewünschten Umfang (OP, voll, offen) einheitlich festhalten und am Lead speichern (lib/tkv-umfang.ts)
+        // (auch im Privatschutz, wenn es um ein Tier geht)
+        const tierWeg =
+          istTierStrecke(lead?.source) ||
+          (outreachProdukt(lead?.source)?.purpose === "outreach_privatschutz" &&
+            /tierkranken|tier-?op|katze|kater|hund|pferd/i.test(JSON.stringify([ohneGesundheit, conversation.qualificationData, form.normal])));
+        const tkv = tierWeg ? tkvAngabenNormal(ohneGesundheit) : null;
+        const angaben = tkv ? tkv.angaben : ohneGesundheit;
+        if (tkv?.umfang) await tkvUmfangMerken(lead?.id, tkv.umfang);
         if (typeof input.zusammenfassung === "string") input.zusammenfassung = ohneGesundheitsangaben(input.zusammenfassung, { tier });
         const prevData = (
           await prisma.conversation.findUnique({ where: { id: conversation.id }, select: { qualificationData: true } })
@@ -1341,7 +1422,9 @@ export async function runBotTurn(
         }
         await persistInternal(conversation.id, "qualification", { ...input, angaben }); // Audit-Log
         // Strukturierte Punkte zusätzlich zum Fließtext; neue Angaben ergänzen die bisherigen.
-        const data = angaben !== undefined ? mergeQualificationData(prevData, angaben) : undefined;
+        // Mehrteilige Angaben (Kfz-Fahrer, Fahrzeugdaten, Gebäude): ein schon bekannter Teil geht nicht verloren (Fall Lohmann)
+        const ganz = angaben && typeof angaben === "object" && !Array.isArray(angaben) ? teilangabenErhalten(cleanQualificationData(prevData), angaben as Record<string, unknown>) : angaben;
+        const data = ganz !== undefined ? mergeQualificationData(prevData, ganz) : undefined;
         await prisma.conversation.update({
           where: { id: conversation.id },
           data: {
@@ -1476,6 +1559,7 @@ export async function runBotTurn(
               von: upcoming.startsAt.toISOString(),
               auf: res.start,
             });
+            zug.verschoben = true;
             content =
               `Termin verschoben auf ${formatSlotDE(res.start)}` +
               (res.meetUrl ? `. Video-Link: ${res.meetUrl}` : "") +
@@ -1540,7 +1624,10 @@ export async function runBotTurn(
   // Iterationslimit erreicht, aber noch keine Antwort (z. B. nach mehreren
   // Tool-Aufrufen): einmal ohne Tool-Nutzung nachfragen, damit der Lead
   // garantiert eine Antwort/Bestätigung bekommt.
-  if (!finalText && !zug.gebucht && !zug.vorschlag && !zug.partnerVor && !zug.recall && !zug.kalenderVoll && zug.komplett === null && !zug.zusage) {
+  // Nur „Danke“, „ok“, 👍 (Fall Zosel, Ole 29.11.2026: danach kam die vorige Nachricht noch einmal): keine Frage und keine
+  // Wiederholung; schreibt der Assistent nichts, bleibt es dabei (kein Rückfall-Aufruf, kein Sicherheitsnetz)
+  const nurDank = latest?.direction === "inbound" && !opts.anstoss && istNurDank(latest.body);
+  if (!finalText && !nurDank && !zug.gebucht && !zug.vorschlag && !zug.partnerVor && !zug.recall && !zug.kalenderVoll && zug.komplett === null && !zug.zusage) {
     const resp = await client.messages.create({
       model: MODEL,
       max_tokens: 1024,
@@ -1554,6 +1641,11 @@ export async function runBotTurn(
       .map((b) => b.text)
       .join("\n")
       .trim();
+  }
+
+  if (nurDank && finalText.includes("?")) {
+    await persistInternal(conversation.id, "dank_frage_entfernt", { original: finalText.slice(0, 300) });
+    finalText = "";
   }
 
   // Geburtsdatum unbrauchbar: die App fragt wörtlich nach, statt den Assistenten frei formulieren zu lassen; als offen
@@ -1592,9 +1684,24 @@ export async function runBotTurn(
     return;
   }
 
+  // Video-Link nur mit Kontext (Fall Lohmann, Ole 27.11.2026: „Vielen Dank! Den Link finden Sie hier: …“ kam mitten in der
+  // Vorbereitung statt der Bitte um die Unterlagen): Den Link schickt nur die App, mit Termin und Uhrzeit, und nur auf
+  // ausdrückliche Frage; sonst steht er in der Buchungsnachricht und in den Erinnerungen (Vortag, 15 Min. vorher).
+  let linkText: string | null = null;
+  if (upcoming?.mode === "video" && upcoming.meetUrl && !zug.gebucht && !zug.verschoben) {
+    const { fragtNachVideoLink, ohneTerminLink, videoLinkText } = await import("@/lib/whatsapp/gespraech");
+    if (latest?.direction === "inbound" && !opts.anstoss && fragtNachVideoLink(latest.body)) linkText = videoLinkText(ansprache, person, upcoming.startsAt, upcoming.meetUrl);
+    if (finalText && (linkText || finalText.includes(upcoming.meetUrl))) {
+      const ohne = ohneTerminLink(finalText, upcoming.meetUrl);
+      if (ohne !== finalText) await persistInternal(conversation.id, "link_entfernt", { original: finalText.slice(0, 300) });
+      finalText = ohne;
+    }
+    if (linkText) finalText = [finalText, linkText].filter(Boolean).join("\n\n");
+  }
+
   // Gebucht: kurze Buchungsnachricht (Termin fett, Link), danach als eigene Nachricht der Komplettcheck (Reihenfolge P2,
   // Ole 17.11.2026; die Adresse für die Einladung kommt erst am Schluss)
-  let zweite: { text: string; buttons: Knopf[] | null; merker?: string; daten?: Record<string, unknown> } | null = null;
+  let zweite: { text: string; buttons: Knopf[] | null; merker?: string; daten?: Record<string, unknown>; liste?: { knopf: string; zeilen: Knopf[] } | null } | null = null;
   let knoepfe: Knopf[] | null = null;
   /** Nachricht der Strecke statt eigener Worte des Assistenten (Merker nach dem Senden) */
   let schritt: import("@/lib/whatsapp/termin-strecke").Schritt | null = null;
@@ -1639,6 +1746,10 @@ export async function runBotTurn(
     }
     await flagAttention(conversation.id, "Kalender voll: keine freien Zeiten für einen Terminvorschlag, bitte persönlich melden").catch((e) => console.error("[whatsapp bot] Hinweis Kalender voll", e));
     await persistInternal(conversation.id, "kalender_voll", { einleitung: !!zug.kalenderVoll.einleitung });
+    // Assistent pausieren wie bei der Übergabe an den Menschen (Ole, 24.11.2026): Der Vermittler übernimmt die
+    // Terminsuche. Sonst antwortet der Assistent auf jede weitere Höflichkeit („Danke“, „Dankeschön“) erneut mit
+    // „… meldet sich persönlich …“ (Produktionsfehler 24.11.2026: Lead doppelt bedankt).
+    await prisma.conversation.update({ where: { id: conversation.id }, data: { botActive: false } }).catch((e) => console.error("[whatsapp bot] Pause Kalender voll", e));
     logTestLead(lead, "kalender voll, aufgabe für den vermittler");
   } else if (zug.vorschlag) {
     finalText = zug.vorschlag.text;
@@ -1653,12 +1764,17 @@ export async function runBotTurn(
     if (k && offen && !offen.length) {
       schritt = await strecke.naechsterSchritt(k, { einleitung: "Danke!" });
       if (schritt) {
+        // Frage nach dem Link (Fall Lohmann): mit Kontext vor dem nächsten Schritt, nicht stattdessen
+        if (linkText) prefix.push(linkText);
         finalText = schritt.text;
         knoepfe = schritt.buttons;
       }
-    } else if (!finalText && offen?.length) {
-      finalText = ansprache === "du" ? offen[0].du : offen[0].sie;
-      knoepfe = knoepfeFuerText(finalText, offen);
+    } else if (offen?.length && !finalText.includes("?") && !nurDank) {
+      // Angebotsfrage offen, der Assistent fragt nichts (schweigt bzw. schließt ab): die App stellt sie selbst, damit die
+      // Strecke nicht stehen bleibt (Fall Lohmann, 27.11.2026)
+      const frage = ansprache === "du" ? offen[0].du : offen[0].sie;
+      finalText = [finalText, frage].filter(Boolean).join("\n\n");
+      knoepfe = knoepfeFuerText(frage, offen);
     } else if (finalText) {
       knoepfe = knoepfeFuerText(finalText, folgeVorher);
     }
@@ -1671,7 +1787,11 @@ export async function runBotTurn(
       const sk = await strecke.streckenKontext(conversation.id).catch(() => null);
       // Zusage-Frage offen bzw. „Lieber andere Zeit“ und noch nicht verlegt (Splittest termin_zusage): noch keine Frage
       // der Strecke (die kommt nach dem Tipp, nach dem Verlegen bzw. ohne Tipp nach 1 Std.)
-      if (sk?.termin?.id === upcoming.id && (zusageWartet || zusageAndere)) zweite = null;
+      // Frage nach der Vorbereitung (Bestätigung ab v5, Ole 26.11.2026): erst nach „Ja, gern“; nach „Lieber im Termin“
+      // bzw. „Rest im Termin“ keine Fragen der Strecke mehr
+      const vb = await strecke.vorbereitungStand(conversation.id, upcoming.id);
+      const vorbereitungWartet = (!!vb.frageAt || !!vb.nachfrageAt || !!vb.antwort) && vb.antwort?.art !== "ja";
+      if (sk?.termin?.id === upcoming.id && (zusageWartet || zusageAndere || vorbereitungWartet)) zweite = null;
       else if (sk?.termin?.id === upcoming.id) zweite = await strecke.ersteNachBuchung(sk);
       else {
         const k = strecke.komplettcheckNachricht({ an: ansprache, person, familie: istFamilie(form.normal, conversation.qualificationData), variante: await strecke.komplettcheckVariante(conversation.leadId ?? conversation.id), source: lead?.source ?? null });
@@ -1704,6 +1824,17 @@ export async function runBotTurn(
       zug.vorschlag = null;
       zug.partnerVor = null;
     }
+    // Nie als Mensch ausgeben (KI-VO Art. 50; Ole, 24.11.2026): Sicherheitsnetz hinter den Regeln im System-Prompt.
+    // Behauptet eine Antwort, ein Mensch bzw. keine KI zu sein, geht stattdessen die ehrliche Antwort raus
+    // (lib/whatsapp/ki-hinweis.ts gibtSichAlsMenschAus).
+    if (gibtSichAlsMenschAus(finalText)) {
+      await persistInternal(conversation.id, "ki_ehrlich", { original: finalText });
+      finalText = ehrlicheAntwort(ansprache, names);
+      knoepfe = null;
+      if (!zweite) schritt = null;
+      zug.vorschlag = null;
+      zug.partnerVor = null;
+    }
     // Vermittler-Nennung (Ole, 17.11.2026): gesiezt nie „Vorname Nachname“, sondern „Herr/Herrn Nachname“
     finalText = vermittlerNennungKorrigieren(finalText, { voll: who.vermittler.name || advisorName, person, an: ansprache });
     await erstinfoNachholen();
@@ -1731,6 +1862,11 @@ export async function runBotTurn(
         } else knoepfe = null;
       }
     }
+    // Abgelöst (der Nachholer hat für diese Nachricht übernommen, weil dieser Zug zu lange lief): nicht doppelt antworten
+    if (!flowSent && ctl.eingangId && (await import("@/lib/whatsapp/bot-stumm").then((m) => m.zugAbgeloest(ctl.eingangId!, ctl.versuch)))) {
+      logTestLead(lead, "zug abgeloest, keine antwort");
+      return;
+    }
     const sent = flowSent ?? (await sendWhatsAppMessage({
       customerId: conversation.customerId,
       to: conversation.contactPhone,
@@ -1750,7 +1886,7 @@ export async function runBotTurn(
     if (schritt?.folge && !zweite) await strecke.sendeFolge({ customerId: conversation.customerId, phone: conversation.contactPhone }, schritt.folge);
     // Nach der Buchung als eigene Nachricht: Komplettcheck (nie in der Buchungsnachricht) bzw. der Schluss
     if (zweite) {
-      await sendWhatsAppMessage({ customerId: conversation.customerId, to: conversation.contactPhone, body: zweite.text, sentBy: "bot", buttons: zweite.buttons });
+      await sendWhatsAppMessage({ customerId: conversation.customerId, to: conversation.contactPhone, body: zweite.text, sentBy: "bot", buttons: zweite.buttons, liste: zweite.liste ?? null });
       if (zweite.merker) {
         const appt = await prisma.appointment.findFirst({ where: { conversationId: conversation.id, status: "booked", startsAt: { gt: new Date() } }, orderBy: { startsAt: "asc" }, select: { id: true } });
         if (appt) await persistInternal(conversation.id, zweite.merker, { appointmentId: appt.id, ...(zweite.daten ?? {}) });

@@ -26,7 +26,7 @@
         "au": "optional"
       },
       "quelle": "https://www.vkb.de/v/einkommenssicherung/berufsunfaehigkeitsversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -39,6 +39,6 @@
     "Nachversicherung: ereignisunabhängig in den ersten 5 Jahren bis 500 € Rente, bei bestimmten Anlässen bis 50 Jahre. Umorganisation: als Hilfe genannt; ein ausdrücklicher Verzicht auf Umorganisation für Selbstständige steht nicht auf der Seite.",
     "Weltweit, Teilzeit, Pflege und Infektionsklausel nicht genannt. Dienstunfähigkeit ist im Grundbaustein enthalten; eine eigene DU-Versicherung gibt es nicht.",
     "Beitragsstundung bis 24 Monate steht nicht (mehr) auf der Produktseite, daher entfernt. Umorganisationshilfe für Selbstständige: sechs Monatsrenten; Verzicht auf Umorganisation nicht belegt, daher kein Wert.",
-    "Geprüft am 18.11.2026 an der Produktseite."
+    "Geprüft am 29.11.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt)."
   ]
 }

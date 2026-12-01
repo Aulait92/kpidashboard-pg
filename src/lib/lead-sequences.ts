@@ -8,7 +8,7 @@
 // Regeln:
 // - nur wenn der Kunde „Automatisch nachfassen“ an hat (AgentConfig.followUpSequencesEnabled)
 //   und der Assistent aktiv ist
-// - WhatsApp nur Mo–Sa 9–19 Uhr (Berlin), nur mit verbundenem Konto; außerhalb des
+// - WhatsApp nur Mo–Sa 9–19 Uhr (Berlin), nie an Sonn- und bundesweiten Feiertagen (lib/versandruhe.ts), nur mit verbundenem Konto; außerhalb des
 //   24h-Fensters nur mit freigegebener Vorlage – sonst wird stattdessen eine Anruf-Aufgabe angelegt
 // - jeder Schritt wird vor dem Senden per bedingtem Update „beansprucht“ → nie doppelt
 // - Stopp vor jedem Schritt, wenn: Lead antwortet, Termin gebucht, Phase Abschluss /
@@ -40,15 +40,19 @@
 //
 // Termin-Nachfassen (Ole, 17.11.2026): Antwortet der Lead 2 Std. nach dem Terminvorschlag des Assistenten nicht, ist der
 // erste Schritt von „Chat ruht“ ein kurzes Nachfassen mit denselben (bzw. neu berechneten, noch freien) Zeit-Knöpfen:
-// nur im offenen 24-h-Fenster, Mo bis Sa 8 bis 20 Uhr (sonntags 10 bis 18 Uhr, Ole 22.11.2026), einmal; die übrigen Stopp-Gründe gelten wie immer (Termin
+// nur im offenen 24-h-Fenster, Mo bis Sa 8 bis 20 Uhr (nie an Sonn- und Feiertagen, Ole 27.11.2026), einmal; die übrigen Stopp-Gründe gelten wie immer (Termin
 // gebucht, „Stopp“, Kein Interesse, Assistent pausiert, Anruf läuft).
 
 import { mitThema } from "@/lib/thema-artikel";
+import { ANGEBOT_KINDS, istPhasenGrund } from "@/lib/lead-phase";
+import { imVersandfenster, naechsterVersandzeitpunkt } from "@/lib/versandruhe";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ohneAutoNachrichten } from "@/lib/lead-kontakt-sperre";
 import { displayProduct } from "@/lib/products";
-import { firstNameOf, NoTemplateError, noticeText, sendWhatsAppNotice, type NoticePurpose } from "@/lib/whatsapp/templates";
+import { interesseAusFormular } from "@/lib/interesse-formular";
+import { firstNameOf, NoTemplateError, noticeBody, noticeText, sendWhatsAppNotice, type NoticePurpose } from "@/lib/whatsapp/templates";
+import { anfrageMitSparte } from "@/lib/whatsapp/anfrage-sparte";
 import { zweiTerminvorschlaege } from "@/lib/whatsapp/termin-vorschlaege";
 import { WhatsAppUnavailableError } from "@/lib/whatsapp/stopp";
 import { waNummerFuerLead } from "@/lib/whatsapp/buchungsnummer";
@@ -77,10 +81,12 @@ export type SequenceKind =
   | "unterlagen"
   // Nachfassen nach einer Absage durch den Lead (Ole, 23.11.2026), Fassung A bzw. B des Splittests absage_nachfassen
   | "absage"
-  | "absage_b";
+  | "absage_b"
+  // Nur der Status „Angebot gesendet“ wurde gesetzt (Ole, 27.11.2026): Tag 3 WhatsApp, Tag 7 Anruf, Tag 14 „schließen?“
+  | "offer_status";
 
-/** Abfolgen zum Angebot (Nachfassen, Vorab-Check, Thema aus dem Termin). */
-export const ANGEBOT_KINDS: SequenceKind[] = ["offer", "offer_selbst", "offer_bedenkzeit", "offer_selbst_bedenkzeit"];
+/** Abfolgen zum Angebot (Nachfassen, Vorab-Check, Thema aus dem Termin), Liste in lib/lead-phase.ts. */
+export { ANGEBOT_KINDS };
 /** Neustart nach der Bedenkzeit (Paket P5). */
 export const BEDENKZEIT_KINDS: SequenceKind[] = ["offer_bedenkzeit", "offer_selbst_bedenkzeit"];
 export const istAngebotsAbfolge = (kind: string | null | undefined) => (ANGEBOT_KINDS as string[]).includes(kind ?? "");
@@ -102,7 +108,18 @@ const STOP_WORDS = /^\s*(stopp?|stop|abmelden|keine (weiteren )?nachrichten|nich
 
 /** hi = Anrede-Zeile nach Regel („Hallo Julia,“ bzw. „Guten Tag Frau Schneider,“ / „Guten Tag,“). */
 // Kein Buchungslink in Nachrichten an Leads (Ole, 15.11.2026: „nur per Chat“): Termine bucht der Assistent im Gespräch.
-type Ctx = { firstName: string; hi: string; kontakt: AnredeKontakt; topic: string; an: Ansprache; person?: VermittlerName };
+type Ctx = {
+  firstName: string;
+  hi: string;
+  kontakt: AnredeKontakt;
+  topic: string;
+  an: Ansprache;
+  person?: VermittlerName;
+  /** Firmenname des Kunden („hier ist noch einmal …“, wie [Firma] in den Vorlagen, lib/lead-anrede.ts ansprechpartner) */
+  firm?: string;
+  /** „Ihrer Anfrage zur Kfz-Versicherung“ bzw. ohne Sparte „Ihrer Anfrage“ (lib/whatsapp/anfrage-sparte.ts) */
+  anfrage?: string;
+};
 /** Angaben für die Texte einer Abfolge (auch für die Vorschau im Nachrichtenplan, lib/nachrichtenplan.ts). */
 export type SequenceCtx = Ctx;
 const HOUR = 60 * 60 * 1000;
@@ -119,6 +136,8 @@ type Step =
       fallbackNote: string;
       /** Nur als Freitext im offenen 24h-Fenster senden, sonst still überspringen (keine Vorlage doppelt). */
       onlyInWindow?: boolean;
+      /** Nur als Freitext im offenen 24h-Fenster (keine passende Vorlage), sonst die Anruf-Aufgabe fallbackNote. */
+      nurFreitext?: boolean;
       /** Zweck „followup“ mit zwei Terminvorschlägen: eigener Freitext (sonst der Text der Vorlage). */
       slotText?: (c: Ctx, zeiten: [string, string]) => string;
       /** Auch bei anderem Zweck zwei freie Zeiten anbieten (Freitext mit slotText und Zeit-Knöpfen; Vorlage ohne Zeiten). */
@@ -150,6 +169,21 @@ type Step =
 
 /** Vermittler für „das Angebot, das Herr Kannapinn Ihnen geschickt hat“ (ohne Namen neutral). */
 const vom = (c: Ctx): VermittlerName => c.person ?? { nom: a(c.an, "dein Berater", "Ihr Berater"), dat: a(c.an, "deinem Berater", "Ihrem Berater") };
+
+/** Platzhalter der Erinnerung (followup_nudge ab v5): die Anfrage samt Sparte, ohne Angabe „Ihrer Anfrage“ (nie leer). */
+const anfrageVon = (c: Ctx): string => c.anfrage?.trim() || anfrageMitSparte(c.an, null);
+
+/**
+ * Erinnerung an Leads, die nicht antworten (Ole, 24.11.2026, Wortlaut vorgegeben; derselbe Text wie die Vorlage
+ * followup_nudge v5): „Guten Tag Herr Kranert, hier ist noch einmal Versicherungsagentur Henrik Lohmann. Sollen wir mit
+ * Ihrer Anfrage zur Kfz-Versicherung weitermachen? Es dauert nur ein paar Minuten.“ Ohne „digitaler KI-Assistent“: Die
+ * Kennzeichnung steht nur in der ersten Nachricht (templates.ts KI_ERST). Ohne bekannten Firmennamen (nur Vorschauen
+ * ohne Kundendaten) entfällt der Satz „hier ist noch einmal …“.
+ */
+export function erinnerungText(c: Ctx): string {
+  if (c.firm?.trim()) return `${c.hi} ${noticeBody("followup_nudge", c.an, c.firm.trim(), [anfrageVon(c)])}`;
+  return `${c.hi} sollen wir mit ${anfrageVon(c)} weitermachen? Es dauert nur ein paar Minuten.`;
+}
 
 /** Angebot nach dem Termin, Tag 2: WhatsApp (gleiche Frage wie die freigegebene Vorlage followup_offer). */
 const angebotTag2: Extract<Step, { action: "whatsapp" }> = {
@@ -201,6 +235,19 @@ const bedenkzeitWa = (selbst: boolean): Extract<Step, { action: "whatsapp" }> =>
   fallback: { purpose: "followup_offer", params: (c) => [c.firstName, c.topic] },
   fallbackNote: BEDENKZEIT_AUFGABE,
 });
+
+/** Aufgabe, wenn die Frage „Angebot schließen?“ (Tag 14) nicht als WhatsApp gehen kann. */
+export const ANGEBOT_SCHLIESSEN_AUFGABE = "Angebot: Entscheidung erfragen, anrufen";
+
+/** Tag 14 nach „Angebot gesendet“ (Ole, 27.11.2026: „Soll ich das Angebot schließen?“), beide Fassungen. */
+export function angebotSchliessenText(c: Pick<Ctx, "an" | "hi" | "person">): string {
+  const v = vom(c as Ctx).nom;
+  return a(
+    c.an,
+    `${c.hi} kurze Frage zum Angebot, das ${v} dir geschickt hat: Möchtest du es noch in Ruhe prüfen, oder soll ich es schließen? Eine kurze Antwort hier genügt.`,
+    `${c.hi} kurze Frage zum Angebot, das ${v} Ihnen geschickt hat: Möchten Sie es noch in Ruhe prüfen, oder soll ich es schließen? Eine kurze Antwort hier genügt.`,
+  );
+}
 
 export const SEQUENCES: Record<SequenceKind, { label: string; steps: Step[] }> = {
   not_reached: {
@@ -269,6 +316,38 @@ export const SEQUENCES: Record<SequenceKind, { label: string; steps: Step[] }> =
       angebotAnruf,
       angebotLetzteWa(true),
       angebotSchluss,
+    ],
+  },
+  // Nur der Status „Angebot gesendet“ (Ole, 27.11.2026, Live-Test): bisher lief danach weiter „Chat ruht“ samt Anrufplan.
+  // Jetzt das Nachfassen zum Angebot wie „selbst gesendet“, mit größeren Abständen: Tag 3 WhatsApp (Vorlage wie
+  // offer_selbst), Tag 7 Anruf-Aufgabe mit Push, Tag 14 die Frage, ob das Angebot noch offen bleiben soll (Freitext im
+  // offenen Fenster, sonst Anruf-Aufgabe; eine Vorlage dafür gibt es noch nicht).
+  offer_status: {
+    label: "Angebot nachfassen",
+    steps: [
+      {
+        ...angebotTag2,
+        day: 3,
+        purpose: "followup_offer_selbst",
+        params: (c) => [c.firstName, vom(c).nom],
+        text: (c) =>
+          a(
+            c.an,
+            `${c.hi} konntest du dir das Angebot, das ${vom(c).nom} dir geschickt hat, schon anschauen? Ist für dich eher der Beitrag oder die Leistung entscheidend?`,
+            `${c.hi} konnten Sie sich das Angebot, das ${vom(c).nom} Ihnen geschickt hat, schon anschauen? Ist für Sie eher der Beitrag oder die Leistung entscheidend?`,
+          ),
+        fallback: { purpose: "followup_offer", params: (c) => [c.firstName, c.topic] },
+      },
+      { ...angebotAnruf, day: 7 },
+      {
+        day: 14,
+        action: "whatsapp",
+        purpose: "followup_last",
+        nurFreitext: true,
+        params: (c) => [c.firstName],
+        text: (c) => angebotSchliessenText(c),
+        fallbackNote: ANGEBOT_SCHLIESSEN_AUFGABE,
+      },
     ],
   },
   // No-Show-Rettung (Ole, 17.11.2026): am gleichen Tag zwei neue Zeiten, am nächsten Tag einmal nachfassen, dann Ende.
@@ -371,13 +450,8 @@ export const SEQUENCES: Record<SequenceKind, { label: string; steps: Step[] }> =
         day: 8 / 24,
         action: "whatsapp",
         purpose: "followup_nudge",
-        params: (c) => [c.firstName],
-        text: (c) =>
-          a(
-            c.an,
-            `${c.hi} sollen wir ${mitThema("mit", c.topic)} weitermachen? Es dauert nur ein paar Minuten.`,
-            `${c.hi} sollen wir ${mitThema("mit", c.topic)} weitermachen? Es dauert nur ein paar Minuten.`,
-          ),
+        params: (c) => [c.firstName, anfrageVon(c)],
+        text: (c) => erinnerungText(c),
         fallbackNote: "Keine Reaktion im Chat: anrufen",
       },
       {
@@ -454,50 +528,40 @@ export type SequenceLogEntry = {
   purpose?: string;
 };
 
-/** Mo–Sa 9–19 Uhr Berlin (wie Bestandskunden-Kampagnen); Termin-Nachfassen: 8–20 Uhr. */
-export function inSendWindow(now: Date, stunden: { von: number; bis: number } = { von: 9, bis: 19 }, sonntag: { von: number; bis: number } | null = null): boolean {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
-  const wd = parts.find((p) => p.type === "weekday")?.value;
-  const hour = Number(parts.find((p) => p.type === "hour")?.value);
-  if (wd === "Sun") return !!sonntag && hour >= sonntag.von && hour < sonntag.bis;
-  return hour >= stunden.von && hour < stunden.bis;
+/**
+ * Versandfenster Mo bis Sa 9 bis 19 Uhr Berlin (Termin-Nachfassen 8 bis 20 Uhr, „Chat ruht“ ab 8 Uhr). Nie an Sonntagen
+ * und bundesweiten Feiertagen (Ole, 27.11.2026; lib/versandruhe.ts): Schritte warten auf den nächsten Werktag. Die frühere
+ * Ausnahme „Chat ruht auch sonntags 10 bis 18 Uhr“ (22.11.2026) entfällt damit.
+ */
+export function inSendWindow(now: Date, stunden: { von: number; bis: number } = { von: 9, bis: 19 }): boolean {
+  return imVersandfenster(now, stunden);
 }
 
 /** Erster Zeitpunkt ab `at` im Versandfenster (volle Stunden), für die Vorschau „Nächste Nachrichten“. */
-export function naechstesSendefenster(at: Date, stunden: { von: number; bis: number } = { von: 9, bis: 19 }, sonntag: { von: number; bis: number } | null = null): Date {
-  if (inSendWindow(at, stunden, sonntag)) return at;
-  const H = 60 * 60 * 1000;
-  let d = new Date(Math.ceil(at.getTime() / H) * H);
-  for (let i = 0; i < 96 && !inSendWindow(d, stunden, sonntag); i++) d = new Date(d.getTime() + H);
-  return d;
+export function naechstesSendefenster(at: Date, stunden: { von: number; bis: number } = { von: 9, bis: 19 }): Date {
+  return naechsterVersandzeitpunkt(at, stunden);
 }
 
 /**
  * 24-Stunden-Fenster (Ole, 22.11.2026: „die morgige Nachricht sollte noch im 24h-Fenster kommen“): Würde ein Schritt von
- * „Chat ruht“ wegen der Versandzeiten (nachts, sonntags ab 18 Uhr) erst nach Schluss des WhatsApp-Fensters rausgehen,
+ * „Chat ruht“ wegen der Versandzeiten (nachts, Sonn- und Feiertage) erst nach Schluss des WhatsApp-Fensters rausgehen,
  * kommt er stattdessen spätestens 30 Minuten vor Fensterschluss, zur letzten Versandzeit davor. Frühestens 30 Minuten
  * ab jetzt; geht das nicht, bleibt der Plan. Rein.
  */
-export function imChatFensterVorziehen(o: { due: Date; fensterBis: Date | null; now: Date; sonntag?: { von: number; bis: number } | null }): Date {
+export function imChatFensterVorziehen(o: { due: Date; fensterBis: Date | null; now: Date }): Date {
   const { due, fensterBis, now } = o;
   if (!fensterBis || fensterBis.getTime() <= now.getTime()) return due;
-  const sonntag = o.sonntag ?? null;
-  const tatsaechlich = naechstesSendefenster(due, CHAT_RUHT_STUNDEN, sonntag);
+  const tatsaechlich = naechstesSendefenster(due, CHAT_RUHT_STUNDEN);
   const puffer = 30 * 60 * 1000;
   if (tatsaechlich.getTime() <= fensterBis.getTime() - puffer) return due;
   let t = new Date(fensterBis.getTime() - puffer);
-  for (let i = 0; i < 200 && !inSendWindow(t, CHAT_RUHT_STUNDEN, sonntag); i++) t = new Date(t.getTime() - 15 * 60 * 1000);
-  if (!inSendWindow(t, CHAT_RUHT_STUNDEN, sonntag) || t.getTime() < now.getTime() + puffer) return due;
+  for (let i = 0; i < 200 && !inSendWindow(t, CHAT_RUHT_STUNDEN); i++) t = new Date(t.getTime() - 15 * 60 * 1000);
+  if (!inSendWindow(t, CHAT_RUHT_STUNDEN) || t.getTime() < now.getTime() + puffer) return due;
   return t.getTime() < due.getTime() ? t : due;
 }
 
 /** Zeitfenster für das Termin-Nachfassen nach einem Terminvorschlag (Ole, 17.11.2026). */
 export const TERMIN_NACHFASS_STUNDEN = { von: 8, bis: 20 } as const;
-/**
- * „Chat ruht“ auch sonntags (Ole, 22.11.2026: „ja, sonntags auch nachfassen“, Anlass: erster Lohmann-Lead antwortete
- * sonntags, das Nachfassen hätte bis Montag gewartet). Kürzeres Fenster als werktags; andere Abfolgen bleiben Mo bis Sa.
- */
-export const SONNTAG_NACHFASS_STUNDEN = { von: 10, bis: 18 } as const;
 /** „Chat ruht“ werktags ab 8 Uhr (Ole, 22.11.2026: „ja, generell ab 8 Uhr“), sonst wie das Versandfenster bis 19 Uhr. */
 export const CHAT_RUHT_STUNDEN = { von: 8, bis: 19 } as const;
 /**
@@ -526,6 +590,9 @@ export async function startSequence(leadId: string, kind: SequenceKind, now = ne
   const lead = await prisma.lead.findUnique({ where: { id: leadId }, select: { id: true, customerId: true, erasedAt: true } });
   if (!lead || lead.erasedAt) return null;
   if (!(await enabledFor(lead.customerId))) return null;
+  // Passt die Abfolge zum Stand (lib/lead-phase.ts)? Sonst nichts starten und nichts Laufendes beenden
+  const { passtNochZurPhase } = await import("@/lib/lead-phase-server");
+  if (await passtNochZurPhase(leadId, kind, now)) return null;
   const running = await prisma.leadSequence.findMany({ where: { leadId, stoppedAt: null } });
   const same = running.find((r) => r.kind === kind);
   if (same) return same;
@@ -562,6 +629,11 @@ export async function restartSilentSequence(leadId: string, now = new Date()) {
   if (!(await enabledFor(lead.customerId))) return null;
   const upcoming = await prisma.appointment.count({ where: { leadId, status: "booked", startsAt: { gt: now } } });
   if (upcoming > 0) return null;
+  // „Ist das Thema noch aktuell?“ nur ohne Termin und ohne Angebot (Ole, 27.11.2026, lib/lead-phase.ts)
+  const { passtNochZurPhase } = await import("@/lib/lead-phase-server");
+  if (await passtNochZurPhase(leadId, "silent", now)) return null;
+  // Chat wartet auf den Vermittler (Übergabe, falsche Nummer …): kein neues „Chat ruht“ (Ole, 24.11.2026)
+  if (await prisma.conversation.count({ where: { leadId, needsAttention: true } })) return null;
   const running = await prisma.leadSequence.findMany({ where: { leadId, stoppedAt: null }, select: { id: true, kind: true } });
   if (running.some((r) => r.kind !== "silent" && !istBegleitAbfolge(r.kind))) return null;
   const nextAt = new Date(now.getTime() + SEQUENCES.silent.steps[0].day * DAY);
@@ -653,7 +725,7 @@ export async function startBedenkzeit(
   const running = await prisma.leadSequence.findMany({ where: { leadId, stoppedAt: null }, select: { kind: true } });
   const laufend = running.find((r) => istAngebotsAbfolge(r.kind))?.kind;
   const selbst = laufend
-    ? laufend === "offer_selbst" || laufend === "offer_selbst_bedenkzeit"
+    ? laufend === "offer_selbst" || laufend === "offer_selbst_bedenkzeit" || laufend === "offer_status"
     : (await prisma.appointment.findFirst({ where: { leadId, angebotGesendetAt: { not: null } }, orderBy: { angebotGesendetAt: "desc" }, select: { angebotVersand: true } }))?.angebotVersand === "selbst";
   const tag = tagKurz(bis);
   await stopSequences(leadId, `Pausiert: Bedenkzeit bis ${tag}`, { now });
@@ -703,17 +775,20 @@ export async function pauseAngebotsAbfolge(leadId: string, bis: Date, grund: str
   return running.length;
 }
 
-/** Status-Wechsel (zentral über syncFollowUpWithStatus): Angebot → Abfolge starten, Ende → stoppen. */
+/**
+ * Status-Wechsel (zentral über syncFollowUpWithStatus): Ende → stoppen; sonst richtet phasenWechsel (lib/lead-phase-server.ts)
+ * Abfolgen und Anrufplan nach dem neuen Stand aus (Ole, 27.11.2026). „Angebot gesendet“ startet das Nachfassen zum Angebot
+ * („offer_status“), solange keines läuft (über die App bzw. „selbst gesendet“ startet weiter das eigene, Paket P3).
+ */
 export async function onLeadStatus(leadId: string, status: string | null | undefined, now = new Date()): Promise<{ started: boolean }> {
   const s = (status ?? "").trim().toLowerCase();
   if (DONE_STATUSES.has(s)) {
     // Nach dem Abschluss läuft die Erinnerung „Unterlagen fehlen“ weiter (Paket M6)
     await stopSequences(leadId, `Phase: ${status}`, { now, ...(s === "abschluss" ? { ausser: ["unterlagen" as const] } : {}) });
-    return { started: false };
   }
-  // „Angebot gesendet“ allein startet kein Nachfassen mehr (Paket P3): erst der Versand über die App bzw. „Habe ich selbst
-  // gesendet“ (startAngebotNachfassen). Bis dahin gilt die klassische Wiedervorlage (lib/lead-followup.ts).
-  return { started: false };
+  const { phasenWechsel } = await import("@/lib/lead-phase-server");
+  const r = await phasenWechsel(leadId, now);
+  return { started: !!r?.gestartet };
 }
 
 /** Nachfassen zum Angebot starten (Weg „app“ bzw. „selbst“, lib/angebot-senden-server.ts). Liefert die Abfolge oder null. */
@@ -724,8 +799,8 @@ export async function startAngebotNachfassen(leadId: string, weg: "app" | "selbs
 /** Thema für „Angebot zu …“ – wie beim manuellen Nachfassen (lib/whatsapp/followup.ts). */
 export function topicOf(formData: Prisma.JsonValue | null, source: string | null, an: Ansprache = "sie"): string {
   if (Array.isArray(formData)) {
-    const hit = (formData as { label?: unknown; value?: unknown }[]).find((a) => a?.label === "Versicherungsinteresse" && typeof a.value === "string" && a.value.trim());
-    if (hit) return String(hit.value).trim().slice(0, 60);
+    const interesse = interesseAusFormular(formData as { label?: string | null; value?: string | null }[]);
+    if (interesse) return interesse.slice(0, 60);
   }
   return source ? displayProduct(source) : a(an, "deiner Anfrage", "Ihrer Anfrage");
 }
@@ -772,15 +847,25 @@ export async function stopReasonFor(seq: { leadId: string; customerId: string; s
   if (reply) return STOP_WORDS.test(reply.body ?? "") ? "Abgemeldet („Stopp“)" : "Lead hat geantwortet";
   // Antwort per E-Mail an die Antwortadresse (Paket M2, lib/mail/eingang.ts); automatische Antworten zählen nicht
   if (await hatMailAntwort(seq.leadId, seq.kind === "recall" ? new Date(seq.startedAt.getTime() + 60 * 60 * 1000) : seq.startedAt)) return "Lead hat per E-Mail geantwortet";
+  // Passt der Schritt noch zum Stand (Termin, Angebot, Abschluss, lib/lead-phase.ts)? Direkt vor jedem Versand bzw. jeder
+  // Anruf-Aufgabe, nicht nur beim Planen (Ole, 27.11.2026)
+  if (seq.kind) {
+    const { passtNochZurPhase } = await import("@/lib/lead-phase-server");
+    const grund = await passtNochZurPhase(seq.leadId, seq.kind, now);
+    if (grund) return grund;
+  }
   if (seq.kind === "silent") {
     // Der Vermittler hat übernommen (Assistent pausiert oder eigene Nachricht): kein Nachfassen im Namen des Assistenten
     const conv = await prisma.conversation.findFirst({
       where: { customerId: seq.customerId, OR: [{ leadId: seq.leadId }, ...(lead.phone ? [{ contactPhone: lead.phone }] : [])] },
       orderBy: { lastMessageAt: "desc" },
-      select: { id: true, botActive: true, optedOutAt: true },
+      select: { id: true, botActive: true, optedOutAt: true, needsAttention: true },
     });
     if (conv?.optedOutAt) return "Abgemeldet („Stopp“)";
     if (conv && !conv.botActive) return "Assistent pausiert";
+    // An den Vermittler übergeben bzw. „Wartet auf Sie“ (Ole, 24.11.2026: falsche Nummer, Assistent sagte „wir melden uns
+    // nicht weiter“, 2 Std. später kam trotzdem „kurze Nachfrage“): kein Nachfassen, bis der Vermittler den Chat erledigt
+    if (conv?.needsAttention) return "Wartet auf den Vermittler";
     if (conv) {
       const human = await prisma.message.count({
         where: { conversationId: conv.id, direction: "outbound", createdAt: { gt: seq.startedAt }, NOT: { sentBy: { in: ["bot", "system"] } } },
@@ -841,7 +926,13 @@ export async function runSequences(now = new Date(), opts: { nurId?: string; sof
     const reason = await stopReasonFor(seq, now);
     if (reason) {
       // Begleit-Abfolgen prüfen ihre Stopp-Gründe selbst: eine endet allein, die übrigen lassen sie weiterlaufen
-      await stopSequences(seq.leadId, reason, istBegleitAbfolge(seq.kind) ? { now, nurId: seq.id } : { now, ausser: BEGLEIT_KINDS });
+      // Phasenprüfung: nur diese Abfolge endet (die passende, z. B. das Nachfassen zum Angebot, läuft weiter)
+      const nurDiese = istBegleitAbfolge(seq.kind) || istPhasenGrund(reason);
+      await stopSequences(seq.leadId, reason, nurDiese ? { now, nurId: seq.id } : { now, ausser: BEGLEIT_KINDS });
+      if (istPhasenGrund(reason)) {
+        const { logLeadHistory } = await import("@/lib/lead-history");
+        await logLeadHistory(seq.leadId, "wiedervorlage", `Automatisches Nachfassen „${def.label}“ übersprungen: ${reason}`, { customerId: seq.customerId, userId: null }).catch(() => null);
+      }
       // Bedenkzeit (P5): Antwort vorher bzw. Nachfassen aus, der Tag bleibt als Aufgabe für den Vermittler
       if (istBedenkzeitAbfolge(seq.kind) && seq.step === 0 && BEDENKZEIT_AUFGABE_GRUENDE.has(reason)) {
         if ((await createCallTask(seq.leadId, BEDENKZEIT_AUFGABE, now)) === "call_task") res.tasks++;
@@ -851,14 +942,15 @@ export async function runSequences(now = new Date(), opts: { nurId?: string; sof
     }
     // Vom Vermittler übersprungen (P6): ohne Versand weiter, nicht aufs Versandfenster warten
     const skip = seq.uebersprungen.includes(seq.step);
-    // Offener Terminvorschlag (erster Schritt „Chat ruht“): Nachfassen mit den Zeit-Knöpfen, Mo bis Sa 8 bis 20 Uhr,
-    // sonntags 10 bis 18 Uhr (wie alle Schritte von „Chat ruht“, Ole 22.11.2026)
+    // Offener Terminvorschlag (erster Schritt „Chat ruht“): Nachfassen mit den Zeit-Knöpfen, Mo bis Sa 8 bis 20 Uhr;
+    // nie an Sonn- und Feiertagen (Ole, 27.11.2026, lib/versandruhe.ts)
     const terminNachfass =
       !skip && seq.kind === "silent" && seq.step === 0 ? await import("@/lib/whatsapp/termin-strecke").then((m) => m.offenerTerminvorschlag(seq.leadId, seq.customerId)).catch(() => null) : null;
-    const sonntag = seq.kind === "silent" ? SONNTAG_NACHFASS_STUNDEN : null;
-    const imFenster = terminNachfass ? inSendWindow(now, TERMIN_NACHFASS_STUNDEN, sonntag) : sonntag ? inSendWindow(now, CHAT_RUHT_STUNDEN, sonntag) : windowOpen;
-    // WhatsApp und E-Mail nur im Versandfenster – Schritt wartet, Anruf-Aufgaben jederzeit.
-    if (!skip && !opts.sofort && (step.action === "whatsapp" || step.action === "email") && !imFenster) {
+    const imFenster = terminNachfass ? inSendWindow(now, TERMIN_NACHFASS_STUNDEN) : seq.kind === "silent" ? inSendWindow(now, CHAT_RUHT_STUNDEN) : windowOpen;
+    // WhatsApp und E-Mail nur im Versandfenster – Schritt wartet. Anruf-Aufgaben jederzeit, außer mit Push an den
+    // Vermittler (Angebot): der wartet aufs Fenster, kein Push um 22 Uhr bzw. sonntags (27.11.2026)
+    const mitPush = step.action === "call" && !!step.push;
+    if (!skip && !opts.sofort && (step.action === "whatsapp" || step.action === "email" || mitPush) && !(mitPush ? windowOpen : imFenster)) {
       res.waiting++;
       continue;
     }
@@ -874,7 +966,7 @@ export async function runSequences(now = new Date(), opts: { nurId?: string; sof
     // „Chat ruht“: WhatsApp-Schritt noch im 24-Stunden-Fenster statt am nächsten Morgen danach (imChatFensterVorziehen)
     if (naechsterAt && next?.action === "whatsapp" && seq.kind === "silent") {
       const conv = await prisma.conversation.findFirst({ where: { leadId: seq.leadId }, orderBy: { lastMessageAt: "desc" }, select: { windowExpiresAt: true } }).catch(() => null);
-      naechsterAt = imChatFensterVorziehen({ due: naechsterAt, fensterBis: conv?.windowExpiresAt ?? null, now, sonntag: SONNTAG_NACHFASS_STUNDEN });
+      naechsterAt = imChatFensterVorziehen({ due: naechsterAt, fensterBis: conv?.windowExpiresAt ?? null, now });
     }
     const claimed = await prisma.leadSequence.updateMany({
       where: { id: seq.id, step: seq.step, stoppedAt: null },
@@ -977,7 +1069,7 @@ async function sendStep(
 ): Promise<SequenceLogEntry> {
   const base = { at: now.toISOString(), step: seq.step, action: "whatsapp" as const };
   const [lead, account] = await Promise.all([
-    prisma.lead.findUnique({ where: { id: seq.leadId }, select: { name: true, phone: true, formData: true, source: true, waConsent: true, waUnavailableAt: true } }),
+    prisma.lead.findUnique({ where: { id: seq.leadId }, select: { name: true, phone: true, formData: true, source: true, waConsent: true, waUnavailableAt: true, tkvUmfang: true } }),
     prisma.whatsAppAccount.findUnique({ where: { customerId: seq.customerId }, select: { status: true } }),
   ]);
   // WhatsApp-Nummer: aus der Online-Buchung übernommen (Formular-Nummer ohne WhatsApp, lib/whatsapp/buchungsnummer.ts), sonst Lead.phone
@@ -997,6 +1089,7 @@ async function sendStep(
   const an = await anspracheOf(seq.customerId);
   const who = await ansprechpartner({ customerId: seq.customerId, leadId: seq.leadId, phone, name: lead.name });
   const angebot = istAngebotsAbfolge(seq.kind);
+  const anfrageLead = { source: lead.source, formular: lead.formData, tkvUmfang: lead.tkvUmfang };
   const ctx: Ctx = {
     firstName: firstNameOf(lead.name),
     hi: anredeZeile(an, who.kontakt),
@@ -1005,8 +1098,19 @@ async function sendStep(
     topic: (angebot ? await import("@/lib/angebot-senden-server").then((m) => m.angebotThemaFuerLead(seq.leadId)).catch(() => null) : null) ?? topicOf(lead.formData, lead.source, an),
     an,
     person: (await import("@/lib/whatsapp/gespraech")).vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm }),
+    firm: who.firm,
+    // Erinnerung: die Anfrage samt Sparte aus dem Produkt des Leads („Ihrer Anfrage zur Kfz-Versicherung“)
+    anfrage: anfrageMitSparte(an, anfrageLead),
   };
   let fensterZu = false;
+  if (step.nurFreitext) {
+    // Ohne passende Vorlage (Angebot schließen?, Tag 14): außerhalb des 24h-Fensters eine Anruf-Aufgabe statt WhatsApp
+    const conv = await prisma.conversation.findUnique({ where: { customerId_contactPhone: { customerId: seq.customerId, contactPhone: phone } }, select: { windowExpiresAt: true } });
+    if (!conv?.windowExpiresAt || conv.windowExpiresAt.getTime() <= now.getTime()) {
+      const r = await createCallTask(seq.leadId, step.fallbackNote, now);
+      return { ...base, result: r, detail: "24h-Fenster geschlossen, Anruf-Aufgabe statt WhatsApp" };
+    }
+  }
   if (step.onlyInWindow) {
     const conv = await prisma.conversation.findUnique({
       where: { customerId_contactPhone: { customerId: seq.customerId, contactPhone: phone } },
@@ -1038,7 +1142,10 @@ async function sendStep(
       purpose = "followup_absage";
       params = [ctx.firstName];
     } else {
+      // Als Vorlage die Erinnerung (v5 mit der Anfrage samt Sparte, ältere freigegebene Fassung nur mit dem Namen); im
+      // offenen Fenster bleibt der Text dieses Schritts, ohne die Knöpfe der Vorlage
       purpose = "followup_nudge";
+      params = [ctx.firstName, anfrageVon(ctx)];
       buttons = { textButtons: [] };
     }
   } else if (step.slots && step.slotText) {
@@ -1051,6 +1158,16 @@ async function sendStep(
       buttons = { textButtons: knoepfe.map((b) => b.title), buttonPayloads: knoepfe.map((b) => b.id) };
     }
   }
+  // Erinnerung als Vorlage: Die ältere freigegebene Fassung (v4) hat nur den Namen. Die Anfrage folgt der Ansprache der
+  // gewählten Vorlage (ist ausnahmsweise nur die andere Fassung freigegeben, bleibt der Satz stimmig: „Guten Tag … mit
+  // Ihrer Anfrage“, nie „… mit deiner Anfrage“)
+  const erinnerung =
+    purpose === "followup_nudge"
+      ? {
+          legacyParams: [ctx.firstName],
+          paramsFor: (t: { ansprache: Ansprache }) => [ctx.firstName, t.ansprache === ctx.an ? anfrageVon(ctx) : anfrageMitSparte(t.ansprache, anfrageLead)],
+        }
+      : {};
   if (fensterZu && vorlageSchonGesendet(seq, purpose)) return { ...base, result: "skipped", detail: "24h-Fenster geschlossen, Vorlage schon gesendet" };
   try {
     const { mode } = await sendWhatsAppNotice({
@@ -1063,6 +1180,7 @@ async function sendStep(
       contactName: lead.name,
       anrede: ctx.kontakt,
       ...buttons,
+      ...erinnerung,
     });
     return { ...base, result: mode === "template" ? "template" : "sent", purpose };
   } catch (err) {

@@ -18,6 +18,10 @@
   --success: #059669;
   --warning: #d97706;
   --danger: #e11d48;
+  /* WhatsApp-Grün als Fläche mit weißer Schrift: dunkler als #25D366 (2,0:1), 5,4:1 nach WCAG AA (Usability-Check
+     25.11.2026; Prüfung in lib/kontrast.ts, Test tests/unit/kontrast.test.ts) */
+  --whatsapp: #0f7a4a;
+  --whatsapp-dark: #0b5e39;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -76,6 +80,16 @@ body {
 /* backwards statt both: nach der Animation keine eigene Ebene mehr (sonst
    würden Aufklapp-Menüs von der nächsten Zeile überdeckt). */
 .ui-fade-in { animation: ui-fade-in 180ms ease-out backwards; }
+/* Maskottchen Leo (components/leo.tsx): einmal dezent wippen beim Erscheinen, ohne Bewegung bei reduzierter Bewegung. */
+@keyframes leo-wippen {
+  0% { transform: translateY(6px) rotate(-3deg); opacity: 0; }
+  45% { transform: translateY(-3px) rotate(2deg); opacity: 1; }
+  75% { transform: translateY(1px) rotate(-1deg); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .leo-wippen { animation: leo-wippen 700ms ease-out backwards; transform-origin: 50% 90%; }
+}
 @keyframes ui-shimmer {
   from { background-position: -200% 0; }
   to { background-position: 200% 0; }
@@ -209,3 +223,8 @@ body:has([data-admin-shell]) select { max-width: 100%; }
 
 /* Admin v2 A4 (F199): Vorlage von Hand als freigegeben markieren nur im alten Admin (geteilter Baustein) */
 [data-admin-neu] [data-hand-freigabe] { display: none; }
+
+/* Face-ID-Sperre der App (components/app-sperre.tsx): bis zum Entsperren nur die Sperre zeigen */
+html.pg-gesperrt body > :not(#pg-sperre) {
+  visibility: hidden;
+}

@@ -24,7 +24,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.agila.de/versicherungen/hundeversicherung/hundehaftpflicht",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Haftpflichtschutz",
@@ -41,7 +41,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.agila.de/versicherungen/hundeversicherung/hundehaftpflicht",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Haftpflichtschutz Exklusiv",
@@ -58,7 +58,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.agila.de/versicherungen/hundeversicherung/hundehaftpflicht",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -70,6 +70,7 @@
     "Deckungssumme Haftpflichtschutz und Exklusiv: höchstens 15 Mio. € je geschädigter Person.",
     "Haftpflichtschutz 24: Mietsachschäden nicht versichert, Welpen nicht genannt, Festlaufzeit 24 Monate.",
     "Nur im Exklusiv: Kosten für den Abbruch der Trächtigkeit nach ungewolltem Deckakt.",
-    "Forderungsausfall, Neuwert und Flurschäden: nicht versichert bzw. nicht genannt."
+    "Forderungsausfall, Neuwert und Flurschäden: nicht versichert bzw. nicht genannt.",
+    "Kombi-Rabatt laut Produktseite: zusammen mit einem Tierkranken- oder OP-Kostenschutz 50 % auf den Beitrag des Haftpflichtschutzes."
   ]
 }

@@ -3,9 +3,11 @@
 // Upload-Schlüssel, lib/ops-auth.ts). Jede Aktion steht im Audit-Log mit „ops-aktion (Claude)“. Nicht erlaubt: Löschen,
 // Zahlungen/Stripe direkt, Angebotspreise, Lead-Daten. Neue Aktionen nur hier in AKTIONEN eintragen.
 
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { audit, type AuditActor } from "@/lib/audit";
 import { opsTokenOk } from "@/lib/ops-auth";
+import { ohneGedankenstriche } from "@/lib/gedankenstriche";
 
 export const OPS_ACTOR: AuditActor = { role: "system", email: "ops-aktion (Claude)" };
 
@@ -71,6 +73,39 @@ export const AKTIONEN: Record<string, Aktion> = {
       return { ok: true, info: `Anrede gesetzt: ${anrede} ${c.lastName ?? ""}`.trim() };
     },
   },
+  vertrieb_abmahnung_reduzieren: {
+    beschreibung:
+      "Abmahnung (Ole, 27.11.2026): Vertriebskontakt auf Name und E-Mail reduzieren (Telefon, Anschrift, Webseite, Öffnungszeiten, Profile, Firma, Anreicherung löschen), nie kontaktieren mit Instantly-Sperre. Mails und Verlauf bleiben als Beleg (Rechtsverteidigung).",
+    felder: { salesContactId: "ID des Vertriebskontakts" },
+    run: async (p) => {
+      const id = text(p.salesContactId);
+      const c = await prisma.salesContact.findUnique({ where: { id }, select: { id: true, firstName: true, lastName: true, email: true, customerId: true } });
+      if (!c) return { ok: false, error: "Kontakt nicht gefunden." };
+      if (c.customerId) return { ok: false, error: "Kontakt gehört zu einem Kunden, nicht reduzieren." };
+      const name = [c.firstName, c.lastName].filter(Boolean).join(" ") || c.email;
+      await prisma.$transaction([
+        prisma.salesContact.update({
+          where: { id },
+          data: {
+            name, detectedData: Prisma.DbNull, enrichment: Prisma.DbNull,
+            phone: null, phoneDigits: null, phoneDigitsRev: null, street: null, zip: null, city: null,
+            ratingValue: null, ratingCount: null, openingHours: null, url: null, description: null,
+            googlePlaceId: null, googleMapsUrl: null, businessStatus: null, insurer: null,
+            leaderNames: null, agencyType: null, teamSize: null, facebookUrl: null, instagramUrl: null, xingUrl: null, linkedinUrl: null,
+          },
+        }),
+        prisma.salesContactPhone.deleteMany({ where: { contactId: id } }),
+        prisma.salesActivity.deleteMany({
+          where: { contactId: id, OR: [{ note: { startsWith: "Automatisch ergänzt" } }, { note: { startsWith: "Adresse von der Website ergänzt" } }, { outcome: { in: ["Neue Telefonnummer erkannt"] } }] },
+        }),
+        prisma.salesActivity.create({ data: { contactId: id, type: "NOTIZ", outcome: "Daten reduziert", note: "Abmahnung: nur Name, E-Mail, Mails und Verlauf bleiben (Sperrliste, Rechtsverteidigung). Übrige Angaben gelöscht.", occurredAt: new Date() } }),
+      ]);
+      const { nieKontaktierenSetzen } = await import("@/lib/vertrieb/nie-kontaktieren-server");
+      const r = await nieKontaktierenSetzen(id, "manuell", { quelle: "Abmahnung" });
+      await audit("vertrieb.daten_reduziert", { entity: "SalesContact", entityId: id, details: { grund: "abmahnung" }, actor: OPS_ACTOR });
+      return { ok: true, info: `${name}: reduziert, nie kontaktieren (${r.neu ? "neu" : "war schon"}), Instantly: ${r.instantly}.` };
+    },
+  },
   produkt_starten: {
     beschreibung: "Produkt in Einrichtung auf „Gestartet“ setzen (Budgetzeile, Mail an den Kunden)",
     felder: { bookingId: "ID der Produktbuchung" },
@@ -127,6 +162,201 @@ export const AKTIONEN: Record<string, Aktion> = {
       const { videoRaumNachtragen } = await import("@/lib/video-raum-server");
       const n = await videoRaumNachtragen(c.id, g.url);
       return { ok: true, info: `${c.name}: Video-Link gesetzt${n ? `, ${n} gebuchte Videotermine nachgetragen` : ""}.` };
+    },
+  },
+  lead_benachrichtigung_setzen: {
+    beschreibung:
+      "Benachrichtigung bei neuen Leads für einen Login setzen (Ole, 26.11.2026: Inhaber will jeden Lead per E-Mail, auch wenn alle an die Beraterin gehen): E-Mail aus | meine | alle, Push meine | alle; „alle“ nur für Inhaber; leer = Standard nach Rolle. Gilt in Teams (mehr als ein Login)",
+    felder: { customerId: "Kunden-ID", name: "Teil des Namens oder der E-Mail des Logins", mail: "aus | meine | alle | standard (optional)", push: "meine | alle | standard (optional)" },
+    run: async (p) => {
+      const c = await kunde(text(p.customerId));
+      if (!c) return { ok: false, error: "Kunde nicht gefunden." };
+      const such = text(p.name).toLowerCase();
+      if (!such) return { ok: false, error: "name angeben (Teil des Namens oder der E-Mail)." };
+      const logins = await prisma.user.findMany({ where: { customerId: c.id, role: "BUYER" }, select: { id: true, email: true, displayName: true, teamRole: true, leadMailScope: true, leadPushScope: true } });
+      const passend = logins.filter((u) => `${u.displayName ?? ""} ${u.email}`.toLowerCase().includes(such));
+      if (passend.length !== 1) return { ok: false, error: `${passend.length} passende Logins, bitte genauer.` };
+      const u = passend[0];
+      const inhaber = u.teamRole !== "advisor";
+      const wahl = (v: unknown, erlaubt: string[]): string | null | undefined | false => {
+        const t = text(v, 20).toLowerCase();
+        if (!t) return undefined;
+        if (t === "standard") return null;
+        return erlaubt.includes(t) ? t : false;
+      };
+      const mail = wahl(p.mail, inhaber ? ["aus", "meine", "alle"] : ["aus", "meine"]);
+      const push = wahl(p.push, inhaber ? ["meine", "alle"] : ["meine"]);
+      if (mail === false || push === false) return { ok: false, error: inhaber ? "mail: aus|meine|alle|standard, push: meine|alle|standard." : "Berater: mail aus|meine|standard, push nur meine." };
+      if (mail === undefined && push === undefined) return { ok: false, error: "mail oder push angeben." };
+      const data = { ...(mail !== undefined ? { leadMailScope: mail } : {}), ...(push !== undefined ? { leadPushScope: push } : {}) };
+      await prisma.user.update({ where: { id: u.id }, data });
+      const { mailScope, pushScope } = await import("@/lib/lead-benachrichtigung-shared");
+      const cust = await prisma.customer.findUnique({ where: { id: c.id }, select: { leadEmail: true } });
+      const neu = { ...u, ...data };
+      await audit("user.lead_benachrichtigung", { entity: "User", entityId: u.id, customerId: c.id, details: { vorher: { mail: u.leadMailScope, push: u.leadPushScope }, nachher: data }, actor: OPS_ACTOR });
+      const hinweis = logins.length < 2 ? " Achtung: nur ein Login, die Wahl wirkt erst im Team." : "";
+      return { ok: true, info: `${c.name}, ${u.displayName ?? u.email}: neue Leads per E-Mail ${mailScope(neu, cust?.leadEmail ?? true)}, Push ${pushScope(neu)}.${hinweis}` };
+    },
+  },
+  beraterkalender_als_agentur: {
+    beschreibung:
+      "Google-Kalender einer Beraterin bzw. eines Beraters zusätzlich als Agentur-Kalender verbinden (Ole, 26.11.2026: „Lisas Kalender ist der Agenturkalender. Nur sie verkauft.“), damit die Buchungsseite /book/<slug> entsteht; nur Google (Microsoft tauscht Refresh-Tokens), nur ohne bestehenden Agentur-Kalender",
+    felder: { customerId: "Kunden-ID", name: "Teil des Namens oder der E-Mail des Logins (optional, wenn nur ein Berater-Kalender verbunden ist)" },
+    run: async (p) => {
+      const c = await kunde(text(p.customerId));
+      if (!c) return { ok: false, error: "Kunde nicht gefunden." };
+      const vorhanden = await prisma.calendarConnection.findUnique({ where: { customerId: c.id }, select: { status: true, provider: true } });
+      if (vorhanden && vorhanden.status === "connected") return { ok: false, error: `${c.name}: Agentur-Kalender ist schon verbunden (${vorhanden.provider}).` };
+      const such = text(p.name).toLowerCase();
+      const kal = await prisma.advisorCalendar.findMany({
+        where: { customerId: c.id, status: "connected" },
+        select: { userId: true, provider: true, accountEmail: true, calendarId: true, accessTokenEnc: true, refreshTokenEnc: true, tokenExpiresAt: true, scope: true, user: { select: { email: true, displayName: true } } },
+      });
+      const passend = such ? kal.filter((k) => `${k.user.displayName ?? ""} ${k.user.email}`.toLowerCase().includes(such)) : kal;
+      if (passend.length !== 1) return { ok: false, error: `${passend.length} passende verbundene Berater-Kalender, bitte genauer.` };
+      const k = passend[0];
+      if (k.provider !== "google") return { ok: false, error: `Nur für Google-Kalender (hier: ${k.provider}).` };
+      const daten = { provider: k.provider, accountEmail: k.accountEmail, calendarId: k.calendarId, accessTokenEnc: k.accessTokenEnc, refreshTokenEnc: k.refreshTokenEnc, tokenExpiresAt: k.tokenExpiresAt, scope: k.scope, status: "connected" };
+      await prisma.calendarConnection.upsert({ where: { customerId: c.id }, create: { customerId: c.id, ...daten }, update: daten });
+      const { getOrCreateBookingSlug } = await import("@/lib/calendar");
+      const slug = await getOrCreateBookingSlug(c.id);
+      await audit("calendar.berater_als_agentur", { entity: "CalendarConnection", customerId: c.id, details: { berater: k.user.displayName ?? "…" }, actor: OPS_ACTOR });
+      return { ok: true, info: `${c.name}: Kalender von ${k.user.displayName ?? "Berater"} ist jetzt auch Agentur-Kalender. Buchungsseite /book/${slug}` };
+    },
+  },
+  anzeige_texte_setzen: {
+    beschreibung:
+      "Texte einer pausierten Meta-Anzeige im Werbekonto des Kunden ersetzen (Ole, 26.11.2026: eigene Copys statt KI-Texte). Kopiert das Creative (Bild, Formular, Knopf bleiben), setzt Haupttext, Überschrift, ggf. Beschreibung und verknüpft die Anzeige neu. Nur bei Status PAUSED.",
+    felder: { customerId: "Kunden-ID", adId: "ID der Anzeige", message: "Haupttext", headline: "Überschrift", description: "Beschreibung (optional)" },
+    run: async (p) => {
+      const c = await kunde(text(p.customerId));
+      if (!c) return { ok: false, error: "Kunde nicht gefunden." };
+      const konto = (await prisma.customer.findUnique({ where: { id: c.id }, select: { metaAdAccountId: true } }))?.metaAdAccountId;
+      if (!konto) return { ok: false, error: "Kein Werbekonto hinterlegt." };
+      const act = konto.startsWith("act_") ? konto : `act_${konto}`;
+      const adId = text(p.adId).replace(/\D/g, "");
+      const message = String(p.message ?? "").trim();
+      const headline = String(p.headline ?? "").trim();
+      if (!adId || !message || !headline) return { ok: false, error: "adId, message und headline nötig." };
+      // Gleicher Weg wie anzeige_creative_setzen: link_data nur aus erlaubten Feldern (Meta-Fehler 1443051, 26.11.2026)
+      const beschreibung = String(p.description ?? "").trim();
+      const { anzeigeCreativeSetzen } = await import("@/lib/kampagnen/anzeige-creative-server");
+      const r = await anzeigeCreativeSetzen({ act, adId, message, headline, description: beschreibung || undefined });
+      const neu = { id: r.creativeId };
+      const ad = { name: r.adName };
+      await audit("meta.anzeige_texte", { customerId: c.id, details: { adId, creative: neu.id }, actor: OPS_ACTOR });
+      return { ok: true, info: `${c.name}: Anzeige ${ad.name} hat neue Texte (Creative ${neu.id}), weiter pausiert.` };
+    },
+  },
+  anzeige_creative_vorschau: {
+    beschreibung:
+      "Neue Bild-Creatives (1080 × 1080) für Meta-Anzeigen nur erzeugen und in R2 ablegen (Ole, 26.11.2026: echte Tierfotos statt KI-Bilder). Layouts: frage (große Frage, Sprechblase, Badge, Nutzenleiste), balken (Satz im Balken unten), leo (Titel und kleine Sprechblasen), ohne (nur Foto und Marke). Foto: Pexels, sonst Unsplash, sonst KI-Foto; oder fotoQuelle=ki bzw. fotoUrl. Ändert nichts bei Meta, gibt Bild-Adressen und Foto-Herkunft zurück.",
+    felder: {
+      customerId: "Kunden-ID",
+      layouts: "Liste, z. B. [\"frage\",\"balken\",\"leo\"] (Standard: diese drei; Wiederholung = mehrere Varianten)",
+      marke: "dezente Marke im Bild, z. B. Tierfairgleich (Standard: Kundenname)",
+      farbe: "Akzentfarbe Hex, z. B. #E8742A (optional)",
+      fotoQuelle: "pexels | unsplash | ki | url (optional)",
+      fotoSuche: "Suchbegriff für Pexels/Unsplash (optional, sonst je Layout passend)",
+      bildBrief: "Bild-Brief für das KI-Foto (optional, sonst je Layout passend)",
+      fotoUrl: "öffentliche Foto-Adresse (optional, statt Suche)",
+      fotoPosition: "Bildausschnitt, z. B. 50% 30% (optional)",
+      texte: "optional: { titel, sprechblase, badge, nutzen: [4], balken, blasen: [3–4] } überschreibt die Standardtexte",
+    },
+    run: async (p) => {
+      const c = await kunde(text(p.customerId));
+      if (!c) return { ok: false, error: "Kunde nicht gefunden." };
+      const { LAYOUTS } = await import("@/lib/kampagnen/anzeige-creative");
+      const roh = Array.isArray(p.layouts) ? p.layouts : typeof p.layouts === "string" && p.layouts.trim() ? p.layouts.split(",") : ["frage", "balken", "leo"];
+      const layouts = roh.map((l) => text(l, 20)).slice(0, 6);
+      const falsch = layouts.filter((l) => !(LAYOUTS as readonly string[]).includes(l));
+      if (!layouts.length || falsch.length) return { ok: false, error: `Layouts: ${LAYOUTS.join(", ")}.` };
+      const { creativeErzeugen } = await import("@/lib/kampagnen/anzeige-creative-server");
+      const schon = new Set<string>();
+      const foto = { quelle: text(p.fotoQuelle, 20), suche: text(p.fotoSuche, 100), brief: text(p.bildBrief, 600), url: text(p.fotoUrl, 1000) };
+      const texte = p.texte && typeof p.texte === "object" ? (p.texte as Record<string, unknown>) : {};
+      const ergebnisse = await Promise.allSettled(
+        layouts.map((layout) =>
+          creativeErzeugen(c.id, { layout: layout as (typeof LAYOUTS)[number], foto, texte, marke: text(p.marke, 40) || c.name, farbe: text(p.farbe, 7), fotoPosition: text(p.fotoPosition, 12) }, schon),
+        ),
+      );
+      const bilder = ergebnisse.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+      const fehler = ergebnisse.flatMap((r, i) => (r.status === "rejected" ? [`${layouts[i]}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`.slice(0, 200)] : []));
+      if (!bilder.length) return { ok: false, error: `Kein Bild erzeugt. ${fehler.join(" | ")}` };
+      await audit("meta.creative_vorschau", { customerId: c.id, details: { bilder: bilder.map((b) => ({ layout: b.layout, url: b.url, foto: b.foto })) }, actor: OPS_ACTOR });
+      return { ok: true, info: `${c.name}: ${bilder.length} Bild${bilder.length === 1 ? "" : "er"} erzeugt${fehler.length ? `, Fehler: ${fehler.join(" | ")}` : ""}. Nichts bei Meta geändert.`, daten: bilder };
+    },
+  },
+  anzeige_creative_setzen: {
+    beschreibung:
+      "Neues Bild und optional Texte und Formular auf eine pausierte Meta-Anzeige im Werbekonto des Kunden setzen (Ole, 26.11.2026). Bild: imageUrl (z. B. aus anzeige_creative_vorschau) oder layout plus Foto-Felder wie bei der Vorschau (dann wird erzeugt und abgelegt). Kopiert das Creative (Link, Knopf, Formular bleiben, sofern nicht geändert), Upload ins Werbekonto (adimages), verknüpft die Anzeige neu. Nur bei Status PAUSED, Status bleibt.",
+    felder: {
+      customerId: "Kunden-ID",
+      adId: "ID der Anzeige",
+      imageUrl: "öffentliche Bild-Adresse (optional)",
+      layout: "statt imageUrl: frage | balken | leo | ohne (optional, Foto-Felder wie bei der Vorschau)",
+      formId: "Sofortformular-ID (optional, setzt call_to_action.value.lead_gen_form_id)",
+      message: "Haupttext (optional)",
+      headline: "Überschrift (optional)",
+      description: "Beschreibung (optional)",
+    },
+    run: async (p) => {
+      const c = await kunde(text(p.customerId));
+      if (!c) return { ok: false, error: "Kunde nicht gefunden." };
+      const konto = (await prisma.customer.findUnique({ where: { id: c.id }, select: { metaAdAccountId: true } }))?.metaAdAccountId;
+      if (!konto) return { ok: false, error: "Kein Werbekonto hinterlegt." };
+      const act = konto.startsWith("act_") ? konto : `act_${konto}`;
+      const adId = text(p.adId).replace(/\D/g, "");
+      const formId = text(p.formId).replace(/\D/g, "");
+      const { pruefeText, LAYOUTS } = await import("@/lib/kampagnen/anzeige-creative");
+      const felder: Record<string, string | undefined> = {};
+      for (const k of ["message", "headline", "description"] as const) {
+        const v = String(p[k] ?? "").trim();
+        if (!v) continue;
+        const r = pruefeText(v);
+        if (!r.ok) return r;
+        // Haupttext behält Zeilenumbrüche, nur Gedankenstriche werden ersetzt
+        felder[k] = k === "message" ? ohneGedankenstriche(v) : r.text;
+      }
+      let imageUrl = text(p.imageUrl, 1000);
+      const layout = text(p.layout, 20);
+      if (!adId) return { ok: false, error: "adId nötig." };
+      if (!imageUrl && !layout && !formId && !felder.message && !felder.headline && !felder.description) return { ok: false, error: "Nichts zu ändern (imageUrl, layout, formId oder Texte)." };
+      const mod = await import("@/lib/kampagnen/anzeige-creative-server");
+      let foto: unknown;
+      if (!imageUrl && layout) {
+        if (!(LAYOUTS as readonly string[]).includes(layout)) return { ok: false, error: `layout: ${LAYOUTS.join(", ")}.` };
+        const texte = p.texte && typeof p.texte === "object" ? (p.texte as Record<string, unknown>) : {};
+        const b = await mod.creativeErzeugen(c.id, {
+          layout: layout as (typeof LAYOUTS)[number],
+          foto: { quelle: text(p.fotoQuelle, 20), suche: text(p.fotoSuche, 100), brief: text(p.bildBrief, 600), url: text(p.fotoUrl, 1000) },
+          texte,
+          marke: text(p.marke, 40) || c.name,
+          farbe: text(p.farbe, 7),
+          fotoPosition: text(p.fotoPosition, 12),
+        });
+        imageUrl = b.url;
+        foto = b.foto;
+      }
+      const r = await mod.anzeigeCreativeSetzen({ act, adId, imageUrl: imageUrl || undefined, formId: formId || undefined, ...felder });
+      await audit("meta.anzeige_creative", { customerId: c.id, details: { adId, creative: r.creativeId, geaendert: r.geaendert, imageUrl: imageUrl || null, formId: formId || null, foto: foto ?? null }, actor: OPS_ACTOR });
+      return { ok: true, info: `${c.name}: Anzeige ${r.adName} hat ein neues Creative (${r.creativeId}: ${r.geaendert.join(", ")}), weiter pausiert.`, daten: { creativeId: r.creativeId, imageUrl: imageUrl || null, foto: foto ?? null } };
+    },
+  },
+  app_kalender_einschalten: {
+    beschreibung:
+      "Kunden ohne Online-Kalender umstellen („Ich habe keinen Online-Kalender“): App-Kalender an, Termine als Einladung per Mail, freie Zeiten aus den Beratungszeiten, eigene Termine per Weiterleitung; bleibt an, auch ohne Allianz oder Kalender-Link",
+    felder: { customerId: "Kunden-ID" },
+    run: async (p) => {
+      const c = await kunde(text(p.customerId));
+      if (!c) return { ok: false, error: "Kunde nicht gefunden." };
+      const { ohneOnlineKalenderEinschalten } = await import("@/lib/calendar/sources");
+      const r = await ohneOnlineKalenderEinschalten(c.id);
+      if (!r.ok) return { ok: false, error: `${c.name}: ${r.error ?? "nicht möglich"}` };
+      await audit("calendar.ohne_online_kalender", { entity: "CalendarConnection", customerId: c.id, actor: OPS_ACTOR });
+      const { terminAdresseFuer } = await import("@/lib/calendar/termin-weiterleitung-server");
+      const adresse = await terminAdresseFuer(c.id, c.id);
+      return { ok: true, info: `${c.name}: App-Kalender an (ohne Online-Kalender). Termin-Adresse: ${adresse}. Test-Einladung bestätigt der Kunde in der Einrichtung.` };
     },
   },
   werbekosten_abgleichen: {
@@ -191,6 +421,17 @@ export const AKTIONEN: Record<string, Aktion> = {
       return { ok: true, info: `Nummer korrigiert (…${neu.slice(-4)})${r ? `, Erstanschreiben: ${r.sent} gesendet, ${r.failed} Fehler, ${r.skipped} übersprungen${r.errors.length ? ` (${r.errors.slice(0, 2).join("; ").slice(0, 300)})` : ""}` : ""}` };
     },
   },
+  einwilligung_knopf_pruefen: {
+    beschreibung: "Formular bei Meta prüfen: Einwilligung per Knopf (Text über „Senden“, ohne Häkchen) → an der Zuordnung speichern und ältere Leads des Formulars nachtragen",
+    felder: { formId: "Formular-ID" },
+    run: async (p) => {
+      const formId = text(p.formId).replace(/\D/g, "");
+      if (!formId) return { ok: false, error: "formId fehlt." };
+      const ok = await (await import("@/lib/einwilligung-knopf-server")).knopfEinwilligungNachtragen(formId);
+      await audit("leadsource.einwilligung_knopf", { entity: "LeadSource", entityId: formId, details: { ok }, actor: OPS_ACTOR });
+      return ok ? { ok: true, info: "Einwilligung per Knopf gespeichert, ältere Leads nachgetragen." } : { ok: false, error: "Keine Knopf-Fassung erkannt (oder Formular nicht zugeordnet)." };
+    },
+  },
   whatsapp_neu_versuchen: {
     beschreibung: "Lead galt als „kein WhatsApp“ (z. B. falsche Nummer, inzwischen korrigiert): Sperre aufheben und neu versuchen, mit Termin die Terminbestätigung, sonst das Erstanschreiben",
     felder: { customerId: "Kunden-ID", name: "Teil des Lead-Namens" },
@@ -241,6 +482,149 @@ export const AKTIONEN: Record<string, Aktion> = {
       if (!r.ok) return r;
       await audit("belege.eigenbeleg", { entity: "Beleg", entityId: r.id, details: { nummer: r.nummer }, actor: OPS_ACTOR });
       return { ok: true, info: `Eigenbeleg ${r.nummer} erstellt und zugeordnet.` };
+    },
+  },
+  monatspaket_senden: {
+    beschreibung: "Monatspaket (Belege als ZIP, Liste, USt-Vorschau) eines abgeschlossenen Monats an das Steuerbüro senden, Antworten an Ole (nur auf Oles Anweisung)",
+    felder: { monat: "YYYY-MM, höchstens der Vormonat", erneut: "optional true: auch wenn schon gesendet", antwortAn: "optional: Adresse für Antworten (sonst ADMIN_EMAIL)" },
+    run: async (p) => {
+      const monat = text(p.monat, 7);
+      const { paketSenden, vormonat } = await import("@/lib/belege/monatspaket");
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monat) || monat > vormonat()) return { ok: false, error: "Monat ungültig oder noch nicht abgeschlossen." };
+      const alt = await prisma.monatsPaket.findUnique({ where: { monat }, select: { gesendetAm: true } });
+      if (alt?.gesendetAm && p.erneut !== true) return { ok: false, error: `Schon gesendet am ${alt.gesendetAm.toISOString().slice(0, 10)} (erneut: true zum nochmal Senden).` };
+      const antwort = text(p.antwortAn, 120);
+      if (antwort && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(antwort)) return { ok: false, error: "Antwortadresse ungültig." };
+      const r = await paketSenden(monat, { antwortAn: antwort || process.env.ADMIN_EMAIL?.trim() || null });
+      await audit("belege.monatspaket", { details: { monat, ok: r.ok, ...(r.ok ? { anzahl: r.anzahl } : { error: r.error }) }, actor: OPS_ACTOR });
+      return r.ok ? { ok: true, info: `Monatspaket ${monat} mit ${r.anzahl} Belegen gesendet (Download-Link).` } : r;
+    },
+  },
+  belege_nachtrag_senden: {
+    beschreibung: "Nachtrag ans Steuerbüro: genau diese Belege als Download-Link (z. B. fehlende Belege zu schon gebuchten Monaten), nur auf Oles Anweisung",
+    felder: { belegIds: "Liste der Beleg-IDs (diagnose q=belege&liste=belege)", titel: "z. B. Nachtrag Januar bis Juli 2026", antwortAn: "optional: Adresse für Antworten", hinweis: "optional: Satz für die Mail" },
+    run: async (p) => {
+      const ids = Array.isArray(p.belegIds) ? [...new Set(p.belegIds.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length < 40))] : [];
+      const titel = text(p.titel, 80);
+      if (!ids.length || ids.length > 1000 || titel.length < 3) return { ok: false, error: "belegIds (1 bis 1000) und titel nötig." };
+      const antwort = text(p.antwortAn, 120);
+      if (antwort && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(antwort)) return { ok: false, error: "Antwortadresse ungültig." };
+      const { nachtragSenden } = await import("@/lib/belege/monatspaket");
+      const r = await nachtragSenden(ids, { titel, antwortAn: antwort || process.env.ADMIN_EMAIL?.trim() || null, hinweis: text(p.hinweis, 300) || undefined });
+      await audit("belege.nachtrag", { details: { titel, anzahl: ids.length, ok: r.ok }, actor: OPS_ACTOR });
+      return r.ok ? { ok: true, info: `Nachtrag „${titel}“ mit ${r.anzahl} Belegen gesendet (Download-Link).` } : r;
+    },
+  },
+  umsatz_nachtragen: {
+    beschreibung: "Umsatz (netto) für einen Monat nachtragen, z. B. Monate vor dem Pay-per-Lead-Start ohne Umsatzbuch (BWA), nur auf Oles Anweisung",
+    felder: { monat: "YYYY-MM", betragNetto: "Netto in €", customerId: "optional: Kunden-ID", art: "setup | betreuung | sonstiges", notiz: "Herkunft, z. B. Rechnung R-00070" },
+    run: async (p) => {
+      const monat = text(p.monat, 7);
+      const betrag = zahl(p.betragNetto);
+      const art = text(p.art, 20) || "sonstiges";
+      const notiz = text(p.notiz, 300);
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monat) || !(betrag > 0) || betrag > 1_000_000 || notiz.length < 3) return { ok: false, error: "Monat, Betrag (netto > 0) und Notiz nötig." };
+      if (!["setup", "betreuung", "sonstiges"].includes(art)) return { ok: false, error: "art: setup | betreuung | sonstiges" };
+      const c = await kunde(text(p.customerId, 40));
+      if (text(p.customerId, 40) && !c) return { ok: false, error: "Kunde nicht gefunden." };
+      // Arten wie im Admin (Zahlen → Nachtrag): „setup“ (Einrichtung) oder „other“ (Sonstiges); Betreuung steht in der Notiz
+      const m = await prisma.manualRevenue.create({ data: { month: monat, customerId: c?.id ?? null, amount: Math.round(betrag * 100) / 100, kind: art === "setup" ? "setup" : "other", note: art === "betreuung" ? `Betreuung: ${notiz}` : notiz, createdBy: OPS_ACTOR.email } });
+      await audit("kpi.nachtrag", { entity: "ManualRevenue", entityId: m.id, customerId: c?.id ?? null, details: { monat, betrag, art, notiz }, actor: OPS_ACTOR });
+      return { ok: true, info: `${monat}: ${betrag.toFixed(2)} € netto${c ? ` (${c.name})` : ""} nachgetragen.`, daten: { id: m.id } };
+    },
+  },
+  bank_buchung_zuordnen: {
+    beschreibung: "Eine einzelne Bankbuchung einer Kostenart zuordnen (ppl, software, ki, akquise, betrieb, ignore), ohne Regel",
+    felder: { umsatzId: "ID der Buchung (diagnose q=bwa&liste=neu)", kostenart: "ppl | software | ki | akquise | betrieb | ignore", inklUst: "true, wenn der Betrag deutsche USt enthält" },
+    run: async (p) => {
+      const { COST_ACTIONS } = await import("@/lib/bank/rules");
+      const aktion = text(p.kostenart, 20) as (typeof COST_ACTIONS)[number];
+      if (!(COST_ACTIONS as readonly string[]).includes(aktion)) return { ok: false, error: "Kostenart ungültig." };
+      const tx = await prisma.bankTransaction.findUnique({ where: { id: text(p.umsatzId, 40) }, select: { id: true, counterparty: true, amount: true } });
+      if (!tx) return { ok: false, error: "Buchung nicht gefunden." };
+      const { assignTransaction } = await import("@/lib/bank/server");
+      await assignTransaction(tx.id, aktion, { vatIncluded: p.inklUst === true });
+      await audit("bank.zuordnen", { details: { umsatzId: tx.id, aktion, inklUst: p.inklUst === true }, actor: OPS_ACTOR });
+      return { ok: true, info: `${tx.counterparty ?? "Buchung"} ${Number(tx.amount).toFixed(2)} € → ${aktion}.` };
+    },
+  },
+  ausgangsrechnungen_import: {
+    beschreibung: "Ausgangsrechnungen aus dem Papierkram-CSV-Export übernehmen (gleiche Nummer = aktualisieren, Entwürfe nicht); die BWA zählt den Umsatz dann nach Rechnungen",
+    felder: { csv: "Inhalt der Papierkram-Datei rechnungen.csv" },
+    run: async (p) => {
+      const csv = typeof p.csv === "string" ? p.csv : "";
+      if (csv.length < 20 || csv.length > 2_000_000) return { ok: false, error: "csv fehlt oder ist zu groß." };
+      const { importAusgangsrechnungen, parsePapierkramCsv } = await import("@/lib/ausgangsrechnungen");
+      let zeilen;
+      try {
+        zeilen = parsePapierkramCsv(csv);
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : "CSV nicht lesbar." };
+      }
+      const r = await importAusgangsrechnungen(zeilen);
+      await audit("bwa.rechnungen_import", { details: { zeilen: zeilen.length, ...r }, actor: OPS_ACTOR });
+      return { ok: true, info: `${zeilen.length} Rechnungen: ${r.neu} neu, ${r.aktualisiert} aktualisiert.` };
+    },
+  },
+  ausgangsrechnung_bereich: {
+    beschreibung: "Geschäftsbereich von Ausgangsrechnungen für die BWA festlegen (funnel, ppl, software, sonstiges; leer = Vorschlag)",
+    felder: { nummern: "Rechnungsnummern (Liste)", bereich: "funnel | ppl | software | sonstiges | leer" },
+    run: async (p) => {
+      const { istBereich } = await import("@/lib/ausgangsrechnungen");
+      const nummern = Array.isArray(p.nummern) ? p.nummern.filter((x): x is string => typeof x === "string").slice(0, 500) : [];
+      const bereich = p.bereich === "" || p.bereich == null ? null : p.bereich;
+      if (!nummern.length) return { ok: false, error: "nummern fehlt." };
+      if (bereich !== null && !istBereich(bereich)) return { ok: false, error: "bereich muss funnel, ppl, software oder sonstiges sein." };
+      const r = await prisma.ausgangsrechnung.updateMany({ where: { nummer: { in: nummern } }, data: { bereich } });
+      await audit("bwa.rechnung_bereich", { details: { nummern, bereich }, actor: OPS_ACTOR });
+      return { ok: true, info: `${r.count} von ${nummern.length} Rechnungen auf ${bereich ?? "Vorschlag"} gesetzt.` };
+    },
+  },
+  allianz_termin_art: {
+    beschreibung: "Allianz-Online-Kalender eines Kunden auf eine andere Termin-Art bzw. Person umstellen (wie im Admin unter Kalender), nur auf Oles Anweisung",
+    felder: { customerId: "Kunden-ID", terminArt: "Name der Termin-Art, z. B. Online-Beratung", person: "Name der Person oder „alle“" },
+    run: async (p) => {
+      const customerId = text(p.customerId, 40);
+      const { decodeAllianzCalendar } = await import("@/lib/calendar/allianz-online");
+      const agent = await prisma.agentConfig.findUnique({ where: { customerId }, select: { allianzCalendarEnc: true } });
+      const cal = decodeAllianzCalendar(agent?.allianzCalendarEnc);
+      if (!cal) return { ok: false, error: "Kein Allianz-Online-Kalender verbunden." };
+      const t = cal.templates.find((x) => x.name.toLowerCase() === text(p.terminArt, 120).toLowerCase());
+      if (!t) return { ok: false, error: `Termin-Art unbekannt. Möglich: ${cal.templates.map((x) => x.name).join(", ")}` };
+      const personName = text(p.person, 120).toLowerCase();
+      const r = personName === "alle" || !personName ? null : cal.resources.find((x) => x.name.toLowerCase() === personName);
+      if (r === undefined) return { ok: false, error: `Person unbekannt. Möglich: alle, ${cal.resources.map((x) => x.name).join(", ")}` };
+      const { changeAllianz } = await import("@/lib/calendar/sources");
+      const res = await changeAllianz(customerId, t.id, r?.id ?? null);
+      if (res.error) return { ok: false, error: res.error };
+      await audit("calendar.allianz_termin_art", { customerId, details: { terminArt: t.name, person: r?.name ?? "alle" }, actor: OPS_ACTOR });
+      return { ok: true, info: `${res.info ?? "Umgestellt."} Person: ${r?.name ?? "alle"}.` };
+    },
+  },
+  ausgangsrechnung_storniert: {
+    beschreibung: "Ausgangsrechnung als storniert markieren, zählt dann nicht mehr in der BWA (nur auf Oles Anweisung; die Stornorechnung in Papierkram bleibt nötig, der nächste Import überschreibt den Status)",
+    felder: { nummer: "Rechnungsnummer, z. B. R-00089", grund: "kurz, z. B. Auftrag nie zustande gekommen" },
+    run: async (p) => {
+      const nummer = text(p.nummer, 40);
+      const grund = text(p.grund, 200);
+      if (!nummer || grund.length < 3) return { ok: false, error: "nummer und grund nötig." };
+      const r = await prisma.ausgangsrechnung.findUnique({ where: { nummer }, select: { id: true, status: true, notiz: true } });
+      if (!r) return { ok: false, error: "Rechnung nicht gefunden." };
+      await prisma.ausgangsrechnung.update({ where: { id: r.id }, data: { status: "storniert", notiz: [r.notiz, `Storniert (Ole): ${grund}`].filter(Boolean).join(" · ").slice(0, 500) } });
+      await audit("bwa.rechnung_storniert", { details: { nummer, vorher: r.status, grund }, actor: OPS_ACTOR });
+      return { ok: true, info: `${nummer} storniert (vorher „${r.status}“).` };
+    },
+  },
+  umsatz_nachtrag_loeschen: {
+    beschreibung: "Einen von Claude angelegten Umsatz-Nachtrag (ManualRevenue) wieder löschen",
+    felder: { id: "ID des Nachtrags (Ergebnis von umsatz_nachtragen)" },
+    run: async (p) => {
+      const row = await prisma.manualRevenue.findUnique({ where: { id: text(p.id, 40) } });
+      if (!row) return { ok: false, error: "Nachtrag nicht gefunden." };
+      if (row.createdBy !== OPS_ACTOR.email) return { ok: false, error: "Nur eigene Nachträge (von Claude angelegt) löschen." };
+      await prisma.manualRevenue.delete({ where: { id: row.id } });
+      await audit("kpi.nachtrag", { entity: "ManualRevenue", entityId: row.id, customerId: row.customerId, details: { deleted: true, month: row.month, amount: Number(row.amount) }, actor: OPS_ACTOR });
+      return { ok: true, info: `Nachtrag ${row.month} über ${Number(row.amount).toFixed(2)} € gelöscht.` };
     },
   },
   belege_stripe: {
@@ -311,6 +695,49 @@ export const AKTIONEN: Record<string, Aktion> = {
       return { ok: true, info: `Regel „${muster}“ → ${aktion} gespeichert, auf ${n} offene Umsätze angewendet.` };
     },
   },
+  bank_regel_ust: {
+    beschreibung:
+      "USt-Einstellung einer Bankregel ändern (inkl. 19 % USt bzw. ohne) und alle schon zugeordneten Buchungen dieser Regel neu rechnen; Kostenart und Status bleiben. vorschau=true rechnet nur. Standardregel ohne DB-Regel wird mit gleichem Muster angelegt.",
+    felder: { muster: "Regel-Muster wie gespeichert oder eindeutiger Teil davon (q=bank-regeln)", inklUst: "true = Betrag enthält 19 % USt, false = ohne", vorschau: "true = nur rechnen, nichts ändern" },
+    run: async (p) => {
+      if (typeof p.inklUst !== "boolean" && p.inklUst !== "true" && p.inklUst !== "false") return { ok: false, error: "inklUst: true oder false." };
+      const inklUst = p.inklUst === true || p.inklUst === "true";
+      const vorschau = p.vorschau === true || p.vorschau === "true";
+      const { regelUstSetzen } = await import("@/lib/bank/regel-ust");
+      const r = await regelUstSetzen({ muster: text(p.muster, 80), inklUst, vorschau });
+      if (!r.ok) return r;
+      const e = r.ergebnis;
+      if (!vorschau) {
+        await audit("bank.regel_ust", {
+          entity: "CostRule",
+          entityId: e.regel.id,
+          details: { muster: e.regel.muster, inklUst: { from: e.regel.inklUstVorher, to: inklUst }, buchungen: e.buchungen, geaendert: e.geaendert, nettoVorher: e.nettoVorher, nettoNachher: e.nettoNachher, angelegt: e.regel.angelegt },
+          actor: OPS_ACTOR,
+        });
+      }
+      return {
+        ok: true,
+        info: `${vorschau ? "Vorschau" : "Gespeichert"}: Regel „${e.regel.muster}“ ${inklUst ? "inkl. USt" : "ohne USt"}, ${e.buchungen} Buchungen, netto ${e.nettoVorher.toFixed(2)} → ${e.nettoNachher.toFixed(2)} € (2026: ${e.jahr2026.nettoVorher.toFixed(2)} → ${e.jahr2026.nettoNachher.toFixed(2)} €).`,
+        daten: e,
+      };
+    },
+  },
+  bank_ruecklastschriften_verrechnen: {
+    beschreibung:
+      "Rücklastschriften (Gutschrift mit „Rückgabegrund“) mit ihrer Lastschrift gleicher End-to-End-Referenz verrechnen: beide „ignoriert“ (zurückgegeben bzw. Rücklastschrift), zählen nicht als Kosten. vorschau=true rechnet nur. Rückgabe-Entgelte der Bank bleiben Kosten.",
+    felder: { vorschau: "true = nur rechnen, nichts ändern" },
+    run: async (p) => {
+      const vorschau = p.vorschau === true || p.vorschau === "true";
+      const { ruecklastschriftenVerrechnen } = await import("@/lib/bank/ruecklastschriften");
+      const r = await ruecklastschriftenVerrechnen({ vorschau });
+      if (!vorschau) await audit("bank.ruecklastschriften", { details: { paare: r.paare, neu: r.neuVerrechnet, ohneLastschrift: r.ohneLastschrift, brutto: r.summeBrutto, nettoBisher: r.summeNettoBisher }, actor: OPS_ACTOR });
+      return {
+        ok: true,
+        info: `${vorschau ? "Vorschau" : "Verrechnet"}: ${r.paare} Paare (${r.neuVerrechnet} neu), ${r.ohneLastschrift} ohne Lastschrift, ${r.summeBrutto.toFixed(2)} € brutto, bisher als Kosten ${r.summeNettoBisher.toFixed(2)} € netto.`,
+        daten: r,
+      };
+    },
+  },
   bank_zuordnen: {
     beschreibung: "Importierte Umsätze eines CSV-Kontos (z. B. n26) nach Gegenpartei einer Kostenart zuordnen: ppl, software, ki, akquise, betrieb oder ignore; legt keine Regel an",
     felder: { konto: "Kurzname, z. B. n26", muster: "Teil der Gegenpartei, z. B. outbrain", kostenart: "ppl | software | ki | akquise | betrieb | ignore" },
@@ -343,6 +770,26 @@ export const AKTIONEN: Record<string, Aktion> = {
       if (!ok) return { ok: false, error: "Nicht gesendet (schon Termin, Link schon gesendet oder kein Kalender)." };
       await audit("lead.buchungslink", { entity: "Lead", entityId: leads[0].id, details: {}, actor: OPS_ACTOR });
       return { ok: true, info: "Buchungslink gesendet." };
+    },
+  },
+  buchung_vorbereitung_nachsenden: {
+    beschreibung:
+      "Einmalig die neue Terminbestätigung mit der Frage nach der Vorbereitung (Vorlage booking_confirmation ab v5, Knöpfe „Ja, gern“/„Lieber im Termin“) an einen Lead mit kommendem Termin nachschicken, z. B. wenn er nach einer Online-Buchung nur die alte Bestätigung ohne Frage bekam. Ohne freigegebene v5 wird nichts gesendet. vorschau=true: nur prüfen.",
+    felder: { customerId: "Kunden-ID", name: "Teil des Lead-Namens (oder leadId)", leadId: "optional statt name", vorschau: "true = nur prüfen, nichts senden" },
+    run: async (p) => {
+      const customerId = text(p.customerId);
+      const leadId = text(p.leadId);
+      const name = text(p.name);
+      if (!leadId && name.length < 3) return { ok: false, error: "leadId oder Name (mind. 3 Zeichen) angeben." };
+      const leads = await prisma.lead.findMany({
+        where: { customerId, erasedAt: null, ...(leadId ? { id: leadId } : { name: { contains: name, mode: "insensitive" } }) },
+        select: { id: true, name: true, phone: true },
+        take: 3,
+      });
+      if (leads.length !== 1) return { ok: false, error: `${leads.length} passende Leads, bitte genauer.` };
+      const r = await (await import("@/lib/whatsapp/termin-strecke")).vorbereitungNachsenden(leads[0].id, { vorschau: text(p.vorschau) === "true" });
+      if (r.gesendet) await audit("lead.vorbereitung_nachgesendet", { entity: "Lead", entityId: leads[0].id, details: { termin: r.termin, vorlage: r.vorlage }, actor: OPS_ACTOR });
+      return r.gesendet || (r.vorschau && r.wuerdeSenden) ? { ok: true, info: r.info, daten: r } : { ok: false, error: r.info };
     },
   },
   bezug_aktiv: {
@@ -385,6 +832,75 @@ export const AKTIONEN: Record<string, Aktion> = {
         ok: true,
         info: `${speichern ? "Übernommen" : "Probelauf"}: ${r.contacts} Kontakte mit möglicher Nummer im Verlauf, ${r.entries} Einträge mit Nummer, ${r.phones} neue Nummer${r.phones === 1 ? "" : "n"}${speichern ? "" : " (nichts gespeichert)"}.`,
         daten: r.examples,
+      };
+    },
+  },
+  vertrieb_zentrale_nummern: {
+    beschreibung:
+      "Zentralen und Sammelnummern von Versicherern (z. B. SIGNAL IDUNA 0231 135-0, 040 4124-0, oder Festnetznummern bei mindestens 3 Kontakten) aus den automatisch erkannten weiteren Nummern der Vertriebskontakte entfernen (nur Herkunft „aus E-Mail“ und „aus Verlauf“, nie von Hand; Hauptnummer nur, wenn sie automatisch gesetzt wurde und eine andere Nummer da ist). Entfernte Nummern werden nicht wieder übernommen, Verlaufseintrag „Zentrale Nummer entfernt“. Ohne speichern=true nur Probelauf mit Zahlen und Beispielen.",
+    felder: { speichern: "true = entfernen, sonst nur Probelauf", contactId: "optional: nur dieser Vertriebskontakt" },
+    run: async (p) => {
+      const speichern = text(p.speichern) === "true";
+      const id = text(p.contactId, 40);
+      const { removeSharedPhones } = await import("@/lib/vertrieb/kontaktdaten-server");
+      const r = await removeSharedPhones({ dryRun: !speichern, contactIds: id ? [id] : undefined });
+      if (speichern) {
+        await audit("vertrieb.zentrale_nummern", {
+          entity: "SalesContact",
+          details: { kontakte: r.contacts, weitere: r.extrasRemoved, haupt: r.mainReplaced, nummern: r.sharedNumbers.slice(0, 30) },
+          actor: OPS_ACTOR,
+        });
+      }
+      return {
+        ok: true,
+        info: `${speichern ? "Entfernt" : "Probelauf"}: ${r.sharedNumbers.length} Zentral-/Sammelnummern, ${r.contacts} Kontakte, ${r.extrasRemoved} weitere Nummern, ${r.mainReplaced} Hauptnummern ersetzt (${r.mainKept} Hauptnummern bleiben: von Hand oder keine andere Nummer)${speichern ? "" : " (nichts gespeichert)"}.`,
+        daten: { nummern: r.sharedNumbers.slice(0, 40), beispiele: r.examples },
+      };
+    },
+  },
+  vertrieb_signal_iduna_nummern: {
+    beschreibung:
+      "Signal-Iduna-Vertretungen: Agenturseite (signal-iduna-agentur.de/<vorname.nachname>/, sonst signal-iduna.de/…) lesen und Telefon, Mobil, WhatsApp als Haupt- bzw. weitere Nummer (Herkunft „von der Agentur-Webseite“) sowie leere Adressfelder nachtragen. Nichts wird überschrieben. In Blöcken (limit, Standard 40); gibt es mehr, steht in daten.weiterAb die ID für den nächsten Aufruf (afterId). Ohne speichern=true nur Probelauf.",
+    felder: {
+      speichern: "true = übernehmen, sonst nur Probelauf",
+      contactId: "optional: nur dieser Vertriebskontakt",
+      limit: "optional: Kontakte je Aufruf (1 bis 200, Standard 40)",
+      afterId: "optional: weiter nach dieser Kontakt-ID (weiterAb des letzten Aufrufs)",
+    },
+    run: async (p) => {
+      const speichern = text(p.speichern) === "true";
+      const id = text(p.contactId, 40);
+      const lim = zahl(p.limit);
+      const { signalIdunaNummern } = await import("@/lib/vertrieb/signal-iduna-server");
+      const r = await signalIdunaNummern({ dryRun: !speichern, contactId: id || undefined, limit: Number.isFinite(lim) && lim > 0 ? lim : undefined, afterId: text(p.afterId, 40) || undefined });
+      if (speichern) await audit("vertrieb.signal_iduna_nummern", { entity: "SalesContact", details: { geprueft: r.geprueft, neueNummern: r.neueNummern, adressen: r.adressenErgaenzt, afterId: text(p.afterId, 40) || null }, actor: OPS_ACTOR });
+      return {
+        ok: true,
+        info:
+          `${speichern ? "Übernommen" : "Probelauf"}: ${r.geprueft} von ${r.total} Signal-Iduna-Kontakten geprüft, ${r.mitNummer} mit Nummer auf der Webseite, ` +
+          `${r.neueNummern} neue Nummer${r.neueNummern === 1 ? "" : "n"} (davon ${r.alsHauptnummer} als Hauptnummer), ${r.adressenErgaenzt} Adressen ergänzt, ` +
+          `${r.seiteOhneTreffer} ohne Treffer, ${r.ohneAgenturseite} ohne Agenturseite, ${r.fehler} Fehler${speichern ? "" : " (nichts gespeichert)"}.` +
+          (r.weiterAb ? ` Weiter mit afterId=${r.weiterAb}.` : ""),
+        daten: { weiterAb: r.weiterAb, beispiele: r.beispiele },
+      };
+    },
+  },
+  nachfassen_bereinigen: {
+    beschreibung:
+      "Nachfassen bestehender Kontakte an den Stand anpassen (Ole, 27.11.2026, lib/lead-phase-server.ts): Abfolgen und Anrufplan, die nicht mehr passen (z. B. „Chat ruht“ oder „Anrufversuch X von 6“ bei Termin, Angebot, Abschluss), beenden; bei „Angebot gesendet“ ohne Nachfassen das Nachfassen zum Angebot starten. Sendet nichts. Idempotent. Ohne speichern=true nur Probelauf mit Zahlen je Kunde.",
+    felder: { speichern: "true = anpassen, sonst nur Probelauf", customerId: "optional: nur dieser Kunde" },
+    run: async (p) => {
+      const speichern = text(p.speichern) === "true";
+      const id = text(p.customerId, 40);
+      if (id && !(await kunde(id))) return { ok: false, error: "Kunde nicht gefunden." };
+      const { bereinigeNachfassen } = await import("@/lib/lead-phase-server");
+      const r = await bereinigeNachfassen({ echt: speichern, kunde: id || null });
+      const summe = r.jeKunde.reduce((n, k) => ({ abfolgen: n.abfolgen + k.abfolgen, schritte: n.schritte + k.schritte, anrufplan: n.anrufplan + k.anrufplan, angebot: n.angebot + k.angebotGestartet }), { abfolgen: 0, schritte: 0, anrufplan: 0, angebot: 0 });
+      if (speichern) await audit("leads.nachfassen_bereinigt", { details: { betroffen: r.betroffen, ...summe, kunden: r.jeKunde.length }, actor: OPS_ACTOR });
+      return {
+        ok: true,
+        info: `${speichern ? "Angepasst" : "Probelauf"}: ${r.betroffen} von ${r.geprueft} Kontakten betroffen, ${summe.abfolgen} Abfolgen mit ${summe.schritte} offenen Schritten, ${summe.anrufplan} Anrufpläne, ${summe.angebot} Mal Nachfassen zum Angebot${speichern ? " gestartet" : " zu starten"}${speichern ? "" : " (nichts gespeichert)"}.`,
+        daten: r.jeKunde,
       };
     },
   },

@@ -27,7 +27,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.ruv.de/berufsunfaehigkeitsversicherung/dienstunfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "BU comfort mit DU-Klausel",
@@ -47,7 +47,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.ruv.de/berufsunfaehigkeitsversicherung/dienstunfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "BU premium mit DU-Klausel",
@@ -67,7 +67,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.ruv.de/berufsunfaehigkeitsversicherung/dienstunfaehigkeitsversicherung",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

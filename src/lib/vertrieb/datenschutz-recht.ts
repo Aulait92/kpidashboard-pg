@@ -170,6 +170,12 @@ export type AuskunftAkte = {
     abgerufenAm?: unknown;
     importiertAm?: unknown;
     angelegt?: string | null;
+    /** Anlage in Instantly (YYYY-MM-DD), bei direkt in Instantly hochgeladenen Kontakten */
+    inInstantlySeit?: string | null;
+    /** automatisch ergänzt laut Anreicherung (Webseite, Google) */
+    ergaenzt?: { quelle: "webseite" | "google"; url: string | null; am: string | null; felder: string[] }[];
+    /** automatisch übernommene Kontaktdaten laut Verlauf (Text mit Quelle und Datum) */
+    ergaenztVerlauf?: string[];
     verlauf?: { datum: string | null; notiz: string | null }[];
   };
   /** google | kalender | whatsapp (Instantly und Hosting stehen immer drin) */
@@ -201,8 +207,28 @@ const EMPFAENGER_TEXT: Record<AuskunftAkte["weitereEmpfaenger"][number], string>
   whatsapp: "360dialog (WhatsApp-Nachrichten über unsere Support-Nummer)",
 };
 
-/** Herkunft in einem Satz: Quelle, Quell-URL, Abrufdatum. */
+/** Platzhalter für die Herkunft, die Ole vor dem Senden ersetzen muss (rechtsVorlageSenden prüft das). */
+export const HERKUNFT_PLATZHALTER = "[HERKUNFT ERGÄNZEN: konkrete Quelle, z. B. Website bzw. Verzeichnis mit Adresse und Abrufdatum, oder Anbieter der Liste]";
+export const hatPlatzhalter = (text: string) => /\[[A-ZÄÖÜ ]{6,}ERGÄNZEN:/.test(text);
+
+/** Herkunft: Quelle, Quell-URL, Abrufdatum, dazu automatisch ergänzte Angaben (z. B. Telefon von der Webseite). */
 export function herkunftSatz(h: AuskunftAkte["herkunft"]): string {
+  const zusatz = ergaenztSatz(h);
+  return zusatz ? `${herkunftKern(h)}\n${zusatz}` : herkunftKern(h);
+}
+
+/** Automatisch ergänzte Angaben mit Quelle und Datum (Art. 15 Abs. 1 lit. g: auch für Telefon, Adresse usw.). */
+export function ergaenztSatz(h: AuskunftAkte["herkunft"]): string | null {
+  const ausVerlauf = (h.ergaenztVerlauf ?? []).map((t) => ohneStriche(t));
+  if (ausVerlauf.length) return `Weitere Angaben haben wir automatisch aus öffentlichen Quellen bzw. Ihren E-Mails an uns ergänzt: ${ausVerlauf.join("; ")}.`;
+  const teile = (h.ergaenzt ?? []).map((e) => {
+    const quelle = e.quelle === "google" ? "aus Ihrem öffentlichen Google-Unternehmensprofil" : `von Ihrer Webseite${e.url ? ` (${e.url})` : ""}`;
+    return `${e.felder.join(", ")} ${quelle}${e.am ? ` am ${iso(e.am)}` : ""}`;
+  });
+  return teile.length ? `Weitere Angaben haben wir automatisch ergänzt: ${teile.join("; ")}.` : null;
+}
+
+function herkunftKern(h: AuskunftAkte["herkunft"]): string {
   if (h.art === "öffentliche Vermittlerliste") {
     const teile = [
       h.quelle ? `Quelle: ${wert(h.quelle)}` : null,
@@ -215,8 +241,20 @@ export function herkunftSatz(h: AuskunftAkte["herkunft"]): string {
   }
   const seit = iso(h.angelegt);
   const notizen = (h.verlauf ?? []).map((v) => v.notiz?.trim()).filter(Boolean);
-  const art = h.art.startsWith("Instantly") ? "Adressliste, übernommen in unser Versandsystem (Instantly)" : h.art === "laut Verlauf" ? "Import" : h.art;
-  return `Ihre Daten sind bei uns${seit ? ` seit ${seit}` : ""} gespeichert. Herkunft laut unseren Unterlagen: ${art}${notizen.length ? ` (${notizen.join("; ")})` : ""}.`;
+  // Ohne belegte Quelle (z. B. direkt in Instantly hochgeladen): deutlicher Platzhalter, Senden ist gesperrt, bis Ole die
+  // konkrete Quelle einträgt (Art. 15 Abs. 1 lit. g verlangt „alle verfügbaren Informationen über die Herkunft“)
+  // Direkt in Instantly hochgeladen: Die Listen wurden aus öffentlichen Angaben im Internet KI-gestützt recherchiert
+  // (Ole, 24.11.2026: „die kontakte wurden alle von claude gescraped“). Fundstelle und Abrufdatum wurden nicht
+  // gespeichert; Art. 15 Abs. 1 lit. g verlangt die verfügbaren Informationen, das sagt der Text offen.
+  if (h.art.startsWith("Instantly") || h.art === "laut Verlauf") {
+    const instantly = iso(h.inInstantlySeit);
+    return [
+      "Ihr Name und Ihre geschäftliche E-Mail-Adresse stammen aus öffentlich zugänglichen Angaben im Internet, zum Beispiel Webseiten, Impressum sowie Berater- und Vermittlerprofile. Wir haben sie mit KI-Unterstützung recherchiert.",
+      "Die genaue Fundstelle und das Abrufdatum haben wir dabei nicht gespeichert.",
+      `Für den Versand haben wir sie ${instantly ? `am ${instantly} ` : ""}in unser E-Mail-System (Instantly) übernommen${seit ? `; in unserer Anwendung sind sie seit ${seit} gespeichert` : ""}.`,
+    ].join(" ");
+  }
+  return `Ihre Daten sind bei uns${seit ? ` seit ${seit}` : ""} gespeichert. Herkunft laut unseren Unterlagen: ${h.art}${notizen.length ? ` (${notizen.join("; ")})` : ""}.`;
 }
 
 /** Herkunft mit Quelle bzw. Quell-URL und Abrufdatum? Sonst muss Ole sie vor dem Senden ergänzen (Art. 15 Abs. 1 g). */
@@ -237,6 +275,8 @@ export function vorlageAuskunft(anrede: string, akte: AuskunftAkte): Vorlage {
   const empfaenger = [
     "- Instantly (Versand unserer E-Mails), Anbieter in den USA; die Übermittlung erfolgt auf Grundlage von Standardvertragsklauseln der EU-Kommission",
     "- Railway (Betrieb unserer Anwendung und Datenbank, Speicherort in der EU)",
+    // Vertrieb nutzt Claude direkt bei Anthropic (lib/kampagnen/llm.ts), nicht über Bedrock in der EU (Ole, 24.11.2026)
+    "- Anthropic (KI-gestützte Auswertung Ihrer Antworten an uns, z. B. Erkennen von Abmeldewünschen), Anbieter in den USA; die Übermittlung erfolgt auf Grundlage von Standardvertragsklauseln der EU-Kommission",
     ...akte.weitereEmpfaenger.map((e) => `- ${EMPFAENGER_TEXT[e]}`),
   ];
   const text = [
@@ -247,7 +287,8 @@ export function vorlageAuskunft(anrede: string, akte: AuskunftAkte): Vorlage {
     "3. Zweck\nGeschäftliche Ansprache für unsere eigene Dienstleistung (Gewinnung von Kunden für unsere Leistungen für Versicherungsvermittler).",
     "4. Rechtsgrundlage\nArt. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der geschäftlichen Ansprache).",
     `5. Empfänger\n${empfaenger.join("\n")}`,
-    "6. Speicherdauer\nWir speichern die Daten, bis Sie widersprechen oder bis sie nach unserem Löschkonzept gelöscht werden. Nach einem Widerspruch oder einer Löschung bleibt dauerhaft nur ein Sperrvermerk, damit Sie keine Werbung mehr von uns erhalten.",
+    // Zusage ohne Unterlassungserklärung und Löschung auf Wunsch (Ole, 24.11.2026; Rechtsprüfung docs/recht/)
+    `6. Werbung und Speicherdauer\nWir werden Sie nicht mehr zu Werbezwecken kontaktieren; Ihre Adresse ist ${akte.gesperrtSeit ? `seit ${iso(akte.gesperrtSeit)} ` : ""}gesperrt. Auf Ihren Wunsch löschen wir Ihre Daten. Dauerhaft bleibt dann nur ein Sperrvermerk in nicht lesbarer Form (ein Prüfwert Ihrer E-Mail-Adresse), damit Sie auch künftig keine Werbung von uns erhalten.`,
     "7. Ihre Rechte\nSie können Berichtigung (Art. 16), Löschung (Art. 17) und Einschränkung der Verarbeitung (Art. 18) verlangen und der Verarbeitung widersprechen (Art. 21 DSGVO). Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Eine automatisierte Entscheidungsfindung findet nicht statt.",
     `8. Verantwortlicher\n${PROVIDER.name}, ${PROVIDER.street}, ${PROVIDER.city}, ${PROVIDER.email}\nWir haben keinen Datenschutzbeauftragten bestellt. Ansprechpartner: ${PROVIDER.manager}`,
     GRUSS,

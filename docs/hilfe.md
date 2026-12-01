@@ -267,6 +267,11 @@ Seiten aus der Liste „Seiten“ unten.
   (z. B. „Di., 17.11. um 10:00 Uhr oder Mi., 18.11. um 16:00 Uhr“) mit den Knöpfen **Erste Zeit passt**, **Zweite Zeit
   passt** und **Andere Zeit**. Der Assistent bucht dann genau diese Zeit (er fragt vorher nur, ob Telefon oder Video).
   Ohne Kalender kommt eine kurze Nachfrage.
+- **Erinnerung, wenn ein Lead nicht antwortet (seit 24.11.2026):** „Guten Tag Herr Kranert, hier ist noch einmal [Ihre
+  Agentur]. Sollen wir mit Ihrer Anfrage zur Kfz-Versicherung weitermachen? Es dauert nur ein paar Minuten.“ mit den
+  Knöpfen **Ja, weitermachen** und **Kein Bedarf mehr**. Die Sparte kommt aus dem Produkt des Leads (bei der
+  Tierkrankenversicherung mit dem Tiernamen); ist sie nicht eindeutig, heißt es nur „mit Ihrer Anfrage“. Bis Meta die
+  neue Fassung freigegeben hat, geht außerhalb des 24-Stunden-Fensters die bisherige Vorlage raus.
 - Bittet ein Lead, sich später zu melden („morgen nochmal“, „nächste Woche“), legt der Assistent sich selbst eine
   **Wiedervorlage** und meldet sich zur vereinbarten Zeit per WhatsApp. Sie sehen sie im Kontakt unter den
   Aktionen („Wiedervorlage vom Assistenten …“); der Lead zählt damit nicht als „ohne nächsten Schritt“.
@@ -323,6 +328,10 @@ Seiten aus der Liste „Seiten“ unten.
   Hinweis (berät nicht zu Tarifen, „Mensch“ schreiben). Das lässt sich nicht abschalten. Nach mehr als 30 Tagen Pause wiederholt der Assistent den Hinweis kurz.
   Fragt jemand „Bist du ein Bot?“ oder schreibt „Mensch“ bzw. „Mitarbeiter“, antwortet der Assistent ehrlich, dass er eine KI
   ist, pausiert in diesem Chat, und Sie bekommen den Chat unter „Wartet auf Sie“ mit einer Mitteilung.
+  Seit 24.11.2026 steht der Hinweis nur noch in der ersten Nachricht und nicht mehr in jeder Erinnerung. Ist die erste
+  Nachricht eine Terminbestätigung (der Lead hat schon online gebucht) oder die Erinnerung selbst, steht darunter klein
+  „Digitaler KI-Assistent“ (außerhalb des 24-Stunden-Fensters, sobald Meta diese Fassung freigegeben hat). Der Assistent
+  gibt sich nie als Mensch aus, auch nicht auf Nachfrage.
 - **Keine Beratung durch den Assistenten:** Er nennt keine Versicherer, Tarife, Preise oder Beiträge, vergleicht nicht und
   sagt nichts dazu, was für jemanden passt. Jede Antwort wird vor dem Senden geprüft; fragt ein Lead danach, antwortet er
   „Das klärt [Ihr Name] im Termin mit Ihnen.“ und bietet einen Termin an.
@@ -457,8 +466,8 @@ Seiten aus der Liste „Seiten“ unten.
 
 ## Einrichtung (neue Kunden)
 
-- Oben steht **„Einrichtung: x von y erledigt“** mit allen Schritten: Login, Fragebogen, App aufs Handy und Mitteilungen, Kalender,
-  E-Mail-Postfach, Provisionen, Erstinformation, Meta freigeben, WhatsApp verbinden, Einwilligung im Leadformular, Testlead (den macht performancegrowth).
+- Oben steht **„Einrichtung: x von y erledigt“** mit allen Schritten: Login, Fragebogen, Kalender,
+  E-Mail-Postfach, Provisionen, Erstinformation, Meta freigeben, WhatsApp verbinden, zum Schluss App aufs Handy, Einwilligung im Leadformular, Testlead (den macht performancegrowth).
   Nur mit gebuchtem Modul bzw. Team kommen dazu: <!-- bestand-modul -->**Kundenliste hochladen** (Bestandskunden-Modul), <!-- /bestand-modul -->**Google-Bewertungslink hinterlegen**
   (Empfehlungen & Bewertungen) und **Team einladen** (weitere Verkäufer gebucht).
   Offene Schritte sind anklickbar. Bei einigen Schritten gibt es ein kurzes Erklärvideo.
@@ -532,15 +541,25 @@ Seiten aus der Liste „Seiten“ unten.
   kein Nachfassen und keine Termin-Nachrichten per WhatsApp). Er steht auf der Rückrufliste: bitte anrufen oder per E-Mail zu
   genau dieser Anfrage melden. Schreibt der Lead selbst per WhatsApp, antwortet der Assistent. Formulare ganz ohne Häkchen
   laufen wie bisher, im Kontakt steht dann „Einwilligung nicht nachgewiesen“.
-- **App aufs Handy:** gilt als erledigt, sobald Mitteilungen auf einem Gerät erlaubt sind.
+- **App aufs Handy** (letzter Schritt): **iPhone-App installieren** öffnet die App im App Store (am Computer zusätzlich ein QR-Code
+  für die Kamera des iPhones). Erledigt, sobald Sie sich in der App angemeldet haben. Ohne iPhone: **Ich habe kein iPhone**, die
+  Android-App kommt bald, bis dahin sehen Sie alle neuen Leads wie gewohnt im Browser (Web-App auf den Startbildschirm legen).
 - **Erinnerungen:** Bleibt etwas offen, erinnert die App nach 1, 3 und 7 Tagen per E-Mail und Mitteilung. Danach meldet sich
   performancegrowth persönlich. Hilfe jederzeit: 15-Minuten-Hilfetermin in der Einrichtung buchen.
+
+## iPhone-App
+
+- performancegrowth gibt es als App für das iPhone im App Store: https://apps.apple.com/de/app/performancegrowth/id6838442707
+  (Deutschland, Österreich, Schweiz). In der App mit denselben Zugangsdaten anmelden, dann Mitteilungen erlauben.
+- Neue Leads erscheinen sofort als Mitteilung, Tippen öffnet den Lead; Anrufen und WhatsApp mit einem Fingertipp.
+- Auf „Heute“ steht ein Hinweis zur App, bis Sie sich in der App angemeldet haben (wegklickbar). Android-App: kommt bald.
 
 ## Benachrichtigungen (Push)
 
 - Einschalten: oben im Kundenbereich „Benachrichtigungen einschalten“ oder im Profilmenü
   „Benachrichtigungen“. Einmal pro Gerät. Im Profilmenü gibt es „Test senden“.
-- **iPhone:** Nur möglich, wenn die App auf dem Home-Bildschirm liegt: in **Safari** öffnen (nicht aus
+- **iPhone:** Am einfachsten mit der **iPhone-App** aus dem App Store (siehe „iPhone-App“), dort Mitteilungen erlauben.
+  Ohne App nur möglich, wenn die Web-App auf dem Home-Bildschirm liegt: in **Safari** öffnen (nicht aus
   WhatsApp heraus), unten auf die drei Punkte (…) und dann „Teilen“ (bei älteren iOS-Versionen ist „Teilen“
   direkt unten), dann „Zum Home-Bildschirm“, danach die App über das neue Symbol
   öffnen und Benachrichtigungen einschalten. Anleitung auch in der Einrichtung unter „App aufs Handy“.
@@ -553,7 +572,9 @@ Seiten aus der Liste „Seiten“ unten.
 - Lead öffnen → „Mehr“ → **Stornieren**. Grund aus der Liste wählen (z. B. falsche Nummer, doppelt), bei Bedarf Bemerkung.
 - Gelistete Gründe werden meist sofort anerkannt. Ist die Reklamationsquote hoch oder der Grund „Sonstiges“,
   prüfen wir von Hand (1–2 Werktage). Der Status steht dann beim Lead („in Prüfung“ / „abgelehnt“).
-- Die Gutschrift wird bei der nächsten Bestellung abgezogen.
+- Für jede anerkannte Reklamation liefern wir kostenlos einen Ersatzlead nach (Verträge ab 24.11.2026). Eine Gutschrift
+  oder Erstattung gibt es dafür nicht. Unter **Bestellen** steht, wie viele Ersatzleads noch kommen.
+- Ältere Verträge (vor dem 24.11.2026): Die Gutschrift wird bei der nächsten Bestellung abgezogen.
 - Reklamieren geht nur innerhalb weniger Tage nach Lieferung (die Frist steht in Ihrem Vertrag).
 
 ## Leads bestellen (Pay-per-Lead)
@@ -561,6 +582,8 @@ Seiten aus der Liste „Seiten“ unten.
 - „Bestellen“: einmal Zahlungsart hinterlegen, dann Anzahl wählen, ab sofort oder für nächste Woche.
 - „Jede Woche wiederholen“ verlängert die Bestellung freitags automatisch; beenden jederzeit möglich.
 - Status: bezahlt, Lastschrift läuft, Zahlung offen, fehlgeschlagen, storniert. Geliefert wird nur bei bezahlter Bestellung.
+- Bezahlte Leads verfallen nicht: Was in der bestellten Woche nicht geliefert wird, liefern wir danach nach (Verträge ab
+  24.11.2026). Bezahlte Bestellungen werden nicht erstattet, auch nicht, wenn Sie den Vertrag beenden.
 
 ## Neuigkeiten
 
@@ -754,28 +777,12 @@ Seiten aus der Liste „Seiten“ unten.
   Sparten (Cross-Selling)**. Ohne eingetragenen Beitrag rechnet die App mit dem typischen Beitrag. „Auf Standard“ setzt
   zurück. Nur der Inhaber kann speichern, Berater sehen die Sätze. Alle Zahlen rechnen danach mit den eigenen Sätzen.
 
-## Garantien (Katzenversicherung)
-- **Nur für Verträge aus Angeboten vor dem 22.11.2026, 19:15 Uhr.** Neuere Verträge enthalten keine Garantien. Wer nicht
-  sicher ist, schaut ins eigene Angebot (Abschnitt 2.2) oder fragt bei uns nach.
-- **Lead-Garantie:** Bei mindestens 20 € Werbebudget pro Tag gibt es in den ersten 30 Tagen nach Kampagnenstart mindestens
-  100 Leads, sonst sind Betreuung und Software im Folgemonat kostenlos.
-- **Break-even-Garantie (nur Vertreter, nicht Makler), spätestens ab dem 5. Monat profitabel:** Liegt die Provision nach 4 Monaten
-  (120 aktiven Tagen; bei Angeboten vor dem 13.11.2026, 19 Uhr: 90 Tage) unter den Kosten für Werbung und Betreuung, betreuen wir ohne
-  Betreuungsgebühr weiter (auf Wunsch mit anderem Produkt), bis es sich rechnet, längstens 6 Monate. Voraussetzung:
-  mindestens 20 €/Tag an den aktiven Tagen, mindestens 80 % der Termine von Ihnen wahrgenommen (Absagen und Nichterscheinen von Interessenten zählen nicht gegen Sie), Ergebnisse bei mindestens 80 % der Leads
-  eingetragen („Wie lief es?“, Abschluss mit Beitrag) und Provisionssätze unter „Meine Provisionen“ hinterlegt.
-- **Vertrags-Garantie (nur Makler, statt Break-even):** Sind nach 120 aktiven Tagen (bei Angeboten vor dem 15.11.2026, 23:45 Uhr: 90 Tage)
-  weniger als 15 Verträge abgeschlossen,
-  sind Betreuung und Software kostenlos (auf Wunsch mit anderem Produkt, ohne Setupgebühr), bis 15 erreicht sind,
-  längstens 6 Monate. Voraussetzung: mindestens 20 €/Tag
-  an den aktiven Tagen, mindestens 80 % der Termine von Ihnen wahrgenommen (Absagen und Nichterscheinen von Interessenten zählen nicht gegen Sie) und Ergebnisse bei mindestens 80 % der Leads eingetragen.
-  Als Vertrag zählt jeder Lead mit „Abschluss“. Wir können im Garantiefall eine Courtage-Abrechnung als Nachweis anfordern.
-- **Garantie einfordern:** Einen eigenen Garantie-Stand zeigt die App nicht. Ist eine Garantie aus Ihrer Sicht eingetreten, melden Sie sich bei uns (KI-Hilfe → „Mit Mensch sprechen“ oder „Etwas unklar? Feedback“ im Profilmenü). Wir prüfen anhand Ihrer Zahlen in der App.
-- Die Tage zählen ab der ersten Auslieferung der Anzeigen. **Pausen (Urlaub, Krankheit) verlängern den Zeitraum** um die
-  Pausentage, die Garantie verfällt dadurch nicht. Eine offene Rechnung zum Prüfzeitpunkt verhindert die Gutschrift, bis
-  sie bezahlt ist.
-- Gutgeschrieben wird nach kurzer Prüfung durch uns auf der nächsten Rechnung.
-- Genaue Bedingungen stehen in den AGB (Abschnitt „Garantien“). Fragen dazu: bei performancegrowth melden.
+## Garantien
+- Neue Verträge enthalten keine Garantien. Für Verträge aus Angeboten vor dem 22.11.2026, 19:15 Uhr gelten die Garantien
+  aus dem damaligen Angebot weiter. Die genauen Bedingungen stehen nur dort: in Ihren AGB (Stand 25.11.2026) unter
+  **Konto & Rechnungen → Ihr Vertrag** („Ihre AGB“). Die KI-Hilfe nennt keine Garantie-Bedingungen, Zahlen oder Fristen.
+- Wer wissen möchte, ob für ihn eine Garantie gilt oder ob sie eingetreten ist: bei performancegrowth melden (KI-Hilfe →
+  „Mit Mensch sprechen“). Wir prüfen anhand Ihres Vertrags und Ihrer Zahlen in der App.
 
 ## Team (nur Inhaber)
 
@@ -1334,7 +1341,7 @@ Empfehlung mit persönlichem **Empfehlungslink**), **Empfehlungen** (Personen, d
 ## Einrichtung
 
 - Schritte: kurzer Fragebogen, Zugriff auf Ihr Meta-Werbekonto (mit Anleitung), Kalender verbinden,
-  App aufs Handy, Start.
+  zum Schluss App aufs Handy (iPhone-App aus dem App Store), Start.
 - Meta-Zugriff: Hat Ihr Business-Konto einen zweiten Admin, muss er die Partner-Freigabe bestätigen.
   Lieber gemeinsam? 15-Minuten-Hilfetermin in der Einrichtung buchen.
 - **WhatsApp verbinden** (nur Inhaber, Paket mit Software): Einrichtung → „WhatsApp verbinden“. Zuerst
@@ -1344,7 +1351,7 @@ Empfehlung mit persönlichem **Empfehlungslink**), **Empfehlungen** (Personen, d
 
 ## WhatsApp verbinden: Schritt für Schritt
 
-**Video:** Ein Video (ca. 3:20 Minuten) macht den ganzen Ablauf mit einer neuen Nummer einmal vor (und kurz den Weg mit der WhatsApp Business App). Es steht oben auf der Seite
+**Video:** Ein Video (ca. 3:40 Minuten) macht den ganzen Ablauf mit einer neuen Nummer einmal vor (und kurz den Weg mit der WhatsApp Business App). Es steht oben auf der Seite
 „Ausführliche Anleitung“ (/buyer/hilfe/whatsapp), aufklappbar direkt über dem Knopf „Jetzt WhatsApp verbinden“
 in der Einrichtung und für Inhaber unter Profilmenü → **Einführung ansehen**.
 

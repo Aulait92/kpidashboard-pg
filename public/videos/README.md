@@ -4,29 +4,29 @@ Stimme: OpenAI gpt-4o-mini-tts, Stimme „onyx“. Aufgenommen mit Demo-Daten (n
 
 ## Kurzversion (ca. 58 Sek.), für den ersten Login
 
-Bild neu aufgenommen am 19.11.2026 (Heute mit „Angebote senden“ und „Starten“, Kontakte mit „Zu erledigen“, Wachstum mit „Rechnet sich das?“ und „Vom Lead zum Kunden“, Menüpunkt „Hilfe“). Sprechertext und Ton unverändert, der Ton ist der gegengehörte vom 16.11.2026.
+Neu aufgenommen und vertont am 29.11.2026 (Heute oben mit „Heute fällig“, Hilfe mit dem Maskottchen Leo, ca. 1:05 Min.). Ton mit faster-whisper gegengehört.
 
 - **intro**: Willkommen bei Performance Growth. In einer Minute zeigen wir Ihnen das Wichtigste.
-- **Heute: alles, was heute zu tun ist**: Ihr Startpunkt ist ‚Heute‘. Ganz oben steht, wer auf Sie wartet, darunter Ihre Termine und Ihre Anrufliste.
+- **Heute: alles, was heute zu tun ist**: Ihr Startpunkt ist ‚Heute‘. Ganz oben steht, was heute fällig ist und wer auf Sie wartet, darunter Ihre Termine und Anrufe.
 - **Termin antippen**: Tippen Sie auf einen Termin. Sie sehen sofort, was der Assistent schon gefragt hat.
 - **Nachrichten: Ihr WhatsApp-Assistent**: Ihr WhatsApp-Assistent schreibt neue Leads in wenigen Minuten an und bucht Termine direkt in Ihren Kalender.
 - **Kontakte: alle Leads im Überblick**: Unter ‚Kontakte‘ finden Sie alle Leads, als Liste oder als Pipeline.
 - **Wachstum: Ihre Zahlen**: Und unter ‚Wachstum‘ sehen Sie direkt Ihre Zahlen und Ihr Werbebudget.
-- **outro**: Fragen? Die KI-Hilfe unten links ist jederzeit für Sie da. Viel Erfolg!
+- **outro**: Fragen? Klicken Sie unten links auf ‚Hilfe‘. Leo, Ihre KI-Hilfe, ist jederzeit für Sie da. Viel Erfolg!
 
-## Ausführliche Version (ca. 3:40 Min.)
+## Ausführliche Version (ca. 3:50 Min.)
 
-Neu aufgenommen und vertont am 19.11.2026 (Phase „Abschluss“ statt „Gewonnen“, Kontakte mit „Zu erledigen“, Wachstum mit „Rechnet sich das?“ und „Vom Lead zum Kunden“, Terminvorbereitung mit Beiträgen aus dem Tarifrechner und „Präsentation öffnen“). Ton mit OpenAI whisper-1 gegengehört.
+Neu aufgenommen und vertont am 29.11.2026 („Heute fällig“ mit Wiedervorlagen, „Erledigt“, „Morgen“ und „Anrufliste starten“ ganz oben auf Heute; Hilfe mit Leo; Ton mit faster-whisper gegengehört). Davor 19.11.2026 (Phase „Abschluss“ statt „Gewonnen“, Kontakte mit „Zu erledigen“, Wachstum mit „Rechnet sich das?“ und „Vom Lead zum Kunden“, Terminvorbereitung mit Beiträgen aus dem Tarifrechner und „Präsentation öffnen“). Ton mit OpenAI whisper-1 gegengehört.
 
 - **intro**: Willkommen bei Performance Growth. In den nächsten Minuten zeigen wir Ihnen Schritt für Schritt, wie Sie mit der Software arbeiten.
 - **Die vier Bereiche**: Links finden Sie die vier Bereiche: Heute, Kontakte, Nachrichten und Wachstum. Auf dem Handy finden Sie dieselben Bereiche unten am Bildschirmrand.
-- **Heute: Ihr Startpunkt**: ‚Heute‘ ist Ihr Startpunkt. Ganz oben stehen neue Leads und wer auf Sie wartet, dann Ihre Termine, offene Ergebnisse unter ‚Wie lief es?‘ und Ihre Anrufe. Am Computer öffnet sich rechts direkt die erste Aufgabe.
+- **Heute: Ihr Startpunkt**: ‚Heute‘ ist Ihr Startpunkt. Ganz oben stehen neue Leads, was heute fällig ist und wer auf Sie wartet. Dann folgen Ihre Termine, offene Ergebnisse unter ‚Wie lief es?‘ und Ihre Anrufe. Am Computer öffnet sich rechts direkt die erste Aufgabe.
 - **Wartet auf Sie**: Unter ‚Wartet auf Sie‘ stehen Leads, die geantwortet haben. Mit ‚Antworten‘ öffnen Sie direkt den Chat.
 - **Ihre Termine**: Bei Ihren Terminen sehen Sie die Zusammenfassung des Assistenten: Lebenssituation, Interesse und Rückfragen. Anrufen oder Videocall starten Sie mit einem Klick.
 - **Phase und Ergebnis**: Oben im Kontakt sehen Sie die Phase. Ein Klick ändert sie. Mit ‚Abschluss‘ oder ‚Verloren‘ schließen Sie einen Lead ab.
 - **Angaben und Notizen**: Darunter stehen alle Angaben aus dem Formular und Ihre Notizen.
 - **Termin vorbereiten**: Unter dem Termin steht ‚Vorbereiten: Angebot rechnen‘. Dort tragen Sie die Beiträge aus Ihrem Tarifrechner ein, und mit ‚Präsentation öffnen‘ zeigen Sie das Angebot im Termin.
-- **Anrufliste**: In der Anrufliste stehen Rückrufe und fällige Wiedervorlagen. Überfälliges ist rot markiert. Nach dem Anruf tragen Sie das Ergebnis ein, den Rest erledigt die App.
+- **Heute fällig und Anrufliste**: Unter ‚Heute fällig‘ stehen Ihre Wiedervorlagen, Überfälliges ist rot markiert. Mit ‚Erledigt‘ oder ‚Morgen‘ haken Sie eine Aufgabe ab. Mit ‚Anrufliste starten‘ rufen Sie alle nacheinander an und tragen nach jedem Anruf das Ergebnis ein.
 - **Nachrichten**: Unter ‚Nachrichten‘ finden Sie alle WhatsApp-Gespräche mit Ihren Leads.
 - **Ihr WhatsApp-Assistent**: Ihr Assistent schreibt jeden neuen Lead in wenigen Minuten an, in Ihrem Namen. Er stellt die wichtigsten Fragen und bucht den Termin in eine freie Zeit Ihres Kalenders. Bestätigung und Erinnerung schickt er automatisch.
 - **Selbst schreiben**: Möchten Sie selbst antworten, schreiben Sie einfach los. Dann hält sich der Assistent in diesem Chat zurück.
@@ -36,16 +36,16 @@ Neu aufgenommen und vertont am 19.11.2026 (Phase „Abschluss“ statt „Gewonn
 - **Werbebudget, Produkte und Pause**: Weiter unten stellen Sie Ihr Werbebudget ein, sehen Ihre Produkte und tragen eine Pause ein, zum Beispiel für den Urlaub.
 - **Mein Kalender**: Unter ‚Mein Kalender‘ verbinden Sie Ihren Google- oder Outlook-Kalender und legen fest, wann Leads Termine buchen dürfen. Der Assistent bietet nur diese Zeiten an, und nur, wenn Sie dann frei sind.
 - **Team**: Arbeiten Sie im Team? Dann laden Sie unter ‚Team‘ Ihre Berater ein. Neue Leads werden automatisch reihum verteilt.
-- **outro**: Wenn Sie Fragen haben, hilft Ihnen die KI-Hilfe unten links sofort weiter, und mit einem Klick erreichen Sie unser Team. Viel Erfolg mit Performance Growth!
+- **outro**: Wenn Sie Fragen haben, klicken Sie unten links auf ‚Hilfe‘. Leo, Ihre KI-Hilfe, antwortet sofort, und mit einem Klick erreichen Sie unser Team. Viel Erfolg mit Performance Growth!
 
-## WhatsApp verbinden (ca. 3:20 Min.)
+## WhatsApp verbinden (ca. 3:40 Min.)
 
-Ablauf Stand 15.11.2026 (Ole): Einladung von 360dialog per E-Mail, Anmeldung mit Code, Nummer (+49 statt +1), SMS-Code, „Embedded Signup“, Fenster von Meta, zwei Häkchen entfernen, „Fast geschafft“. Hauptweg neue Nummer, kurz der Weg mit der WhatsApp Business App (QR-Code). App-Teile in der echten App mit Demo-Daten, 360dialog und Meta als vereinfachte Darstellung (im Video gekennzeichnet). Neu aufnehmen: tools/erklaervideos (wa_scenes.py, wa_rec.js, cards/wa_mock.html).
+Neu aufgenommen und vertont am 29.11.2026 („Vorher kurz prüfen“ entfällt: erst Nummer wählen, letzter Punkt für einen anderen Anbieter, danach „Halten Sie bereit“; Video und alle Schritte hinter „Mehr anzeigen“). Davor 24.11.2026 (Vorbereitung: privater Computer außerhalb des Firmennetzes; „Vorher kurz prüfen“ mit dem Punkt „bei keinem anderen Anbieter“; E-Mail für die Einladung über „Jetzt WhatsApp verbinden“, am besten privat). Ablauf Stand 15.11.2026 (Ole): Einladung von 360dialog per E-Mail, Anmeldung mit Code, Nummer (+49 statt +1), SMS-Code, „Embedded Signup“, Fenster von Meta, zwei Häkchen entfernen, „Fast geschafft“. Hauptweg neue Nummer, kurz der Weg mit der WhatsApp Business App (QR-Code). App-Teile in der echten App mit Demo-Daten, 360dialog und Meta als vereinfachte Darstellung (im Video gekennzeichnet). Neu aufnehmen: tools/erklaervideos (wa_scenes.py, wa_rec.js, cards/wa_mock.html).
 
 - **card_intro**: In diesem Video zeigen wir Ihnen, wie Sie Ihre WhatsApp-Nummer mit Performance Growth verbinden. Das machen Sie nur einmal, es dauert etwa zehn Minuten.
-- **Vorher bereitlegen**: Sie brauchen: Ihren Facebook-Login mit Admin-Rechten, Ihr E-Mail-Postfach, das Telefon zur Nummer und einen Computer, auf dem Pop-ups erlaubt sind.
-- **1. Einrichtung: WhatsApp verbinden**: Öffnen Sie in der Einrichtung den Schritt „WhatsApp verbinden“ und wählen Sie Ihre Nummer, in diesem Beispiel eine neue Nummer.
-- **„Jetzt WhatsApp verbinden“**: Klicken Sie auf „Jetzt WhatsApp verbinden“. Wir legen Ihr Konto bei 360dialog, unserem WhatsApp-Anbieter, kostenlos für Sie an.
+- **Vorher bereitlegen**: Sie brauchen: Ihren Facebook-Login mit Admin-Rechten, Ihr E-Mail-Postfach, das Telefon zur Nummer und einen privaten Computer außerhalb des Firmennetzes, auf dem Pop-ups erlaubt sind.
+- **1. Einrichtung: WhatsApp verbinden**: Öffnen Sie in der Einrichtung den Schritt „WhatsApp verbinden“. Läuft Ihre Nummer noch bei einem anderen Anbieter, wählen Sie den letzten Punkt, dann muss der Anbieter sie zuerst freigeben. Hier wählen wir eine neue Nummer. Darunter steht, was Sie bereithalten.
+- **E-Mail prüfen, dann „Jetzt WhatsApp verbinden“**: Prüfen Sie, an welche E-Mail die Einladung geht. Firmen-Postfächer filtern sie oft, nehmen Sie dann eine private Adresse. Klicken Sie auf „Jetzt WhatsApp verbinden“. Wir legen Ihr Konto bei unserem WhatsApp-Partner 360dialog kostenlos für Sie an.
 - **2. E-Mail von 360dialog öffnen**: Jetzt das Wichtigste: Öffnen Sie die E-Mail von 360dialog. Sie ist auf Englisch. Der Knopf öffnet direkt Ihr Postfach.
 - **In der E-Mail: „Join 360Dialog Hub“**: Klicken Sie in der E-Mail auf „Join 360Dialog Hub“ und legen Sie ein Passwort fest.
 - **3. Häkchen setzen, dann „Weiter“**: Zurück in der Software setzen Sie das Häkchen „Erledigt“. Darunter finden Sie alle weiteren Schritte mit Bildern. Dann klicken Sie auf „Weiter: WhatsApp verbinden“.

@@ -43,6 +43,7 @@ import { displayProduct } from "@/lib/products";
 import { a, anredeName, type AnredeKontakt, type Ansprache } from "@/lib/ansprache";
 import type { NoticePurpose } from "@/lib/whatsapp/templates";
 import { istKfzProdukt, KFZ_FORMULAR } from "@/lib/whatsapp/produkt-fragen";
+import { INTERESSE_LABEL_RE, interesseAusFormular } from "@/lib/interesse-formular";
 
 /**
  * Erstanschreiben v6 (Ole, 17.11.2026), zentral zum Feilen: Text nach „Hallo {{1}}, “ (ohne Namen „Hallo, “, dann
@@ -202,10 +203,14 @@ export const ERSTANSCHREIBEN_V10: Record<ErstanschreibenZweck, V10Frage> = {
     werte: { "Nur Operationen": "nur OP-Schutz", "Auch Behandlungen": "volle Krankenversicherung (auch Tierarztbehandlung)", "Noch unsicher": "offen" },
   },
   outreach_privatschutz: {
-    // v13 (Ole, 21.11.2026: „Kunde weiß nicht genau, was mit Privatschutz gemeint ist“): Thema in Worten, wie überall in
-    // der App („Haftpflicht und Hausrat“), in Fassung a und b. Bis zur Freigabe bei Meta geht die v12 raus.
-    a: { sie: "danke für Ihre Anfrage zu Haftpflicht und Hausrat! *Ist davon schon etwas versichert?*", du: "danke für deine Anfrage zu Haftpflicht und Hausrat! *Ist davon schon etwas versichert?*" },
-    b: { sie: "*ist bei Haftpflicht und Hausrat schon etwas versichert?* Danke für Ihre Anfrage!", du: "*ist bei Haftpflicht und Hausrat schon etwas versichert?* Danke für deine Anfrage!" },
+    // v14 (Ole, 24.11.2026, Produktionsfehler: Ein Lead mit Interesse Rechtsschutz wurde nach Haftpflicht und Hausrat
+    // gefragt): Die Eröffnung nennt nicht mehr fest „Haftpflicht und Hausrat”, sondern die vom Lead im Formular gewählten
+    // Sparten als {{2}} (Thema, erstanschreibenV10Params → privatschutzThema; höchstens drei, sonst neutral „Ihren
+    // gewünschten Versicherungen”). So steht nie eine falsche Sparte im ersten Satz. a „Dank zuerst”, b „Frage zuerst”
+    // (A/B, docs/firma/ab-tests.md). Bis zur Freigabe von v14 bei Meta sendet die App die zuletzt freigegebene Fassung
+    // (v13/v12, ohne {{2}}); deren überzähliger Thema-Wert fällt beim Füllen weg (placeholderCount, templates.ts).
+    a: { sie: "danke für Ihre Anfrage zu {{2}}! *Ist davon schon etwas versichert?*", du: "danke für deine Anfrage zu {{2}}! *Ist davon schon etwas versichert?*" },
+    b: { sie: "*Ist bei {{2}} schon etwas versichert?* Danke für Ihre Anfrage!", du: "*Ist bei {{2}} schon etwas versichert?* Danke für deine Anfrage!" },
     knoepfe: ["Alles neu", "Schon versichert", "Teils, teils"],
     feld: "vorhanden",
     planKey: "vorhanden",
@@ -372,6 +377,11 @@ const TIER_AKK: Record<Tier, { sie: string; du: string }> = {
  * → „Minka und Felix“, ab drei „A, B und C“), sonst „Ihre Katze“ bzw. „deinen Hund“ (Akkusativ).
  */
 export function tierFuerErstanschreiben(source: string | null | undefined, an: Ansprache, formular?: FormAntwort[] | null): string {
+  return tierNamen(formular) ?? TIER_AKK[outreachProdukt(source)?.tier ?? "tier"][an];
+}
+
+/** Tiername(n) aus dem Formular („Minka“, „Minka und Felix“, ab drei „A, B und C“), ohne Angabe null. */
+export function tierNamen(formular?: FormAntwort[] | null): string | null {
   const roh = (formular ?? []).find((x) => /tiername|name des tieres/i.test(x.label))?.value?.trim() ?? "";
   const namen = roh
     .split(/\s*(?:,|;|\/|&|\+|\bund\b)\s*/i)
@@ -379,7 +389,7 @@ export function tierFuerErstanschreiben(source: string | null | undefined, an: A
     .filter(Boolean);
   if (namen.length === 1) return namen[0];
   if (namen.length > 1) return `${namen.slice(0, -1).join(", ")} und ${namen.at(-1)}`;
-  return TIER_AKK[outreachProdukt(source)?.tier ?? "tier"][an];
+  return null;
 }
 
 /** Frage für den Platzhalter {{4}} (v6): ohne abschließendes „?“ (steht fest in der Vorlage). */
@@ -432,7 +442,7 @@ export function tierWort(tier: Tier | undefined, an: Ansprache): string {
 const TIER = /\btkv\b|tierkranken|tier-?op|katze|hund|pferd/i;
 const ZAHN = /zahn/i;
 const PKV = /\bpkv\b|private?n? kranken|krankenvoll|wechsel|tarifoptim|neugesch/i;
-const PRIVATSCHUTZ = /privatschutz|haftpflicht|hausrat|rechtsschutz|wohngeb(ä|a)ude/i;
+const PRIVATSCHUTZ = /privatschutz|haftpflicht|hausrat|rechtsschutz|wohngeb(ä|ae|a)ude/i;
 
 /** Welches Erstanschreiben passt zum Produkt? null = allgemeine Fassung „outreach“ (Telefonat: Heute/Morgen/schriftlich). */
 export function outreachProdukt(source: string | null | undefined): OutreachProdukt | null {
@@ -527,7 +537,7 @@ const BEKANNT: Partial<Record<NoticePurpose, { frage1?: RegExp; frage2?: RegExp 
   // Gewünschter Schutz (Ole, 19.11.2026: feste Frage in v10) aus Formularfeldern wie „Gewünschter Schutz: OP-Schutz“
   outreach_tkv: { frage1: /geburtsjahr|^alter\b|alter \(tier\)|alter des tieres/i, frage2: /tarifwunsch|gewünschter schutz|^schutz\b|op-schutz|absicherungswunsch|^tarifart\b/i },
   outreach_pkv: { frage1: /^situation\b|berufliche situation|^beruf\b/i, frage2: /gesetzlich oder privat|wie lange in pkv|aktuelle versicherung/i },
-  outreach_privatschutz: { frage1: /versicherungsinteresse/i, frage2: /lebenssituation|familienstand|zu versichernde|für wen soll/i },
+  outreach_privatschutz: { frage1: INTERESSE_LABEL_RE, frage2: /lebenssituation|familienstand|zu versichernde|für wen soll/i },
 };
 
 /** Formularfelder, die schon sagen, ob es bestehende Verträge gibt (Privatschutz: Frage „schon versichert?“). */
@@ -604,13 +614,13 @@ export type Frageplan = {
 };
 
 /** Sparten aus „Haftpflicht, Hausrat“ als Wörter für die Frage nach bestehenden Verträgen. */
-function spartenWoerter(interesse: string | null): string[] {
+export function spartenWoerter(interesse: string | null): string[] {
   const t = interesse ?? "";
   const out: string[] = [];
   if (/haftpflicht/i.test(t.replace(/tierhalter-?\s*haftpflicht/gi, ""))) out.push("Haftpflicht");
   if (/hausrat/i.test(t)) out.push("Hausrat");
   if (/rechtsschutz/i.test(t)) out.push("Rechtsschutz");
-  if (/wohngeb(ä|a)ude/i.test(t)) out.push("Wohngebäude");
+  if (/wohngeb(ä|ae|a)ude/i.test(t)) out.push("Wohngebäude");
   if (/unfall/i.test(t)) out.push("Unfall");
   return out;
 }
@@ -621,7 +631,7 @@ function spartenWoerter(interesse: string | null): string[] {
  */
 export function nurHausrat(source: string | null | undefined, formular?: FormAntwort[] | null): boolean {
   if (outreachProdukt(source)?.purpose !== "outreach_privatschutz") return false;
-  const ausForm = (formular ?? []).find((x) => /versicherungsinteresse/i.test(x.label) && x.value?.trim())?.value ?? null;
+  const ausForm = interesseAusFormular(formular);
   const interesse = ausForm ?? (/privatschutz/i.test(source ?? "") ? null : (source ?? null));
   const w = spartenWoerter(interesse);
   return w.length === 1 && w[0] === "Hausrat";
@@ -681,7 +691,7 @@ export function frageplan(source: string | null | undefined, formular: FormAntwo
     // v8 (Ole, 17.11.2026): zuerst „Sind Haftpflicht und Hausrat schon versichert, oder wäre beides neu?“, dann die
     // Zwischenfrage „Wer soll mitversichert sein?“ (stellt die App, zwischenfrage.ts); ohne Interesse im Formular gilt
     // Privatschutz als Haftpflicht und Hausrat
-    const ausForm = (formular ?? []).find((x) => /versicherungsinteresse/i.test(x.label))?.value ?? null;
+    const ausForm = interesseAusFormular(formular);
     const ausProdukt = /privatschutz/i.test(source ?? "") ? "Haftpflicht, Hausrat" : spartenWoerter(source ?? null).length ? (source ?? null) : null;
     const v = vorhandenFrage(ausForm ?? ausProdukt);
     fragen.unshift({ key: "vorhanden", feld: "vorhanden", sie: v.sie, du: v.du, bekannt: find(BEKANNT_VORHANDEN) });
@@ -984,9 +994,24 @@ export function v10Moeglich(source: string | null | undefined, formular?: FormAn
   return !!f && !f.bekannt;
 }
 
-/** Parameter der v10/v11-Vorlage nach dem Namen (rein, testbar): TKV [Tier], sonst keine. */
+/**
+ * Thema {{2}} der Privatschutz-Eröffnung ab v14 (Ole, 24.11.2026): die vom Lead gewählten Sparten in Worten
+ * („Rechtsschutz", „Haftpflicht und Hausrat", höchstens drei), sonst neutral „Ihren/deinen gewünschten Versicherungen".
+ * Nie leer (Meta verlangt belegte Platzhalter), nie eine Sparte, die der Lead nicht gewählt hat.
+ */
+export function privatschutzThema(source: string | null | undefined, formular: FormAntwort[] | null | undefined, an: Ansprache): string {
+  const neutral = a(an, "deinen gewünschten Versicherungen", "Ihren gewünschten Versicherungen");
+  const interesse = interesseAusFormular(formular) ?? (/privatschutz/i.test(source ?? "") ? null : (source ?? null));
+  const w = spartenWoerter(interesse);
+  if (!w.length || w.length > 3) return neutral;
+  return w.length === 1 ? w[0] : `${w.slice(0, -1).join(", ")} und ${w.at(-1)}`;
+}
+
+/** Parameter der v10/v11-Vorlage nach dem Namen (rein, testbar): TKV [Tier], Privatschutz [Thema/Sparten], sonst keine. */
 export function erstanschreibenV10Params(o: { source: string | null | undefined; an: Ansprache; formular?: FormAntwort[] | null; purpose: NoticePurpose }): string[] {
-  return o.purpose === "outreach_tkv" ? [tierFuerErstanschreiben(o.source, o.an, o.formular)] : [];
+  if (o.purpose === "outreach_tkv") return [tierFuerErstanschreiben(o.source, o.an, o.formular)];
+  if (o.purpose === "outreach_privatschutz") return [privatschutzThema(o.source, o.formular, o.an)];
+  return [];
 }
 
 /**

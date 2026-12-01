@@ -24,7 +24,7 @@
         "dynamik": "5 % alle 3 Jahre"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/pflegezusatzversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "DFV-DeutschlandPflege Premium",
@@ -41,7 +41,7 @@
         "dynamik": "5 % alle 3 Jahre"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/pflegezusatzversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "DFV-DeutschlandPflege Exklusiv",
@@ -58,7 +58,7 @@
         "dynamik": "5 % alle 3 Jahre"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/pflegezusatzversicherung/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -69,6 +69,6 @@
     "Ambulant wie stationär: DFV nennt Pflege zu Hause und im Heim gleichermaßen versichert, ohne unterschiedliche Beträge; bitte in den Bedingungen gegenprüfen.",
     "Einmalleistung: 10faches des letzten Pflegemonatsgelds (max. 7.000 €), nur ab Pflegegrad 3, Wartezeit 5 Jahre. Erhöhung einmalig um bis zu 30 % bei Lebensereignissen.",
     "Empfehlung: DFV markiert Premium als „Unsere Empfehlung“.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichproben am Bild der Übersicht)."
+    "Geprüft am 29.11.2026 an Produktseite und Leistungsübersicht (Tabelle)."
   ]
 }

@@ -30,7 +30,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude Plus",
@@ -53,7 +53,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "Wohngebäude Premium",
@@ -76,7 +76,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [

@@ -22,14 +22,15 @@
         "kastration": "Zuschuss 100 bis 150 €",
         "sb": "0, 250 oder 500 €",
         "wartezeit": "30 Tage",
-        "ausland": "12 Monate weltweit"
+        "ausland": "12 Monate weltweit",
+        "nachbehandlung": "bis 42 Tage"
       },
       "bausteine": {
         "vorsorge": "optional",
         "sb0": "optional"
       },
       "quelle": "https://www.devk.de/produkte/krankenversicherung/tiere/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -39,7 +40,7 @@
     "DEVK bietet die Tierkrankenversicherungen über den Kooperationspartner Uelzener an (Risikoträger Uelzener); Tarifangaben aus der Leistungstabelle auf devk.de.",
     "Ein Tarif mit wählbarer Erstattungshöhe (1.000 €, 5.000 € oder unbegrenzt je Jahr) und Selbstbeteiligung.",
     "Kastrationszuschuss Kater 100 €, Katze 150 €. Zusatzbaustein Gesundheit PLUS bis 500 € im Jahr mit 25 % Selbstbeteiligung je Rechnung.",
-    "Dauer der Nachbehandlung in der OP-Versicherung nicht lesbar; Beitrag steigt jährlich um 9 %.",
-    "Geprüft am 18.11.2026 an der Leistungstabelle auf devk.de (Rohdaten mit Symbolen)."
+    "Nachsorge in der OP-Versicherung bis 42 Kalendertage nach der OP (Leistungstabelle); Beitrag steigt jährlich um 9 %.",
+    "Geprüft am 29.11.2026 an der Leistungstabelle auf devk.de (Rohdaten mit Symbolen)."
   ]
 }

@@ -69,6 +69,7 @@
     "Drei Stufen laut Tarifvergleich: Basis (feste Leistungen, nur Rente), Smart (alle Leistungen individuell wählbar), Premium (feste Leistungen). Keine Markierung; Smart als mittlere Stufe gesetzt, obwohl es eine frei wählbare Variante ist.",
     "Unfallrente laut FAQ ab 30 % oder 50 % Invalidität wählbar, lebenslang oder bis 67; Leistung ab Invaliditätsgrad je Stufe nicht belegt.",
     "Premium zusätzlich AlltagsManager, RehaManager, Dynamisierung. Bergungskosten, Kosmetik, Zecken und Gliedertaxe nicht im Tarifvergleich.",
+    "29.11.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
     "Geprüft am 18.11.2026 am Tarifvergleich und Text der Produktseite."
   ]
 }

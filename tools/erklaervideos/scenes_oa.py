@@ -10,23 +10,23 @@ def synth(text,out):
     return d,0
 KURZ=[
  ("intro","", "Willkommen bei Performance Growth. In einer Minute zeigen wir Ihnen das Wichtigste."),
- ("heute","Heute: alles, was heute zu tun ist","Ihr Startpunkt ist ‚Heute‘. Ganz oben steht, wer auf Sie wartet, darunter Ihre Termine und Ihre Anrufliste."),
+ ("heute","Heute: alles, was heute zu tun ist","Ihr Startpunkt ist ‚Heute‘. Ganz oben steht, was heute fällig ist und wer auf Sie wartet, darunter Ihre Termine und Anrufe."),
  ("termin","Termin antippen","Tippen Sie auf einen Termin. Sie sehen sofort, was der Assistent schon gefragt hat."),
  ("nachrichten_chat","Nachrichten: Ihr WhatsApp-Assistent","Ihr WhatsApp-Assistent schreibt neue Leads in wenigen Minuten an und bucht Termine direkt in Ihren Kalender."),
  ("kontakte_pipeline","Kontakte: alle Leads im Überblick","Unter ‚Kontakte‘ finden Sie alle Leads, als Liste oder als Pipeline."),
  ("wachstum_zahlen","Wachstum: Ihre Zahlen","Und unter ‚Wachstum‘ sehen Sie direkt Ihre Zahlen und Ihr Werbebudget."),
- ("outro","","Fragen? Die KI-Hilfe unten links ist jederzeit für Sie da. Viel Erfolg!"),
+ ("outro","","Fragen? Klicken Sie unten links auf ‚Hilfe‘. Leo, Ihre KI-Hilfe, ist jederzeit für Sie da. Viel Erfolg!"),
 ]
 LANG=[
  ("intro","", "Willkommen bei Performance Growth. In den nächsten Minuten zeigen wir Ihnen Schritt für Schritt, wie Sie mit der Software arbeiten."),
  ("nav","Die vier Bereiche","Links finden Sie die vier Bereiche: Heute, Kontakte, Nachrichten und Wachstum. Auf dem Handy finden Sie dieselben Bereiche unten am Bildschirmrand."),
- ("heute","Heute: Ihr Startpunkt","‚Heute‘ ist Ihr Startpunkt. Ganz oben stehen neue Leads und wer auf Sie wartet, dann Ihre Termine, offene Ergebnisse unter ‚Wie lief es?‘ und Ihre Anrufe. Am Computer öffnet sich rechts direkt die erste Aufgabe."),
+ ("heute","Heute: Ihr Startpunkt","‚Heute‘ ist Ihr Startpunkt. Ganz oben stehen neue Leads, was heute fällig ist und wer auf Sie wartet. Dann folgen Ihre Termine, offene Ergebnisse unter ‚Wie lief es?‘ und Ihre Anrufe. Am Computer öffnet sich rechts direkt die erste Aufgabe."),
  ("braucht","Wartet auf Sie","Unter ‚Wartet auf Sie‘ stehen Leads, die geantwortet haben. Mit ‚Antworten‘ öffnen Sie direkt den Chat."),
  ("termin","Ihre Termine","Bei Ihren Terminen sehen Sie die Zusammenfassung des Assistenten: Lebenssituation, Interesse und Rückfragen. Anrufen oder Videocall starten Sie mit einem Klick."),
  ("phase","Phase und Ergebnis","Oben im Kontakt sehen Sie die Phase. Ein Klick ändert sie. Mit ‚Abschluss‘ oder ‚Verloren‘ schließen Sie einen Lead ab."),
  ("notizen","Angaben und Notizen","Darunter stehen alle Angaben aus dem Formular und Ihre Notizen."),
  ("vorbereiten","Termin vorbereiten","Unter dem Termin steht ‚Vorbereiten: Angebot rechnen‘. Dort tragen Sie die Beiträge aus Ihrem Tarifrechner ein, und mit ‚Präsentation öffnen‘ zeigen Sie das Angebot im Termin."),
- ("anrufliste","Anrufliste","In der Anrufliste stehen Rückrufe und fällige Wiedervorlagen. Überfälliges ist rot markiert. Nach dem Anruf tragen Sie das Ergebnis ein, den Rest erledigt die App."),
+ ("anrufliste","Heute fällig und Anrufliste","Unter ‚Heute fällig‘ stehen Ihre Wiedervorlagen, Überfälliges ist rot markiert. Mit ‚Erledigt‘ oder ‚Morgen‘ haken Sie eine Aufgabe ab. Mit ‚Anrufliste starten‘ rufen Sie alle nacheinander an und tragen nach jedem Anruf das Ergebnis ein."),
  ("nachrichten","Nachrichten","Unter ‚Nachrichten‘ finden Sie alle WhatsApp-Gespräche mit Ihren Leads."),
  ("chat","Ihr WhatsApp-Assistent","Ihr Assistent schreibt jeden neuen Lead in wenigen Minuten an, in Ihrem Namen. Er stellt die wichtigsten Fragen und bucht den Termin in eine freie Zeit Ihres Kalenders. Bestätigung und Erinnerung schickt er automatisch."),
  ("selbst","Selbst schreiben","Möchten Sie selbst antworten, schreiben Sie einfach los. Dann hält sich der Assistent in diesem Chat zurück."),
@@ -36,7 +36,7 @@ LANG=[
  ("budget","Werbebudget, Produkte und Pause","Weiter unten stellen Sie Ihr Werbebudget ein, sehen Ihre Produkte und tragen eine Pause ein, zum Beispiel für den Urlaub."),
  ("kalender","Mein Kalender","Unter ‚Mein Kalender‘ verbinden Sie Ihren Google- oder Outlook-Kalender und legen fest, wann Leads Termine buchen dürfen. Der Assistent bietet nur diese Zeiten an, und nur, wenn Sie dann frei sind."),
  ("team","Team","Arbeiten Sie im Team? Dann laden Sie unter ‚Team‘ Ihre Berater ein. Neue Leads werden automatisch reihum verteilt."),
- ("outro","","Wenn Sie Fragen haben, hilft Ihnen die KI-Hilfe unten links sofort weiter, und mit einem Klick erreichen Sie unser Team. Viel Erfolg mit Performance Growth!"),
+ ("outro","","Wenn Sie Fragen haben, klicken Sie unten links auf ‚Hilfe‘. Leo, Ihre KI-Hilfe, antwortet sofort, und mit einem Klick erreichen Sie unser Team. Viel Erfolg mit Performance Growth!"),
 ]
 for name,L in [(n,l) for n,l in (("kurz",KURZ),("lang",LANG)) if n in (sys.argv[1:] or ["kurz","lang"])]:
     out=[]

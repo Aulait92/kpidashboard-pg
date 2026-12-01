@@ -25,9 +25,11 @@
         "elektro": "nein",
         "mallorca": "ja"
       },
+      "bausteine": {
+        "rabattschutz": "nein"
+      },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/kfz-versicherung/Kfz-Versicherung-Kurzbeschreibung-Basis--BAK4126-.pdf",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     },
     {
       "name": "Kfz All-in",
@@ -51,8 +53,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/kfz-versicherung/Kfz-Versicherung-Kurzbeschreibung-All-in--BAK-4125-.pdf",
-      "stand": "2026-11-17",
-      "ungeprueft": true
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -61,10 +62,10 @@
     "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/kfz-versicherung/Baloise-Kfz-Versicherung-Bedingungen"
   ],
   "offen": [
-    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Sachversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Gleiche Werte wie in der Helvetia-Datei.",
+    "Basler-Produkt der Baloise (Risikoträger laut Unterlage: die Baloise Sachversicherung AG Deutschland). basler.de und baloise.de sind nicht mehr erreichbar bzw. leiten auf helvetia.de um; seit der Fusion zur Helvetia Baloise Gruppe wird das Produkt auf helvetia.de unter der Marke Helvetia angeboten. Werte am 29.11.2026 an den Quellen geprüft; die Helvetia-Datei kann abweichen.",
     "Werte aus der Leistungsübersicht BAK 4124 (10.26); Zuordnung nach Spaltenposition. Neuwert- und Kaufwertentschädigung: Basis 6, All-in 24 Monate (auch bei Diebstahl).",
     "Marderbiss: Tierbiss an Kabeln und Schläuchen in beiden Tarifen, Folgeschäden nur All-in. GAP-Deckung (Leasing, bankfinanziert) und Akku-Schutz nur All-in.",
-    "Werkstattservice Premium (Partnerwerkstatt) in beiden Tarifen wählbar; freie Werkstattwahl in Basis gegen Zuschlag. Rabattschutz Premium und Fahrerschutz gegen Aufpreis, Stufenzuordnung nicht eindeutig (vermutlich All-in).",
+    "Werkstattservice Premium (Partnerwerkstatt) in beiden Tarifen wählbar; freie Werkstattwahl in Basis gegen Zuschlag, in All-in inklusive. Rabattschutz Premium und Fahrerschutz nur in All-in wählbar (Leistungsübersicht und Produktseite, 29.11.2026).",
     "Zwei Stufen ohne Markierung, daher keine Empfehlung gesetzt."
   ]
 }

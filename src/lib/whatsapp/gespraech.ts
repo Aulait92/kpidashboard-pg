@@ -20,6 +20,8 @@ import { outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
 import { istKfzProdukt, KFZ_FORMULAR } from "@/lib/whatsapp/produkt-fragen";
 import { angabenFuerSparte, spartenDesLeads, type AngabenQuelle, type Folgefrage, type RechnerSparte } from "@/lib/preise/rechner-angaben";
 import { qualificationPoints, type QualificationKey } from "@/lib/whatsapp/qualification";
+import { INTERESSE_LABEL_RE } from "@/lib/interesse-formular";
+import { alsTkvUmfang, tkvBaustein, tkvUmfangAusText, tkvUmfangVon, tkvWasKostet } from "@/lib/tkv-umfang";
 
 // Vermittler-Nennung zentral (Ole, 17.11.2026, lib/vermittler-nennung.ts): Sie „Herr/Frau Nachname“, gebeugt; Du Vorname
 import type { VermittlerName } from "@/lib/vermittler-nennung";
@@ -32,7 +34,7 @@ const SPARTE_WORT: [RegExp, string][] = [
   [/haftpflicht/i, "Haftpflicht"],
   [/hausrat/i, "Hausrat"],
   [/rechtsschutz/i, "Rechtsschutz"],
-  [/wohngeb(ä|a)ude/i, "Wohngebäude"],
+  [/wohngeb(ä|ae|a)ude/i, "Wohngebäude"],
   [/unfall/i, "Unfall"],
 ];
 
@@ -81,7 +83,7 @@ const TIER_AKK = { katze: ["deine Katze", "Ihre Katze"], hund: ["deinen Hund", "
  * zeigt Ihnen Herr Kannapinn, was Haftpflicht und Hausrat für Ihre Familie kosten und worauf Sie achten sollten.“
  * Kein „doppelt zahlen“, keine Versprechen zu Preisen, Ersparnis oder Eignung.
  */
-export function terminNutzenSatz(o: { source: string | null | undefined; formular: Form; angaben?: unknown; an: Ansprache; person: VermittlerName; video?: boolean; kostenlos?: boolean }): string {
+export function terminNutzenSatz(o: { source: string | null | undefined; formular: Form; angaben?: unknown; an: Ansprache; person: VermittlerName; video?: boolean; kostenlos?: boolean; tkvUmfang?: string | null }): string {
   const { an, person } = o;
   const p = outreachProdukt(o.source);
   const purpose = p?.purpose ?? null;
@@ -93,11 +95,11 @@ export function terminNutzenSatz(o: { source: string | null | undefined; formula
   if (purpose === "outreach_tkv") {
     const name = wert(o.formular, /tiername|name des tieres/i);
     const tier = name ?? TIER_AKK[p?.tier ?? "tier"][an === "du" ? 0 : 1];
-    // Gewünschter Umfang aus Formular bzw. Chat geht vor der Kampagne (Ole, 19.11.2026: Lead „nur OP“, Satz sagte „Krankenversicherung“)
-    const wunsch = angabe(o.formular, o.angaben, /tarifwunsch|umfang|gewünschter schutz|op oder voll/i, ["tarifwunsch"]) ?? "";
-    const op = /voll|behandlung|krankenversicherung/i.test(wunsch) ? false : /\bop\b|op-|operation/i.test(wunsch) || /\bop\b|op-|operation/i.test(o.source ?? "");
-    const was = op ? "eine OP-Versicherung" : "eine Krankenversicherung";
-    return `${zeigt} was ${was} für ${tier} kostet ${achten}.`;
+    // Gewünschter Umfang (OP, voll, offen) geht vor der Kampagne (Ole, 19.11.2026: Lead „OPeration“, Satz sagte
+    // „Krankenversicherung“): Lead.tkvUmfang, sonst Formular bzw. Chat (angaben.tarifwunsch), sonst das Produkt (lib/tkv-umfang.ts)
+    const wunsch = angabe(o.formular, o.angaben, /tarifwunsch|umfang|gewünschter schutz|op oder voll/i, ["tarifwunsch"]);
+    const umfang = alsTkvUmfang(o.tkvUmfang) ?? tkvUmfangAusText(wunsch) ?? tkvUmfangVon({ source: o.source });
+    return `${zeigt} ${tkvWasKostet(umfang, tier)} ${achten}.`;
   }
   if (purpose === "outreach_pkv") {
     const privat = /privat/i.test(angabe(o.formular, o.angaben, /gesetzlich oder privat|aktuelle versicherung/i, ["vorhanden"]) ?? "");
@@ -106,7 +108,7 @@ export function terminNutzenSatz(o: { source: string | null | undefined; formula
   }
   if (purpose === "outreach_zahn") return `${zeigt} was eine Zahnzusatzversicherung für ${a(an, "dich", "Sie")} kostet ${achten}.`;
   if (purpose === "outreach_privatschutz") {
-    const interesse = angabe(o.formular, o.angaben, /versicherungsinteresse/i, ["interesse"]) ?? o.source ?? null;
+    const interesse = angabe(o.formular, o.angaben, INTERESSE_LABEL_RE, ["interesse"]) ?? o.source ?? null;
     const leben = (lebenssituationAus(o.formular, o.angaben) ?? "").toLowerCase();
     const fuer = /kind|familie/.test(leben)
       ? a(an, "deine Familie", "Ihre Familie")
@@ -114,6 +116,15 @@ export function terminNutzenSatz(o: { source: string | null | undefined; formula
         ? a(an, "euch beide", "Sie beide")
         : a(an, "dich", "Sie");
     const w = spartenWorte(interesse);
+    // Tierkranken im Privatschutz (Formularauswahl „Tierkrankenversicherung / Tierhalterhaftpflicht“): nur mit geklärtem
+    // Umfang, dann genau dieser (OP, voll, offen), lib/tkv-umfang.ts
+    const tkv = /tierkranken|tier-?op/i.test(interesse ?? "") ? tkvUmfangVon({ gespeichert: o.tkvUmfang, angaben: o.angaben }) : null;
+    if (tkv && !w.length) {
+      const tierTxt = (qualificationPoints(o.angaben).find((x) => x.key === "tier")?.value ?? "").toLowerCase();
+      const art = /katze|kater/.test(tierTxt) ? "katze" : /hund/.test(tierTxt) ? "hund" : /pferd/.test(tierTxt) ? "pferd" : "tier";
+      return `${zeigt} ${tkvWasKostet(tkv, TIER_AKK[art][an === "du" ? 0 : 1])} ${achten}.`;
+    }
+    if (tkv) w.push(tkvBaustein(tkv));
     if (!w.length) return `${zeigt} was ein guter Schutz für ${fuer} kostet ${achten}.`;
     return `${zeigt} was ${liste(w)} für ${fuer} ${w.length > 1 ? "kosten" : "kostet"} ${achten}.`;
   }
@@ -198,10 +209,12 @@ export function terminVorschlagText(o: {
   kostenlos?: boolean;
   /** Splittest partner_vor_termin, Fassung b: Halbsatz zum Mitentscheider nach der Zeitfrage (partnerSatzImVorschlag) */
   partnerSatz?: string | null;
+  /** Tierkranken: gewählter Umfang (Lead.tkvUmfang, lib/tkv-umfang.ts) */
+  tkvUmfang?: string | null;
 }): string {
   const frage = a(o.an, `Passt dir ${o.zeiten[0]} oder ${o.zeiten[1]}?`, `Passt Ihnen ${o.zeiten[0]} oder ${o.zeiten[1]}?`);
   const einleitung = o.einleitung?.replace(/\s+/g, " ").trim() || (o.dank === false || o.erneut ? null : "Danke!");
-  const nutzen = o.erneut ? null : terminNutzenSatz({ source: o.source, formular: o.formular, angaben: o.angaben, an: o.an, person: o.person, video: o.video, kostenlos: o.kostenlos });
+  const nutzen = o.erneut ? null : terminNutzenSatz({ source: o.source, formular: o.formular, angaben: o.angaben, an: o.an, person: o.person, video: o.video, kostenlos: o.kostenlos, tkvUmfang: o.tkvUmfang });
   return [einleitung, nutzen, frage, o.erneut ? null : o.partnerSatz].filter(Boolean).join(" ");
 }
 
@@ -314,6 +327,42 @@ export function komplettcheckMailSatz(an: Ansprache, person: { nom: string }, fa
   return `Wie gewünscht schaut ${person.nom} im Termin auch kurz, ${wer}.`;
 }
 
+/**
+ * Video-Link mit Kontext (Fall Lohmann, Ole 27.11.2026: der Link kam „unvermittelt“ mitten in der Vorbereitung): „Ihr
+ * Videotermin mit Herrn Lohmann ist am Montag, 30.11. um 14 Uhr. Hier ist der Link: …“. Nur auf ausdrückliche Frage des
+ * Leads; sonst steht der Link in der Buchungsnachricht und den Erinnerungen (Vortag, 15 Min. vorher).
+ */
+export function videoLinkText(an: Ansprache, person: { dat: string }, start: Date, url: string): string {
+  return a(an, `Dein Videotermin mit ${person.dat} ist am ${zeitLang(start)}. Hier ist der Link: ${url}`, `Ihr Videotermin mit ${person.dat} ist am ${zeitLang(start)}. Hier ist der Link: ${url}`);
+}
+
+/** Fragt der Lead nach dem Link zum Videotermin („Wo finde ich den Link?“, „Schicken Sie mir die Zugangsdaten?“)? */
+export function fragtNachVideoLink(text: string | null | undefined): boolean {
+  const t = (text ?? "").trim();
+  if (!t || t.length > 300 || /https?:\/\//i.test(t)) return false;
+  if (!/\b(video-?|meeting-?|webex-?|zoom-?|teams-?)?link\b|\bzugangsdaten\b|\beinwahl\w*|\bvideoraum\b/i.test(t)) return false;
+  // Frage bzw. Bitte, nicht nur ein Dank („Danke für den Link“)
+  return t.includes("?") || /\b(schick|send|wo\b|find|bekomm|brauch|fehlt|nicht|kein|noch mal|nochmal|bitte)/i.test(t);
+}
+
+/**
+ * Sätze mit dem Termin-Link (bzw. dem Wort „Link“) aus einer Antwort des Assistenten entfernen: Den Link schickt nur die
+ * App, immer mit Termin und Uhrzeit (videoLinkText). Rein.
+ */
+export function ohneTerminLink(text: string, url: string): string {
+  return text
+    .split(/\n+/)
+    .map((zeile) =>
+      zeile
+        .split(/(?<=[.!?])\s+/)
+        .filter((satz) => !satz.includes(url) && !/\blink\b/i.test(satz))
+        .join(" ")
+        .trim(),
+    )
+    .filter(Boolean)
+    .join("\n");
+}
+
 /** Frühere Kalenderfrage (bis 17.11.2026; Knöpfe in alten Nachrichten werden weiter verarbeitet, kalenderAntwort). */
 export function kalenderFrage(an: Ansprache): string {
   return a(an, "*Hast du dir den Termin schon im Kalender eingetragen?*", "*Haben Sie sich den Termin schon im Kalender eingetragen?*");
@@ -386,6 +435,22 @@ export function komplettcheckBeispiele(source?: string | null): string {
   };
   const liste = Object.keys(raus).filter((k) => !raus[k].test(q)).slice(0, 3);
   return `${liste.slice(0, -1).join(", ")} oder ${liste.at(-1)}`;
+}
+
+/**
+ * Nur ein Dank bzw. eine kurze Bestätigung ohne Inhalt („Danke“, „Danke!“, „ok danke“, „Alles klar“, 👍): braucht keine
+ * Antwort, nie eine Wiederholung der letzten Nachricht (Fall Zosel, Ole 29.11.2026).
+ */
+export function istNurDank(text: string | null | undefined): boolean {
+  const t = (text ?? "")
+    .toLowerCase()
+    .replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u200d\ufe0f]/gu, " ")
+    .replace(/[.!,;:)(]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!t) return !!(text ?? "").trim(); // nur Emojis
+  const wort = "(danke|dankeschön|danke schön|dankeschoen|vielen dank|danke sehr|danke dir|danke ihnen|vielen lieben dank|merci|thx|thanks|ok|okay|oki|okey|alles klar|super|top|prima|perfekt|gut|sehr gut|passt|jo|jep|👍)";
+  return new RegExp(`^${wort}( ${wort}| (nochmal|nochmals|auch|euch|ihnen|dir|sehr|vielmals|schon mal|im voraus))*$`).test(t);
 }
 
 /** Erkennt die Komplettcheck-Frage (beide Fassungen) in einer Nachricht von uns. */
@@ -862,7 +927,7 @@ export function nachBuchungRegel(o: {
     lines.push("- Die App schickt gleich selbst die nächste Frage. Beantworte nur kurz, was der Lead geschrieben hat, und stell keine eigene Frage.");
   } else if (o.komplettcheckOffen) {
     lines.push(
-      `- Offen ist die Frage, ob ${o.person.nom} im Termin auch kurz über die übrigen Versicherungen schauen soll (Komplettcheck: wo der Lead vielleicht doppelt zahlt und sparen kann). Antwortet er darauf (ja oder nein, auch frei formuliert), nutze komplettcheck mit ja=true bzw. ja=false. Die App schickt dann die nächste Nachricht selbst: schreib nichts dazu.`,
+      `- Offen ist die Frage, ob ${o.person.nom} im Termin auch kurz über die übrigen Versicherungen schauen soll (Komplettcheck: wo der Lead vielleicht doppelt zahlt und sparen kann). Antwortet er darauf eindeutig (ja oder nein, auch frei formuliert), nutze komplettcheck mit ja=true bzw. ja=false. Die App schickt dann die nächste Nachricht selbst: schreib nichts dazu. Ist die Antwort nicht eindeutig (Rückfrage, Unsicherheit, andere Angaben), nutze das Werkzeug nicht, sondern antworte selbst kurz auf das, was er geschrieben hat, und frag freundlich noch einmal, ob ${o.person.nom} auch über die übrigen Versicherungen schauen soll. Schweig nie.`,
     );
   } else if (o.fragen.length) {
     lines.push(
@@ -881,6 +946,7 @@ export function nachBuchungRegel(o: {
     o.zugesagt ? "- Die Adresse für die Einladung ist bestätigt: frag nicht mehr danach." : "- Frag nicht selbst nach der E-Mail-Adresse oder dem Kalendereintrag: Das macht die App am Schluss.",
     "- Nennt der Lead eine (andere) E-Mail-Adresse: nutze update_email, die Einladung geht dann (neu) raus.",
     `- ${o.person.nom} hält sich die Zeit nur für den Lead frei. Kommt etwas dazwischen, lieber verschieben als ausfallen lassen. Keine erfundene Knappheit.`,
+    "- Schreibt der Lead nur „Danke“, „ok“ oder ein Emoji: wiederhole keine frühere Nachricht und keine offene Frage. Höchstens ein kurzes „Gern!“, sonst nichts.",
     "- Nenne nie eine konkrete Dauer des Termins in Minuten (z. B. „45 Minuten“, „60 statt 30 Minuten“): Die Dauer passt die App nur im Kalender an.",
   );
   return lines.join("\n");

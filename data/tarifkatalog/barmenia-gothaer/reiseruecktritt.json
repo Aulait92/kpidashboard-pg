@@ -2,7 +2,7 @@
   "gesellschaft": "BarmeniaGothaer",
   "sparte": "reiseruecktritt",
   "produkt": "Reiserücktrittsversicherung",
-  "empfehlung": "keine",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Weltweiter Schutz",
     "Abschluss bis 30 Tage vor Reise",
@@ -25,13 +25,13 @@
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/reise-ruecktritt-versicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     },
     {
       "name": "Travel+",
       "kurz": "Travel+",
       "stufe": 2,
-      "empfohlen": false,
+      "empfohlen": true,
       "werte": {
         "sb": "wählbar, 20 %, min. 25 €",
         "abbruch": "wählbar",
@@ -43,7 +43,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/reise-ruecktritt-versicherung/",
-      "stand": "2026-11-17"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -54,6 +54,7 @@
     "Selbstbeteiligung wählbar: 25 € je Person und Fall, bei Krankheit 20 %, mindestens 25 €.",
     "Rücktrittsgründe u. a. unerwarteter Arbeitsplatzverlust, Aufnahme oder Wechsel der Arbeit, Schwangerschaft, Impfunverträglichkeit.",
     "Versicherungssumme und Pandemie auf der Seite nicht genannt.",
-    "Geprüft am 17.11.2026 an Produkttabelle und Produktseite auf barmeniagothaer.de."
+    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Travel+ mit dem Hinweis „Empfehlung“ (Abruf 29.11.2026).",
+    "Geprüft am 29.11.2026 an Produkttabelle und Produktseite auf barmeniagothaer.de."
   ]
 }

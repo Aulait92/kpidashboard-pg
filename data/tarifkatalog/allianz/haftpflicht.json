@@ -36,8 +36,8 @@
         "wohnung": "optional",
         "sb0": "optional"
       },
-      "quelle": "https://www.allianz.de/recht-und-eigentum/haftpflichtversicherung/",
-      "stand": "2026-11-15"
+      "quelle": "https://www.allianz.de/recht-und-eigentum/privat-haftpflichtversicherung/",
+      "stand": "2026-11-29"
     },
     {
       "name": "Privat-Haftpflicht Smart",
@@ -66,8 +66,8 @@
         "wohnung": "optional",
         "sb0": "optional"
       },
-      "quelle": "https://www.allianz.de/recht-und-eigentum/haftpflichtversicherung/",
-      "stand": "2026-11-15"
+      "quelle": "https://www.allianz.de/recht-und-eigentum/privat-haftpflichtversicherung/",
+      "stand": "2026-11-29"
     },
     {
       "name": "Privat-Haftpflicht Komfort",
@@ -96,8 +96,8 @@
         "wohnung": "optional",
         "sb0": "optional"
       },
-      "quelle": "https://www.allianz.de/recht-und-eigentum/haftpflichtversicherung/",
-      "stand": "2026-11-15"
+      "quelle": "https://www.allianz.de/recht-und-eigentum/privat-haftpflichtversicherung/",
+      "stand": "2026-11-29"
     },
     {
       "name": "Privat-Haftpflicht Premium",
@@ -126,12 +126,12 @@
         "wohnung": "optional",
         "sb0": "optional"
       },
-      "quelle": "https://www.allianz.de/recht-und-eigentum/haftpflichtversicherung/",
-      "stand": "2026-11-15"
+      "quelle": "https://www.allianz.de/recht-und-eigentum/privat-haftpflichtversicherung/",
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
-    "https://www.allianz.de/recht-und-eigentum/haftpflichtversicherung/",
+    "https://www.allianz.de/recht-und-eigentum/privat-haftpflichtversicherung/",
     "https://goa-eportale.allianz.de/MMS/--2/MMS--2107Z0.pdf.download.pdf",
     "https://goa-cdeportale.allianz.de/content/dam/onemarketing/dechap/dlc/MMS/--9/MMS--9152Z0.pdf.dws.download.pdf"
   ],

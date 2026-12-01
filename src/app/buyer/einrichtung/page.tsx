@@ -1,9 +1,10 @@
+import { istNurLeadsKonto } from "@/lib/nur-leads";
 import { redirect } from "next/navigation";
 import { gesundheitFreigegeben } from "@/lib/policen/regeln";
 import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
 import { isNewUi } from "@/lib/new-ui";
 import { HilfeChatButton } from "@/components/hilfe-chat";
-import { CalendarDays, CheckCircle2, ShieldCheck, ChevronDown, ClipboardCheck, ClipboardList, FileSignature, FileText, KeyRound, Mail, MessageCircle, MessageCircleQuestion, Percent, PlayCircle, Rocket, Route, Smartphone, Star, Upload, Users } from "lucide-react";
+import { CalendarDays, CheckCircle2, ShieldCheck, ChevronDown, ClipboardCheck, ClipboardList, FileSignature, FileText, KeyRound, Mail, MessageCircle, MessageCircleQuestion, Percent, Phone, PlayCircle, Rocket, Route, Smartphone, Star, Upload, Users } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { MicrosoftAdminConsent } from "@/components/microsoft-admin-consent";
 import { microsoftAdminConsentUrl } from "@/lib/microsoft-admin-consent";
@@ -13,10 +14,15 @@ import { customerSetupProgress, EINLADUNG_TEST_KEY, loadOnboarding, onboardingCh
 import { einladungAbsender } from "@/lib/calendar/app-kalender";
 import { TestEinladung } from "./test-einladung";
 import { prisma } from "@/lib/prisma";
+import { supportConfig } from "@/lib/support";
+import { PROVIDER } from "@/lib/legal-texts";
 import { DatenschutzUrlForm, HelpCallPicker, ImpressumUrlForm, MetaAccessForm, QuestionnaireForm, SkipButton, StepExits, WeiterButton, type AngabenInitial } from "./forms";
 import { istAllianzVertreter } from "@/lib/vertreter-seite";
 import { schrittAuswege, zeigePostfachVersichererHinweis } from "@/lib/einrichtung-auswege";
 import { anredeAusVorname } from "@/lib/vorname-anrede";
+import { grussName } from "@/lib/vermittler-nennung";
+import { leoWillkommen } from "@/lib/leo";
+import { Leo } from "@/components/leo";
 import { SoArbeitet } from "@/components/so-arbeitet";
 import { ladeSoArbeitet } from "@/lib/so-arbeitet-server";
 import { ServiceMails } from "@/app/buyer/einstellungen/assistent/service-mails";
@@ -31,11 +37,15 @@ import { ErstinfoForm } from "./erstinfo-form";
 import { loadErstinfo } from "@/lib/erstinformation";
 import { vermittlerStatusLabel } from "@/lib/erstinformation-shared";
 import { SmtpForm } from "@/app/buyer/postfach/forms";
-import { googleMailAvailable, microsoftMailAvailable } from "@/lib/mail/postfach";
-import { mitKampagnen } from "@/lib/offer-pricing";
+import { googleMailFreigegeben, microsoftMailAvailable } from "@/lib/mail/postfach";
+import { PostfachVerbindenKnoepfe } from "@/components/postfach-verbinden";
+import { mitKampagnen, PPL_NUR_LEADS } from "@/lib/offer-pricing";
 import { appInstalled, loadSetupSettings, videoEmbedUrl, type MetaCheck, type SetupStepKey } from "@/lib/selbst-einrichtung";
 import { helpCallSlots } from "@/lib/help-call";
-import { InstallApp } from "@/components/install-app";
+import { IphoneAppSchritt } from "@/components/iphone-app";
+import { geraetAusUserAgent } from "@/lib/app-store";
+import { appAngemeldetFuerKunde } from "@/lib/app-store-server";
+import { headers } from "next/headers";
 import { getAppUrl } from "@/lib/email";
 import { loadCustomerProvision } from "@/lib/provision-server";
 import { provisionSetupHint } from "@/lib/provision";
@@ -46,13 +56,17 @@ import { ERROR_HELP, FIRMENGERAET, parseConnectPath } from "@/lib/whatsapp/conne
 import { WhatsAppGuide } from "@/components/whatsapp-guide";
 import { WaCheckButton, WaPendingRefresh, WaResetButton } from "./wa-check";
 import { WaInvited } from "./wa-invited";
+import { MetaVerifizierungSchritt } from "@/components/meta-verifizierung";
+import { ladeMetaVerifizierung } from "@/lib/whatsapp/meta-verifizierung";
 import { AllianzForm, AllianzVerbunden, LeadTimesForm, SourcePicker, VideoRaumForm } from "@/components/calendar-sources";
 import { loadTerminFormate } from "@/lib/termin-formate-server";
 import { loadCalendarSetup } from "@/lib/calendar/setup-view";
+import { terminAdresseFuer } from "@/lib/calendar/termin-weiterleitung-server";
 import {
   connectAllianzAction,
   disconnectAllianzAction,
   disconnectNativeCalendarAction,
+  ohneOnlineKalenderAction,
   removeIcsAction,
   saveIcsAction,
   saveVideoRaumAction,
@@ -62,6 +76,8 @@ import {
 import { GesellschaftenWahl, LogoZeile, TestleadSelbst } from "./selbst";
 import { loadLogoStand } from "@/lib/branding-logo-server";
 import { vertriebFuer } from "@/lib/tarifauswahl-server";
+import { einrichtungUntertitel, startNochVorne } from "@/lib/einrichtung-untertitel";
+import { nowMs } from "@/lib/now";
 import { bekannteGesellschaften, gesellschaftName } from "@/lib/tarifkatalog";
 
 export const dynamic = "force-dynamic";
@@ -76,6 +92,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   if (ctx.teamRole === "advisor") redirect("/buyer");
   const ob = await loadOnboarding({ customerId: ctx.customerId });
   if (!ob) redirect("/buyer");
+  // „Nur Leads“ braucht keine Einrichtung (Ole, 30.11.2026, Kuhn sah Kalender, Postfach, Assistent …): auch hier umleiten,
+  // nicht nur im Layout (das bei manchen Navigationen nicht neu rendert), und auch, wenn nur das Onboarding-Paket es sagt
+  if (ob.package === PPL_NUR_LEADS || (await istNurLeadsKonto(ctx.customerId))) redirect("/buyer/leads");
   const { gcal, wa, schritt, weg, produkt } = await searchParams;
   const offer = ob.offerId
     ? await prisma.offer.findUnique({ where: { id: ob.offerId }, select: { paymentStatus: true, paidAt: true, isTest: true } })
@@ -96,7 +115,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const provisionGeladen = await loadCustomerProvision(ctx.customerId);
   // Von uns abgehakt (Kundenakte) zählt wie hinterlegt
   const provision = { ...provisionGeladen, confirmed: provisionGeladen.confirmed || vonUnsAbgehakt(ob.stepSkips, "provision") };
-  const appDone = await appInstalled(ctx.customerId);
+  const [appDone, appAngemeldet] = await Promise.all([appInstalled(ctx.customerId), appAngemeldetFuerKunde(ctx.customerId)]);
+  // Gerät aus dem User-Agent (App, iPhone, Android, Computer) für den Schritt „App aufs Handy“
+  const geraet = geraetAusUserAgent((await headers()).get("user-agent"));
   // Eine Zählung wie auf der Startseite und im Menü: nur Schritte, die der Kunde selbst erledigt
   const progress = customerSetupProgress(items, { appDone, provisionDone: provision.confirmed });
   const overall = { done: progress.done, total: progress.total, percent: progress.percent, open: progress.open };
@@ -107,6 +128,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const waAccount = waEnabled
     ? await prisma.whatsAppAccount.findUnique({ where: { customerId: ctx.customerId }, select: { status: true, phoneNumber: true, dialog360ChannelId: true, dialog360InviteEmail: true } })
     : null;
+  // Unternehmensverifizierung bei Meta (gespeicherter Stand, kein Live-Abruf): im WhatsApp-Schritt, nicht blockierend
+  const metaStand = waEnabled ? await ladeMetaVerifizierung(ctx.customerId).catch(() => null) : null;
   // Adresse der Einladung: die des Inhabers (in der Vorschau eines Admins nicht dessen eigene, Ole 20.11.2026)
   const waInhaberEmail = !waEnabled
     ? ctx.email
@@ -117,7 +140,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   // Gleiche Reihenfolge wie die Liste oben, die Startseite und die Erinnerungen (SETUP_STEPS)
   const order = [
     "questionnaire",
-    "app",
     ...(software ? ["calendar", "mailbox"] : []),
     "provision",
     ...(software ? ["erstinfo", "assistent"] : []),
@@ -127,6 +149,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     ...(kampagnen ? ["metaAccess"] : []),
     ...(waEnabled ? ["whatsapp"] : []),
     ...["bestandImport", "reviewLink", "team"].filter(has),
+    "app",
   ];
   const isDone = (k: string) => (k === "app" ? appDone : k === "provision" ? provision.confirmed : done(k));
   // „Später“: zum nächsten offenen Schritt nach diesem
@@ -134,7 +157,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     const next = order.slice(order.indexOf(k) + 1).find((x) => !isDone(x));
     return next ? `/buyer/einrichtung?schritt=${next}#${next}` : "/buyer";
   };
-  const showGoogleMail = googleMailAvailable() && process.env.GOOGLE_MAIL_VERIFIED === "1";
+  const showGoogleMail = googleMailFreigegeben();
   let stepNo = 0;
   const nextNo = () => ++stepNo;
   const current = order.find((k) => !isDone(k)) ?? "start";
@@ -143,6 +166,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const helpUpcoming = ob.helpCallAt && ob.helpCallAt > new Date();
   const slots = !helpUpcoming && !ob.liveAt ? await helpCallSlots().catch(() => []) : [];
   const calendar = await loadCalendarSetup(ctx.customerId, ctx.customerId);
+  // „Ich habe keinen Online-Kalender“ (25.11.2026): persönliche Termin-Adresse gleich im Kalenderschritt zeigen
+  const terminAdresse =
+    calendar.status.ohneOnlineKalender ? await terminAdresseFuer(ctx.customerId, ctx.customerId).catch(() => null) : null;
   const kundeBasis = await prisma.customer.findUnique({ where: { id: ctx.customerId }, select: { vermittlerTyp: true, leadAddress: true, vollmachtVersand: true } });
   const vermittlerTyp = kundeBasis?.vermittlerTyp ?? "vertreter";
   const makler = vermittlerTyp === "makler";
@@ -150,6 +176,19 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const vvVersand = asVollmachtVersand(kundeBasis?.vollmachtVersand);
   // Erstinformation (§ 15 VersVermV) und Einwilligungstext fürs Leadformular
   const erstinfo = software ? await loadErstinfo(ctx.customerId) : null;
+  // Leo begrüßt beim ersten Besuch (noch kein eigener Schritt erledigt, nicht live): „Willkommen, Herr Becker!“ (lib/leo.ts).
+  // Keine Zeitangabe zu den Anzeigen: die Einrichtung dauert für den Kunden 20 bis 30 Minuten, die Kampagne danach länger.
+  const leoGruss =
+    !fertig && !ob.liveAt && overall.done === 0
+      ? leoWillkommen(
+          await (async () => {
+            const me = ctx.userId ? await prisma.user.findUnique({ where: { id: ctx.userId }, select: { displayName: true } }).catch(() => null) : null;
+            const name = erstinfo?.daten.name?.trim() || me?.displayName || null;
+            const an = erstinfo?.anrede === "Herr" || erstinfo?.anrede === "Frau" ? erstinfo.anrede : anredeAusVorname(name?.split(/\s+/)[0] ?? null);
+            return grussName({ name, anrede: an });
+          })(),
+        )
+      : null;
   // Impressum-Adresse: Pflichtangabe auf den Seiten für Endkunden, geprüft, aber nicht blockierend (Rechtsvorprüfung 16.11.2026)
   const impressumFehlt = !impressumUrlAus(ob.websiteInfo);
   // P8 „So arbeitet Ihr Assistent“ und M9 „Service-Mails in Ihrem Namen“ (beide nur mit Software)
@@ -186,10 +225,16 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   // Gesellschaften bekannt und keiner ist die Allianz (z. B. ERGO-Vertreter), fällt die Option weg; unbekannt: anbieten.
   const genannteGesellschaften = [...(erstinfo?.daten.versicherer ?? []), ...(vertrieb?.vertrieb.gesellschaften ?? [])];
   const allianzMoeglich = !makler && (!!calendar.status.allianz || !genannteGesellschaften.length || genannteGesellschaften.some((g) => /allianz/i.test(g)));
+  // Allianz-Vertreter ohne Online-Kalender: wie alle anderen über den SourcePicker statt der Vertreternummer
+  const allianzWeg = allianz && !calendar.status.ohneOnlineKalender;
+  // Ein blauer Knopf im Kalender-Schritt (Usability-Check 25.11.2026): erst „Kalender verbinden“, danach „Zeiten speichern“
+  const kalenderDa = !!calendar.status.allianz || calendar.status.native.connected || !!calendar.status.native.app || calendar.status.hasIcs;
+  const zeitenZweitrangig = !kalenderDa;
   // Videoraum (Go-live-Prüfung 22.11.2026): fester Link Pflicht, solange weder Google noch Microsoft verbunden ist, auch bei
   // Kalender-Link (ICS) und nach „Mein Versicherer erlaubt das nicht“ (gleiche Regel wie kalenderSchrittFertig).
-  const videoNoetig = !calendar.status.native.meetOderTeams;
   const kalenderUebersprungen = !!stepSkipOf(ob.stepSkips, "calendar");
+  // Hinweis am Video-Link (Ole, 26.11.2026): erst dringend, wenn ein Weg ohne Google/Microsoft gewählt ist (auch „übersprungen“)
+  const videoWegEinr = calendar.videoWeg === "offen" && kalenderUebersprungen ? "ohne" : calendar.videoWeg;
   // Ihre Angaben (Schritt 1): einmal fragen, vorausgefüllt aus Erstinformation, Impressum, Angebot und Vertriebskontakt
   let angaben: AngabenInitial | null = null;
   if (software && erstinfo) {
@@ -215,6 +260,14 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   };
   const timeFmt = (d: Date) =>
     new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" }).format(d);
+  // Rückruf ohne freie Hilfetermine (W6): WhatsApp an unser Team, sonst E-Mail
+  const support = supportConfig();
+  const rueckrufText = "Hallo, bitte rufen Sie mich zur Einrichtung zurück. Meine Nummer:";
+  const rueckrufHref = support.whatsapp
+    ? `https://wa.me/${support.whatsapp}?text=${encodeURIComponent(rueckrufText)}`
+    : support.email
+      ? `mailto:${support.email}?subject=${encodeURIComponent("Rückruf zur Einrichtung")}&body=${encodeURIComponent(rueckrufText)}`
+      : null;
   // Hilfetermin: bei Paketen mit Kampagne im Schritt „Meta freigeben“, bei Pay-per-Lead + Software im Schritt „WhatsApp verbinden“
   const hilfeBox = (
       <div id="hilfetermin" className="mt-5 scroll-mt-20 rounded-[var(--radius-md)] border border-[color:var(--border)] p-4">
@@ -236,7 +289,21 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             <p className="mb-3 mt-1 text-sm text-[color:var(--muted)]">15 Minuten per Video, wir machen es gemeinsam.</p>
             <HelpCallPicker slots={slots} readOnly={readOnly} />
           </>
-        ) : null}
+        ) : (
+          // Keine freien Zeiten (Kalender voll oder nicht erreichbar): anrufen oder Rückruf anfragen (Go-live-Prüfung 19.11.2026, W6)
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2" data-hilfetermin-ohne-zeiten>
+            {PROVIDER.phone ? (
+              <a href={`tel:${PROVIDER.phone.replace(/[^\d+]/g, "")}`} className={buttonClass("secondary", "md")}>
+                <Phone className="h-4 w-4" /> {PROVIDER.phone} anrufen
+              </a>
+            ) : null}
+            {rueckrufHref ? (
+              <a href={rueckrufHref} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[color:var(--brand)] underline">
+                Rückruf anfragen
+              </a>
+            ) : null}
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[color:var(--muted)]">
           <span>Schnelle Frage zwischendurch?</span>
           <HilfeChatButton className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--brand)]" />
@@ -249,17 +316,20 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <PageHeader back="/buyer"
         title="Einrichtung"
-        subtitle={
-          ob.liveAt
-            ? `Live seit ${dateFmt(ob.liveAt)}.`
-            : ob.startDate
-              ? `Start am ${dateFmt(ob.startDate)}. Bis dahin richten wir alles gemeinsam ein.`
-              : "Wir richten alles gemeinsam ein."
-        }
+        subtitle={einrichtungUntertitel(ob, new Date(nowMs()))}
       />
 
       <Card className="mb-5">
         <div className="p-5">
+          {leoGruss ? (
+            <div className="mb-4 flex items-center gap-4" data-leo-willkommen>
+              <Leo pose="hallo" size={120} wippen className="max-[359px]:h-24 max-[359px]:w-24" />
+              <div className="min-w-0">
+                <p className="text-lg font-semibold leading-snug">{leoGruss.titel}</p>
+                <p className="mt-1 text-[15px] text-[color:var(--muted)]">{leoGruss.text}</p>
+              </div>
+            </div>
+          ) : null}
           <div className="flex items-center justify-between text-sm" data-setup-progress>
             <span className="font-medium">
               {fertig ? "Alles eingerichtet, Sie sind live." : `Einrichtung: ${overall.done} von ${overall.total} erledigt`}
@@ -296,16 +366,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           />
         </Step>
 
-        <Step n={nextNo()} title="App aufs Handy und Mitteilungen" icon={Smartphone} done={appDone} open={isOpen("app")} id="app" current={current === "app"}>
-          <VideoHint url={video("app")} />
-          <InstallApp appUrl={appHost()} />
-          {!appDone ? (
-            <div className="mt-4">
-              <SkipButton kind="app" readOnly={readOnly} label="Ich nutze die App ohne Handy, Schritt überspringen" />
-            </div>
-          ) : null}
-        </Step>
-
         {software ? (
           <Step n={nextNo()} title="Kalender und freie Zeiten" icon={CalendarDays} done={done("calendar")} open={isOpen("calendar")} id="calendar" current={current === "calendar"}>
             <p className="mb-4 text-sm text-[color:var(--muted)]">
@@ -323,7 +383,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               </p>
             ) : null}
             {gcal === "consent" && microsoftAdminConsentUrl() ? <MicrosoftAdminConsent url={microsoftAdminConsentUrl()!} /> : null}
-            {allianz ? (
+            {allianzWeg ? (
               // Allianz-Vertreter (Ole, 20.11.2026): Microsoft 365, Kalenderfreigabe und Vertreter-Seite sind gesperrt, nur die
               // Vertreternummer klappt. Also eine Sache zuerst, Buchungen laufen über den App-Kalender mit Einladung per Mail.
               <div data-kalender-allianz>
@@ -349,6 +409,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 disconnectAllianzAction={disconnectAllianzAction}
                 disconnectNativeAction={disconnectNativeCalendarAction}
                 allianzOption={allianzMoeglich}
+                ohneKalenderAction={ohneOnlineKalenderAction}
+                beratungszeiten={calendar.beratungszeiten}
+                einladungAn={calendar.einladungAn}
+                terminAdresse={terminAdresse}
               />
             )}
             {calendar.status.native.app ? (
@@ -369,14 +433,14 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                     </span>
                   </summary>
                   <div className="mt-3">
-                    <VideoRaumForm action={saveVideoRaumAction} readOnly={readOnly} initial={calendar.videoRoomUrl} noetig={videoNoetig} />
+                    <VideoRaumForm action={saveVideoRaumAction} readOnly={readOnly} initial={calendar.videoRoomUrl} weg={videoWegEinr} teamsLinkFehlt={calendar.teamsLinkFehlt} />
                   </div>
                 </details>
               ) : (
-                <VideoRaumForm action={saveVideoRaumAction} readOnly={readOnly} initial={calendar.videoRoomUrl} noetig={videoNoetig} />
+                <VideoRaumForm action={saveVideoRaumAction} readOnly={readOnly} initial={calendar.videoRoomUrl} weg={videoWegEinr} teamsLinkFehlt={calendar.teamsLinkFehlt} />
               )}
             </div>
-            <div className="mt-6 border-t border-[color:var(--border)] pt-5">
+            <div id="beratungszeiten" className="mt-6 scroll-mt-20 border-t border-[color:var(--border)] pt-5">
               <p className="text-[15px] font-medium">Wann dürfen Leads Termine buchen?</p>
               <p className="mb-3 mt-1 text-sm text-[color:var(--muted)]">
                 Unser Assistent schlägt nur diese Zeiten vor, und nur wenn Sie dann frei sind. Einzelne Zeiten sperren Sie unter{" "}
@@ -385,9 +449,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 </Link>
                 .
               </p>
-              <LeadTimesForm initial={calendar.leadTimes} action={saveLeadTimesAction} readOnly={readOnly} source={calendar.source} zweitrangig={allianz && !calendar.status.allianz} />
+              <LeadTimesForm initial={calendar.leadTimes} action={saveLeadTimesAction} readOnly={readOnly} source={calendar.source} zweitrangig={zeitenZweitrangig} />
             </div>
-            {allianz ? (
+            {allianzWeg ? (
               // Selten gebraucht: Google, Outlook oder Kalender-Link nur eingeklappt
               <details className="group/anders mt-6 rounded-[var(--radius-md)] border border-[color:var(--border)] [&>summary::-webkit-details-marker]:hidden" data-anderer-kalender>
                 <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2.5">
@@ -408,6 +472,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                     disconnectAllianzAction={disconnectAllianzAction}
                     disconnectNativeAction={disconnectNativeCalendarAction}
                     ohneAllianz
+                    ohneKalenderAction={ohneOnlineKalenderAction}
+                    beratungszeiten={calendar.beratungszeiten}
+                    einladungAn={calendar.einladungAn}
                   />
                 </div>
               </details>
@@ -449,20 +516,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               <p className="text-sm font-medium text-emerald-700">Postfach verbunden.</p>
             ) : (
               <>
-                {!readOnly ? (
-                  <div className="flex flex-wrap gap-2">
-                    {showGoogleMail ? (
-                      <a href="/api/mail/connect?anbieter=google" className={buttonClass("secondary", "md")}>
-                        Mit Google (Gmail) verbinden
-                      </a>
-                    ) : null}
-                    {microsoftMailAvailable() ? (
-                      <a href="/api/mail/connect?anbieter=microsoft" className={buttonClass("secondary", "md")}>
-                        Mit Microsoft (Outlook/365) verbinden
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
+                <PostfachVerbindenKnoepfe google={showGoogleMail} microsoft={microsoftMailAvailable()} readOnly={readOnly} adminConsentUrl={microsoftAdminConsentUrl()} />
                 <details className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--border)] px-4 py-3">
                   <summary className="cursor-pointer text-[15px] font-medium">Anderer Anbieter (SMTP, z. B. IONOS, Strato, T-Online, GMX)</summary>
                   <div className="mt-3">
@@ -487,7 +541,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             </Link>
             {!provision.confirmed ? <SkipButton kind="provision" readOnly={readOnly} label="Passt so" primary /> : null}
           </div>
-          {software && vertrieb ? <GesellschaftenWahl alle={alleGesellschaften} gewaehlt={vertrieb.vertrieb.gesellschaften} readOnly={readOnly} vermittlerTyp={vermittlerTyp} /> : null}
+          {software && vertrieb ? <GesellschaftenWahl alle={alleGesellschaften} gewaehlt={vertrieb.vertrieb.gesellschaften} readOnly={!!ctx.demo} vermittlerTyp={vermittlerTyp} /> : null}
         </Step>
 
         {software && erstinfo ? (
@@ -582,7 +636,19 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             {done("policenGesundheit") && !gesundheitAn ? (
               <p className="text-sm text-[color:var(--muted)]">Übersprungen. Freischalten können Sie jederzeit unter Einstellungen.</p>
             ) : (
-              <PolicenFreischaltungKarte ctx={ctx} ort="einstellungen" className="-mx-5 -my-4" ohneKopf />
+              <PolicenFreischaltungKarte
+                ctx={ctx}
+                ort="einstellungen"
+                className="-mx-5 -my-4"
+                ohneKopf
+                leer={
+                  <p className="text-sm text-[color:var(--muted)]" data-policen-gesundheit-leer>
+                    {ctx.preview
+                      ? "Das schaltet der Inhaber mit seinem eigenen Login frei (mit Zwei-Faktor-Anmeldung), nicht in der Kundenansicht."
+                      : "Policen aus Kranken, BU und Leben schalten wir für Sie frei, sobald die geschützte Ablage bereit ist. Sie müssen jetzt nichts tun."}
+                  </p>
+                }
+              />
             )}
             {!done("policenGesundheit") ? <StepExits laterHref={laterHref("policenGesundheit")} readOnly={readOnly} skips={[{ kind: "skip:policenGesundheit:nicht_noetig", label: "Brauche ich nicht" }]} /> : null}
           </Step>
@@ -726,7 +792,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               öffnen.
             </li>
             <li>
-              <b>Hinzufügen</b> → „Einem Partner Zugriff auf deine Assets gewähren“.
+              <b>Hinzufügen</b> → „Einem Partner Zugriff auf deine Assets gewähren“ (so heißt der Knopf bei Meta).
             </li>
             <li>
               Unsere Business-ID eingeben: <b className="select-all">{businessId}</b>
@@ -773,9 +839,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         ) : null}
 
         {waEnabled ? (
-          <Step n={nextNo()} title="WhatsApp verbinden" icon={MessageCircle} done={done("whatsapp")} open={isOpen("whatsapp") || !!wa || !!weg} id="whatsapp" current={current === "whatsapp"}>
+          <Step n={nextNo()} title="WhatsApp verbinden" icon={MessageCircle} done={done("whatsapp")} open={isOpen("whatsapp") || !!wa || !!weg || (metaStand === "offen" && current === "start")} id="whatsapp" current={current === "whatsapp"}>
             <VideoHint url={video("whatsapp")} />
             <WhatsAppStep wa={wa} weg={weg} account={waAccount} done={done("whatsapp")} readOnly={readOnly} email={waAccount?.dialog360InviteEmail ?? waInhaberEmail} hilfeSchritt={kampagnen ? "metaAccess" : "whatsapp"} />
+            {done("whatsapp") ? <MetaVerifizierungSchritt stand={metaStand} /> : null}
             {kampagnen ? null : hilfeBox}
             {!done("whatsapp") ? (
               <StepExits
@@ -829,7 +896,15 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           </Step>
         ) : null}
 
-        <Step n={nextNo()} title="Start" icon={Rocket} done={!!ob.liveAt} open={current === "start"} current={current === "start" && !ob.liveAt}>
+        {/* Letzter Schritt (Ole, 24.11.2026): iPhone-App aus dem App Store, erledigt mit der ersten Anmeldung in der App
+            oder „Ich habe kein iPhone“ (components/iphone-app.tsx, lib/app-store-server.ts) */}
+        <Step n={nextNo()} title="App aufs Handy" icon={Smartphone} done={appDone} open={isOpen("app")} id="app" current={current === "app"}>
+          <VideoHint url={video("app")} />
+          <IphoneAppSchritt geraet={geraet} appUrl={appHost()} readOnly={readOnly} angemeldet={appAngemeldet} />
+        </Step>
+
+        {/* „Start“ ohne Nummer: kein eigener Schritt des Kunden, die Zählung oben („x von y“) passt so zu den Nummern */}
+        <Step title="Start" icon={Rocket} done={!!ob.liveAt} open={current === "start"} current={current === "start" && !ob.liveAt}>
           {software && waVerbunden && !ob.liveAt ? (
             <div className="mb-4">
               <TestleadSelbst phone={eiTel} readOnly={readOnly} schonGetestet={!!ob.testLeadAt} />
@@ -838,10 +913,12 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           {kampagnen ? (
             <>
               <p className="text-sm text-[color:var(--muted)]">
-                {ob.startDate ? `Am ${dateFmt(ob.startDate)} ` : "Zum Start "}
+                {startNochVorne(ob.startDate, new Date(nowMs())) ? `Am ${dateFmt(ob.startDate)} ` : "Zum Start "}
                 gehen die Anzeigen live.{" "}
-                {software
+                {software && waVerbunden
                   ? "Neue Leads bekommen innerhalb weniger Minuten eine WhatsApp-Nachricht und können direkt einen Termin buchen."
+                  : software
+                    ? "Jeder neue Lead steht sofort in Ihrer App. Sobald WhatsApp verbunden ist, schreibt Ihr Assistent ihn innerhalb weniger Minuten an."
                   : "Jeder neue Lead kommt sofort per E-Mail und steht hier im Kundenbereich unter „Leads“."}
               </p>
               <p className="mt-2 text-sm text-[color:var(--muted)]">
@@ -853,7 +930,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             </>
           ) : (
             <p className="text-sm text-[color:var(--muted)]" data-start-ppl>
-              {ob.startDate ? `Ab ${dateFmt(ob.startDate)} ` : "Ab dem Start "}
+              {startNochVorne(ob.startDate, new Date(nowMs())) ? `Ab ${dateFmt(ob.startDate)} ` : "Ab dem Start "}
               bekommt jeder Lead, den Sie per Pay-per-Lead bestellen, innerhalb weniger Minuten eine WhatsApp-Nachricht und kann direkt einen Termin buchen. Leads bestellen Sie
               unter <b>Wachstum → Leads bestellen</b>.
             </p>
@@ -938,7 +1015,8 @@ function Step({
   /** Nächster offener Schritt: hervorgehoben mit „Als Nächstes“ (UX-Runde 19.11.2026). */
   current?: boolean;
   id?: string;
-  n: number;
+  /** Nummer; ohne Nummer (z. B. „Start“) zählt der Schritt nicht zu „x von y erledigt“ */
+  n?: number;
   title: string;
   icon: typeof Rocket;
   done: boolean;
@@ -957,7 +1035,7 @@ function Step({
       <summary className="flex cursor-pointer items-center gap-2.5 px-5 py-3.5 group-open:border-b group-open:border-[color:var(--border)]">
         {done ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" /> : <Icon className="h-4 w-4 shrink-0 text-[color:var(--muted)]" />}
         <span className={`flex-1 text-[15px] font-semibold tracking-tight ${done ? "text-[color:var(--muted)]" : ""}`}>
-          {n}. {title}
+          {n ? `${n}. ` : ""}{title}
         </span>
         {done ? <span className="text-xs font-semibold text-emerald-700">erledigt</span> : current ? <span className="text-xs font-semibold text-[color:var(--brand)]">Als Nächstes</span> : null}
         <ChevronDown className="h-4 w-4 shrink-0 text-[color:var(--muted)] transition group-open:rotate-180" />
@@ -1038,7 +1116,7 @@ function WhatsAppStep({
           <p className="mb-4 text-sm text-[color:var(--muted)]">
             Über diese Nummer schreibt Ihr Assistent neuen Leads in Ihrem Namen. Das Verbinden machen Sie einmal, es dauert etwa 10 Minuten.
           </p>
-          {/* „Vorher kurz prüfen“ steht jetzt in WhatsAppGuide (erster Punkt: Nummer bei keinem anderen Anbieter, 22.11.2026) */}
+          {/* Erst die Nummer wählen, dann die passende Liste (WhatsAppGuide, Usability-Check 25.11.2026) */}
           <WhatsAppGuide initialPath={parseConnectPath(weg)} readOnly={readOnly} inviteEmail={email || undefined} helpHref={`/buyer/einrichtung?schritt=${hilfeSchritt}#hilfetermin`} />
           <WaCheckButton readOnly={readOnly} />
         </>

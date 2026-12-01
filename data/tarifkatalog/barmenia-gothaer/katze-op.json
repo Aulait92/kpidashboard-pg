@@ -2,7 +2,7 @@
   "gesellschaft": "BarmeniaGothaer",
   "sparte": "katze-op",
   "produkt": "Katzen-OP-Versicherung",
-  "empfehlung": "keine",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Freie Tierarzt- und Klinikwahl",
     "Keine Wartezeit bei Unfällen",
@@ -31,13 +31,13 @@
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/katzen-op-versicherung/",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     },
     {
       "name": "OP-Schutz Premium Plus",
       "kurz": "Premium Plus",
       "stufe": 2,
-      "empfohlen": false,
+      "empfohlen": true,
       "werte": {
         "erstattung": "100 %, SB wählbar",
         "sb": "0 oder 20 %, max. 250 €",
@@ -55,7 +55,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/katzen-op-versicherung/",
-      "stand": "2026-11-16"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -69,7 +69,7 @@
     "Physiotherapie in der Nachbehandlung einer OP: bis zu 10 Behandlungen je 30 Minuten.",
     "Prothesen 500 € (Premium), unbegrenzt (Premium Plus); Goldakupunktur nur Premium Plus.",
     "Tiere ab 2 Monate bis einschließlich 9 Jahre versicherbar.",
-    "Für Katzen nur zwei Stufen (Unfall-OP nur für Hunde); keine Stufe als Empfehlung markiert.",
+    "Für Katzen nur zwei Stufen (Unfall-OP nur für Hunde). Die Produkttabelle auf barmeniagothaer.de kennzeichnet Premium Plus mit dem Hinweis „Empfehlung“ (Abruf 29.11.2026).",
     "Ausland Premium Plus laut Produktseite ohne zeitliche Begrenzung."
   ]
 }

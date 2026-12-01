@@ -31,7 +31,7 @@
         "oeltank": "optional"
       },
       "quelle": "https://www.europa.de/versicherungen/haftpflichtversicherung/privathaftpflicht/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Privathaftpflicht Komfort-Schutz",
@@ -56,7 +56,7 @@
         "oeltank": "optional"
       },
       "quelle": "https://www.europa.de/versicherungen/haftpflichtversicherung/privathaftpflicht/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     },
     {
       "name": "Privathaftpflicht Premium-Schutz",
@@ -81,7 +81,7 @@
         "oeltank": "inklusive"
       },
       "quelle": "https://www.europa.de/versicherungen/haftpflichtversicherung/privathaftpflicht/",
-      "stand": "2026-11-18"
+      "stand": "2026-11-29"
     }
   ],
   "quellen": [
@@ -96,6 +96,6 @@
     "Mallorca-Deckung über den Kfz-Baustein, laut Tabelle nur im Premium enthalten; Öko-Baustein (Photovoltaik) in Komfort und Premium.",
     "Heizöltank in Basis und Komfort gegen Zuschlag; Selbstbeteiligung 250 € wählbar.",
     "Korrigiert am 18.11.2026 nach der Leistungsübersicht (Vertragsinformationen, Seiten 4 bis 7, am Bild geprüft): Forderungsausfall versichert mit Mindestschaden 2.500 € (Basis), 1.500 € (Komfort), ohne (Premium); Neuwertentschädigung Komfort 3.000 €, Premium 10.000 €. Basis: nur „Ehrenamtlicher Betreuer“ nicht versichert, Schlüsselverlust im Ehrenamt bis 10.000 €; daher kein Wert für Ehrenamt. Mallorca über den Kfz-Baustein nur im Premium.",
-    "Geprüft am 18.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
+    "Geprüft am 29.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
   ]
 }

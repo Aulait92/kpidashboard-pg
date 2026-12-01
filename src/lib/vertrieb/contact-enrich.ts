@@ -13,6 +13,7 @@ import { enrichmentSourceUrl, extractAddress, needsAddress } from "@/lib/vertrie
 import { backfillPhonesFromMail } from "@/lib/vertrieb/signature-phone";
 import { indexPendingMailPhones } from "@/lib/telefonsuche-server";
 import { reportError } from "@/lib/monitoring";
+import { isSignalIdunaContact, signalIdunaSlug } from "@/lib/vertrieb/signal-iduna";
 
 const DAY = 86400000;
 // 30 Tage: Google Maps Platform erlaubt nur kurzfristiges Zwischenspeichern von Places-Inhalten
@@ -363,7 +364,7 @@ type EnrichmentLog = {
   openingHoursSource?: "website" | "google";
 };
 
-const LABEL: Record<string, string> = {
+export const ANREICHERUNG_LABEL: Record<string, string> = {
   street: "Straße", zip: "PLZ", city: "Ort", phone: "Telefon", url: "Website", openingHours: "Öffnungszeiten",
   leaderNames: "Inhaber", insurer: "Versicherer", teamSize: "Teamgröße", facebookUrl: "Facebook", instagramUrl: "Instagram",
   xingUrl: "XING", linkedinUrl: "LinkedIn", ratingValue: "Google-Bewertung", googleMapsUrl: "Google Maps", businessStatus: "Betriebsstatus",
@@ -383,7 +384,7 @@ const SELECT = {
 type Row = Prisma.SalesContactGetPayload<{ select: typeof SELECT }>;
 
 /** Website-Stufe: einmal je Kontakt (erneut nach 30 Tagen, wenn die Adresse noch fehlt). */
-async function webStep(c: Row, log: EnrichmentLog, force: boolean): Promise<{ status: string; data: Prisma.SalesContactUpdateInput; fields: string[] }> {
+async function webStep(c: Row, log: EnrichmentLog, force: boolean): Promise<{ status: string; data: Prisma.SalesContactUpdateInput; fields: string[]; phones?: { raw: string; label: string }[] }> {
   const due = force || !c.webEnrichAt || ((needsAddress(c) || empty(c.phone)) && c.webEnrichAt.getTime() < Date.now() - WEB_RETRY_DAYS * DAY);
   if (!due) return { status: "skipped", data: {}, fields: [] };
   const sourceUrl = enrichmentSourceUrl(c);
@@ -426,6 +427,25 @@ async function webStep(c: Row, log: EnrichmentLog, force: boolean): Promise<{ st
   if (isCorporateImprint(impressumText)) {
     for (const k of ["street", "zip", "city", "phone", "leaderNames"]) found[k] = null;
   }
+  // Signal Iduna (24.11.2026): Das Agentur-Impressum nennt auch den Versicherer mit Vorstand, deshalb griff die
+  // Regel oben und verwarf Adresse und Telefon der Agentur. Eigener Leser für die Agenturseite: Adresse ohne
+  // Konzernsitz, alle Nummern (Telefon, Mobil, WhatsApp) über addContactPhone (Herkunft Agentur-Webseite).
+  let phones: { raw: string; label: string }[] | undefined;
+  const slug = isSignalIdunaContact(c) ? signalIdunaSlug(c) : null;
+  if (slug) {
+    const { fetchSignalIdunaFindings } = await import("@/lib/vertrieb/signal-iduna-server");
+    const si = await fetchSignalIdunaFindings(slug).catch(() => null);
+    if (si) {
+      // Allgemeine Werte können der Konzernsitz sein (Fußzeile): nur die des Agentur-Lesers nehmen
+      for (const k of ["street", "zip", "city", "phone"]) found[k] = null;
+      phones = si.found.phones.map((p) => ({ raw: p.raw, label: p.label }));
+      if (si.found.zip && si.found.city && (empty(c.zip) || c.zip?.trim() === si.found.zip)) {
+        found.street = si.found.street;
+        found.zip = si.found.zip;
+        found.city = si.found.city;
+      }
+    }
+  }
   const fields: string[] = [];
   const cur = c as unknown as Record<string, unknown>;
   for (const [k, v] of Object.entries(found)) {
@@ -437,7 +457,7 @@ async function webStep(c: Row, log: EnrichmentLog, force: boolean): Promise<{ st
   if (fields.includes("openingHours")) log.openingHoursSource = "website";
   if (fields.some((f) => ["street", "zip", "city", "phone"].includes(f))) data.addressEnrichedAt = new Date();
   log.website = { at: new Date().toISOString(), url: "error" in page ? sourceUrl : page.impressumUrl, fields };
-  return { status: fields.length ? "updated" : "nothing-new", data, fields };
+  return { status: fields.length || phones?.length ? "updated" : "nothing-new", data, fields, phones };
 }
 
 /** Google-Stufe: alle 30 Tage, nur mit Schlüssel und Tageskontingent. */
@@ -510,7 +530,9 @@ export async function enrichContact(contactId: string, opts: { force?: boolean; 
 
   const web = await webStep(c, log, force).catch((e: unknown) => ({ status: `error: ${e instanceof Error ? e.message : e}`, data: { webEnrichAt: new Date() } as Prisma.SalesContactUpdateInput, fields: [] as string[] }));
   // Website-Ergebnisse vor der Google-Suche übernehmen (bessere Suche, Plausibilität)
-  const merged = { ...c, ...(web.data as Partial<Row>) } as Row;
+  // Nummer von der Agentur-Webseite geht vor Google (Google füllt Telefon nur, wenn leer)
+  const webPhone = "phones" in web && web.phones?.length && empty(c.phone) ? { phone: web.phones[0].raw } : {};
+  const merged = { ...c, ...(web.data as Partial<Row>), ...webPhone } as Row;
   const g =
     opts.google === false
       ? { status: "skipped", data: {}, fields: [] as string[], closed: false }
@@ -520,9 +542,19 @@ export async function enrichContact(contactId: string, opts: { force?: boolean; 
   const data: Prisma.SalesContactUpdateInput = { ...web.data, ...g.data };
   if (Object.keys(data).length) data.enrichment = log as Prisma.InputJsonValue;
   if (Object.keys(data).length) await prisma.salesContact.update({ where: { id: c.id }, data });
+  // Nummern von der Agentur-Webseite: erste wird Hauptnummer, wenn keine da ist, sonst weitere Nummer (eigener Verlaufseintrag)
+  if ("phones" in web && web.phones?.length) {
+    const { addContactPhone } = await import("@/lib/vertrieb/kontaktdaten-server");
+    let added = 0;
+    for (const p of web.phones) {
+      const r = await addContactPhone(c.id, p.raw, { source: "WEBSEITE", label: p.label === "Telefon" ? null : p.label }).catch(() => "skipped" as const);
+      if (r === "main" || r === "added") added++;
+    }
+    if (added) fields.push("phone");
+  }
   const notes: string[] = [];
-  if (web.fields.length) notes.push(`${web.fields.map((f) => LABEL[f] ?? f).join(", ")} (Website${log.website?.url ? `: ${log.website.url}` : ""})`);
-  if (g.fields.length) notes.push(`${g.fields.map((f) => LABEL[f] ?? f).join(", ")} (Google)`);
+  if (web.fields.length) notes.push(`${web.fields.map((f) => ANREICHERUNG_LABEL[f] ?? f).join(", ")} (Website${log.website?.url ? `: ${log.website.url}` : ""})`);
+  if (g.fields.length) notes.push(`${g.fields.map((f) => ANREICHERUNG_LABEL[f] ?? f).join(", ")} (Google)`);
   if (notes.length) await prisma.salesActivity.create({ data: { contactId: c.id, type: "NOTIZ", note: `Automatisch ergänzt: ${notes.join("; ")}.` } });
   if (g.closed) await prisma.salesActivity.create({ data: { contactId: c.id, type: "NOTIZ", note: "Google: Betrieb laut Google-Eintrag dauerhaft geschlossen, bitte prüfen." } });
   return { web: web.status, google: g.status, fields };
