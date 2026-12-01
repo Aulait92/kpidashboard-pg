@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
-import { Check, ExternalLink, ImagePlus, Loader2, Plus, X } from "lucide-react";
+import { Check, ExternalLink, ImagePlus, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui";
-import { anzahlAnzeigen, anzeigenName, MAX_ANZEIGEN, MAX_BILDER, MAX_TEXTE, type TextVariante } from "@/lib/kampagnen/anzeige-hinzufuegen";
+import { anzahlAnzeigen, anzeigenName, MAX_ANZEIGEN, MAX_BILDER, MAX_TEXTE, nameTeile, type TextVariante } from "@/lib/kampagnen/anzeige-hinzufuegen";
 import type { BildKurz, GruppeKurz, VorlageKurz } from "@/lib/kampagnen/anzeige-hinzufuegen-server";
-import { anzeigeAktivierenAction, anzeigenAnlegenAction, type AnlegenState } from "./actions";
+import { themaAusKurzname } from "@/lib/kampagnen/anzeige-ki";
+import { anzeigeAktivierenAction, anzeigeKiFuellenAction, anzeigenAnlegenAction, type AnlegenState } from "./actions";
 
 const feld = "mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-sm";
 const LEER: TextVariante = { haupttext: "", ueberschrift: "", beschreibung: "" };
@@ -34,6 +35,30 @@ export function AnzeigeHinzufuegenForm({
   const [geaendert, setGeaendert] = useState(false);
   const [gewaehlt, setGewaehlt] = useState<string[]>(vorlage.bild ? [vorlage.bild] : []);
   const [dateien, setDateien] = useState<{ name: string; url: string }[]>([]);
+  // „Mit KI füllen“: Thema (leer: aus dem Kurznamen), erzeugte Bilder zusätzlich zur Auswahl
+  const [thema, setThema] = useState("");
+  const [kiBilder, setKiBilder] = useState<BildKurz[]>([]);
+  const [ki, setKi] = useState<{ hinweis?: string; error?: string }>({});
+  const [kiLaeuft, kiStart] = useTransition();
+  const produkt = vorlage.produkt ?? nameTeile(kampagnenName).produkt;
+  const themaStandard = themaAusKurzname(kurzname || vorlage.kurzname, produkt);
+  const kiFuellen = () =>
+    kiStart(async () => {
+      setKi({});
+      const r = await anzeigeKiFuellenAction({ customerId, campaignId, vorlageAdId: vorlageId, kurzname, thema });
+      if (r.error || !r.texte?.length) {
+        setKi({ error: r.error ?? "Kein Vorschlag erhalten." });
+        return;
+      }
+      setGeaendert(true);
+      setTexte(r.texte.slice(0, MAX_TEXTE));
+      const neu = r.bilder ?? [];
+      setKiBilder((alt) => [...neu, ...alt.filter((b) => !neu.some((n) => n.ref === b.ref))]);
+      // Erzeugte Bilder ersetzen die Auswahl; ohne Bilder bleibt die bisherige Auswahl
+      if (neu.length) setGewaehlt(neu.slice(0, MAX_BILDER - dateien.length).map((b) => b.ref));
+      setKi({ hinweis: r.hinweis ?? `${r.texte.length} Texte und ${neu.length} Bilder eingesetzt. Bitte prüfen.` });
+    });
+  const alleBilder = [...kiBilder, ...bilder.filter((b) => !kiBilder.some((k) => k.ref === b.ref))];
 
   // Vorlage gewechselt: Gruppe, Kurzname und (solange nichts geändert ist) Text und Bild der neuen Vorlage
   const vorlageWaehlen = (id: string) => {
@@ -112,6 +137,21 @@ export function AnzeigeHinzufuegenForm({
             <input name="kurzname" value={kurzname} onChange={(e) => setKurzname(e.target.value)} placeholder="z. B. beitrag-gestiegen" className={`${feld} h-10`} />
             <span className="mt-1 block break-all text-xs text-[color:var(--muted)]">{beispiel}</span>
           </label>
+          <div className="space-y-2 rounded-[var(--radius-sm)] bg-[color:var(--surface-sunken)] p-3">
+            <label className="block">
+              <span className="font-medium">Thema für die KI</span>
+              <input value={thema} onChange={(e) => setThema(e.target.value)} placeholder={themaStandard} maxLength={160} className={`${feld} h-10`} />
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Button type="button" variant="secondary" size="md" icon={kiLaeuft ? undefined : Sparkles} onClick={kiFuellen} disabled={kiLaeuft || pending} className="w-full sm:w-auto">
+                {kiLaeuft ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                {kiLaeuft ? "Erstellt Texte und Bilder …" : "Mit KI füllen"}
+              </Button>
+              <span className="text-xs text-[color:var(--muted)]">{kiLaeuft ? "Dauert etwa eine Minute." : "4 Texte und 3 Bilder, danach prüfen und anlegen."}</span>
+            </div>
+            {ki.error ? <p className="text-xs text-rose-700">{ki.error}</p> : null}
+            {ki.hinweis ? <p className="text-xs text-emerald-800">{ki.hinweis}</p> : null}
+          </div>
         </div>
 
         <fieldset className="space-y-3">
@@ -143,7 +183,7 @@ export function AnzeigeHinzufuegenForm({
             Bilder <span className="font-normal text-[color:var(--muted)]">{bildAnzahl} von höchstens {MAX_BILDER}</span>
           </legend>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {bilder.map((b) => {
+            {alleBilder.map((b) => {
               const an = gewaehlt.includes(b.ref);
               return (
                 <button

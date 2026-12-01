@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { graphApi } from "@/lib/kampagnen/builder";
 import { bildDateiPruefen, MAX_BILDER, type TextVariante } from "@/lib/kampagnen/anzeige-hinzufuegen";
 import { anzeigeAktivieren, anzeigenAnlegen, type AngelegteAnzeige, type BildDatei } from "@/lib/kampagnen/anzeige-hinzufuegen-server";
+import { kanalBeschreibung, type KiBild } from "@/lib/kampagnen/anzeige-ki";
+import { anzeigeKiVorschlag, type KiKundenKontext } from "@/lib/kampagnen/anzeige-ki-server";
 
 // Anzeige hinzufügen (Kundenakte › Leads › Anzeige hinzufügen, Ole 01.12.2026). Nur Admins. Anlegen immer pausiert,
 // Aktivieren je Anzeige als eigener, bestätigter Klick. Beides im Änderungsprotokoll.
@@ -96,5 +98,69 @@ export async function anzeigeAktivierenAction(customerId: string, adId: string):
     return { ok: true };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Aktivieren fehlgeschlagen." };
+  }
+}
+
+export type KiState = { texte?: TextVariante[]; bilder?: KiBild[]; thema?: string; hinweis?: string; error?: string };
+
+/** Kundenangaben für den Texter aus dem Kampagnen-Kontext (ohne Vorlagen); ohne Kontext nur der Name. */
+async function kiKundenKontext(customerId: string, produkt: string): Promise<KiKundenKontext> {
+  try {
+    const { loadCampaignContext } = await import("@/lib/kampagnen/context");
+    const c = await loadCampaignContext(customerId, produkt, { vorlagen: false });
+    return {
+      kunde: c.customerName,
+      vermittler: c.advisorName,
+      vermittlerTyp: c.vermittlerTyp,
+      versicherer: c.insurer,
+      ort: [c.zip, c.city].filter(Boolean).join(" ") || c.region,
+      kanal: kanalBeschreibung(c),
+      besonderheiten: c.special,
+    };
+  } catch {
+    const c = await prisma.customer.findUnique({ where: { id: customerId }, select: { name: true } });
+    return { kunde: c?.name ?? "", vermittler: c?.name ?? "", vermittlerTyp: "vertreter", versicherer: null, ort: null, kanal: null, besonderheiten: null };
+  }
+}
+
+/**
+ * „Mit KI füllen“: 4 Texte und 3 Creatives für die gewählte Vorlage vorschlagen. Legt bei Meta nichts an; das Formular
+ * wird gefüllt, angelegt wird erst mit „N Anzeigen pausiert anlegen“. Protokoll mit Anzahl und Kosten, ohne Texte.
+ */
+export async function anzeigeKiFuellenAction(e: { customerId: string; campaignId: string; vorlageAdId: string; kurzname: string; thema: string }): Promise<KiState> {
+  try {
+    const s = await requireAdmin();
+    const adAccountId = await werbekonto(e.customerId);
+    const [{ claudeCall }, { creativeErzeugen }] = await Promise.all([import("@/lib/kampagnen/llm"), import("@/lib/kampagnen/anzeige-creative-server")]);
+    const r = await anzeigeKiVorschlag(
+      graphApi,
+      { customerId: e.customerId, adAccountId, campaignId: e.campaignId, vorlageAdId: e.vorlageAdId, kurzname: e.kurzname, thema: e.thema },
+      { llm: claudeCall, creative: creativeErzeugen, kontext: kiKundenKontext },
+    );
+    await audit("meta.anzeige_ki_vorschlag", {
+      entity: "MetaAd",
+      entityId: e.vorlageAdId,
+      customerId: e.customerId,
+      actor: { id: s.userId, email: s.email, role: s.role },
+      details: {
+        campaignId: e.campaignId,
+        vorlage: e.vorlageAdId,
+        thema: r.thema,
+        texte: r.texte.length,
+        bilder: r.bilder.length,
+        bildFehler: r.fehler.length,
+        fotoQuellen: r.fotos.map((f) => f.quelle),
+        tokensIn: r.usage.tokensIn,
+        tokensOut: r.usage.tokensOut,
+        costCents: r.usage.costCents,
+      },
+    });
+    const hinweis = r.fehler.length ? `${r.bilder.length} von 3 Bildern erstellt. ${r.fehler[0]}` : undefined;
+    return { texte: r.texte, bilder: r.bilder, thema: r.thema, hinweis };
+  } catch (err) {
+    // Ungültige KI-Antwort nach 2 Versuchen: Kosten trotzdem protokollieren
+    const usage = (err as { usage?: { tokensIn: number; tokensOut: number; costCents: number } })?.usage;
+    if (usage) await audit("meta.anzeige_ki_vorschlag", { entity: "MetaAd", entityId: e.vorlageAdId, customerId: e.customerId, details: { campaignId: e.campaignId, texte: 0, bilder: 0, fehlgeschlagen: true, ...usage } });
+    return { error: err instanceof Error ? err.message : "KI-Vorschlag fehlgeschlagen." };
   }
 }

@@ -5,7 +5,9 @@
 // und Kampagne werden nie geändert (kein Budget, keine Zielgruppe), damit die Lernphase nicht von uns neu startet.
 
 import { randomBytes } from "node:crypto";
-import { assertNotActive, explainMetaError, type MetaApi } from "@/lib/kampagnen/builder";
+import { assertNotActive, bildFuerAnzeige, explainMetaError, type MetaApi } from "@/lib/kampagnen/builder";
+import { GESPERRTE_QUELLEN } from "@/lib/html-to-png";
+import { bildUrlErlaubt } from "@/lib/kampagnen/anzeige-creative";
 import {
   ANZEIGE_FELDER,
   anzeigeImManager,
@@ -166,9 +168,13 @@ export async function anzeigenAnlegen(meta: MetaApi, e: AnlegenEingabe, ablegen:
     // Erst prüfen (ohne Upload), dann hochladen: so entsteht bei falschen Eingaben nichts im Werbekonto
     const probe = variantenBilden(e.texte, [...e.bilder, ...e.dateien.map((_, i) => `datei-${i}`)]);
     if (!probe.ok) return { angelegt, vorlage: vorlageInfo, error: probe.error };
+    // Eigene Bild-Adressen (z. B. KI-Creatives in R2) per Adresse ins Werbekonto, damit die Anzeige einen Bild-Hash hat;
+    // ohne Berechtigung bleibt die Adresse (picture). Meta-Adressen aus Vorlagen bleiben unverändert.
+    const vorhanden: BildRef[] = [];
+    for (const b of e.bilder) vorhanden.push(b.startsWith("url:") && bildUrlErlaubt(b.slice(4), GESPERRTE_QUELLEN) ? await bildFuerAnzeige(meta, act(e.adAccountId), b.slice(4)) : b);
     const hochgeladen: BildRef[] = [];
     for (const d of e.dateien) hochgeladen.push(await bildHochladen(meta, e.adAccountId, d, ablegen));
-    const r = variantenBilden(e.texte, [...e.bilder, ...hochgeladen]);
+    const r = variantenBilden(e.texte, [...vorhanden, ...hochgeladen]);
     if (!r.ok) return { angelegt, vorlage: vorlageInfo, error: r.error };
 
     const jetzt = e.jetzt ?? new Date();
