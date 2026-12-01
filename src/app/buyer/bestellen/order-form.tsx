@@ -36,7 +36,9 @@ export function OrderForm(p: {
       <input type="hidden" name="subscriptionId" value={p.subscriptionId} />
       <input type="hidden" name="week" value={week} />
       <div className="font-medium">Bestellen</div>
-      {p.canOrderThisWeek ? (
+      {p.tagesLimit && p.canOrderThisWeek ? (
+        <p className="text-sm text-[color:var(--muted)]">Die Lieferung beginnt nach der Zahlung.</p>
+      ) : p.canOrderThisWeek ? (
         <div className="inline-flex rounded-full bg-[color:var(--surface-sunken,#f1f5f9)] p-1 text-sm">
           {(["0", "1"] as const).map((w) => (
             <button
@@ -77,11 +79,15 @@ export function OrderForm(p: {
           </div>
         </div>
       </div>
+      {p.tagesLimit ? (
+        <p className="text-sm text-[color:var(--muted)]">
+          {qty} Leads kommen verteilt über mindestens {Math.max(1, Math.ceil(qty / p.tagesLimit))} {Math.ceil(qty / p.tagesLimit) === 1 ? "Tag" : "Tage"} (bis zu {p.tagesLimit} pro Tag).
+        </p>
+      ) : null}
       <label className="flex min-h-10 items-center gap-2 text-sm">
         <input type="checkbox" name="autoRenew" defaultChecked={!p.tagesLimit} className="h-5 w-5" />
         Jede Woche wiederholen (bis ich es ändere)
       </label>
-      {p.tagesLimit ? <p className="text-xs text-[color:var(--muted)]">Wir liefern bis zu {p.tagesLimit} Leads pro Tag, bis die bestellte Menge erreicht ist, auch über mehrere Wochen.</p> : null}
       {state.error ? <p className="text-sm text-rose-700">{state.error}</p> : null}
       {state.message ? <p className="text-sm text-emerald-700">{state.message}</p> : null}
       <Button type="submit" variant="primary" size="md" disabled={pending || p.disabled || qty < p.min}>
