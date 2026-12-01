@@ -9,6 +9,10 @@ Neueste oben. Je Eintrag: Datum, Beschluss, Stufe, wer, Begründung, Quelle. Fre
   Erstattung nur in engen Ausnahmen (Anbieter kündigt, Erlaubnis fällt weg, dauerhaft keine Lieferung, z. B. mehr als
   3 Monate) wegen § 307 BGB. Nur neue Verträge; bestehende Bezüge und angenommene Angebote behalten die alten
   Bedingungen. Quelle: docs/recht/2026-11-24-nachlieferung-statt-erstattung.md.
+- **UMGESETZT (Auftrag Ole, 24.11.2026): Antwortvorschläge auf Cold-Mail-Antworten mit „Senden und erledigen“.** „Auf
+  diese Mails brauche ich automatische Antwortvorschläge, die ich direkt raussenden kann und wo dann die nötigen Aktionen
+  (Löschung etc.) vollzogen werden.“ Einordnung nur nach Regeln (keine KI), Versand nur von Hand, Löschung nach dem
+  Senden, Abmahnung ohne Vorschlag. Geprüfte Texte und Auflagen: docs/recht/2026-11-24-antwortvorschlaege.md.
 
 ## 23.11.2026
 - **BESCHLOSSEN (Ole, 23.11.2026, Stufe A, ersetzt den vorläufigen Beschluss unten): Partner-Ltd. erhält eine virtuelle
