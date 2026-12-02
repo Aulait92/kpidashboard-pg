@@ -252,7 +252,8 @@
       "status": "veroeffentlicht",
       "urn": "urn:li:share:7533962810544893952",
       "published_at": "2026-12-02T19:38+01:00",
-      "comment_status": "offen"
+      "comment_status": "ok",
+      "comment_urn": "urn:li:comment:(urn:li:activity:7533962811555672064,7533996926204002304)"
     }
   ],
   "hinweis": "Erster Kommentar NICHT über REST /rest/socialActions (403), sondern über Composio-Tool LINKEDIN_CREATE_COMMENT_ON_POST mit target_urn = object = Post-URN."
