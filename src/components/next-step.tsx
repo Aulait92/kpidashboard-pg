@@ -65,7 +65,7 @@ import { emitBdFrage } from "@/components/beratungsdoku-frage";
 import { MailWege } from "@/components/mail-wege";
 import { mailSelbstGesendetAction } from "@/app/buyer/postfach/actions";
 import { fmtAttemptAt } from "@/lib/call-plan";
-import { CALL_ATTEMPTS_TARGET, LOST_REASONS, lostWarningText, needsLostWarning, type LostReasonKey } from "@/lib/lead-lost";
+import { CALL_ATTEMPTS_TARGET, LOST_REASONS, lostWarningText, needsLostWarning, versucheGemacht, type LostReasonKey } from "@/lib/lead-lost";
 import { cn } from "@/lib/utils";
 import { gebeugt } from "@/lib/ansprache";
 
@@ -141,9 +141,10 @@ export function attemptMessage(prefix: string, a: Attempt): string {
   return head;
 }
 
-/** „Versuch 3 von 6“ (der Versuch, der eingetragen würde) bzw. „6 von 6 gemacht“. */
+/** „2 von 6 versucht“: gemachte Versuche, dieselbe Zahl wie im Hinweis „Noch nicht aufgeben“ (Wochentest 02.12.2026:
+ *  oben „Versuch 1 von 6“, unten „bisher 0“ passte nicht zusammen). */
 function attemptBadge(done: number): string {
-  return done >= CALL_ATTEMPTS_TARGET ? `${CALL_ATTEMPTS_TARGET} von ${CALL_ATTEMPTS_TARGET} gemacht` : `Versuch ${done + 1} von ${CALL_ATTEMPTS_TARGET}`;
+  return `${versucheGemacht(done)} von ${CALL_ATTEMPTS_TARGET} versucht`;
 }
 
 function useStepInfo(leadId: string) {
@@ -401,7 +402,7 @@ export function LostSheet({
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px]">{r.label}</span>
                       <span className="block text-xs text-[color:var(--muted)]">
-                        {locked ? `Erst nach ${CALL_ATTEMPTS_TARGET} Versuchen, bisher ${Math.min(attempts, CALL_ATTEMPTS_TARGET)}` : r.hint}
+                        {locked ? `Ab ${CALL_ATTEMPTS_TARGET} Versuchen möglich` : r.hint}
                       </span>
                     </span>
                   </button>

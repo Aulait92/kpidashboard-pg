@@ -85,7 +85,7 @@ describe("Anleitung WhatsApp verbinden", () => {
     expect(neu.findIndex((t) => /Verify your phone number/.test(t))).toBeLessThan(neu.findIndex((t) => /Embedded Signup/.test(t)));
     // Bilder aus dem echten Durchlauf an den passenden Schritten
     const img = (re: RegExp) => GUIDES.neu.steps.find((s) => re.test(s.title))?.image?.src;
-    expect(img(/E-Mail von 360dialog/)).toMatch(/01-einladung/);
+    expect(img(/E-Mail unseres WhatsApp-Partners/)).toMatch(/01-einladung/);
     expect(img(/already on WhatsApp/)).toMatch(/04-schon-bei-whatsapp/);
     expect(img(/Embedded Signup/)).toMatch(/06-meta-signup/);
   });

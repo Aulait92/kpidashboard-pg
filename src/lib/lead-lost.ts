@@ -89,7 +89,11 @@ export function canChooseUnreachable(l: LostGuardInput): boolean {
   return !l.reached && l.callAttempts >= CALL_ATTEMPTS_TARGET;
 }
 
+/** Gemachte Anrufversuche, höchstens das Ziel: eine Zahl für Hinweis, Abzeichen und Sperre im Verloren-Dialog. */
+export const versucheGemacht = (attempts: number) => Math.min(Math.max(0, attempts), CALL_ATTEMPTS_TARGET);
+
 /** Text der Warnung (Vermittler-Oberfläche, Sie-Form). */
+
 export function lostWarningText(attempts: number): string {
-  return `Erst ${Math.min(attempts, CALL_ATTEMPTS_TARGET)} von ${CALL_ATTEMPTS_TARGET} Anrufversuchen. Viele Leads erreicht man erst beim 4. bis 6. Versuch.`;
+  return `Erst ${versucheGemacht(attempts)} von ${CALL_ATTEMPTS_TARGET} Anrufversuchen. Viele Leads erreicht man erst beim 4. bis 6. Versuch.`;
 }

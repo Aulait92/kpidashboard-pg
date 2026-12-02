@@ -12,7 +12,7 @@ export function WaCheckButton({ readOnly, intro = true }: { readOnly: boolean; i
   const [state, action, pending] = useActionState<WaCheckState, FormData>(checkWhatsAppConnectionAction, {});
   return (
     <form action={action} className="mt-4 rounded-[var(--radius-md)] border border-[color:var(--border)] px-4 py-3 text-sm" data-wa-check>
-      {intro ? <p className="mb-2 text-[color:var(--muted)]">Sie haben das Verbinden bei 360dialog schon abgeschlossen, hier steht aber noch nicht „Verbunden“?</p> : null}
+      {intro ? <p className="mb-2 text-[color:var(--muted)]">Sie haben das Verbinden bei unserem WhatsApp-Partner schon abgeschlossen, hier steht aber noch nicht „Verbunden“?</p> : null}
       <button type="submit" className={buttonClass("secondary", "md")} disabled={pending || readOnly}>
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
         Verbindung prüfen
@@ -31,7 +31,7 @@ export function WaResetButton({ readOnly }: { readOnly: boolean }) {
     <form
       action={action}
       onSubmit={(e) => {
-        if (!confirm("Verbinden abbrechen und neu beginnen? Ihr Konto bei 360dialog bleibt bestehen.")) e.preventDefault();
+        if (!confirm("Verbinden abbrechen und neu beginnen? Ihr Konto bei unserem WhatsApp-Partner bleibt bestehen.")) e.preventDefault();
       }}
       className="mt-3 text-sm"
       data-wa-reset

@@ -23,7 +23,7 @@ import { weitereEmailsSuche } from "@/lib/lead-emails";
 import { CROSS_SELL_FILTER, CROSS_SELL_LABEL, crossSellOffenWhere } from "@/lib/cross-sell-offen";
 import { ladeCrossSellVerkauf } from "@/lib/cross-sell-verkauf-server";
 import { CrossSellLeiste } from "@/components/bestand/cross-sell-angebot";
-import { istZuTun, kontaktAnsicht, zuTunRang } from "@/lib/kontakt-liste";
+import { istZuTun, kontaktAnsicht, kontakteZeitraumWhere, zuTunRang } from "@/lib/kontakt-liste";
 import { zaehltAlsTermin } from "@/lib/kpis";
 import { produktWhere } from "@/lib/produkt-filter";
 import { ladeProduktFilter } from "@/lib/produkt-filter-server";
@@ -66,8 +66,9 @@ export async function BuyerLeadsBody({
   const verlust = !noStepView && !crossSell && !q && params.verlust && params.verlust in VERLUST_LABEL ? (params.verlust as VerlustKey) : null;
   // Standardansicht „Zu erledigen“ (Ole, 19.11.2026); bei Suche und Filtern aus Zahlen wie bisher alle Treffer
   const viewKey = kontaktAnsicht(view, { suche: !!q, filter: !!crossSell || !!verlust });
-  // „Zu erledigen“ reicht über den Zeitraum hinaus: Wartendes bleibt sichtbar, auch wenn der Lead älter ist
-  // (ohne nächsten Schritt, fällige Wiedervorlage, Antwort im Chat). Die übrigen Ansichten zählen nur den Zeitraum.
+  // Zeitraum (Wochentest 02.12.2026): gilt für Liste und alle Zähler gleich (Zu erledigen, Alle, Team-Leads, Neu, Termin).
+  // Ältere Wartende zeigt „Zu erledigen“ als eigene Zeile mit Link auf den gesamten Zeitraum (unten).
+  const zeitraum = kontakteZeitraumWhere(range);
   const zuTunView = viewKey === "zu-tun" && !q && !crossSell && !verlust;
   const endOfToday = new Date(now);
   endOfToday.setHours(23, 59, 59, 999);
@@ -76,7 +77,7 @@ export async function BuyerLeadsBody({
   // Zuständig (Ole, 27.11.2026): nur Inhaber mit Team; wirkt wie der Produktfilter auf Liste und Zähler
   const zustaendig = await ladeZustaendigFilter(team, params.zustaendig);
   // Team-Leads (Ole, 01.12.2026, lib/lead-ziehen.ts): Berater sehen freie Leads und übernehmen sie mit „Mir zuteilen“
-  const teamLeads = isAdvisor(team) ? await ziehbareLeads(team) : null;
+  const teamLeads = isAdvisor(team) ? await ziehbareLeads(team, 100, zeitraum) : null;
   const nachProdukt = {
     ...(produktFilter.aktiv ? produktWhere(produktFilter.aktiv) : verlust && params.produkt ? { source: params.produkt } : {}),
     ...zustaendig.where,
@@ -102,16 +103,7 @@ export async function BuyerLeadsBody({
               ...(qDigits.length >= 3 ? [{ phone: { contains: qDigits } }] : []),
             ],
           }
-        : zuTunView
-        ? {
-            OR: [
-              { createdAt: { gte: range.from, lte: range.to } },
-              withoutNextStepWhere(now),
-              { followUpAt: { lte: endOfToday }, closedAt: null, erasedAt: null },
-              { conversations: { some: { needsAttention: true } }, erasedAt: null },
-            ],
-          }
-        : { createdAt: { gte: range.from, lte: range.to } }),
+        : zeitraum),
     },
     orderBy: { createdAt: "desc" },
     take: 200,
@@ -218,16 +210,16 @@ export async function BuyerLeadsBody({
   // wartet (Antwort im Chat, Ergebnis, fällige Wiedervorlage, Rückruf, kein nächster Schritt), Dringendes zuerst.
   // Die bisherigen Ansichten bleiben per Link erreichbar (Heute, Zahlen, Erinnerung) und zeigen sich nur, solange sie offen sind.
   // Leads im gewählten Zeitraum (bei „Zu erledigen“ lädt die Liste auch ältere Wartende)
-  const imZeitraum = (l: BuyerLeadRow) => !zuTunView || (l.createdAt >= range.from && l.createdAt <= range.to);
+  // Alle geladenen Zeilen liegen im Zeitraum (Suche und Filter aus Zahlen über alle Zeiträume), darum hier kein Zeitfilter mehr
   const VIEWS: { key: string; label: string; match: (l: BuyerLeadRow) => boolean; nurOffen?: boolean }[] = [
     { key: "zu-tun", label: "Zu erledigen", match: (l) => istZuTun(l, now) },
-    { key: "alle", label: "Alle", match: imZeitraum },
+    { key: "alle", label: "Alle", match: () => true },
     // Nur Berater mit eingeschaltetem „Leads selbst übernehmen“; eigene Liste statt der Tabelle (unten)
     ...(teamLeads ? [{ key: "team", label: "Team-Leads", match: () => false }] : []),
     // Neu: noch niemand hat gesprochen (wie der Zähler an „Kontakte“)
-    { key: "neu", label: "Neu", match: (l: BuyerLeadRow) => imZeitraum(l) && !l.reached && !l.closedAt && (!l.status || l.status === "Neuer Lead") },
+    { key: "neu", label: "Neu", match: (l: BuyerLeadRow) => !l.reached && !l.closedAt && (!l.status || l.status === "Neuer Lead") },
     // Gleiche Zählweise wie „Termine“ auf Wachstum (Usability-Check 25.11.2026): auch schon stattgefundene Termine
-    { key: "termin", label: "Termin", match: (l: BuyerLeadRow) => imZeitraum(l) && (!!l.appointment || zaehltAlsTermin(l.status, mitTermin.has(l.id))) },
+    { key: "termin", label: "Termin", match: (l: BuyerLeadRow) => (!!l.appointment || zaehltAlsTermin(l.status, mitTermin.has(l.id))) },
     { key: "rueckruf", label: "Rückruf nötig", match: (l: BuyerLeadRow) => !!l.callback, nurOffen: true },
     { key: "ohne-whatsapp", label: "Ohne WhatsApp", match: (l: BuyerLeadRow) => !!l.noWhatsApp, nurOffen: true },
     { key: "wiedervorlage", label: "Wiedervorlage fällig", match: (l) => !!l.followUpAt && new Date(l.followUpAt) <= today, nurOffen: true },
@@ -249,6 +241,23 @@ export async function BuyerLeadsBody({
   };
 
   const alleHref = `${basePath}?ansicht=alle`;
+  // Ältere Kontakte, die warten (Antwort im Chat, fällige Wiedervorlage, ohne nächsten Schritt): nur Hinweis mit Link
+  const aelterWartend =
+    zuTunView && params.range !== "max"
+      ? await prisma.lead.count({
+          where: {
+            ...leadScope(team),
+            ...nachProdukt,
+            createdAt: { lt: range.from },
+            OR: [withoutNextStepWhere(now), { followUpAt: { lte: endOfToday }, closedAt: null, erasedAt: null }, { conversations: { some: { needsAttention: true } }, erasedAt: null }],
+          },
+        })
+      : 0;
+  const aelterHref = (() => {
+    const p = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && !["range", "from", "to", "ansicht"].includes(k)) as [string, string][]);
+    p.set("range", "max");
+    return `${basePath}?${p.toString()}`;
+  })();
   // Gibt es überhaupt Kontakte? (nur für leere Zustände abgefragt)
   const hatKontakte = shown.length === 0 ? (await prisma.lead.count({ where: leadScope(team), take: 1 })) > 0 : true;
   // Noch gar kein Kontakt und Einrichtung offen: nächster Schritt „Einrichtung fortsetzen“ (nur Inhaber, Berater sehen sie nicht)
@@ -331,6 +340,14 @@ export async function BuyerLeadsBody({
             {faelligeAnrufe} {faelligeAnrufe === 1 ? "Anruf ist" : "Anrufe sind"} heute dran
           </span>
         </div>
+      ) : null}
+      {aelterWartend > 0 ? (
+        <p className="text-sm text-[color:var(--muted)]" data-aelter-wartend>
+          Dazu {aelterWartend === 1 ? "wartet 1 älterer Kontakt" : `warten ${aelterWartend} ältere Kontakte`}.{" "}
+          <Link href={aelterHref} className="font-medium text-[color:var(--brand)] underline">
+            Anzeigen
+          </Link>
+        </p>
       ) : null}
       {activeView.key === "team" && teamLeads ? (
         <TeamLeadsListe

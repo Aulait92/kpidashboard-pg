@@ -159,7 +159,7 @@ export function AbschlussSheet({
         </p>
         {vorschau && (vorschau.abschluss > 0 || vorschau.trailPerYear > 0) ? (
           <p className="text-sm text-[color:var(--muted)]" data-abschluss-vorschau>
-            ≈ {Math.round(vorschau.abschluss).toLocaleString("de-DE")} € Abschlussprovision, ≈ {Math.round(vorschau.trailPerYear).toLocaleString("de-DE")} € Bestand pro Jahr
+            ≈{"\u00a0"}{Math.round(vorschau.abschluss).toLocaleString("de-DE")}{"\u00a0"}€ Abschlussprovision, ≈{"\u00a0"}{Math.round(vorschau.trailPerYear).toLocaleString("de-DE")}{"\u00a0"}€ Bestand pro Jahr
             {vorschau.trailFromYear2 ? " ab dem 2. Jahr" : ""}
             {vorschau.premiumMissing ? " (mit Standardbeitrag, solange kein Beitrag eingetragen ist)" : ""}
           </p>

@@ -41,7 +41,7 @@ export function abschlussEinTipp(leadId: string, name: string, save: (value: num
   emitAbschluss(leadId, name);
 }
 
-const eur = (n: number) => `${n.toLocaleString("de-DE")} €`;
+const eur = (n: number) => `${n.toLocaleString("de-DE")}\u00a0€`;
 
 /** Inhalt (im Blatt der Shell und inline im Entscheidungsblatt /buyer/abschluss). */
 export function AbschlussNachherInhalt({ leadId, onDone }: { leadId: string; onDone: () => void }) {

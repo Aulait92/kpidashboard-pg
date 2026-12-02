@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eingangKurz, frischUnberuehrt, istZuTun, kontaktAnsicht, zuTunRang } from "@/lib/kontakt-liste";
+import { eingangKurz, frischUnberuehrt, istZuTun, kontaktAnsicht, kontakteZeitraumWhere, zuTunRang } from "@/lib/kontakt-liste";
 
 const now = new Date("2026-11-19T15:00:00+01:00");
 const vor = (min: number) => new Date(now.getTime() - min * 60_000);
@@ -63,5 +63,17 @@ describe("Standardansicht", () => {
     expect(kontaktAnsicht("", { filter: true })).toBe("alle");
     expect(kontaktAnsicht("alle")).toBe("alle");
     expect(kontaktAnsicht("ohne-schritt")).toBe("ohne-schritt");
+  });
+});
+
+describe("kontakteZeitraumWhere", () => {
+  it("eine Zeitraum-Bedingung für Liste und alle Zähler (Wochentest 02.12.2026)", () => {
+    const range = { from: new Date("2026-11-02T00:00:00+01:00"), to: new Date("2026-12-02T23:59:59+01:00") };
+    const w = kontakteZeitraumWhere(range);
+    expect(w).toEqual({ createdAt: { gte: range.from, lte: range.to } });
+    // Kontakt aus dem Oktober fällt heraus, einer aus dem Zeitraum bleibt
+    const passt = (d: Date) => d >= w.createdAt.gte && d <= w.createdAt.lte;
+    expect(passt(new Date("2026-10-20T10:00:00+02:00"))).toBe(false);
+    expect(passt(new Date("2026-11-20T10:00:00+01:00"))).toBe(true);
   });
 });

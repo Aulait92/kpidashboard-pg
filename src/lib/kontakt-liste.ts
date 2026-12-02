@@ -67,3 +67,12 @@ export function zuTunRang(l: ZuTunFakten, now: Date = new Date()): number {
 export function kontaktAnsicht(view: string | null | undefined, o: { suche?: boolean; filter?: boolean } = {}): string {
   return view || (o.suche || o.filter ? "alle" : "zu-tun");
 }
+
+/**
+ * Zeitraum der Kontakte-Liste (Wochentest 02.12.2026): eine Bedingung für Liste und alle Zähler der Ansichten
+ * (Zu erledigen, Alle, Team-Leads, Neu, Termin), damit „Letzte 30 Tage“ keine Kontakte aus dem Oktober zeigt und
+ * die Zahlen zueinander passen. Sichtbarkeit (Berater nur eigene) kommt aus leadScope bzw. den Team-Lead-Regeln.
+ */
+export function kontakteZeitraumWhere(range: { from: Date; to: Date }): { createdAt: { gte: Date; lte: Date } } {
+  return { createdAt: { gte: range.from, lte: range.to } };
+}

@@ -8,6 +8,7 @@ import { leadOrigin, LEAD_ORIGIN_SELECT } from "@/lib/lead-herkunft";
 import { memberName, teamMembers } from "@/lib/team";
 import { nextStepRatesByAdvisor } from "@/lib/lead-next-step-server";
 import { NEXT_STEP_WARN_BELOW } from "@/lib/lead-next-step";
+import { istAbschluss, istStorniert } from "@/lib/abschluss-zaehlung";
 import { policenJeLead, policenZeile } from "@/lib/policen/team-zahlen";
 
 // Auswertung je Team-Mitglied (nur Inhaber, nur wenn es ein Team gibt). Gleiche Logik wie die Karten
@@ -20,11 +21,14 @@ export async function TeamStats({ customerId, range, mitBestand = false }: { cus
   const [data, leads, steps] = await Promise.all([
     loadErtragData(customerId),
     prisma.lead.findMany({
-      where: { customerId, createdAt: { gte: range.from, lte: range.to } },
+      // Testleads zählen nirgends (wie der Trichter, lib/kpis.ts)
+      where: { customerId, isTest: false, createdAt: { gte: range.from, lte: range.to } },
       select: {
         id: true,
         assignedUserId: true,
         status: true,
+        closedAt: true,
+        contracts: { where: { herkunft: "uebertragung", uebertragungBestaetigtAt: { not: null }, status: "aktiv" }, select: { id: true }, take: 1 },
         reached: true,
         ...LEAD_ORIGIN_SELECT,
         _count: { select: { appointments: true } },
@@ -37,7 +41,7 @@ export async function TeamStats({ customerId, range, mitBestand = false }: { cus
   ]);
   type Row = { leads: number; reached: number; termine: number; closed: number; umsatz: number; bestand: number; future: number; policen: number; geprueft: number };
   const empty = (): Row => ({ leads: 0, reached: 0, termine: 0, closed: 0, umsatz: 0, bestand: 0, future: 0, policen: 0, geprueft: 0 });
-  const bezahlt = leads.filter((l) => !l.status?.toLowerCase().startsWith("storno") && leadOrigin(l) === "paid");
+  const bezahlt = leads.filter((l) => !istStorniert(l.status) && leadOrigin(l) === "paid");
   // Policen je Berater (Großagentur, 20.11.2026): von den Leads mit Termin, wie viele Policen geschickt haben
   const policen = await policenJeLead(customerId, bezahlt.map((l) => ({ id: l.id, ersterTermin: l.appointments[0]?.startsAt ?? null })), range.from).catch(() => new Map());
   const now = new Date();
@@ -53,7 +57,8 @@ export async function TeamStats({ customerId, range, mitBestand = false }: { cus
     r.leads++;
     if (l.reached) r.reached++;
     if (l._count.appointments > 0) r.termine++;
-    if (l.status?.toLowerCase() === "abschluss") r.closed++;
+    // Gleiche Zählweise wie Trichter und Kachel „Neue Kunden“ (lib/abschluss-zaehlung.ts)
+    if (istAbschluss({ ...l, uebertragung: l.contracts.length > 0 })) r.closed++;
     rows.set(l.assignedUserId, r);
   }
   for (const c of data.contracts) {

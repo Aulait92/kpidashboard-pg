@@ -8,6 +8,7 @@ import { ArrowRight, BellRing, CalendarDays, CheckCircle2, Circle, ClipboardList
 import { buttonClass, Card } from "@/components/ui";
 import { customerExtras, customerSetupProgress, loadOnboarding, onboardingChecklist, type ChecklistItem } from "@/lib/onboarding";
 import { prisma } from "@/lib/prisma";
+import { startNochVorne } from "@/lib/einrichtung-untertitel";
 
 const dateFmt = (d: Date) =>
   new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "numeric", month: "long" }).format(d);
@@ -156,7 +157,8 @@ export function daysUntil(start: Date, now = new Date()): number {
 
 /** Überschrift und Unterzeile der Start-Karte (auch für Tests). */
 export function startHeadline(startDate: Date | null, now = new Date()): { title: string; sub: string } {
-  if (!startDate) return { title: "Ihr Start ist in Vorbereitung", sub: "Wir richten gerade alles für Sie ein." };
+  // Starttag schon vorbei, aber noch nicht live (Wochentest 02.12.2026): kein „Heute geht es los“ mit altem Datum.
+  if (!startNochVorne(startDate, now)) return { title: "Ihr Start ist in Vorbereitung", sub: "Wir richten gerade alles für Sie ein." };
   const n = daysUntil(startDate, now);
   return {
     title: `Ihr Start am ${dateFmt(startDate)}`,
@@ -177,7 +179,7 @@ function BeforeStart({
 }) {
   const head = startHeadline(startDate);
   const next = progress.open;
-  const short = startDate ? new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "long" }).format(startDate) : null;
+  const short = startNochVorne(startDate, new Date()) ? new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "long" }).format(startDate) : null;
   const ourLabel = (i: ChecklistItem) =>
     i.key === "whatsapp" ? "WhatsApp verbinden" : i.key === "campaign" ? "Kampagne & Leadformular" : i.key === "testLead" ? "Testlead" : short ? `Go-live am ${short}` : "Go-live";
 

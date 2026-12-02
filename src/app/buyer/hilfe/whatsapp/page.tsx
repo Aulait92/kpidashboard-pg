@@ -36,35 +36,35 @@ const SCREENS: { where: string; tone: string; title: string; lines: string[]; ac
     action: "Weiter: WhatsApp verbinden",
   },
   {
-    where: "360dialog (unser WhatsApp-Anbieter)",
+    where: "Unser WhatsApp-Partner",
     tone: "border-t-teal-600",
     title: "Log in, dann „Verify it's you“",
     lines: ["E-Mail und neues Passwort eintragen.", "Code aus der zweiten E-Mail eintragen."],
     action: "Log in · Continue",
   },
   {
-    where: "360dialog (unser WhatsApp-Anbieter)",
+    where: "Unser WhatsApp-Partner",
     tone: "border-t-teal-600",
     title: "Enter phone number",
     lines: ["Land von USA (+1) auf Deutschland (+49) umstellen", "Nummer ohne 0: 151 23456789"],
     action: "Next",
   },
   {
-    where: "360dialog (unser WhatsApp-Anbieter)",
+    where: "Unser WhatsApp-Partner",
     tone: "border-t-teal-600",
     title: "Is +49 151 23456789 already on WhatsApp?",
     lines: ["Neue Nummer: „No, It's not connected“", "Business App: „Yes, Business app“"],
     action: "Auswahl anklicken",
   },
   {
-    where: "360dialog (unser WhatsApp-Anbieter)",
+    where: "Unser WhatsApp-Partner",
     tone: "border-t-teal-600",
     title: "Verify your phone number",
     lines: ["◉ Text message (SMS)   ○ Voice call", "Code: 4 8 1 9 0 2"],
     action: "Verify",
   },
   {
-    where: "360dialog (unser WhatsApp-Anbieter)",
+    where: "Unser WhatsApp-Partner",
     tone: "border-t-teal-600",
     title: "Meta Business Signup",
     lines: ["Pop-ups im Browser erlauben.", "Knopf unten rechts."],
@@ -160,7 +160,7 @@ export default async function WhatsAppHelpPage({ searchParams }: { searchParams:
         </summary>
         <div className="px-5 pb-5">
         <p className="mb-4 text-sm text-[color:var(--muted)]">
-          Die Kästen zeigen den Ablauf mit einer neuen Nummer vereinfacht. Texte und Aussehen bei 360dialog und Meta können etwas abweichen, die
+          Die Kästen zeigen den Ablauf mit einer neuen Nummer vereinfacht. Texte und Aussehen beim WhatsApp-Partner und bei Meta können etwas abweichen, die
           Reihenfolge stimmt. Mit einer Nummer aus der WhatsApp Business App wählen Sie bei der Frage „Yes, Business app“ und scannen später einen
           QR-Code in der App, statt einen Code per SMS einzugeben.
         </p>

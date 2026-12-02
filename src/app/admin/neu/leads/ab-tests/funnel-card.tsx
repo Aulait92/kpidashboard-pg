@@ -2,8 +2,9 @@
 // 30 Tage. Oben die Kette bis zum Ergebnis beim Abnehmer (Haupt-Kennzahl: erreicht je Besucher), darunter der Trichter
 // je Schritt und die Funnel-Tests. Nur lesen; Zahlen aus lib/funnel/auswertung.ts (auch Diagnose q=funnel).
 import { funnelKennzahlen, type FunnelKennzahlen } from "@/lib/funnel/auswertung";
+import { NOCH_KEINE_DATEN } from "@/lib/platzhalter";
 
-const pct = (z: number, n: number) => (n > 0 ? `${Math.round((z / n) * 1000) / 10} %` : "–");
+const pct = (z: number, n: number) => (n > 0 ? `${Math.round((z / n) * 1000) / 10} %` : NOCH_KEINE_DATEN);
 const euro = (x: number) => x.toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: x < 10 ? 2 : 0 });
 
 function Kette({ k }: { k: FunnelKennzahlen }) {
@@ -26,7 +27,7 @@ function Kette({ k }: { k: FunnelKennzahlen }) {
             <td className="py-1 pr-2 text-right tabular-nums">{z.wert}</td>
             <td className="py-1 text-right tabular-nums text-[color:var(--muted)]">
               {z.quote}
-              {z.hinweis && z.quote !== "–" ? <span className="hidden sm:inline"> {z.hinweis}</span> : null}
+              {z.hinweis && z.quote !== NOCH_KEINE_DATEN ? <span className="hidden sm:inline"> {z.hinweis}</span> : null}
             </td>
           </tr>
         ))}

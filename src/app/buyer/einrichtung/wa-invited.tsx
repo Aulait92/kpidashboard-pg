@@ -37,12 +37,12 @@ export function WaInvited({ email, readOnly, path: initialPath = null }: { email
   const webmail = webmailLink(email);
   return (
     <div className="space-y-4 text-[15px]" data-wa-invited>
-      <p className="font-medium">Ihr Konto bei 360dialog ist angelegt. Noch zwei Schritte:</p>
+      <p className="font-medium">Ihr Konto bei unserem WhatsApp-Partner ist angelegt. Noch zwei Schritte:</p>
 
       <div className={`rounded-[var(--radius-md)] border-2 px-4 py-4 ${done ? "border-[color:var(--border)]" : "border-amber-300 bg-amber-50"}`} data-wa-invite-mail>
         <p className="flex items-center gap-2 font-semibold">
           {done ? <CheckCircle2 className="h-5 w-5 text-emerald-600" /> : <Mail className="h-5 w-5 text-amber-700" />}
-          Schritt 1: E-Mail von 360dialog öffnen
+          Schritt 1: E-Mail unseres WhatsApp-Partners öffnen
         </p>
         <div className="mt-2 space-y-1.5 pl-7">
           <p>
@@ -52,7 +52,7 @@ export function WaInvited({ email, readOnly, path: initialPath = null }: { email
             Absender „360Dialog“, Betreff „Join … on the 360Dialog Hub“ (auf Englisch). Keine E-Mail? Bitte auch im Spam-Ordner nachsehen.
           </p>
           <p>
-            Klicken Sie dort auf <b>„Join 360Dialog Hub“</b> und legen Sie ein Passwort fest. Weitere Angaben bei 360dialog sind nicht nötig.
+            Klicken Sie dort auf <b>„Join 360Dialog Hub“</b> und legen Sie ein Passwort fest. Weitere Angaben sind dort nicht nötig.
           </p>
           {webmail && !done ? (
             <a href={webmail.href} target="_blank" rel="noopener noreferrer" className={`${buttonClass("secondary", "md")} mt-1`}>
@@ -87,7 +87,7 @@ export function WaInvited({ email, readOnly, path: initialPath = null }: { email
 
       <div className={`rounded-[var(--radius-md)] border px-4 py-4 ${done ? "border-[color:var(--accent,#2563eb)]" : "border-[color:var(--border)] opacity-70"}`}>
         <p className="font-semibold">Schritt 2: WhatsApp-Nummer verbinden</p>
-        <p className="mt-1 text-sm text-[color:var(--muted)]">Sie melden sich mit dem neuen Passwort bei 360dialog an („Log in“, nicht mit Facebook oder Google). Zur Sicherheit kommt dabei eine zweite E-Mail mit einem Code („Verify it&apos;s you“): Code eintragen, „Continue“ tippen. Danach verbinden Sie Ihre Nummer im Fenster von Meta.</p>
+        <p className="mt-1 text-sm text-[color:var(--muted)]">Sie melden sich mit dem neuen Passwort bei unserem WhatsApp-Partner an („Log in“, nicht mit Facebook oder Google). Zur Sicherheit kommt dabei eine zweite E-Mail mit einem Code („Verify it&apos;s you“): Code eintragen, „Continue“ tippen. Danach verbinden Sie Ihre Nummer im Fenster von Meta.</p>
         {done && !readOnly ? (
           <a href="/buyer/whatsapp-verbinden?weiter=1" className={`${buttonClass("primary", "md")} mt-3`} data-wa-weiter>
             Weiter: WhatsApp verbinden <ArrowRight className="h-4 w-4" />
@@ -102,7 +102,7 @@ export function WaInvited({ email, readOnly, path: initialPath = null }: { email
       {/* Ole, 15.11.2026: Anleitung auch in der Einladungsansicht, ab der Anmeldung bei 360dialog */}
       <details className="rounded-[var(--radius-md)] border border-[color:var(--border)] p-3" data-wa-invited-steps>
         <summary className="flex cursor-pointer items-center gap-2 text-[15px] font-medium text-[color:var(--brand)]">
-          <ListChecks className="h-4 w-4" /> So geht es bei 360dialog und Meta weiter (mit Bildern)
+          <ListChecks className="h-4 w-4" /> So geht es beim WhatsApp-Partner und bei Meta weiter (mit Bildern)
         </summary>
         <div className="mt-3 space-y-3">
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Welche Nummer verbinden Sie?">
@@ -131,7 +131,7 @@ export function WaInvited({ email, readOnly, path: initialPath = null }: { email
         </div>
       </details>
 
-      <p className="text-sm text-[color:var(--muted)]">Bitte nicht selbst ein neues Konto bei 360dialog registrieren, Ihr Konto ist schon da.</p>
+      <p className="text-sm text-[color:var(--muted)]">Bitte nicht selbst ein neues Konto bei unserem WhatsApp-Partner registrieren, Ihr Konto ist schon da.</p>
     </div>
   );
 }
@@ -143,7 +143,7 @@ function AndereEmail({ readOnly }: { readOnly: boolean }) {
     return (
       <p className="mt-3 font-medium text-emerald-700" role="status" data-wa-andere-email-ok>
         {state.vorhanden
-          ? `${state.email} hat schon ein Konto bei 360dialog. Melden Sie sich damit und Ihrem bisherigen Passwort an.`
+          ? `${state.email} hat schon ein Konto bei unserem WhatsApp-Partner. Melden Sie sich damit und Ihrem bisherigen Passwort an.`
           : `Neue Einladung an ${state.email} geschickt. Bitte dort öffnen und das Passwort festlegen.`}
       </p>
     );

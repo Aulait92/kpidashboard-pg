@@ -80,7 +80,8 @@ export function beitragsChips(sparte: string, rates?: ProvisionOverrides): numbe
   return [...new Set(list)].filter((x) => x > 0);
 }
 
-const eur = (n: number) => `${Math.round(n).toLocaleString("de-DE")} €`;
+// Geschütztes Leerzeichen vor „€“ und nach „≈“ (Wochentest 02.12.2026: „330 / €“ am Handy umgebrochen)
+const eur = (n: number) => `${Math.round(n).toLocaleString("de-DE")}\u00a0€`;
 
 export type AbschlussVertrag = {
   sparte: string;
@@ -96,7 +97,7 @@ export type AbschlussVertrag = {
 export function beitragText(c: Pick<AbschlussVertrag, "sparte" | "premium" | "premiumSource">): string | null {
   if (c.premium == null || !(c.premium > 0)) return null;
   const e = beitragEinheit(c.sparte);
-  const wert = `${c.premiumSource === "standard" ? "≈ " : ""}${eur(c.premium / e.faktor)}${e.suffix}`;
+  const wert = `${c.premiumSource === "standard" ? "≈\u00a0" : ""}${eur(c.premium / e.faktor)}${e.suffix}`;
   return e.ersparnis ? `Ersparnis ${wert}` : wert;
 }
 
@@ -109,8 +110,8 @@ export function abschlussZeile(c: AbschlussVertrag, rates?: ProvisionOverrides):
   const parts = [contractLabel(c)];
   const b = beitragText(c);
   if (b) parts.push(c.premiumSource === "angebot" ? `${b} aus Ihrem Angebot` : c.premiumSource === "standard" ? `${b} (typisch)` : b);
-  if (p.firstYear > 0) parts.push(`${p.honorar ? "Honorar" : "Provision"} ≈ ${eur(p.firstYear)}`);
-  else if (p.trailPerYear > 0) parts.push(`Bestand ≈ ${eur(p.trailPerYear)}/Jahr`);
+  if (p.firstYear > 0) parts.push(`${p.honorar ? "Honorar" : "Provision"} ≈\u00a0${eur(p.firstYear)}`);
+  else if (p.trailPerYear > 0) parts.push(`Bestand ≈\u00a0${eur(p.trailPerYear)}/Jahr`);
   return parts.join(" · ");
 }
 

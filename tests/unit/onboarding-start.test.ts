@@ -123,6 +123,12 @@ describe("Start-Karte vor Go-live", () => {
     expect(startHeadline(new Date("2026-11-12T08:00:00+01:00"), now).sub).toBe("Morgen geht es los.");
     expect(startHeadline(null, now).title).toMatch(/Vorbereitung/);
   });
+  it("kein „Heute geht es los“, wenn der Starttag vorbei ist", () => {
+    const h = startHeadline(new Date("2026-11-01T00:00:00+01:00"), now);
+    expect(h.title).toMatch(/Vorbereitung/);
+    expect(h.sub).not.toMatch(/geht es los/);
+    expect(startHeadline(new Date("2026-11-11T08:00:00+01:00"), now).sub).toBe("Heute geht es los.");
+  });
 });
 
 describe("Willkommens-Mail", () => {

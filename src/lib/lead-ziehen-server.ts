@@ -71,7 +71,7 @@ export type ZiehbarerLead = { id: string; name: string | null; source: string | 
  * Leads, die ein Berater übernehmen kann (Ansicht „Team-Leads“): offene Leads des Kunden, die nicht ihm gehören,
  * freie und Inhaber-Leads zuerst; fremde nur, wenn die Übernahme erlaubt ist (nach Rückfrage).
  */
-export async function ziehbareLeads(ctx: ZiehCtx, limit = 100): Promise<{ leads: ZiehbarerLead[]; kostenHinweis: string | null } | null> {
+export async function ziehbareLeads(ctx: ZiehCtx, limit = 100, zeitraum: { createdAt?: { gte: Date; lte: Date } } = {}): Promise<{ leads: ZiehbarerLead[]; kostenHinweis: string | null } | null> {
   if (!darfZiehen(ctx)) return null;
   const einstellung = await ladeZiehEinstellung(ctx.customerId);
   if (!einstellung.an) return null;
@@ -87,6 +87,8 @@ export async function ziehbareLeads(ctx: ZiehCtx, limit = 100): Promise<{ leads:
       lostReason: null,
       disqualifyReason: null,
       isTest: false,
+      // Zeitraum der Kontakte-Liste (lib/kontakt-liste.ts), damit „Team-Leads“ und „Alle“ dieselbe Basis haben
+      ...zeitraum,
       OR: [{ assignedUserId: null }, { assignedUserId: { in: [...inhaber] } }, ...(fremdeErlaubt ? [{ assignedUserId: { not: ctx.userId } }] : [])],
     },
     orderBy: { createdAt: "desc" },
