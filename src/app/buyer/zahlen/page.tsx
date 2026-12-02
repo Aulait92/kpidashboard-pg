@@ -26,7 +26,8 @@ import { MonatsberichteKunde } from "@/components/monatsberichte-kunde";
 import { nowMs } from "@/lib/now";
 import { bestandOf, contractsPerCustomer, ertragForRange, loadErtragData, provisionAusText, summarizeProvision } from "@/lib/ertrag";
 import { loadGewinnMitBestand } from "@/lib/gewinn-modus";
-import { originWhere } from "@/lib/lead-herkunft";
+import { LEAD_ORIGIN_SELECT } from "@/lib/lead-herkunft";
+import { zaehleAbschluesse } from "@/lib/abschluss-zaehlung";
 import { pickTips } from "@/lib/zahlen-tipps";
 import { loadTipSignals } from "@/lib/zahlen-tipps-server";
 import { BestandGrowthSection } from "@/components/bestand-growth-chart";
@@ -217,11 +218,19 @@ async function BuyerDashboardBody({
     retainerCfg ? computeCustomerSpend(customerId, range, retainerCfg) : null,
     retainerCfg ? computeCustomerSpend(customerId, prev, retainerCfg) : null,
     loadErtragData(customerId, produkt ? { leadWhere: { source: produkt } } : {}),
-    Promise.all(
-      (["empfehlung", "bestand"] as const).map((o) =>
-        prisma.lead.count({ where: { customerId, createdAt: { gte: range.from, lte: range.to }, closedAt: { not: null }, ...(produkt ? { source: produkt } : {}), ...originWhere(o) } }),
-      ),
-    ),
+    // Abschlüsse im Zeitraum je Herkunft, eine Zählweise für Kachel, Trichter und Team (lib/abschluss-zaehlung.ts)
+    prisma.lead
+      .findMany({
+        where: { customerId, isTest: false, createdAt: { gte: range.from, lte: range.to }, ...(produkt ? { source: produkt } : {}) },
+        select: {
+          createdAt: true,
+          closedAt: true,
+          status: true,
+          ...LEAD_ORIGIN_SELECT,
+          contracts: { where: { herkunft: "uebertragung", uebertragungBestaetigtAt: { not: null }, status: "aktiv" }, select: { id: true }, take: 1 },
+        },
+      })
+      .then((ls) => zaehleAbschluesse(ls.map((l) => ({ ...l, uebertragung: l.contracts.length > 0 })), range)),
     // „Inkl. Bestand (5 Jahre)“ / „Nur Abschlussprovision“ (je Login gespeichert)
     getBuyerContext().then((c) => loadGewinnMitBestand(c)),
     verlustKarte(customerId, range, { produkt: produkt ?? params.vgp ?? null, berater: params.vgb ?? null }),
@@ -281,10 +290,10 @@ async function BuyerDashboardBody({
   const a = cur.agency;
   const paket = !!spend;
 
-  // Neue Kunden = erste Verträge im Zeitraum (wie der Trichter nach Eingang des Leads), alle Herkünfte; Makler auch
-  // Kunden, die nur über eine bestätigte Bestandsübertragung gekommen sind (Maklervollmacht)
-  const inRange = (d: Date) => d >= range.from && d <= range.to;
-  const neueKunden = new Set(data.contracts.filter((c) => (c.primary || c.uebertragung) && inRange(c.periodAt)).map((c) => c.leadId)).size;
+  // Neue Kunden = Leads mit Abschluss, die im Zeitraum eingegangen sind, alle Herkünfte; Makler auch Kunden, die nur
+  // über eine bestätigte Bestandsübertragung gekommen sind (Maklervollmacht).
+  // Seit Wochentest 02.12.2026 dieselbe Zählung wie Trichter (bezahlt) plus Zusatzzeilen und Team-Tabelle
+  const neueKunden = extraClosed.gesamt;
   // Wert pro Kunde aus allen bisherigen Abschlüssen, falls im Zeitraum noch keiner da ist (für „X bis Y Abschlüsse“)
   const alle = summarizeProvision(data.contracts, data.rates, { from: new Date(0), to: now }, { now, storno: data.storno });
   const kundenBisher = new Set(data.contracts.filter((c) => c.primary).map((c) => c.leadId)).size;
@@ -317,10 +326,11 @@ async function BuyerDashboardBody({
       }))
     : [];
 
-  const [empfClosed, bestandClosed] = extraClosed;
+  const { empfehlung: empfClosed, bestand: bestandClosed, eigen: eigenClosed } = extraClosed;
   const extras = [
     empfClosed > 0 ? `+ ${formatNumber(empfClosed)} ${empfClosed === 1 ? "Abschluss" : "Abschlüsse"} aus Empfehlungen` : null,
     // Bestandskampagnen: Abschlüsse je Vertrag (60 Tage nach dem Anschreiben, letzte Kampagne zählt), wie in „Kosten & Ertrag“
+    eigenClosed > 0 ? `+ ${formatNumber(eigenClosed)} aus eigenen Kontakten` : null,
     !bestandAn ? null : prov.byOrigin.bestand.contracts > 0 ? `+ ${formatNumber(prov.byOrigin.bestand.contracts)} aus Bestandskampagnen` : bestandClosed > 0 ? `+ ${formatNumber(bestandClosed)} aus Bestandskampagnen` : null,
   ].filter((x): x is string => !!x);
 

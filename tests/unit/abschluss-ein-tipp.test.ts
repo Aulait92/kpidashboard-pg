@@ -55,10 +55,10 @@ describe("Abschluss mit einem Tipp: Beitrag", () => {
   });
 
   it("Zeile nach dem Tipp: Beitrag aus dem Angebot, typisch mit ≈, Provision im 1. Jahr", () => {
-    expect(abschlussZeile({ sparte: "privatschutz", premium: 612, premiumSource: "angebot" }, vertreter)).toBe("Privatschutz/Haftpflicht · 612 €/Jahr aus Ihrem Angebot · Provision ≈ 337 €");
-    expect(abschlussZeile({ sparte: "hausrat", premium: 120, premiumSource: "standard" }, vertreter)).toBe("Hausrat · ≈ 120 €/Jahr (typisch) · Provision ≈ 66 €");
-    expect(abschlussZeile({ sparte: "bu", premium: 960, premiumSource: "vermittler" }, vertreter)).toBe("BU · 80 €/Monat · Provision ≈ 734 €");
-    expect(beitragText({ sparte: "zahnzusatz", premium: 30, premiumSource: "standard" })).toBe("≈ 30 €/Monat");
+    expect(abschlussZeile({ sparte: "privatschutz", premium: 612, premiumSource: "angebot" }, vertreter)).toBe("Privatschutz/Haftpflicht · 612\u00a0€/Jahr aus Ihrem Angebot · Provision ≈\u00a0337\u00a0€");
+    expect(abschlussZeile({ sparte: "hausrat", premium: 120, premiumSource: "standard" }, vertreter)).toBe("Hausrat · ≈\u00a0120\u00a0€/Jahr (typisch) · Provision ≈\u00a066\u00a0€");
+    expect(abschlussZeile({ sparte: "bu", premium: 960, premiumSource: "vermittler" }, vertreter)).toBe("BU · 80\u00a0€/Monat · Provision ≈\u00a0734\u00a0€");
+    expect(beitragText({ sparte: "zahnzusatz", premium: 30, premiumSource: "standard" })).toBe("≈\u00a030\u00a0€/Monat");
   });
 });
 

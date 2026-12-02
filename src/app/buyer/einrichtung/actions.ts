@@ -320,7 +320,7 @@ export async function checkWhatsAppConnectionAction(_prev: WaCheckState, _fd: Fo
       return {
         ok: true,
         message: r.activation
-          ? "Wir haben Ihre Nummer gefunden. Sie wartet noch auf die Freischaltung bei 360dialog, wir kümmern uns darum und melden uns."
+          ? "Wir haben Ihre Nummer gefunden. Sie wartet noch auf die Freischaltung bei unserem WhatsApp-Partner, wir kümmern uns darum und melden uns."
           : "Wir haben Ihre Nummer gefunden, sie wird gerade eingerichtet. Das dauert meist nur wenige Minuten.",
       };
     if (r.status === "not_found") return { error: "Wir finden noch keine Nummer zu Ihrem Konto. Haben Sie das Verbinden bis zum Ende durchlaufen? Sonst starten Sie es oben neu oder schreiben Sie uns." };
@@ -366,7 +366,7 @@ export async function inviteOtherEmailAction(_prev: WaInviteState, fd: FormData)
   const created = await createPartnerClient(cfg, { email, name: customer?.name ?? email, customerId: ctx.customerId });
   const { audit } = await import("@/lib/audit");
   await audit("whatsapp.d360_invite", { entity: "Customer", entityId: ctx.customerId, customerId: ctx.customerId, details: { result: created.kind, andereEmail: true, ...(created.kind === "error" ? { status: created.status, message: created.message } : {}) }, actor: { id: ctx.userId ?? undefined, email: ctx.email, role: "kunde" } });
-  if (created.kind === "error") return { error: "360dialog hat die Adresse nicht angenommen. Bitte eine andere versuchen oder uns schreiben." };
+  if (created.kind === "error") return { error: "Unser WhatsApp-Partner hat die Adresse nicht angenommen. Bitte eine andere versuchen oder uns schreiben." };
   await prisma.whatsAppAccount.upsert({
     where: { customerId: ctx.customerId },
     create: { customerId: ctx.customerId, provider: "360dialog", status: "invited", dialog360InviteEmail: email, ...(created.kind === "ok" ? { dialog360ClientId: created.clientId } : {}) },

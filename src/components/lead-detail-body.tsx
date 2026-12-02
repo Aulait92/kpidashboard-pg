@@ -907,7 +907,7 @@ function ReadOnlyCard({
             ) : def.format === "chip-status" ? (
               <Chip tone={statusTone(value)}>{statusLabels[value] ?? value}</Chip>
             ) : (
-              value
+              mitUmbruchstellen(String(value))
             )}
           </DetailRow>
         ))}
@@ -920,7 +920,7 @@ function ReadOnlyCard({
           <dl className="divide-y divide-[color:var(--border)]">
             {extra.map(({ key, value }) => (
               <DetailRow key={key} label={key}>
-                {value}
+                {mitUmbruchstellen(value)}
               </DetailRow>
             ))}
           </dl>
@@ -928,6 +928,13 @@ function ReadOnlyCard({
       ) : null}
     </Card>
   );
+}
+
+/** E-Mail-Adressen am Handy nur an sinnvollen Stellen umbrechen: nach „@“ und vor Punkten, nie mitten in der Domain
+ *  (Wochentest 02.12.2026: „…example.c / om“). Anderer Text bleibt, wie er ist. */
+export function mitUmbruchstellen(text: string): React.ReactNode {
+  if (!/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text)) return text;
+  return text.split(/(?<=@)|(?=\.)/).flatMap((teil, i) => (i ? [<wbr key={i} />, teil] : [teil]));
 }
 
 function DetailRow({

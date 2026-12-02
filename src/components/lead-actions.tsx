@@ -369,7 +369,9 @@ export function LeadHeaderActions(p: Props) {
         {p.phone && p.askAfterCall && !won && !lost && !p.storniert ? (
           <div className="mt-2 flex flex-wrap items-center gap-1.5" data-anruf-ergebnis>
             <span className="w-full text-xs text-[color:var(--muted)] sm:w-auto sm:pr-1">Angerufen?</span>
-            <div className="grid flex-1 grid-cols-3 gap-1.5 sm:flex sm:flex-none">
+            {/* Handy 390 px (Wochentest 02.12.2026): „Falsche Nummer“ passte mit Symbol nicht in ein Drittel, das Symbol
+                rutschte in die nächste Zeile. Am Handy nur Text, ab sm mit Symbol (wie admin/heute-list.tsx). */}
+            <div className="grid flex-1 grid-cols-3 gap-1.5 sm:flex sm:flex-none [&_button]:min-w-0 [&_button]:whitespace-nowrap [&_svg]:hidden sm:[&_svg]:block">
               <Button variant="secondary" icon={PhoneCall} onClick={() => setAfterCall(true)} className="h-10 px-2 text-sm sm:h-8 sm:px-3">
                 Erreicht
               </Button>

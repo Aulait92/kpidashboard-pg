@@ -10,6 +10,7 @@ import {
   startOfWeek,
 } from "date-fns";
 import { de } from "date-fns/locale";
+import { istAbschluss } from "@/lib/abschluss-zaehlung";
 import { prisma } from "@/lib/prisma";
 import {
   retainerRevenueEntries,
@@ -311,8 +312,9 @@ export async function computeKpis(filters: KpiFilters): Promise<Kpis> {
   const engagement = await loadEngagement(nonCancelled.map((l) => l.id));
   const reachedLeads = nonCancelled.filter((l) => isReachedLead(l, engagement)).length;
   const terminLeads = nonCancelled.filter((l) => isTerminLead(l, engagement)).length;
-  const closedViaUebertragung = nonCancelled.filter((l) => l.closedAt == null && l.contracts.length > 0).length;
-  const closedLeads = nonCancelled.filter((l) => l.closedAt != null).length + closedViaUebertragung;
+  const closedViaUebertragung = nonCancelled.filter((l) => l.closedAt == null && (l.status ?? "").trim().toLowerCase() !== "abschluss" && l.contracts.length > 0).length;
+  // Gleiche Zählweise wie Kachel „Neue Kunden“ und „Team im Zeitraum“ (lib/abschluss-zaehlung.ts)
+  const closedLeads = nonCancelled.filter((l) => istAbschluss({ ...l, uebertragung: l.contracts.length > 0 })).length;
 
   const reachabilityRate =
     nettoLeads > 0 ? reachedLeads / nettoLeads : null;

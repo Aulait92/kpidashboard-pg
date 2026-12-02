@@ -1,8 +1,9 @@
 // Karte „Eigener Funnel gegen Perspective“ (Ole, 21.11.2026): Weiche auf start.pkv-tarife.com, je Seite Besucher, Leads,
 // erreicht, Termin, Abschluss, dazu die Entscheidung nach der A/B-Regel. Zahlen aus lib/funnel/weiche-auswertung.ts.
 import { weichenAuswertung, WEICHE_MIN_BESUCHER, type WeichenSeite } from "@/lib/funnel/weiche-auswertung";
+import { NOCH_KEINE_DATEN } from "@/lib/platzhalter";
 
-const pct = (z: number, n: number) => (n > 0 ? `${Math.round((z / n) * 1000) / 10} %` : "–");
+const pct = (z: number, n: number) => (n > 0 ? `${Math.round((z / n) * 1000) / 10} %` : NOCH_KEINE_DATEN);
 const datum = (d: Date) => d.toLocaleString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 const ZEILEN: { name: string; key: keyof WeichenSeite; haupt?: boolean }[] = [

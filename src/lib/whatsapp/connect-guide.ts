@@ -74,7 +74,7 @@ const VERIFIED =
   "Wissen, ob Ihr Portfolio verifiziert ist: business.facebook.com → Einstellungen → Sicherheitscenter → „Unternehmensverifizierung“. Zum Verbinden ist das nicht nötig. Ohne Verifizierung gelten bei Meta aber engere Grenzen, zum Beispiel beim Anzeigenamen und bei der Zahl der Nachrichten an neue Kontakte. Starten Sie die Verifizierung am besten parallel (Handelsregisterauszug oder Gewerbeanmeldung, Adresse, Telefon, Website mit Impressum), sie dauert meist einige Tage.";
 /** Prüfpunkte, die fürs Verbinden nicht nötig sind: nur unter „Mehr anzeigen“ (Usability-Check 25.11.2026). */
 export const NUR_IN_DETAILS: readonly string[] = [VERIFIED];
-const MAILBOX = "Zugang zu Ihrem E-Mail-Postfach. Von unserem WhatsApp-Partner (360dialog) kommen eine Einladung und später ein Anmeldecode.";
+const MAILBOX = "Zugang zu Ihrem E-Mail-Postfach. Von unserem WhatsApp-Partner kommen eine Einladung und später ein Anmeldecode.";
 /**
  * Firmengerät (Go-live-Prüfung 20./21.11.2026, Allianz-Generalvertretung): Auf Konzernrechnern und im Firmennetz sind
  * Facebook und das Fenster von Meta oft gesperrt. Gleicher Satz in der Vorprüfung von Meta- und WhatsApp-Schritt.
@@ -99,16 +99,16 @@ const INVITE: GuideStep[] = [
     where: "app",
     beforeLogin: true,
     title: "In der Software starten",
-    text: "In der Einrichtung beim Schritt „WhatsApp verbinden“ wählen Sie, welche Nummer Ihr Assistent nutzen soll, und tippen auf „Jetzt WhatsApp verbinden“. Wir legen dann Ihr Konto bei 360dialog, unserem WhatsApp-Anbieter, für Sie an. Das ist kostenlos, die Nummer bleibt Ihre.",
+    text: "In der Einrichtung beim Schritt „WhatsApp verbinden“ wählen Sie, welche Nummer Ihr Assistent nutzen soll, und tippen auf „Jetzt WhatsApp verbinden“. Wir legen dann Ihr Konto bei unserem WhatsApp-Partner für Sie an. Das ist kostenlos, die Nummer bleibt Ihre.",
   },
   {
     where: "mail",
     beforeLogin: true,
-    title: "E-Mail von 360dialog öffnen und Passwort festlegen",
-    image: { src: `${IMG}/01-einladung.webp`, alt: "E-Mail von 360dialog mit dem Knopf „Join 360Dialog Hub“" },
-    text: "360dialog schickt Ihnen eine E-Mail auf Englisch: Absender „360Dialog“ (no-reply@360dialog.com), Betreff „Join [Ihr Firmenname] on the 360Dialog Hub“. Klicken Sie dort auf „Join 360Dialog Hub“ und legen Sie ein Passwort fest. Zurück in der Software setzen Sie das Häkchen „Erledigt, ich habe mein Passwort festgelegt“.",
+    title: "E-Mail unseres WhatsApp-Partners öffnen und Passwort festlegen",
+    image: { src: `${IMG}/01-einladung.webp`, alt: "E-Mail unseres WhatsApp-Partners mit dem Knopf „Join 360Dialog Hub“" },
+    text: "Unser WhatsApp-Partner schickt Ihnen eine E-Mail auf Englisch: Absender „360Dialog“ (no-reply@360dialog.com), Betreff „Join [Ihr Firmenname] on the 360Dialog Hub“. Klicken Sie dort auf „Join 360Dialog Hub“ und legen Sie ein Passwort fest. Zurück in der Software setzen Sie das Häkchen „Erledigt, ich habe mein Passwort festgelegt“.",
     pitfall:
-      "Keine E-Mail da? Sehen Sie im Spam-Ordner nach. Bitte kein eigenes Konto über „Sign up“ registrieren, Ihr Konto ist schon angelegt. Hatten Sie mit dieser E-Mail schon ein Konto bei 360dialog, kommt keine Einladung: Dann melden Sie sich im nächsten Schritt mit Ihrem bisherigen Passwort an.",
+      "Keine E-Mail da? Sehen Sie im Spam-Ordner nach. Bitte kein eigenes Konto über „Sign up“ registrieren, Ihr Konto ist schon angelegt. Hatten Sie mit dieser E-Mail schon ein Konto bei unserem WhatsApp-Partner, kommt keine Einladung: Dann melden Sie sich im nächsten Schritt mit Ihrem bisherigen Passwort an.",
   },
 ];
 
@@ -116,15 +116,15 @@ const INVITE: GuideStep[] = [
 const LOGIN: GuideStep[] = [
   {
     where: "360dialog",
-    title: "Bei 360dialog anmelden („Log in“)",
-    text: "In der Software tippen Sie auf „Weiter: WhatsApp verbinden“. Die Anmeldeseite von 360dialog öffnet sich: E-Mail und Ihr neues Passwort eintragen und auf „Log in“ klicken.",
+    title: "Beim WhatsApp-Partner anmelden („Log in“)",
+    text: "In der Software tippen Sie auf „Weiter: WhatsApp verbinden“. Die Anmeldeseite unseres WhatsApp-Partners öffnet sich: E-Mail und Ihr neues Passwort eintragen und auf „Log in“ klicken.",
     pitfall:
       "Nicht mit Facebook oder Google anmelden und nicht „Sign up“ wählen: Das kann in einem alten oder fremden Konto landen (z. B. bei einem anderen Anbieter wie Superchat). Sehen Sie fremde Firmen oder Nummern oder werden Sie nach einem Tarif gefragt, brechen Sie ab und melden Sie sich bei uns. Starten Sie immer über den Knopf in der Software.",
   },
   {
     where: "360dialog",
     title: "Anmeldung mit Code bestätigen („Verify it's you“)",
-    text: "Zur Sicherheit schickt 360dialog eine zweite E-Mail mit einem Code. Tragen Sie den Code ein, setzen Sie auf Wunsch das Häkchen „Remember this device for 30 days“ und klicken Sie auf „Continue“.",
+    text: "Zur Sicherheit schickt unser WhatsApp-Partner eine zweite E-Mail mit einem Code. Tragen Sie den Code ein, setzen Sie auf Wunsch das Häkchen „Remember this device for 30 days“ und klicken Sie auf „Continue“.",
     pitfall: "Kein Code da? Sehen Sie im Spam-Ordner nach und warten Sie kurz, bevor Sie einen neuen Code anfordern.",
   },
   {
@@ -139,8 +139,8 @@ const LOGIN: GuideStep[] = [
 const numberQuestion = (answer: string, why: string): GuideStep => ({
   where: "360dialog",
   title: "Frage „Is … already on WhatsApp?“ beantworten",
-  image: { src: `${IMG}/04-schon-bei-whatsapp.webp`, alt: "360dialog fragt, ob die Nummer schon bei WhatsApp ist" },
-  text: `360dialog fragt, ob die Nummer schon bei WhatsApp ist. Zur Wahl stehen „No, It's not connected“ (neue Nummer oder Festnetz), „Yes, Personal app“ (normale WhatsApp-App), „Yes, Business app“ (WhatsApp Business App) und „Yes, Business API“ (bei einem anderen Anbieter). Sie wählen: „${answer}“.`,
+  image: { src: `${IMG}/04-schon-bei-whatsapp.webp`, alt: "Unser WhatsApp-Partner fragt, ob die Nummer schon bei WhatsApp ist" },
+  text: `Unser WhatsApp-Partner fragt, ob die Nummer schon bei WhatsApp ist. Zur Wahl stehen „No, It's not connected“ (neue Nummer oder Festnetz), „Yes, Personal app“ (normale WhatsApp-App), „Yes, Business app“ (WhatsApp Business App) und „Yes, Business API“ (bei einem anderen Anbieter). Sie wählen: „${answer}“.`,
   pitfall: why,
 });
 
@@ -157,8 +157,8 @@ const META_START: GuideStep[] = [
   {
     where: "360dialog",
     title: "„Meta Business Signup“: auf „Embedded Signup“ klicken",
-    image: { src: `${IMG}/06-meta-signup.webp`, alt: "360dialog: Meta Business Signup mit dem Knopf „Embedded Signup“" },
-    text: "360dialog zeigt die Seite „Meta Business Signup“ mit vier Schritten: Konto verbinden, WhatsApp-Nummer hinzufügen, Unternehmen auswählen, Freigabe prüfen. Beim zweiten Schritt steht der Hinweis, nicht „Display Name only“ zu wählen. Klicken Sie unten rechts auf „Embedded Signup“, dann öffnet sich ein Fenster von Meta.",
+    image: { src: `${IMG}/06-meta-signup.webp`, alt: "Meta Business Signup mit dem Knopf „Embedded Signup“" },
+    text: "Unser WhatsApp-Partner zeigt die Seite „Meta Business Signup“ mit vier Schritten: Konto verbinden, WhatsApp-Nummer hinzufügen, Unternehmen auswählen, Freigabe prüfen. Beim zweiten Schritt steht der Hinweis, nicht „Display Name only“ zu wählen. Klicken Sie unten rechts auf „Embedded Signup“, dann öffnet sich ein Fenster von Meta.",
     pitfall: "Kein Fenster zu sehen? Der Browser hat das Pop-up blockiert. Erlauben Sie Pop-ups für die Seite und klicken Sie noch einmal.",
   },
   {
@@ -208,7 +208,7 @@ const BACK: GuideStep = {
   title: "Zurück in der Software: „Fast geschafft“",
   text: "Das Fenster schließt sich und Sie kommen automatisch zurück. Dort steht „Fast geschafft: Ihre Nummer wird bei WhatsApp noch eingerichtet“. Nach wenigen Minuten wechselt die Anzeige von selbst auf „Verbunden“. Meta prüft Ihr Konto zusätzlich, meist innerhalb von 24 Stunden. Sie müssen dafür nichts tun.",
   pitfall:
-    "Steht nach etwa 10 Minuten noch nicht „Verbunden“ da? Tippen Sie auf „Verbindung prüfen“. Zeigt 360dialog „Choose a plan“ oder „Pending Activation“, kaufen Sie nichts: Schließen Sie das Fenster und schreiben Sie uns kurz, wir schalten die Nummer frei.",
+    "Steht nach etwa 10 Minuten noch nicht „Verbunden“ da? Tippen Sie auf „Verbindung prüfen“. Zeigt die Seite des WhatsApp-Partners „Choose a plan“ oder „Pending Activation“, kaufen Sie nichts: Schließen Sie das Fenster und schreiben Sie uns kurz, wir schalten die Nummer frei.",
 };
 
 const NOT_DISPLAY_NAME = "Wählen Sie nicht „Display Name only“, sonst wird die Nummer nicht verbunden.";
@@ -308,11 +308,11 @@ export function stepsAfterInvite(path: ConnectPath): GuideStep[] {
 export const ERROR_HELP = [
   "Pop-up blockiert: im Browser für diese Seite erlauben und noch einmal verbinden.",
   "Portfolio nicht sichtbar: Sie brauchen Admin-Rechte im Meta-Unternehmensportfolio (prüfen unter business.facebook.com → Einstellungen → Personen).",
-  "Keine E-Mail von 360dialog: im Spam-Ordner nachsehen (Absender „360Dialog“, Betreff „Join … on the 360Dialog Hub“).",
-  "Bei 360dialog erscheinen fremde Firmen oder Nummern: Sie sind in einem alten Konto gelandet (z. B. über „Continue with Facebook“). Bitte nicht weitermachen und kurz bei uns melden.",
+  "Keine E-Mail unseres WhatsApp-Partners: im Spam-Ordner nachsehen (Absender „360Dialog“, Betreff „Join … on the 360Dialog Hub“).",
+  "Beim WhatsApp-Partner erscheinen fremde Firmen oder Nummern: Sie sind in einem alten Konto gelandet (z. B. über „Continue with Facebook“). Bitte nicht weitermachen und kurz bei uns melden.",
   "Meldung „This phone number belongs to another business“: Die Nummer hängt schon in einem anderen Meta-Portfolio. Dort entfernen oder eine andere Nummer nehmen.",
   "„Nummer wird bereits verwendet“: Die Nummer läuft noch in einer WhatsApp-App. Wählen Sie oben den passenden Weg.",
-  "360dialog zeigt „Choose a plan“ oder „Pending Activation“: nichts kaufen, Fenster schließen und uns schreiben. Wir schalten die Nummer frei.",
+  "Der WhatsApp-Partner zeigt „Choose a plan“ oder „Pending Activation“: nichts kaufen, Fenster schließen und uns schreiben. Wir schalten die Nummer frei.",
   `Facebook oder das Fenster von Meta lädt nicht: ${FIRMENGERAET}`,
   "Die Nummer läuft noch bei einem anderen Anbieter (z. B. Superchat): Lassen Sie sie dort zuerst freigeben, dann noch einmal verbinden.",
 ];

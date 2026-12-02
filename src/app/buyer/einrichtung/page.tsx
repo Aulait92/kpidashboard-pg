@@ -344,7 +344,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           <p className="mt-3 text-sm text-[color:var(--muted)]">
             {progress.complete ? "Den Rest erledigen wir." : "Ca. 20 bis 30 Minuten für Sie, jederzeit unterbrechbar. Den Rest erledigen wir."}
           </p>
-          {!ob.liveAt ? <OurPart ours={progress.ours} startDate={ob.startDate} /> : null}
+          {!ob.liveAt ? <OurPart ours={progress.ours} startDate={startNochVorne(ob.startDate, new Date(nowMs())) ? ob.startDate : null} /> : null}
         </div>
       </Card>
 
@@ -1052,7 +1052,7 @@ const WA_MESSAGES: Record<string, { ok: boolean; text: string }> = {
   state: { ok: false, text: "Der Link war abgelaufen. Bitte noch einmal auf „WhatsApp verbinden“ tippen." },
   forbidden: { ok: false, text: "Das kann nur der Inhaber des Kontos." },
   off: { ok: false, text: "Das Verbinden ist gerade nicht verfügbar. Wir richten WhatsApp gemeinsam mit Ihnen ein." },
-  invited: { ok: true, text: "Ihr Konto bei 360dialog ist angelegt. Bitte öffnen Sie jetzt die E-Mail von 360dialog und legen Sie Ihr Passwort fest." },
+  invited: { ok: true, text: "Ihr Konto bei unserem WhatsApp-Partner ist angelegt. Bitte öffnen Sie jetzt dessen E-Mail und legen Sie Ihr Passwort fest." },
 };
 
 /** Schritt „WhatsApp verbinden“: Erklärung, Knopf zum 360dialog-Onboarding, Status. */
