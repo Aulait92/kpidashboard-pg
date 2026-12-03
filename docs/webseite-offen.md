@@ -201,3 +201,4 @@ Zwischendurch 22.11.2026 (Ole: „webseite vorziehen“): Garantien entfernt (He
 - 01.12.2026: Teams: Neue Leads nach Uhrzeit und Wochentag verteilen (z. B. vormittags an eine Person, nachmittags und am Wochenende an eine andere); ist jemand abwesend, geht es reihum weiter. Falls die Seite Teams bzw. die Lead-Verteilung beschreibt, so ergänzen: „Leg fest, wer im Team zu welcher Uhrzeit neue Leads bekommt, auch fürs Wochenende.“ Keine Versprechen, keine Preise.
 
 - 01.12.2026: Maklervollmacht nennt den Bearbeiter aus dem Team (nur falls die Seite die Vollmacht erwähnt: „Vollmacht im Namen deines Teams“).
+- 03.12.2026: Maklervollmacht: Nach der Unterschrift siehst du je Versicherer, ob dein Schreiben noch offen ist oder auf die Bestätigung der Gesellschaft wartet. Nur falls die Seite die Vollmacht bzw. Bestandsübertragung erwähnt, so ergänzen: „Du siehst je Versicherer, welches Schreiben noch raus muss.“ Keine Versprechen, keine Preise.

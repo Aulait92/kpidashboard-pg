@@ -11,7 +11,7 @@ import { logLeadHistory } from "@/lib/lead-history";
 import { asAnsprache } from "@/lib/ansprache";
 import { ERINNERUNG_NACH_TAGE } from "@/lib/maklervollmacht/regeln";
 import { vollmachtWhatsAppText } from "@/lib/maklervollmacht/texte";
-import { istMakler, VV_LINK_TAGE, vollmachtLink } from "@/lib/maklervollmacht/server";
+import { istMakler, maklerDaten, VV_LINK_TAGE, vollmachtLink } from "@/lib/maklervollmacht/server";
 
 const DAY = 86_400_000;
 
@@ -86,8 +86,14 @@ export async function sendeVollmachtWhatsApp(id: string, customerId: string, opt
     import("@/lib/whatsapp/stopp"),
   ]);
   const an = asAnsprache(v.ansprache);
-  const who = await ansprechpartner({ customerId, leadId: v.leadId, phone: conv.contactPhone, name: conv.contactName ?? lead.name });
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const [who, makler] = await Promise.all([
+    ansprechpartner({ customerId, leadId: v.leadId, phone: conv.contactPhone, name: conv.contactName ?? lead.name }),
+    maklerDaten(customerId, v.leadId),
+  ]);
+  // Person im Freitext = Bearbeiter wie in Mails und PDF (Ole, 03.12.2026): zugewiesener Berater (ansprechpartner), ohne
+  // Zuteilung wer die Vollmacht angefordert hat, sonst der Name aus den Anbieterangaben (mit Herr/Frau).
+  const vm = makler.quelle === "anforderer" && makler.name !== who.vermittler.name ? { name: makler.name, anrede: null } : who.vermittler;
+  const person = vermittlerName(an, { name: vm.name, anrede: vm.anrede, fallback: who.advisor || who.firm });
   const link = vollmachtLink(v.token);
   try {
     await templates.sendWhatsAppNotice({

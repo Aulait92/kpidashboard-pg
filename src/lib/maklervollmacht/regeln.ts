@@ -230,3 +230,43 @@ export function erinnerungGeplantAm(v: { status: string; waSentAt: Date | null; 
   if (v.status !== "offen" || !v.waSentAt || v.erinnerungAt) return null;
   return new Date(v.waSentAt.getTime() + ERINNERUNG_NACH_TAGE * 86_400_000);
 }
+
+// ─── Bearbeiter und Stand je Versicherer (Ole, 03.12.2026, Kundenfall CL Capital Living) ───────────────────
+
+/** Woher der Name des Bearbeiters kommt: zugewiesener Berater, wer die Vollmacht angefordert hat, sonst Erstinformation. */
+export type BearbeiterQuelle = "zugewiesen" | "anforderer" | "inhaber";
+
+/**
+ * Wer die Vollmacht gegenüber dem Kunden vertritt (Mails, WhatsApp, „Für den Makler“, Übertragungsschreiben):
+ * der dem Kontakt zugewiesene Berater, ohne Zuteilung wer die Vollmacht angefordert hat, sonst der Name aus der
+ * Erstinformation (Erlaubnisinhaber). Rein.
+ */
+export function bearbeiterName(o: { zugewiesen?: string | null; anforderer?: string | null; inhaber: string }): { name: string; quelle: BearbeiterQuelle } {
+  const n = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+  if (n(o.zugewiesen)) return { name: n(o.zugewiesen), quelle: "zugewiesen" };
+  if (n(o.anforderer)) return { name: n(o.anforderer), quelle: "anforderer" };
+  return { name: n(o.inhaber), quelle: "inhaber" };
+}
+
+/** Stand der Bestandsübertragung je Versicherer bzw. Vertrag (wie UebertragungStand in uebertragung-regeln.ts). */
+export type UebStandKurz = "laeuft" | "bestaetigt" | "abgelehnt";
+export type UebLabel = { text: string; ton: "offen" | "wartet" | "bestaetigt" | "abgelehnt" };
+
+const tagMonat = (iso: string) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit" }).format(new Date(iso));
+
+/**
+ * Beschriftung je Versicherer nach der Unterschrift (Ole, 03.12.2026): „Übertragung läuft“ klang, als sei schon etwas an
+ * die Gesellschaft gegangen. Bestätigt und abgelehnt wie bisher; sonst zählt, ob der Vermittler das Schreiben gesendet hat.
+ */
+export function uebertragungLabel(stand: UebStandKurz | null, gesendetAm: string | null): UebLabel {
+  if (stand === "bestaetigt") return { text: "Übertragung bestätigt", ton: "bestaetigt" };
+  if (stand === "abgelehnt") return { text: "Übertragung abgelehnt", ton: "abgelehnt" };
+  if (gesendetAm) return { text: `Schreiben gesendet am ${tagMonat(gesendetAm)} · wartet auf Bestätigung der Gesellschaft`, ton: "wartet" };
+  return { text: "Schreiben noch nicht gesendet", ton: "offen" };
+}
+
+/** Gesendet-Zeitpunkt des Schreibens an einen Versicherer aus Maklervollmacht.uebertragung. */
+export function gesendetAmFuer(uebertragung: VvUebertragung, versicherer: string | null | undefined): string | null {
+  if (!versicherer?.trim()) return null;
+  return uebertragung[versichererKey(versicherer)] ?? null;
+}

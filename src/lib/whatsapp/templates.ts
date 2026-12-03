@@ -229,6 +229,11 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   followup_noshow: "v5",
   followup_absage: "v1",
   followup_last: "v5",
+  // Maklervollmacht v5 (Ole, 03.12.2026): „damit wir …“ statt [BeraterNom] (fester Inhabername in der Vorlage, obwohl eine
+  // Mitarbeiterin den Kontakt bearbeitet). Platzhalter gleich; bis zur Freigabe bei Meta sendet die App die freigegebene v4,
+  // im offenen Fenster geht der Freitext mit dem Bearbeiter.
+  maklervollmacht: "v5",
+  maklervollmacht_erinnerung: "v5",
 };
 
 /**
@@ -456,15 +461,17 @@ export const TEMPLATE_BODY: Record<NoticePurpose, { du?: string; sie: string }> 
     sie: "kurze Rückmeldung zu Ihrer Empfehlung: {{2}} Vielen Dank, dass Sie an mich gedacht haben! Herzliche Grüße, [Berater]",
   },
   // Maklervollmacht per WhatsApp (Ole, 18.11.2026; nur Makler, Einreichung: template-plan.ts MAKLER_PURPOSES, UTILITY).
-  // Freitext im offenen Fenster: lib/maklervollmacht/texte.ts vollmachtWhatsAppText. „Vielen Dank!“ am Ende, weil Meta
-  // keinen Platzhalter am Textende annimmt.
+  // Freitext im offenen Fenster: lib/maklervollmacht/texte.ts vollmachtWhatsAppText (mit dem Bearbeiter als Person).
+  // „Vielen Dank!“ am Ende, weil Meta keinen Platzhalter am Textende annimmt.
+  // v5 (Ole, 03.12.2026, Kundenfall CL Capital Living): ohne [BeraterNom]. Der Name wird beim Einreichen je Kunde fest
+  // eingesetzt (Inhaber), die Leads bearbeitet aber oft jemand anderes; daher „damit wir“. Version: PURPOSE_VERSION.
   maklervollmacht: {
-    du: "damit [BeraterNom] deine bestehenden Verträge übernehmen und für dich betreuen kann, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
-    sie: "damit [BeraterNom] Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+    du: "damit wir deine bestehenden Verträge übernehmen und für dich betreuen können, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+    sie: "damit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
   },
   maklervollmacht_erinnerung: {
-    du: "kurze Erinnerung: Damit [BeraterNom] deine bestehenden Verträge übernehmen und für dich betreuen kann, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
-    sie: "kurze Erinnerung: Damit [BeraterNom] Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+    du: "kurze Erinnerung: Damit wir deine bestehenden Verträge übernehmen und für dich betreuen können, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+    sie: "kurze Erinnerung: Damit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
   },
 };
 

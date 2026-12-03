@@ -33,6 +33,7 @@ import {
 } from "@/lib/provision";
 import type { LeadContractView } from "@/lib/vertraege";
 import { UebertragungKnoepfe } from "@/components/uebertragung-knoepfe";
+import { uebertragungLabel } from "@/lib/maklervollmacht/regeln";
 
 const day = (iso: string) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
 const isoDay = (iso: string) => new Date(iso).toISOString().slice(0, 10);
@@ -169,7 +170,9 @@ export function LeadContracts({ leadId, contracts, readOnly = false }: { leadId:
             </div>
             {c.uebertragungStand === "laeuft" ? (
               <div className="mt-1.5 space-y-1.5" data-uebertragung-laeuft>
-                <div className="text-xs text-amber-800">Übertragung läuft · zählt in Ihren Zahlen, sobald die Gesellschaft sie bestätigt</div>
+                <div className={`text-xs ${c.uebertragungGesendetAm ? "text-[color:var(--muted)]" : "text-amber-800"}`} data-uebertragung-gesendet={c.uebertragungGesendetAm ? "ja" : "nein"}>
+                  {uebertragungLabel("laeuft", c.uebertragungGesendetAm).text}
+                </div>
                 {!readOnly ? <UebertragungKnoepfe leadId={leadId} ziel={{ contractId: c.id }} beitragFragen={c.premium == null} /> : null}
               </div>
             ) : c.uebertragungStand === "abgelehnt" ? (

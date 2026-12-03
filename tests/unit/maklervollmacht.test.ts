@@ -3,16 +3,20 @@ import {
   erinnerungGeplantAm,
   geburtsdatum,
   gesundheitNoetig,
+  bearbeiterName,
+  gesendetAmFuer,
   leseUebertragung,
   pruefeEingabe,
   signaturAusDataUrl,
+  uebertragungLabel,
   uebertragungsStand,
   versichererListe,
   fuelle,
   VERSAND_ANTWORTEN,
   VERSAND_FRAGE,
 } from "@/lib/maklervollmacht/regeln";
-import { categoryFor, purposesFor, templateBodyFor } from "@/lib/whatsapp/template-plan";
+import { categoryFor, purposesFor, templateBodyFor, templateNameFor } from "@/lib/whatsapp/template-plan";
+import { TEMPLATE_BODY } from "@/lib/whatsapp/templates";
 import {
   beauftragtSatz,
   einwilligungGesundheit,
@@ -192,6 +196,30 @@ describe("Maklervollmacht: Texte und PDF", () => {
     expect(leseUebertragung(null)).toEqual({});
     expect(leseUebertragung([1])).toEqual({});
   });
+  it("Beschriftung je Versicherer: erst „Schreiben noch nicht gesendet“, nie „Übertragung läuft“ (Ole, 03.12.2026)", () => {
+    expect(uebertragungLabel("laeuft", null)).toEqual({ text: "Schreiben noch nicht gesendet", ton: "offen" });
+    expect(uebertragungLabel(null, null).text).toBe("Schreiben noch nicht gesendet");
+    expect(uebertragungLabel("laeuft", "2026-12-02T23:30:00.000Z")).toEqual({ text: "Schreiben gesendet am 03.12. · wartet auf Bestätigung der Gesellschaft", ton: "wartet" });
+    expect(uebertragungLabel("bestaetigt", null).text).toBe("Übertragung bestätigt");
+    expect(uebertragungLabel("bestaetigt", "2026-12-01T10:00:00.000Z").text).toBe("Übertragung bestätigt");
+    expect(uebertragungLabel("abgelehnt", "2026-12-01T10:00:00.000Z").text).toBe("Übertragung abgelehnt");
+    for (const st of ["laeuft", "bestaetigt", "abgelehnt", null] as const) for (const g of [null, "2026-12-01T10:00:00.000Z"]) expect(uebertragungLabel(st, g).text).not.toMatch(/läuft|[–—]/);
+    const u = leseUebertragung({ allianz: "2026-12-01T10:00:00.000Z" });
+    expect(gesendetAmFuer(u, " Allianz ")).toBe("2026-12-01T10:00:00.000Z");
+    expect(gesendetAmFuer(u, "HUK-Coburg")).toBeNull();
+    expect(gesendetAmFuer(u, null)).toBeNull();
+  });
+  it("Bearbeiter: zugewiesener Berater, sonst wer angefordert hat, sonst Erstinformation (Ole, 03.12.2026)", () => {
+    expect(bearbeiterName({ zugewiesen: "Lisa Leinweber", anforderer: "Karsten Inhaber", inhaber: "Karsten Inhaber" })).toEqual({ name: "Lisa Leinweber", quelle: "zugewiesen" });
+    expect(bearbeiterName({ zugewiesen: null, anforderer: " Lisa  Leinweber ", inhaber: "Karsten Inhaber" })).toEqual({ name: "Lisa Leinweber", quelle: "anforderer" });
+    expect(bearbeiterName({ zugewiesen: "  ", anforderer: null, inhaber: "Karsten Inhaber" })).toEqual({ name: "Karsten Inhaber", quelle: "inhaber" });
+    // Mails, Übertragungsschreiben und „Für den Makler“ nennen den Bearbeiter, die Vollmacht das Unternehmen
+    const m = { name: "Lisa Leinweber", inhaber: "Karsten Inhaber", firma: "CL Capital Living GmbH", anschrift: "Weg 1, 60311 Frankfurt", registernummer: null, email: null, telefon: null };
+    const lm = linkMail("sie", "Guten Tag Frau Muster,", m, "https://x.de/vollmacht/abc");
+    expect(lm.text).toMatch(/Viele Grüße\nLisa Leinweber$/);
+    expect(lm.text).not.toContain("Karsten");
+    expect(kopieMail("sie", { vorname: "Anna", nachname: "Muster" }, m, "03.12.2026").text).not.toContain("Karsten");
+  });
   it("PDF mit Unterschrift, gleiche Eingabe ergibt gleiche Prüfsumme", async () => {
     const sig = signaturAusDataUrl(testPng())!;
     const p1 = await vollmachtPdf({ titel: "Maklervollmacht", abschnitte: alle.slice(0, 3), signaturPng: sig, dokumentId: "vv_test" });
@@ -224,9 +252,22 @@ describe("Maklervollmacht per WhatsApp: Texte, Vorlagen, Entscheidung", () => {
       expect(t, t).not.toMatch(/\{\{\d+\}\}\s*$/);
     }
     expect(templateBodyFor("maklervollmacht", names, "sie")).toBe(
-      "Guten Tag {{1}}, damit Herr Berger Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+      "Guten Tag {{1}}, damit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
     );
-    expect(templateBodyFor("maklervollmacht", names, "du")).toContain("Hallo {{1}}, damit Max deine bestehenden Verträge");
+    expect(templateBodyFor("maklervollmacht", names, "du")).toContain("Hallo {{1}}, damit wir deine bestehenden Verträge");
+  });
+  it("Vorlagen ohne Person (Ole, 03.12.2026): kein [BeraterNom], kein Name beim Einreichen, neue Version v5", () => {
+    for (const p of ["maklervollmacht", "maklervollmacht_erinnerung"] as const) {
+      expect(TEMPLATE_BODY[p].sie).not.toMatch(/\[Berater/);
+      expect(TEMPLATE_BODY[p].du ?? "").not.toMatch(/\[Berater/);
+      expect(TEMPLATE_BODY[p].sie).toContain("amit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können");
+      expect(TEMPLATE_BODY[p].du).toContain("amit wir deine bestehenden Verträge übernehmen und für dich betreuen können");
+      for (const f of ["du", "sie", "sie_ohne_name"] as const) {
+        const body = templateBodyFor(p, { ...names, vermittler: { name: "Karsten Inhaber", anrede: "Herr" as const } }, f);
+        expect(body, `${p} ${f}`).not.toMatch(/Karsten|Inhaber|Berger/);
+      }
+      expect(templateNameFor(p, undefined, "sie")).toBe(`pg_${p}_v5_sie`);
+    }
   });
   it("Vorlagen nur für Makler eingereicht, als Service (UTILITY)", () => {
     expect(purposesFor({ bestand: false })).not.toContain("maklervollmacht");

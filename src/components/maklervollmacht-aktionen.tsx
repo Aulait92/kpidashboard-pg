@@ -20,13 +20,16 @@ import {
 } from "@/app/buyer/vollmacht-actions";
 
 import { UebertragungKnoepfe } from "@/components/uebertragung-knoepfe";
+import { uebertragungLabel, type UebLabel } from "@/lib/maklervollmacht/regeln";
 
 type UebStand = { versicherer: string; stand: "laeuft" | "bestaetigt" | "abgelehnt"; beitragFragen: boolean; knoepfe: boolean };
 
-const STAND_UEB: Record<UebStand["stand"], { text: string; cls: string }> = {
-  laeuft: { text: "Übertragung läuft", cls: "text-amber-800" },
-  bestaetigt: { text: "Übertragung bestätigt", cls: "text-emerald-700" },
-  abgelehnt: { text: "Übertragung abgelehnt", cls: "text-[color:var(--muted)]" },
+// Stand je Versicherer (Ole, 03.12.2026): noch nicht gesendet, gesendet und wartet, bestätigt, abgelehnt (lib/maklervollmacht/regeln.ts uebertragungLabel)
+const TON_CLS: Record<UebLabel["ton"], string> = {
+  offen: "text-amber-800",
+  wartet: "text-[color:var(--muted)]",
+  bestaetigt: "text-emerald-700",
+  abgelehnt: "text-[color:var(--muted)]",
 };
 
 type Stand = { versicherer: { name: string; vertraege: number; gesendetAm: string | null }[]; offen: number; zeile: string };
@@ -55,7 +58,6 @@ const KOPIE: Record<string, string> = {
   fehlgeschlagen: "Kopie per E-Mail fehlgeschlagen, bitte das PDF selbst schicken",
   keine_adresse: "Ohne E-Mail-Adresse, Kopie bitte selbst schicken",
 };
-const kurzDatum = (iso: string) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit" }).format(new Date(iso));
 
 export function MaklervollmachtAktionen({ leadId, v, readOnly, hatEmail, wa }: { leadId: string; v: V | null; readOnly: boolean; hatEmail: boolean; wa: VvWa }) {
   const toast = useToast();
@@ -268,8 +270,11 @@ function Uebertragung({ id, leadId, stand, readOnly, unterschrieben, kopie, uebe
   const toast = useToast();
   const [busy, start] = useTransition();
   const [gesendet, setGesendet] = useState<Record<string, string | null>>(() => Object.fromEntries(stand.versicherer.map((g) => [g.name, g.gesendetAm])));
-  const zeilen = stand.versicherer.map((g) => ({ ...g, gesendetAm: gesendet[g.name] ?? null }));
   const ueb = (name: string) => uebertragung?.find((x) => x.versicherer.toLowerCase() === name.toLowerCase()) ?? null;
+  const zeilen = stand.versicherer.map((g) => {
+    const gesendetAm = gesendet[g.name] ?? null;
+    return { ...g, gesendetAm, label: uebertragungLabel(ueb(g.name)?.stand ?? null, gesendetAm) };
+  });
   const offen = zeilen.filter((g) => !g.gesendetAm);
   const gesamt = zeilen.reduce((s, g) => s + g.vertraege, 0);
   const offenVertraege = offen.reduce((s, g) => s + g.vertraege, 0);
@@ -322,13 +327,11 @@ function Uebertragung({ id, leadId, stand, readOnly, unterschrieben, kopie, uebe
               <span className="min-w-0">
                 <span className={`block truncate font-medium ${g.gesendetAm ? "text-[color:var(--muted)]" : ""}`}>{g.name}</span>
                 <span className="block text-xs text-[color:var(--muted)]">
-                  {vt(g.vertraege)} · {g.gesendetAm ? `gesendet am ${kurzDatum(g.gesendetAm)}` : "offen"}
-                </span>
-                {ueb(g.name) ? (
-                  <span className={`block text-xs ${STAND_UEB[ueb(g.name)!.stand].cls}`} data-uebertragung-stand={ueb(g.name)!.stand}>
-                    {STAND_UEB[ueb(g.name)!.stand].text}
+                  {vt(g.vertraege)} ·{" "}
+                  <span className={TON_CLS[g.label.ton]} data-uebertragung-stand={g.label.ton}>
+                    {g.label.text}
                   </span>
-                ) : null}
+                </span>
               </span>
             </label>
             <a
