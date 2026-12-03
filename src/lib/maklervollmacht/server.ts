@@ -12,6 +12,7 @@ import { logLeadHistory } from "@/lib/lead-history";
 import { asAnsprache, type Ansprache } from "@/lib/ansprache";
 import { publicUrlOr } from "@/lib/public-url";
 import {
+  bearbeiterName,
   gesundheitNoetig,
   leseUebertragung,
   uebertragungsStand,
@@ -19,6 +20,7 @@ import {
   versichererListe,
   type VvDaten,
   type VvEingabe,
+  type BearbeiterQuelle,
   type VvVertrag,
 } from "@/lib/maklervollmacht/regeln";
 import {
@@ -49,18 +51,35 @@ export async function istMakler(customerId: string): Promise<boolean> {
   return c?.vermittlerTyp === "makler";
 }
 
-/** Angaben des Maklers aus der Erstinformation (Pflichtangaben), Rückfall Kundenname. */
-export async function maklerDaten(customerId: string, leadId?: string | null): Promise<VvMakler & { erstinfoToken: string | null }> {
+/**
+ * Name dessen, der die Vollmacht angefordert hat (Kontaktverlauf „Maklervollmacht angefordert“, neueste zuerst), nur
+ * Logins dieses Kunden mit Anzeigenamen; null, wenn unbekannt.
+ */
+async function anfordererName(customerId: string, leadId: string): Promise<string | null> {
+  const h = await prisma.leadHistory
+    .findFirst({ where: { leadId, customerId, text: "Maklervollmacht angefordert", userId: { not: null } }, orderBy: { createdAt: "desc" }, select: { userId: true } })
+    .catch(() => null);
+  if (!h?.userId) return null;
+  const u = await prisma.user.findFirst({ where: { id: h.userId, customerId }, select: { displayName: true } }).catch(() => null);
+  return u?.displayName?.trim() || null;
+}
+
+/**
+ * Angaben des Maklers aus der Erstinformation (Pflichtangaben), Rückfall Kundenname. name = Bearbeiter (Ole, 01.12. und
+ * 03.12.2026): zugewiesener Berater, sonst wer die Vollmacht angefordert hat, sonst der Name aus der Erstinformation.
+ */
+export async function maklerDaten(customerId: string, leadId?: string | null): Promise<VvMakler & { erstinfoToken: string | null; quelle: BearbeiterQuelle }> {
   const [e, c, lead] = await Promise.all([
     prisma.erstinformation.findUnique({ where: { customerId }, select: { name: true, firma: true, anschrift: true, telefon: true, email: true, registerNummer: true, token: true } }),
     prisma.customer.findUnique({ where: { id: customerId }, select: { name: true } }),
     leadId ? prisma.lead.findFirst({ where: { id: leadId, customerId }, select: { assignedUser: { select: { displayName: true } } } }) : null,
   ]);
   const inhaber = e?.name?.trim() || e?.firma?.trim() || c?.name?.trim() || "Ihr Makler";
-  // Bearbeiter des Kontakts (Ole, 01.12.2026), sonst der Name aus der Erstinformation
-  const bearbeiter = lead?.assignedUser?.displayName?.trim() || null;
+  const zugewiesen = lead?.assignedUser?.displayName?.trim() || null;
+  const b = bearbeiterName({ zugewiesen, anforderer: !zugewiesen && leadId ? await anfordererName(customerId, leadId) : null, inhaber });
   return {
-    name: bearbeiter || inhaber,
+    name: b.name,
+    quelle: b.quelle,
     inhaber,
     firma: e?.firma?.trim() || null,
     anschrift: e?.anschrift?.trim() || null,
@@ -199,6 +218,14 @@ async function anredeAusKontakt(customerId: string, leadId: string, nachname: st
   }
 }
 
+/**
+ * Absendername der Mail wie der Bearbeiter im Text: Ohne Zuteilung nennt der Versandweg sonst den Inhaber, obwohl die
+ * Vollmacht von jemand anderem angefordert wurde (Ole, 03.12.2026). Mit Zuteilung ist es ohnehin der Berater.
+ */
+function mitBearbeiter<K extends { daten: { name: string } }>(k: K, makler: { name: string; quelle: BearbeiterQuelle }): K {
+  return makler.quelle === "anforderer" ? { ...k, daten: { ...k.daten, name: makler.name } } : k;
+}
+
 export type VvUnterschriftErgebnis = { ok: true; mailGesendet: boolean } | { ok: false; error: string };
 
 /** Öffentliche Seite: unterschreiben. Nur einmal je Link (Status offen → unterschrieben, gleichzeitige Klicks sicher). */
@@ -250,7 +277,7 @@ export async function unterschreiben(token: string, e: VvEingabe, meta: { ip: st
   if (e.daten.email) {
     try {
       const { leadVersandKontext, sendeLeadMail } = await import("@/lib/mail/lead-versand");
-      const k = await leadVersandKontext(v.customerId, { leadId: v.leadId });
+      const k = mitBearbeiter(await leadVersandKontext(v.customerId, { leadId: v.leadId }), makler);
       const res = await sendeLeadMail(k, {
         to: e.daten.email,
         inhalt: () => kopieMail(an, e.daten, makler, c.datum),
@@ -378,8 +405,8 @@ export async function linkPerMail(id: string, customerId: string, userId: string
   const { ansprechpartner } = await import("@/lib/lead-anrede");
   const an = asAnsprache(v.ansprache);
   const who = await ansprechpartner({ customerId, leadId: v.leadId });
-  const k = await leadVersandKontext(customerId, { leadId: v.leadId, who });
   const makler = await maklerDaten(customerId, v.leadId);
+  const k = mitBearbeiter(await leadVersandKontext(customerId, { leadId: v.leadId, who }), makler);
   const res = await sendeLeadMail(k, {
     to,
     inhalt: () => linkMail(an, anredeZeile(an, who.kontakt), makler, vollmachtLink(v.token)),

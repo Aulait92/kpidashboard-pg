@@ -34,6 +34,7 @@ import { premiumYearFor } from "@/lib/abschluss";
 import { beitragVorgabe } from "@/lib/abschluss-vorgabe";
 import { beendeAufgaben, planeAufgabe } from "@/lib/lead-aufgaben";
 import { UEBERTRAGUNG, uebertragungStand, zaehltVertrag, type UebertragungStand } from "@/lib/maklervollmacht/uebertragung-regeln";
+import { gesendetAmFuer, leseUebertragung } from "@/lib/maklervollmacht/regeln";
 
 export const CONTRACT_STATUSES = ["aktiv", "storniert"] as const;
 export type ContractStatus = (typeof CONTRACT_STATUSES)[number];
@@ -525,6 +526,8 @@ export type LeadContractView = {
   summary: string;
   /** Bestandsübertragung aus der Maklervollmacht: läuft, bestätigt oder abgelehnt; null = eigener Abschluss */
   uebertragungStand: UebertragungStand | null;
+  /** Schreiben an diesen Versicherer als gesendet abgehakt (Maklervollmacht.uebertragung, ISO), sonst null */
+  uebertragungGesendetAm: string | null;
 };
 
 export async function listLeadContracts(leadId: string, rates?: ProvisionOverrides): Promise<LeadContractView[]> {
@@ -555,9 +558,17 @@ export async function listLeadContracts(leadId: string, rates?: ProvisionOverrid
       rateBestand: true,
       herkunft: true,
       uebertragungBestaetigtAt: true,
+      vollmachtId: true,
       file: { select: { fileName: true } },
     },
   });
+  // Gesendet-Stand der Schreiben je Versicherer aus der Maklervollmacht (Ole, 03.12.2026: „Schreiben noch nicht gesendet“)
+  const vollmachtIds = [...new Set(rows.flatMap((r) => (r.herkunft === UEBERTRAGUNG && r.vollmachtId ? [r.vollmachtId] : [])))];
+  const gesendet = new Map(
+    vollmachtIds.length
+      ? (await prisma.maklervollmacht.findMany({ where: { id: { in: vollmachtIds } }, select: { id: true, uebertragung: true } }).catch(() => [])).map((v) => [v.id, leseUebertragung(v.uebertragung)])
+      : [],
+  );
   return rows.map((r) => ({
     id: r.id,
     primary: !!r.primaryLeadId,
@@ -583,6 +594,7 @@ export async function listLeadContracts(leadId: string, rates?: ProvisionOverrid
     status: r.status === "storniert" ? "storniert" : "aktiv",
     summary: contractSummary({ ...r, uebertragung: r.herkunft === UEBERTRAGUNG }, rates),
     uebertragungStand: r.herkunft === UEBERTRAGUNG ? uebertragungStand(r) : null,
+    uebertragungGesendetAm: r.herkunft === UEBERTRAGUNG && r.vollmachtId ? gesendetAmFuer(gesendet.get(r.vollmachtId) ?? {}, r.insurer) : null,
   }));
 }
 

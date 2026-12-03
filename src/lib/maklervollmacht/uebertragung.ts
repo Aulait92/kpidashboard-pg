@@ -1,7 +1,8 @@
 // Bestandsübertragung aus der Maklervollmacht (Ole, 18.11.2026; nur Makler). Regeln: lib/maklervollmacht/uebertragung-regeln.ts.
 //
 // - Unterschrift (lib/maklervollmacht/server.ts unterschreiben): je Vertrag der Vollmacht ein LeadContract mit herkunft
-//   „uebertragung“, Status „Übertragung läuft“ (uebertragungBestaetigtAt null), idempotent über uebertragungKey. Beitrag
+//   „uebertragung“, Status „läuft“ (uebertragungBestaetigtAt null; angezeigt als „Schreiben noch nicht gesendet“ bzw.
+//   „Schreiben gesendet am … · wartet auf Bestätigung“, regeln.ts uebertragungLabel), idempotent über uebertragungKey. Beitrag
 //   aus dem bisherigen Vertrag der Terminvorbereitung, sonst leer. Je Versicherer eine Aufgabe nach 4 Wochen.
 // - Bestätigt: uebertragungBestaetigtAt, optional mit Monatsbeitrag. Erst dann zählt der Vertrag (Bestandsprovision).
 // - Abgelehnt: storniert ohne Grund (zählt nie). Widerruf der Vollmacht: offene Übertragungen und Aufgaben entfernen.
@@ -80,7 +81,7 @@ export async function uebertragungenAnlegen(vollmachtId: string, now = new Date(
     await planeAufgabe({ leadId: v.leadId, customerId: v.customerId, kind: aufgabeKind(g.versicherer), note: uebertragungNote(g.versicherer), dueAt: due, requiresStatus: null }, now);
   }
   if (neu > 0) {
-    await logLeadHistory(v.leadId, "abschluss", `Bestandsübertragung läuft: ${neu} ${neu === 1 ? "Vertrag" : "Verträge"} (${versichererListe(vertraege).map((g) => g.versicherer).join(", ")})`, { customerId: v.customerId });
+    await logLeadHistory(v.leadId, "abschluss", `Bestandsübertragung vorbereitet: ${neu} ${neu === 1 ? "Vertrag" : "Verträge"} (${versichererListe(vertraege).map((g) => g.versicherer).join(", ")}), Schreiben an die Versicherer noch senden`, { customerId: v.customerId });
   }
   return neu;
 }
