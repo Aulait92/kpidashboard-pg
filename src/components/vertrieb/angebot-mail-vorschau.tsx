@@ -2,12 +2,17 @@
 
 // Vorschau der Angebotsmail vor dem Versand (Ole, 20.11.2026): „Per E-Mail senden“ öffnet dieses Fenster mit genau
 // der Mail, die rausgeht (An, Betreff, Anhang, gerenderte HTML-Mail). Hauptaktion „Jetzt senden“.
+// Text bearbeiten (Ole, 03.12.2026): Betreff, Anrede, Einleitung und ein persönlicher Absatz, vorbelegt mit dem Standard;
+// die Vorschau folgt den Änderungen, „Jetzt senden“ verschickt genau diese Fassung.
 
 import { useEffect, useState } from "react";
 import { Loader2, Paperclip, Send, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Sheet } from "@/components/ui/sheet";
 import { previewOfferEmailAction, type OfferMailExtras, type OfferMailPreview } from "@/app/admin/vertrieb/offer-actions";
+import type { AngebotsMailEigen } from "@/lib/email";
+
+const feldKlasse = "mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-sm outline-none focus:border-[color:var(--brand)]";
 
 /** Ganze HTML-Seite für das iframe: Links öffnen in einem neuen Tab, kein eigener Rand. */
 export function vorschauDokument(html: string): string {
@@ -24,13 +29,20 @@ export function AngebotMailVorschau({
   offerId: string;
   extras: OfferMailExtras;
   onClose: () => void;
-  onSend: () => void;
+  onSend: (eigen: AngebotsMailEigen | null) => void;
   sending: boolean;
 }) {
+  // Bearbeitete Felder; null = Standardtext. Die Vorschau lädt mit kurzer Verzögerung neu.
+  const [eigen, setEigen] = useState<AngebotsMailEigen | null>(null);
+  const [eigenFuerVorschau, setEigenFuerVorschau] = useState<AngebotsMailEigen | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setEigenFuerVorschau(eigen), 600);
+    return () => clearTimeout(t);
+  }, [eigen]);
   // Ergebnis mit dem Optionen-Schlüssel, für den es geladen wurde: weicht er ab, lädt die Vorschau gerade neu
   const [stand, setStand] = useState<{ fuer: string; r: OfferMailPreview } | null>(null);
   const [hoehe, setHoehe] = useState(480);
-  const schluessel = JSON.stringify(extras);
+  const schluessel = JSON.stringify({ ...extras, eigen: eigenFuerVorschau });
 
   // Bei jeder Änderung der Optionen neu laden (gleiche Optionen wie beim Senden)
   useEffect(() => {
@@ -48,6 +60,10 @@ export function AngebotMailVorschau({
   const vorschau = stand?.r ?? null;
   const laedt = stand?.fuer !== schluessel;
   const ok = vorschau?.ok ? vorschau : null;
+  const standard = ok?.standard ?? null;
+  const wert = (k: keyof AngebotsMailEigen) => eigen?.[k] ?? (k === "zusatz" ? "" : (standard?.[k] ?? ""));
+  const setze = (k: keyof AngebotsMailEigen, v: string) => setEigen((e) => ({ ...(e ?? {}), [k]: v }));
+  const tippt = JSON.stringify(eigen) !== JSON.stringify(eigenFuerVorschau);
 
   return (
     <Sheet
@@ -56,7 +72,7 @@ export function AngebotMailVorschau({
       title="Angebot per E-Mail"
       footer={
         <div className="flex shrink-0 flex-col gap-1.5 border-t border-[color:var(--border)] px-5 py-3" data-angebot-mail-fuss>
-          <Button variant="primary" icon={Send} className="h-11 w-full text-[15px]" disabled={!ok || laedt || sending} onClick={onSend} data-angebot-jetzt-senden>
+          <Button variant="primary" icon={Send} className="h-11 w-full text-[15px]" disabled={!ok || laedt || tippt || sending} onClick={() => onSend(eigen)} data-angebot-jetzt-senden>
             {sending ? "Sende …" : "Jetzt senden"}
           </Button>
           <button
@@ -95,6 +111,32 @@ export function AngebotMailVorschau({
             ) : null}
           </dl>
           {vorschau.hinweise?.length ? <p className="px-5 pb-2 text-xs text-[color:var(--muted)]">{vorschau.hinweise.join(" ")}</p> : null}
+          <details className="border-t border-[color:var(--border)] px-5 py-2" data-angebot-mail-bearbeiten>
+            <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium text-[color:var(--brand)]">Text bearbeiten</summary>
+            <div className="space-y-3 pb-2">
+              <label className="block text-xs font-medium text-[color:var(--muted)]">
+                Betreff
+                <input className={feldKlasse} value={wert("betreff")} onChange={(e) => setze("betreff", e.target.value)} />
+              </label>
+              <label className="block text-xs font-medium text-[color:var(--muted)]">
+                Anrede
+                <input className={feldKlasse} value={wert("anrede")} onChange={(e) => setze("anrede", e.target.value)} />
+              </label>
+              <label className="block text-xs font-medium text-[color:var(--muted)]">
+                Text über dem Knopf
+                <textarea rows={4} className={feldKlasse} value={wert("einleitung")} onChange={(e) => setze("einleitung", e.target.value)} />
+              </label>
+              <label className="block text-xs font-medium text-[color:var(--muted)]">
+                Persönlicher Absatz vor dem Gruß (optional)
+                <textarea rows={3} className={feldKlasse} value={wert("zusatz")} placeholder="z. B. Wie besprochen starten wir am 07.12." onChange={(e) => setze("zusatz", e.target.value)} />
+              </label>
+              {eigen ? (
+                <button type="button" className="min-h-10 text-xs font-medium text-[color:var(--muted)] hover:underline" onClick={() => setEigen(null)}>
+                  Standardtext wiederherstellen
+                </button>
+              ) : null}
+            </div>
+          </details>
           <iframe
             title="Vorschau der E-Mail"
             // Keine Skripte; gleiche Herkunft nur, um die Höhe zu messen; Links öffnen in neuem Tab

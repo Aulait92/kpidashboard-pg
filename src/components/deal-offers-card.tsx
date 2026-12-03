@@ -357,7 +357,7 @@ export function DealOffersCard({
                       extras={mailExtras}
                       sending={busy === current.id}
                       onClose={() => setVorschau(false)}
-                      onSend={() => run(current.id, () => sendOfferEmailAction(current.id, mailExtras), `Angebot an ${current.email} gesendet`, () => setVorschau(false))}
+                      onSend={(eigen) => run(current.id, () => sendOfferEmailAction(current.id, { ...mailExtras, eigen }), `Angebot an ${current.email} gesendet`, () => setVorschau(false))}
                     />
                   ) : null}
                   {current.status === "draft" && !kompakt ? (

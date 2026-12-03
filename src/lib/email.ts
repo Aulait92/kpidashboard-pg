@@ -233,6 +233,14 @@ export function offerDiscountLine(d: { label: string; discount: number; list: nu
 }
 
 /** Inhalt der Angebotsmail (ohne Empfänger und Versand), für Versand und Vorschau gleich. */
+export type AngebotsMailEigen = { betreff?: string; anrede?: string; einleitung?: string; zusatz?: string };
+
+/** Standardtexte der bearbeitbaren Felder (Vorbelegung im Versandfenster). */
+export function angebotsMailStandard(opts: Pick<AngebotsMailInhalt, "greeting" | "number" | "du">): Required<Omit<AngebotsMailEigen, "zusatz">> {
+  const t = offerMailTexts(!!opts.du);
+  return { betreff: `${t.subject} (${opts.number})`, anrede: opts.greeting, einleitung: `${t.introHtml} ${t.accept}` };
+}
+
 export type AngebotsMailInhalt = {
   /** z. B. „Hallo Herr Weber,“ */
   greeting: string;
@@ -252,6 +260,8 @@ export type AngebotsMailInhalt = {
   attachment?: { filename: string } | null;
   /** Anrede: true = Du-Form, sonst Sie */
   du?: boolean;
+  /** Von Hand bearbeitet vor dem Versand (Ole, 03.12.2026): ersetzt Betreff, Anrede, Einleitung; Zusatz vor dem Gruß */
+  eigen?: AngebotsMailEigen | null;
   /** Empfehlungsrabatt auf die Einrichtung (eigene Zeile, Listenpreis durchgestrichen). */
   discount?: { label: string; discount: number; list: number; fee: number; anyTerm: boolean } | null;
   /** Abschlussbonus (Ole, 16.11.2026): Betrag netto und Frist */
@@ -285,8 +295,14 @@ export function baueAngebotsMail(opts: AngebotsMailInhalt): { subject: string; t
   const anhang = opts.attachment ?? null;
   const t = offerMailTexts(!!opts.du);
   const until = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(opts.validUntil);
-  const greeting = escapeHtml(opts.greeting);
-  const subject = `${t.subject} (${opts.number})`;
+  const eigen = opts.eigen ?? null;
+  const feld = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
+  const greetingRoh = feld(eigen?.anrede) ?? opts.greeting;
+  const greeting = escapeHtml(greetingRoh);
+  const subject = feld(eigen?.betreff) ?? `${t.subject} (${opts.number})`;
+  const einleitungEigen = feld(eigen?.einleitung);
+  const zusatz = feld(eigen?.zusatz);
+  const absatzHtml = (v: string) => escapeHtml(v).replace(/\n/g, "<br>");
   const discount = opts.discount ? offerDiscountLine(opts.discount) : null;
   const bonusText = opts.bonus ? offerBonusLine(opts.bonus, !!opts.du, !!opts.bonusSpaeter) : null;
   const vorausText = opts.nachtraeglich ? offerMailNachtraeglich(opts.nachtraeglich) : opts.vorauszahlung ? OFFER_MAIL_VORAUSZAHLUNG : null;
@@ -297,13 +313,9 @@ export function baueAngebotsMail(opts: AngebotsMailInhalt): { subject: string; t
       : null;
   const schritte = opts.naechsteSchritte ? naechsteSchritteAngebot(!!opts.du) : null;
   const text = [
-    opts.greeting,
+    greetingRoh,
     "",
-    t.introText,
-    opts.offerUrl,
-    "",
-    `${t.accept} Das Angebot gilt bis ${until}.`,
-    "",
+    ...(einleitungEigen ? [einleitungEigen, opts.offerUrl, "", `Das Angebot gilt bis ${until}.`, ""] : [t.introText, opts.offerUrl, "", `${t.accept} Das Angebot gilt bis ${until}.`, ""]),
     ...(discount ? [discount.text, ""] : []),
     ...(bonusText ? [bonusText, ""] : []),
     ...(wocheText ? [wocheText, ""] : []),
@@ -313,12 +325,13 @@ export function baueAngebotsMail(opts: AngebotsMailInhalt): { subject: string; t
     ...(praes ? [`${t.praesentation}:`, praes, ""] : []),
     ...(terminText ? [terminText, ""] : []),
     ...(anhang ? [t.anhang, ""] : []),
+    ...(zusatz ? [zusatz, ""] : []),
     signatureText(),
   ].join("\n");
   const html = `
       <div style="font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0b1220">
         <p style="margin:0 0 16px;font-size:15px;line-height:1.6">${greeting}</p>
-        <p style="margin:0 0 16px;font-size:15px;line-height:1.6">${t.introHtml} ${t.accept}</p>
+        <p style="margin:0 0 16px;font-size:15px;line-height:1.6">${einleitungEigen ? absatzHtml(einleitungEigen) : `${t.introHtml} ${t.accept}`}</p>
         <p style="margin:24px 0"><a href="${opts.offerUrl}" style="display:inline-block;background:#2563eb;color:#ffffff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Angebot ansehen</a></p>
         <p style="margin:0 0 16px;font-size:13px;color:#5b5e68">Angebot ${escapeHtml(opts.number)} · gültig bis ${until}</p>
         ${discount ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#047857">${discount.html}</p>` : ""}
@@ -330,6 +343,7 @@ export function baueAngebotsMail(opts: AngebotsMailInhalt): { subject: string; t
         ${praes ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">${t.praesentation}: <a href="${escapeHtml(praes)}" style="color:#2563eb;font-weight:600">Zur Präsentation</a></p>` : ""}
         ${termin ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">${escapeHtml(termin.satz)}${termin.url ? ` <a href="${escapeHtml(termin.url)}" style="color:#2563eb;font-weight:600">${escapeHtml(termin.linkLabel)}</a>` : ""}</p>` : ""}
         ${anhang ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">${t.anhang}</p>` : ""}
+        ${zusatz ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">${absatzHtml(zusatz)}</p>` : ""}
         ${signatureHtml()}
       </div>`;
   return { subject, text, html };

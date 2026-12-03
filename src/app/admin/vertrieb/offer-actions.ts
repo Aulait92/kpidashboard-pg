@@ -4,7 +4,8 @@ import { entscheidungsCallStand } from "@/lib/vertrieb/entscheidungs-call-server
 import { entscheidungsCallHinweis, type EntscheidungsCall } from "@/lib/vertrieb/entscheidungs-call";
 import { revalidatePath } from "next/cache";
 import { getCurrentSession } from "@/lib/auth";
-import { baueAngebotsMail, getAppUrl, sendOfferEmail, type AngebotsMailInhalt } from "@/lib/email";
+import { angebotsMailStandard, baueAngebotsMail, getAppUrl, sendOfferEmail, type AngebotsMailEigen, type AngebotsMailInhalt } from "@/lib/email";
+import { ohneGedankenstriche } from "@/lib/gedankenstriche";
 import { AB_ANGEBOT, abHinweis } from "@/lib/vertrieb/ab-tests";
 import { fassung, zuteilungMerken } from "@/lib/vertrieb/ab-tests-server";
 import { createOffer, updateDraftOffer, type OfferFormInput } from "@/lib/offers";
@@ -19,7 +20,15 @@ import { aktiverVerkaufsLink, verkaufsLinkErstellen } from "@/lib/vertrieb/verka
 
 /** Extras der Angebotsmail: Rechner-Link und/oder Präsentation (PDF) der gewählten Zielgruppe. */
 /** praesentationLink: Link zur Web-Präsentation (/praesentation/<token>, 14 Tage), nur bei Vertriebskontakten. */
-export type OfferMailExtras = { rechner?: boolean; praesentation?: boolean; praesentationLink?: boolean; audience?: Audience; du?: boolean; ohneEntscheidungsCall?: boolean };
+export type OfferMailExtras = { rechner?: boolean; praesentation?: boolean; praesentationLink?: boolean; audience?: Audience; du?: boolean; ohneEntscheidungsCall?: boolean; eigen?: AngebotsMailEigen | null };
+
+/** Von Hand bearbeitete Felder: gekürzt, ohne Gedankenstriche (Texte an Kunden, AGENTS.md). */
+function eigenSauber(e: AngebotsMailEigen | null | undefined): AngebotsMailEigen | null {
+  if (!e) return null;
+  const f = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? ohneGedankenstriche(v.trim()).slice(0, max) : undefined);
+  const r: AngebotsMailEigen = { betreff: f(e.betreff, 200), anrede: f(e.anrede, 200), einleitung: f(e.einleitung, 3000), zusatz: f(e.zusatz, 3000) };
+  return Object.values(r).some(Boolean) ? r : null;
+}
 
 async function requireAdmin() {
   const session = await getCurrentSession();
@@ -222,13 +231,14 @@ async function angebotsMailVorbereiten(
     validUntil: offer.validUntil,
     // A/B-Test der Angebots-Strecke (lib/vertrieb/ab-tests.ts): Fassung lesen, Zuteilung erst nach erfolgreichem Versand
     naechsteSchritte: abFassung === "b",
+    eigen: eigenSauber(extras.eigen),
   };
   if (modus === "vorschau") hinweise.push(abHinweis(AB_ANGEBOT, abFassung));
   return { ok: true, m: { offer: { ...offer, email: offer.email }, audience, rechner, praesentationUrl, attachment, ohneCall, entscheidungsCall, inhalt, hinweise } };
 }
 
 export type OfferMailPreview =
-  | { ok: true; an: string; betreff: string; html: string; anhang?: string; hinweise?: string[] }
+  | { ok: true; an: string; betreff: string; html: string; anhang?: string; hinweise?: string[]; standard: { betreff: string; anrede: string; einleitung: string } }
   | { ok: false; error: string };
 
 /** Vorschau der Angebotsmail: genau die Mail, die „Jetzt senden“ verschickt, ohne Seiteneffekte (Ole, 20.11.2026). */
@@ -244,6 +254,7 @@ export async function previewOfferEmailAction(offerId: string, extras: OfferMail
       an: m.offer.email,
       betreff: mail.subject,
       html: mail.html,
+      standard: angebotsMailStandard(m.inhalt),
       ...(m.attachment ? { anhang: m.attachment.filename } : {}),
       ...(m.hinweise.length ? { hinweise: m.hinweise } : {}),
     };
