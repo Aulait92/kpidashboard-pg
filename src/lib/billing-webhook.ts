@@ -248,7 +248,7 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
       // Lead-Bestellung (Pay-per-Lead, Vorkasse)
       if (invoice.metadata?.kind === "ppl_order" && invoice.metadata.order_id && event.type !== "invoice.overdue") {
         const { orderInvoiceEvent } = await import("@/lib/ppl/orders");
-        await orderInvoiceEvent(invoice.metadata.order_id, event.type === "invoice.paid").catch((err) => reportError(err, "ppl-order-webhook"));
+        await orderInvoiceEvent(invoice.metadata.order_id, event.type === "invoice.paid", invoice.id).catch((err) => reportError(err, "ppl-order-webhook"));
       }
       // Setup-Rechnung per Überweisung (lib/ueberweisung.ts): bezahlt → Angebot bezahlt
       if (event.type === "invoice.paid" && invoice.metadata?.pg_kind === "offer_setup" && invoice.metadata.offer_id) {
@@ -264,8 +264,11 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
       try {
         const m = await import("@/lib/mahnwesen-server");
         if (event.type === "invoice.paid") await m.rechnungBezahlt(invoice.id!, "stripe");
-        else if (event.type === "invoice.payment_failed" && mahnwesenAktiv()) await m.mahnfallAusRechnung(invoice, { fehlgeschlagen: true, pmType: await zahlartTyp(invoice) });
-        else await m.mahnfallAusRechnung(invoice);
+        // Lead-Bestellung (Vorkasse): Der Kunde bekommt Karte und Überweisung aus lib/ppl/zahlung-alternativ.ts, kein Mahnfall
+        else if (invoice.metadata?.kind !== "ppl_order") {
+          if (event.type === "invoice.payment_failed" && mahnwesenAktiv()) await m.mahnfallAusRechnung(invoice, { fehlgeschlagen: true, pmType: await zahlartTyp(invoice) });
+          else await m.mahnfallAusRechnung(invoice);
+        }
       } catch (err) {
         reportError(err, "billing-mahnwesen", { invoice: invoice.id });
       }

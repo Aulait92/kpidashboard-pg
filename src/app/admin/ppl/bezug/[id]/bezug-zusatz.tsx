@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseAddresses } from "@/lib/ppl/lead-mail";
 import { fmtWeek, weekRange } from "@/lib/ppl/periods";
 import { areaQuotas } from "@/lib/ppl/engine";
-import { deleteAreaAction, manualOrderAction, retryOrderAction, saveAreaAction } from "../../actions";
+import { deleteAreaAction, manualOrderAction, retryOrderAction, saveAreaAction, ueberweisungEingegangenAction } from "../../actions";
 import { TestLeadButton } from "./test-lead-button";
 import { SteuerKarte } from "./steuer-karte";
 import { PipedriveStatus } from "./pipedrive-status";
@@ -124,6 +124,15 @@ export async function BezugZusatz({ sub }: { sub: Bezug | null }) {
                   <span className="tabular-nums">
                     {o.quantity} Leads · {Number(o.amount).toLocaleString("de-DE", { style: "currency", currency: "EUR" })} · {o.status}
                     {o.autoRenew ? " · wiederholt" : ""}
+                    {o.invoiceNumber && ["failed", "ueberweisung"].includes(o.status) ? ` · ${o.invoiceNumber}` : ""}
+                    {["failed", "ueberweisung"].includes(o.status) && o.stripeInvoiceId ? (
+                      <form action={ueberweisungEingegangenAction} className="inline">
+                        <input type="hidden" name="orderId" value={o.id} />
+                        <button className="ml-2 font-medium text-[color:var(--brand)] hover:underline" data-ueberweisung-eingegangen>
+                          Überweisung eingegangen
+                        </button>
+                      </form>
+                    ) : null}
                     {o.status === "failed" && o.periodStart.getTime() >= thisWeek.getTime() ? (
                       <form action={retryOrderAction} className="inline">
                         <input type="hidden" name="orderId" value={o.id} />

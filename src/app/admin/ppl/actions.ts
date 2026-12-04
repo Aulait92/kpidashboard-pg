@@ -239,6 +239,19 @@ export async function retryOrderAction(fd: FormData): Promise<void> {
   revalidatePath("/admin/neu", "layout");
 }
 
+/**
+ * Überweisung für eine Lead-Bestellung eingegangen (Ole, 04.12.2026, lib/ppl/zahlung-alternativ.ts): Rechnung in
+ * Stripe außerhalb bezahlt, Bestellung bezahlt, Lieferung startet.
+ */
+export async function ueberweisungEingegangenAction(fd: FormData): Promise<void> {
+  const s = await requireAdmin();
+  const { ueberweisungEingegangen } = await import("@/lib/ppl/zahlung-alternativ");
+  const res = await ueberweisungEingegangen(String(fd.get("orderId") ?? ""), { id: s.userId, email: s.email, role: s.role });
+  if (!res.ok) throw new Error(res.error);
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+  revalidatePath("/admin/neu", "layout");
+}
+
 export async function assignParkedAction(fd: FormData): Promise<void> {
   await requireAdmin();
   const pool = await prisma.poolLead.findUnique({ where: { id: String(fd.get("poolLeadId") ?? "") } });

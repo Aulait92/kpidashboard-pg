@@ -138,6 +138,22 @@ describe("Footer beim Anlegen von Kunden und Rechnungen", () => {
     expect(s.invoices[0].footer).toBe(`${BASE} · Steuernummer: 29/123/45678`);
     expect(s.invoices[0].custom_fields).toEqual([{ name: "Steuernummer", value: "29/123/45678" }]);
   });
+
+  it("mit Bankverbindung (PG_BANK_*): Fuß nennt IBAN und Rechnungsnummer als Verwendungszweck (Ole, 04.12.2026)", async () => {
+    process.env.PG_BANK_IBAN = "DE89370400440532013000";
+    process.env.PG_BANK_BIC = "COBADEFFXXX";
+    process.env.PG_BANK_NAME = "Commerzbank";
+    try {
+      await chargeNow({ stripeCustomerId: "cus_x", lines: [{ description: "10 Leads", amountEur: 300 }], description: "Bestellung", idempotencyKey: "order-2", metadata: {} });
+      expect(s.invoices[0].footer).toBe(
+        `${STD}\nBankverbindung: Ole Kannapinn UG (haftungsbeschränkt), IBAN DE89 3704 0044 0532 0130 00, BIC COBADEFFXXX, Commerzbank. Bitte bei Überweisung die Rechnungsnummer als Verwendungszweck angeben.`,
+      );
+    } finally {
+      delete process.env.PG_BANK_IBAN;
+      delete process.env.PG_BANK_BIC;
+      delete process.env.PG_BANK_NAME;
+    }
+  });
 });
 
 describe("Bestehende Stripe-Kunden aktualisieren", () => {

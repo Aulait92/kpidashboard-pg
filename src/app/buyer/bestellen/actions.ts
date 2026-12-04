@@ -56,3 +56,21 @@ export async function paymentSetupAction(fd: FormData): Promise<void> {
   const url = await createPaymentSetupUrl(ctx.customerId, `${getAppUrl()}/buyer/bestellen`, { zahlart: parseZahlart(fd.get("zahlart")) });
   redirect(url);
 }
+
+/** Kunde zahlt eine fehlgeschlagene Bestellung per Überweisung (lib/ppl/zahlung-alternativ.ts). */
+export async function ueberweisungAction(orderId: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const ctx = await ownerCtx();
+    const order = await prisma.leadOrder.findUnique({
+      where: { id: orderId },
+      select: { id: true, subscription: { select: { customerId: true, customer: { select: { bestelltUeberId: true } } } } },
+    });
+    if (!order || !darfBestellen(ctx.customerId, order.subscription)) return { ok: false, error: "Bestellung nicht gefunden." };
+    const { ueberweisungGewaehlt } = await import("@/lib/ppl/zahlung-alternativ");
+    const res = await ueberweisungGewaehlt(order.id, { id: ctx.userId, email: ctx.email, role: "BUYER" });
+    revalidatePath("/buyer/bestellen");
+    return res.ok ? { ok: true } : { ok: false, error: res.error };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Das hat nicht geklappt." };
+  }
+}

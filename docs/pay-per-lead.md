@@ -76,6 +76,24 @@
    Abrechnung (PDF), nicht über die App. Zuordnung zu unserem Lead automatisch, siehe
    `docs/ppl-abloesung-plan.md` Abschnitt 4; nur Unklares landet unter **Storno prüfen**.
 
+## Abbuchung fehlgeschlagen: Karte oder Überweisung (04.12.2026, Fall Kuhn)
+
+`src/lib/ppl/zahlung-alternativ.ts`. Scheitert die Abbuchung einer Wochenbestellung (in `placeOrder` oder per Webhook
+`invoice.payment_failed`), wird die offene Stripe-Rechnung auf Karte gestellt und Nummer, Bezahlseite und Betrag an der
+Bestellung gespeichert. Der Kunde sieht unter **Leads bestellen** „Mit Karte bezahlen“ (Stripe-Bezahlseite) und
+„Per Überweisung bezahlen“ (Bankdaten, Verwendungszweck = Rechnungsnummer) und bekommt einmal je Fehlschlag eine Mail.
+Wählt er Überweisung, steht die Bestellung auf `ueberweisung` („Überweisung ausstehend“), Stripe versucht nicht mehr
+abzubuchen. Eingang: im Bezug „Überweisung eingegangen“ (Rechnung `paid_out_of_band`, Bestellung bezahlt, Lieferung
+startet, Zahlungsverzug wird geprüft). Karte über die Bezahlseite: Webhook `invoice.paid` erledigt alles.
+„Erneut abbuchen“ storniert die alte offene Rechnung (void) und bucht neu ab. Mahnwesen-Mails gibt es für
+Bestellrechnungen nicht (der Kunde hat Karte und Überweisung schon bekommen).
+
+Umgebungsvariablen (ohne `PG_BANK_IBAN` keine Überweisung, nur Karte; mit IBAN steht die Bankverbindung auch im
+Fuß jeder Bestellrechnung):
+
+- `PG_BANK_IBAN` (Pflicht), `PG_BANK_BIC`, `PG_BANK_NAME` (Name der Bank)
+- `PG_BANK_INHABER` (optional, Standard: Firmenname aus `PROVIDER`)
+
 ## Bestellkonto: Hauptkunde bestellt für Vertriebspartner (22.11.2026)
 
 Für PPL-Kunden mit Vertriebspartnern (Nico Yagci → Dennis Müller, Tobias D'Angelo → Lukas Socki). `Customer.bestelltUeberId`

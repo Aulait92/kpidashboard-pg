@@ -1368,7 +1368,10 @@ export async function chargeNow(opts: {
     loadInvoiceDefaults(),
     accountTaxIdParams(stripe),
   ]);
-  const footer = invoiceFooterParams(invoiceDefaults);
+  // Bankverbindung im Rechnungsfuß (Ole, 04.12.2026): falls die Abbuchung scheitert, kann der Kunde überweisen
+  const { mitBankFusszeile } = await import("@/lib/ppl/zahlung-alternativ");
+  const basis = invoiceFooterParams(invoiceDefaults);
+  const footer = { ...basis, footer: mitBankFusszeile(basis.footer) };
   const automatic = !!tax?.automatic;
   const invoice = await stripe.invoices.create(
     {

@@ -53,6 +53,10 @@ export async function placeOrder(opts: {
     if (existing.autoRenew !== opts.autoRenew) await prisma.leadOrder.update({ where: { id: existing.id }, data: { autoRenew: opts.autoRenew } });
     return { ok: false, error: `Für ${fmtWeek(start)} ist schon bestellt und bezahlt (${existing.quantity} Leads). Mehr? Bitte kurz bei uns melden.` };
   }
+  // Kunde zahlt diese Woche per Überweisung (lib/ppl/zahlung-alternativ.ts): keine zweite Abbuchung daneben
+  if (existing?.status === "ueberweisung" && !opts.markPaid) {
+    return { ok: false, error: `Für ${fmtWeek(start)} wartet die Bestellung auf Ihre Überweisung. Bezahlen Sie lieber per Karte? Den Knopf finden Sie unter Leads bestellen.` };
+  }
   if (existing?.status === "wartet" && !opts.freigabe && !opts.markPaid) {
     await prisma.leadOrder.update({ where: { id: existing.id }, data: { quantity: qty, autoRenew: opts.autoRenew } });
     return { ok: true, orderId: existing.id, status: "wartet", message: `Vorgemerkt: ${qty} Leads. Wir buchen ab und liefern, sobald Ihre Registernummer geprüft ist.` };
@@ -77,8 +81,21 @@ export async function placeOrder(opts: {
   // amount bleibt netto (wie bisher); brutto ergibt sich aus steuer
   const amount = betrag.netto;
 
+  // Neue Abbuchung für eine fehlgeschlagene Bestellung (z. B. „Erneut abbuchen“): alte offene Rechnung stornieren,
+  // damit sie nicht zusätzlich per Karte oder Überweisung bezahlt wird
+  if (existing?.stripeInvoiceId && ["failed", "ueberweisung", "open"].includes(existing.status)) {
+    const { stripeClient } = await import("@/lib/billing");
+    const stripe = stripeClient();
+    if (stripe) {
+      await stripe.invoices
+        .retrieve(existing.stripeInvoiceId)
+        .then((inv) => (inv.status === "open" ? stripe.invoices.voidInvoice(inv.id!) : null))
+        .catch((err) => reportError(err, "ppl-order-void", { order: existing.id }));
+    }
+  }
+  const neu = { status: "open", stripeInvoiceId: null, invoiceNumber: null, invoiceUrl: null, invoiceTotal: null, zahlungHinweisAt: null };
   const order = existing
-    ? await prisma.leadOrder.update({ where: { id: existing.id }, data: { quantity: qty, amount, steuer, autoRenew: opts.autoRenew, status: "open", stripeInvoiceId: null } })
+    ? await prisma.leadOrder.update({ where: { id: existing.id }, data: { quantity: qty, amount, steuer, autoRenew: opts.autoRenew, ...neu } })
     : await prisma.leadOrder.create({
         data: { subscriptionId: sub.id, periodStart: start, periodEnd: end, quantity: qty, amount, steuer, autoRenew: opts.autoRenew, createdById: opts.actor?.id ?? null },
       });
@@ -120,7 +137,16 @@ export async function placeOrder(opts: {
     const { redistributeParked } = await import("@/lib/ppl/engine");
     await redistributeParked(sub.productKey, now).catch((err) => reportError(err, "ppl-redistribute"));
   }
-  if (status === "failed") return { ok: false, error: "Die Zahlung hat nicht geklappt. Bitte Zahlungsart prüfen oder uns kurz anrufen." };
+  if (status === "failed") {
+    // Karte oder Überweisung anbieten (Seite „Leads bestellen“ und einmal per E-Mail)
+    const { zahlungFehlgeschlagen } = await import("@/lib/ppl/zahlung-alternativ");
+    const r = await zahlungFehlgeschlagen(order.id, { now }).catch((err) => {
+      reportError(err, "ppl-zahlung-alternativ", { order: order.id });
+      return null;
+    });
+    if (r) await adminHinweisFehlschlag(order.id, r.mail);
+    return { ok: false, error: "Die Abbuchung hat nicht geklappt. Bitte bezahlen Sie per Karte oder Überweisung, die Wege stehen jetzt bei Ihrer Bestellung." };
+  }
   return {
     ok: true,
     orderId: order.id,
@@ -132,21 +158,52 @@ export async function placeOrder(opts: {
   };
 }
 
-/** Stripe-Rückmeldung zu einer Bestellrechnung. */
-export async function orderInvoiceEvent(orderId: string, paid: boolean) {
-  const order = await prisma.leadOrder.findUnique({ where: { id: orderId }, include: { subscription: { select: { productKey: true, label: true, customer: { select: { name: true } } } } } });
+/** Push an Admins: Lead-Bestellung nicht bezahlt (mit dem, was der Kunde bekommen hat). */
+async function adminHinweisFehlschlag(orderId: string, mail: boolean) {
+  const order = await prisma.leadOrder.findUnique({ where: { id: orderId }, include: { subscription: { select: { customer: { select: { name: true } } } } } });
   if (!order) return;
-  await prisma.leadOrder.update({ where: { id: order.id }, data: { status: paid ? "paid" : "failed" } });
+  const angebot = mail
+    ? " Kunde hat per E-Mail und unter Leads bestellen Karte und Überweisung als Alternative bekommen."
+    : order.invoiceUrl
+      ? " Karte und Überweisung stehen dem Kunden unter Leads bestellen offen."
+      : "";
+  await sendToAdmins({
+    title: `⚠️ Lead-Bestellung nicht bezahlt: ${order.subscription.customer.name}`,
+    body: `${order.quantity} Leads, ${fmtWeek(order.periodStart)}, Lieferung gestoppt.${angebot}`,
+    url: `/admin/neu/leads/ppl/bezug/${order.subscriptionId}`,
+    tag: `ppl-order-failed:${order.id}`,
+  }).catch(() => {});
+}
+
+/**
+ * Stripe-Rückmeldung zu einer Bestellrechnung (Webhook invoice.paid bzw. invoice.payment_failed). Bezahlt gilt
+ * immer, auch nach Fehlschlag oder während der Kunde per Überweisung zahlen wollte (z. B. doch per Karte über die
+ * Bezahlseite). Ein Fehlschlag überschreibt weder „bezahlt“ noch „Überweisung ausstehend“.
+ */
+export async function orderInvoiceEvent(orderId: string, paid: boolean, invoiceId?: string | null) {
+  const order = await prisma.leadOrder.findUnique({ where: { id: orderId }, include: { subscription: { select: { productKey: true, price: true } } } });
+  if (!order) return;
+  // Rechnung einer früheren Abbuchung (inzwischen ersetzt): ignorieren
+  if (invoiceId && order.stripeInvoiceId && order.stripeInvoiceId !== invoiceId) return;
   if (paid) {
+    if (order.status === "paid") return;
+    await prisma.leadOrder.update({ where: { id: order.id }, data: { status: "paid" } });
+    if (["failed", "ueberweisung"].includes(order.status)) {
+      const { gutschriftenNachZahlung } = await import("@/lib/ppl/zahlung-alternativ");
+      await gutschriftenNachZahlung(order, Number(order.subscription.price)).catch((err) => reportError(err, "ppl-order-gutschrift"));
+    }
     const { redistributeParked } = await import("@/lib/ppl/engine");
     await redistributeParked(order.subscription.productKey).catch(() => {});
-  } else {
-    await sendToAdmins({
-      title: `⚠️ Lead-Bestellung nicht bezahlt: ${order.subscription.customer.name}`,
-      body: `${order.quantity} Leads, ${fmtWeek(order.periodStart)}, Lieferung gestoppt.`,
-      url: "/admin/neu/leads/ppl",
-    }).catch(() => {});
+    return;
   }
+  if (!["open", "processing", "failed"].includes(order.status)) return;
+  if (order.status !== "failed") await prisma.leadOrder.update({ where: { id: order.id }, data: { status: "failed" } });
+  const { zahlungFehlgeschlagen } = await import("@/lib/ppl/zahlung-alternativ");
+  const r = await zahlungFehlgeschlagen(order.id, { invoiceId }).catch((err) => {
+    reportError(err, "ppl-zahlung-alternativ", { order: order.id });
+    return { mail: false };
+  });
+  await adminHinweisFehlschlag(order.id, r.mail);
 }
 
 /**

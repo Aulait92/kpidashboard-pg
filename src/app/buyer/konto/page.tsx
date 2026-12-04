@@ -495,7 +495,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           ) : null}
           <div className={`p-5 ${invoices.length > 0 ? "border-t border-[color:var(--border)]" : ""}`}>
             {billingEnabled() && customer.stripeCustomerId ? (
-              <form action={paymentSetupAction} className="max-w-md space-y-4" data-konto-zahlart>
+              <form action={paymentSetupAction} id="zahlart" className="max-w-md scroll-mt-20 space-y-4" data-konto-zahlart>
                 <ZahlartAuswahl />
                 <button type="submit" disabled={ctx.preview} className={buttonClass("primary", "md")}>
                   Zahlungsart hinterlegen

@@ -14,6 +14,8 @@ import { paymentSetupAction, toggleAutoRenewAction } from "./actions";
 import { ZahlartAuswahl } from "@/components/zahlart-auswahl";
 import { partnerBezuege, ZAHLER_SELECT } from "@/lib/ppl/bestellkonto";
 import { PipedriveKarte } from "./pipedrive-karte";
+import { ZahlungOffenKarte } from "./zahlung-offen-karte";
+import { bankVerbindung, zahlungOffen, zahlungsAnsicht } from "@/lib/ppl/zahlung-alternativ";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Bestellen | performancegrowth" };
@@ -27,6 +29,7 @@ const STATUS: Record<string, { label: string; tone: "success" | "warning" | "dan
   processing: { label: "Lastschrift läuft", tone: "success" },
   open: { label: "Zahlung offen", tone: "warning" },
   failed: { label: "Zahlung fehlgeschlagen", tone: "danger" },
+  ueberweisung: { label: "Überweisung ausstehend", tone: "warning" },
   cancelled: { label: "storniert", tone: "neutral" },
   wartet: { label: "wird vorbereitet", tone: "warning" },
 };
@@ -62,6 +65,8 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   const now = new Date();
   const thisWeek = weekRange(now);
   const nextWeek = weekRange(now, 1);
+  // Abbuchung fehlgeschlagen: Karte oder Überweisung (lib/ppl/zahlung-alternativ.ts)
+  const bank = bankVerbindung();
 
   const cards = await Promise.all(
     subs.map(async (s) => {
@@ -137,6 +142,8 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
           const steuer = effektiveSteuer(s, zahlerReg(s.customerId)).steuer;
           const frei = steuer === "steuerfrei_4_11";
           const fuerPartner = s.customerId !== ctx.customerId;
+          const offeneZahlung = [current, next].find((o) => zahlungOffen(o?.status)) ?? null;
+          const zahlungAnsicht = zahlungsAnsicht(offeneZahlung, bank);
           return (
             <Card key={s.id}>
               <CardHeader
@@ -206,7 +213,14 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
                   </p>
                 ) : s.period === "week" ? (
                   <div className="border-t border-[color:var(--border)] pt-4">
-                    {[current, next].find((o) => o?.status === "wartet") ? (
+                    {offeneZahlung && zahlungAnsicht ? (
+                      <ZahlungOffenKarte
+                        orderId={offeneZahlung.id}
+                        ansicht={zahlungAnsicht}
+                        naechsteWoche={offeneZahlung === next}
+                        disabled={ctx.preview || ctx.teamRole !== "owner"}
+                      />
+                    ) : [current, next].find((o) => o?.status === "wartet") ? (
                       // Erste Woche aus dem Angebot (lib/ppl/erste-woche.ts): wartet auf Registerprüfung bzw. Zahlungsart
                       <p className="text-[color:var(--muted)]" data-erste-woche-wartet>
                         <b className="text-[color:var(--foreground)]">{[current, next].find((o) => o?.status === "wartet")!.quantity} Leads vorgemerkt.</b>{" "}

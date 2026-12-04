@@ -2986,11 +2986,18 @@ model LeadOrder {
   periodEnd       DateTime
   quantity        Int
   amount          Decimal          @db.Decimal(10, 2)
-  // open (Rechnung offen) | paid | processing (Lastschrift läuft) | failed | cancelled
+  // open (Rechnung offen) | paid | processing (Lastschrift läuft) | failed | ueberweisung (Kunde zahlt per
+  // Überweisung, wartet auf Eingang) | cancelled | wartet
   status          String           @default("open")
   // Folgewoche automatisch gleich bestellen
   autoRenew       Boolean          @default(true)
   stripeInvoiceId String?          @unique
+  // Zahlung fehlgeschlagen (Ole, 04.12.2026, Fall Kuhn, lib/ppl/zahlung-alternativ.ts): Rechnungsnummer, Bezahlseite
+  // (Karte) und offener Betrag brutto aus Stripe; zahlungHinweisAt = Mail mit Karte/Überweisung an den Kunden gesendet
+  invoiceNumber    String?
+  invoiceUrl       String?
+  invoiceTotal     Decimal?  @db.Decimal(10, 2)
+  zahlungHinweisAt DateTime?
   // Angewandte Umsatzsteuer bei der Bestellung: steuerfrei_4_11 | steuerpflichtig (null = vor 20.11.2026, 19 %)
   steuer          String?
   createdById     String?
