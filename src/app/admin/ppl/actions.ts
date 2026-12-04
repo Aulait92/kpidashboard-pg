@@ -222,6 +222,23 @@ export async function manualOrderAction(fd: FormData): Promise<void> {
   revalidatePath("/admin/neu", "layout");
 }
 
+/**
+ * Fehlgeschlagene Wochenbestellung erneut abbuchen (Ole, 04.12.2026, Fall Kuhn): z. B. nachdem der Kunde eine neue
+ * Zahlungsart hinterlegt hat. Nur laufende oder nächste Woche; gleiche Menge und Wiederholung, Abbuchung über Stripe.
+ */
+export async function retryOrderAction(fd: FormData): Promise<void> {
+  const s = await requireAdmin();
+  const order = await prisma.leadOrder.findUnique({ where: { id: String(fd.get("orderId") ?? "") } });
+  if (!order || order.status !== "failed") return;
+  const now = new Date();
+  const offset: 0 | 1 | null =
+    order.periodStart.getTime() === weekRange(now).start.getTime() ? 0 : order.periodStart.getTime() === weekRange(now, 1).start.getTime() ? 1 : null;
+  if (offset === null) return;
+  await placeOrder({ subscriptionId: order.subscriptionId, weekOffset: offset, quantity: order.quantity, autoRenew: order.autoRenew, actor: { id: s.userId, email: s.email, role: s.role }, now });
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+  revalidatePath("/admin/neu", "layout");
+}
+
 export async function assignParkedAction(fd: FormData): Promise<void> {
   await requireAdmin();
   const pool = await prisma.poolLead.findUnique({ where: { id: String(fd.get("poolLeadId") ?? "") } });
