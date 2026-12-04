@@ -53,7 +53,7 @@ export function berlinDay(d: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
-export type FailedStatusResult = { error: Zustellfehler; sms?: string; lead?: "flagged" | "already" | "skipped"; optOut?: boolean; campaign?: boolean; alarm?: "created" | "counted" | null };
+export type FailedStatusResult = { error: Zustellfehler; sms?: string; lead?: "flagged" | "already" | "skipped"; optOut?: boolean; campaign?: boolean; alarm?: "created" | "counted" | null; vollmacht?: "markiert" | "schon" | "keine" };
 
 /**
  * Status „failed“ einer ausgehenden Nachricht verarbeiten (Webhook). Fehler an der Nachricht speichern, dann
@@ -78,6 +78,14 @@ export async function handleFailedStatus(waMessageId: string, errors: StatusErro
   const { istTerminErinnerung } = await import("@/lib/sms/termin-erinnerung");
   if (istTerminErinnerung(msg.purpose)) out.sms = await (await import("@/lib/sms/termin-erinnerung-server")).terminSmsErsatz(waMessageId, error, now);
   const conv = msg.conversation;
+  // Maklervollmacht nicht zugestellt (Ole, 04.12.2026): Karte zeigt es mit „Per E-Mail senden“, Erinnerung ausgesetzt
+  if (conv.leadId && (msg.purpose === "maklervollmacht" || msg.purpose === "maklervollmacht_erinnerung")) {
+    const { vollmachtNichtZugestellt } = await import("@/lib/maklervollmacht/whatsapp");
+    out.vollmacht = await vollmachtNichtZugestellt(conv.leadId, conv.customerId, { erinnerung: msg.purpose === "maklervollmacht_erinnerung", code: error.code, now }).catch((err) => {
+      console.error("[maklervollmacht] nicht zugestellt", err instanceof Error ? err.message : err);
+      return "keine" as const;
+    });
+  }
 
   if (error.art === "kein_whatsapp") {
     if (conv.leadId) {

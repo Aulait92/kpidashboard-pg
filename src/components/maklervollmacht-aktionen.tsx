@@ -47,6 +47,8 @@ type V = {
   waGesendet: string | null;
   /** „Erinnerung geplant am 20.11.“ bzw. „Erinnerung gesendet am 20.11.“ */
   erinnerung: string | null;
+  /** Per WhatsApp nicht zugestellt (Status-Webhook „failed“), seitdem nichts anderes gesendet */
+  waNichtZugestellt?: boolean;
   /** Bestandsübertragung je Versicherer (lib/maklervollmacht/uebertragung.ts) */
   uebertragung?: UebStand[];
 };
@@ -169,10 +171,16 @@ export function MaklervollmachtAktionen({ leadId, v, readOnly, hatEmail, wa }: {
   }
 
   const offen = !!link && !!v && v.status === "offen" && !v.abgelaufen;
-  const waGesendet = offen ? v.waGesendet : null;
+  // Nicht zugestellt (Ole, 04.12.2026): ehrlich sagen und als nächste Handlung die E-Mail anbieten
+  const nichtZugestellt = offen && !!v.waNichtZugestellt;
+  const waGesendet = offen && !nichtZugestellt ? v.waGesendet : null;
   // Eine Hauptaktion: WhatsApp (noch nicht gesendet und möglich), sonst E-Mail, sonst Link
   const haupt: "whatsapp" | "mail" | "link" | "anfordern" | null = readOnly
     ? null
+    : nichtZugestellt
+      ? hatEmail
+        ? "mail"
+        : "link"
     : waGesendet || (offen && v.gesendet)
       ? null
       : wa.moeglich
@@ -182,7 +190,9 @@ export function MaklervollmachtAktionen({ leadId, v, readOnly, hatEmail, wa }: {
           : offen
             ? "link"
             : "anfordern";
-  const status = waGesendet
+  const status = nichtZugestellt
+    ? `Per WhatsApp nicht zugestellt.${hatEmail || readOnly ? "" : " Bitte den Link kopieren und selbst schicken."}`
+    : waGesendet
     ? `Per WhatsApp gesendet am ${waGesendet}${v?.erinnerung ? ` · ${v.erinnerung}` : ""}`
     : offen && v.gesendet
       ? "Per E-Mail gesendet, wartet auf Unterschrift."
@@ -193,14 +203,14 @@ export function MaklervollmachtAktionen({ leadId, v, readOnly, hatEmail, wa }: {
           : "Bestehende Verträge des Kunden zu Ihnen holen.";
   // Ehrlicher Hinweis, wenn der Chat da ist, WhatsApp aber gerade nicht geht
   const waHinweis =
-    !readOnly && wa.chat && !wa.moeglich && !waGesendet
+    !readOnly && wa.chat && !wa.moeglich && !waGesendet && !nichtZugestellt
       ? wa.grund === "fenster_zu"
         ? `Per WhatsApp geht es erst wieder, wenn Ihr Kunde schreibt.${hatEmail ? "" : " Bitte den Link kopieren und selbst schicken."}`
         : `Ihr Kunde möchte keine WhatsApp-Nachrichten.${hatEmail ? "" : " Bitte den Link kopieren und selbst schicken."}`
       : null;
 
   const mehr: { key: string; label: string; icon: typeof Copy; onClick?: () => void; href?: string }[] = [];
-  if (!readOnly && wa.moeglich && haupt !== "whatsapp") mehr.push({ key: "wa", label: waGesendet ? "Erneut per WhatsApp senden" : "Per WhatsApp senden", icon: MessageCircle, onClick: perWhatsApp });
+  if (!readOnly && wa.moeglich && haupt !== "whatsapp") mehr.push({ key: "wa", label: waGesendet || nichtZugestellt ? "Erneut per WhatsApp senden" : "Per WhatsApp senden", icon: MessageCircle, onClick: perWhatsApp });
   if (!readOnly && hatEmail && haupt !== "mail") mehr.push({ key: "mail", label: offen && v.gesendet ? "Erneut per E-Mail senden" : "Per E-Mail senden", icon: Mail, onClick: perMail });
   if (haupt !== "link") mehr.push({ key: "link", label: "Link kopieren", icon: Copy, onClick: kopieren });
   if (link) mehr.push({ key: "termin", label: "Im Termin öffnen", icon: ExternalLink, href: link });

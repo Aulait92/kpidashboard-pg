@@ -5601,10 +5601,14 @@ model Maklervollmacht {
   // Schreiben an die Versicherer gesendet (vom Makler abgehakt): {versichererKey: ISO-Zeitpunkt}
   uebertragung Json?
   // Per WhatsApp gesendet (Teil 2, 18.11.2026) und genau eine Erinnerung nach 2 Tagen ohne Unterschrift:
-  // erinnerungStatus gesendet | gestoppt (Abmeldung, kein Weg), erinnerungAt Zeitpunkt
+  // erinnerungStatus gesendet | gestoppt (Abmeldung, kein Weg) | nicht_zugestellt, erinnerungAt Zeitpunkt
   waSentAt         DateTime?
   erinnerungAt     DateTime?
   erinnerungStatus String?
+  // Per WhatsApp nicht zugestellt (Status-Webhook „failed“, Ole 04.12.2026): Zeitpunkt und Meta-Code. Gilt, solange danach
+  // nicht erneut gesendet wurde (lib/maklervollmacht/regeln.ts waNichtZugestellt); erinnerungStatus dann nicht_zugestellt
+  waFehlerAt       DateTime?
+  waFehlerCode     Int?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
