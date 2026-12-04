@@ -1,5 +1,5 @@
-import { CalendarDays, CheckCircle2, ExternalLink, ChevronDown } from "lucide-react";
-import { disconnectSalesCalendarAction, saveBookingTypeAction, saveBusyCalendarsAction, saveSalesTimesAction } from "@/app/admin/vertrieb/buchungsseite/actions";
+import { CalendarDays, CheckCircle2, ExternalLink, ChevronDown, Video } from "lucide-react";
+import { disconnectSalesCalendarAction, disconnectTeamsAction, saveBookingTypeAction, saveBusyCalendarsAction, saveSalesTimesAction } from "@/app/admin/vertrieb/buchungsseite/actions";
 import { BusyCalendarsForm } from "@/components/termin/busy-calendars-form";
 import { EinstellungSeite } from "@/components/admin-neu/einstellungen/rahmen";
 import { LeadTimesForm } from "@/components/calendar-sources";
@@ -10,6 +10,7 @@ import { PROVIDER_LABELS } from "@/lib/calendar";
 import { loadLeadTimes } from "@/lib/calendar/lead-times";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/vertrieb/auth";
+import { teamsStatus } from "@/lib/vertrieb/teams-meeting";
 import {
   BUFFER_CHOICES,
   DEFAULT_BOOKING_TYPE,
@@ -26,16 +27,24 @@ import {
 
 export const metadata = { title: "Buchungsseiten | performancegrowth Admin" };
 
+const TEAMS_FEHLER: Record<string, string> = {
+  freigabe: "Microsoft verlangt eine Freigabe durch die IT (Administrator). Bitte die App im Microsoft-Konto freigeben und erneut verbinden.",
+  abgelehnt: "Die Anmeldung bei Microsoft wurde abgebrochen.",
+  recht: "Bitte beim Anmelden das Anlegen von Teams-Besprechungen erlauben.",
+  fehler: "Microsoft Teams konnte nicht verbunden werden. Bitte erneut versuchen.",
+};
+
 // Buchungsseiten (Demo „e-buchung“, heute /admin/vertrieb/buchungsseite „Meine Buchungsseite“): Kalender, je Termintyp
 // Link und Einstellungen (Dauer, Puffer, Vorlauf, Fenster), buchbare Zeiten, Einbettungscode eingeklappt. Bausteine und
 // Server Actions wie heute. Termine selbst stehen unter Vertrieb → Termine.
-export default async function Page({ searchParams }: { searchParams: Promise<{ gcal?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ gcal?: string; teams?: string }> }) {
   await requireAuth();
   const sp = await searchParams;
-  const [conn, types, lt] = await Promise.all([
+  const [conn, types, lt, teams] = await Promise.all([
     prisma.calendarConnection.findUnique({ where: { customerId: VERTRIEB_CUSTOMER_ID }, select: { status: true, provider: true, accountEmail: true, busyCalendarIds: true, busyCalendarErrors: true } }),
     prisma.salesBookingType.findMany({ orderBy: { sortOrder: "asc" } }),
     loadLeadTimes(VERTRIEB_CUSTOMER_ID),
+    teamsStatus(),
   ]);
   const connected = conn?.status === "connected";
   const main = types.find((t) => t.slug === DEFAULT_BOOKING_TYPE);
@@ -56,6 +65,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
       {sp.gcal && sp.gcal !== "connected" ? (
         <p className="rounded-[var(--radius-md)] bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">Der Kalender konnte nicht verbunden werden. Bitte erneut versuchen.</p>
       ) : null}
+      {sp.teams && sp.teams !== "verbunden" ? (
+        <p className="rounded-[var(--radius-md)] bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200">{TEAMS_FEHLER[sp.teams] ?? TEAMS_FEHLER.fehler}</p>
+      ) : null}
 
       <Card>
         <CardHeader title="Kalender" icon={CalendarDays} />
@@ -75,6 +87,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
               {conn!.provider === "google" ? (
                 <div className="basis-full">
                   <BusyCalendarsForm action={saveBusyCalendarsAction} ids={conn!.busyCalendarIds} unlesbar={conn!.busyCalendarErrors.filter((id) => conn!.busyCalendarIds.includes(id))} />
+                </div>
+              ) : null}
+              {/* Teams statt Meet beim „Termin buchen“ wählbar (Ole, 04.12.2026, lib/vertrieb/teams-meeting.ts) */}
+              {conn!.provider === "google" ? (
+                <div className="flex basis-full flex-wrap items-center gap-2 border-t border-[color:var(--border)] pt-3" data-teams-einladungen>
+                  <Video className={`h-4 w-4 ${teams && teams.status === "ok" ? "text-emerald-600" : "text-[color:var(--muted)]"}`} />
+                  <span className="min-w-0 flex-1">
+                    {teams ? `Microsoft Teams für Einladungen: ${teams.email}${teams.status === "ok" ? "" : " (bitte neu verbinden)"}` : "Microsoft Teams für Einladungen"}
+                  </span>
+                  {teams ? (
+                    <form action={disconnectTeamsAction}>
+                      <button type="submit" className="min-h-10 text-sm text-[color:var(--muted)] underline">
+                        Trennen
+                      </button>
+                    </form>
+                  ) : null}
+                  {!teams || teams.status !== "ok" ? (
+                    <a href="/api/admin/vertrieb-teams/verbinden" className={buttonClass("secondary", "sm")}>
+                      Verbinden
+                    </a>
+                  ) : null}
                 </div>
               ) : null}
             </div>

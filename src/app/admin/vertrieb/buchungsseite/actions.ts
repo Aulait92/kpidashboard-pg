@@ -20,6 +20,8 @@ import {
   loadBookingType,
   type AdminResult,
 } from "@/lib/vertrieb/buchung";
+import { teamsTrennen, vertriebVideoWahl } from "@/lib/vertrieb/teams-meeting";
+import { gewaehlterVideoAnbieter } from "@/lib/vertrieb/videolink";
 
 const PATH = "/admin/neu/vertrieb/termine";
 const pick = <T extends number>(choices: readonly T[], raw: unknown, fallback: T): T => {
@@ -84,6 +86,14 @@ export async function disconnectSalesCalendarAction(): Promise<void> {
   revalidatePath("/admin/neu", "layout"); // neuer Admin (Vertrieb → Termine, Einstellungen → Buchungsseiten)
 }
 
+/** Microsoft Teams für Einladungen trennen (danach wieder nur Google Meet). */
+export async function disconnectTeamsAction(): Promise<void> {
+  await requireAuth();
+  await teamsTrennen();
+  await audit("vertrieb.teams.trennen", { customerId: VERTRIEB_CUSTOMER_ID, entity: "AdminMailbox" });
+  revalidatePath("/admin/neu", "layout");
+}
+
 // ─── Termin buchen bzw. verschieben aus dem Vertriebskontakt (nur Admins, ohne Buchungsfenster) ───
 
 export type AdminTerminState = { ok?: boolean; error?: string; conflicts?: string[] };
@@ -94,6 +104,7 @@ const ADMIN_ERRORS: Record<Exclude<AdminResult, { ok: true }>["error"], string> 
   unavailable: "Der Kalender ist nicht verbunden (Meine Buchungsseite).",
   past: "Bitte einen Zeitpunkt in der Zukunft wählen.",
   email: "Bitte gültige E-Mail-Adressen für die Einladung angeben, mehrere durch Komma getrennt.",
+  teams: "Die Teams-Besprechung konnte nicht angelegt werden. Bitte Google Meet wählen oder Teams in den Einstellungen neu verbinden.",
   error: "Der Kalendertermin konnte nicht angelegt werden. Bitte erneut versuchen.",
   conflict: "Überschneidung mit einem anderen Termin.",
 };
@@ -121,9 +132,11 @@ export async function adminBookTerminAction(_prev: AdminTerminState, fd: FormDat
   if (!type) return { error: "Termintyp nicht gefunden." };
   const start = startOf(fd);
   if (!start) return { error: "Bitte Datum und Uhrzeit wählen." };
-  const res = await adminBookSalesMeeting({ type, contactId, start, email: String(fd.get("email") ?? ""), force: fd.get("force") === "1" });
+  // Videolink (Meet oder Teams): nur, wenn die Wahl angeboten wird; sonst wie bisher der Kalender
+  const video = fd.get("video") ? gewaehlterVideoAnbieter(fd.get("video"), await vertriebVideoWahl()) : null;
+  const res = await adminBookSalesMeeting({ type, contactId, start, email: String(fd.get("email") ?? ""), video, force: fd.get("force") === "1" });
   if (res.ok) {
-    await audit("vertrieb.termin.gebucht", { entity: "SalesMeeting", entityId: res.meetingId, details: { contactId, art: type.slug } });
+    await audit("vertrieb.termin.gebucht", { entity: "SalesMeeting", entityId: res.meetingId, details: { contactId, art: type.slug, ...(video ? { video } : {}) } });
     revalidatePath(`/admin/neu/vertrieb/kontakte/${contactId}`);
     revalidatePath("/admin/neu", "layout"); // neuer Admin (Kontaktakte, Vertrieb → Termine)
   }

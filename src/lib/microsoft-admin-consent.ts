@@ -4,7 +4,11 @@
 
 import { appUrl } from "@/lib/whatsapp/event-text";
 
-/** Alle Rechte, die die App bei Microsoft nutzt (Kalender, Postfach, Login-Profil) */
+/**
+ * Alle Rechte, die die App bei Kunden-Tenants nutzt (Kalender, Postfach, Login-Profil). Bewusst ohne
+ * OnlineMeetings.ReadWrite: Das braucht nur unser eigenes Vertriebskonto (Teams zum Google-Kalender,
+ * lib/vertrieb/teams-meeting.ts) und wird dort beim Verbinden einzeln angefragt.
+ */
 export const MICROSOFT_ADMIN_SCOPES = [
   "https://graph.microsoft.com/Calendars.ReadWrite",
   "https://graph.microsoft.com/Mail.Send",

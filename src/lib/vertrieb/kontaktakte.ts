@@ -17,6 +17,7 @@ import { DEFAULT_BOOKING_TYPE, SALES_CALL_BOOKING_TYPE, decisionBookingLink } fr
 import { entscheidungsCallStand } from "@/lib/vertrieb/entscheidungs-call-server";
 import { entscheidungsCallHinweis } from "@/lib/vertrieb/entscheidungs-call";
 import { whatsappErlaubtStand } from "@/lib/vertrieb/bonus-erinnerung-server";
+import { vertriebVideoWahl } from "@/lib/vertrieb/teams-meeting";
 
 // Kontaktakte eines Vertriebskontakts: alle Daten an einer Stelle, gemeinsam für
 // /admin/vertrieb/kontakte/[id] (alt) und /admin/neu/vertrieb/kontakte/[id] (neu).
@@ -83,7 +84,9 @@ export async function ladeKontaktakte(c: Kontakt) {
   // Angebotsmail: welche Variante zum Entscheidungs-Call rausgeht (schon gebucht → Termin, sonst Buchungslink)
   const entscheidungsHinweis = c.offers.length ? entscheidungsCallHinweis(await entscheidungsCallStand(c.id)) : null;
   // „Termin“: Admin bucht selbst (Termintyp, Datum, Uhrzeit frei).
-  const bookingTypes = await prisma.salesBookingType.findMany({ orderBy: { sortOrder: "asc" }, select: { slug: true, title: true, durationMin: true } });
+  const bookingTypes = await prisma.salesBookingType.findMany({ orderBy: { sortOrder: "asc" }, select: { slug: true, title: true, durationMin: true, mode: true } });
+  // Videolink beim „Termin buchen“: Google Meet oder Microsoft Teams, falls beides verbunden (Ole, 04.12.2026)
+  const videoWahl = await vertriebVideoWahl();
   // Vorgewählt ist der Sales-Call (Beratungsgespräch); das kurze Telefonat bucht der Interessent selbst, den
   // Entscheidungs-Call gibt es nicht mehr (Ole, 19.11.2026)
   const defaultTermin = bookingTypes.some((t) => t.slug === SALES_CALL_BOOKING_TYPE) ? SALES_CALL_BOOKING_TYPE : DEFAULT_BOOKING_TYPE;
@@ -104,7 +107,7 @@ export async function ladeKontaktakte(c: Kontakt) {
   const praesFassung = audienceFuer(c, aktuellesAngebot(c.offers));
   return {
     emailSources, extraPhones, extrasSummary, open, done, activeFollowup, threadMail, followupMail, suggested,
-    onboarding, obOffer, acceptedOffer, freeCustomers, linkable, duplicates, decisionLink, entscheidungsHinweis, bookingTypes, defaultTermin,
+    onboarding, obOffer, acceptedOffer, freeCustomers, linkable, duplicates, decisionLink, entscheidungsHinweis, bookingTypes, defaultTermin, videoWahl,
     referral, referralBenefit, referralDiscount, pdfs, appUrl, praesLink, praesAufrufe, praesFassung,
     // „WhatsApp erlaubt“ an der Telefonnummer (Abschlussbonus-Erinnerung, lib/vertrieb/bonus-erinnerung-server.ts)
     whatsappErlaubt: await whatsappErlaubtStand(c.id),

@@ -5,12 +5,18 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, CalendarCheck, CalendarPlus, Check, Link2, Loader2 } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import type { AdminTerminState } from "@/app/admin/vertrieb/buchungsseite/actions";
+import { VIDEO_ANBIETER_LABEL, type VideoWahl } from "@/lib/vertrieb/videolink";
 
 // Vertriebskontakt (Admin): Termin buchen bzw. verschieben ohne Buchungsfenster und außerhalb der freien Zeiten
 // (Ole, 16.11.2026). Bei Überschneidung mit dem Kalender erst Warnhinweis, dann „Trotzdem buchen“.
 
 type Action = (prev: AdminTerminState, fd: FormData) => Promise<AdminTerminState>;
-export type TerminTypeOption = { slug: string; title: string; durationMin: number };
+export type TerminTypeOption = { slug: string; title: string; durationMin: number; mode?: string };
+
+/** Videolink-Wahl anzeigen? Nur bei Videoterminen und wenn mehr als ein Anbieter verbunden ist (Ole, 04.12.2026). */
+export function zeigtVideoWahl(wahl: VideoWahl | null | undefined, typ: TerminTypeOption | undefined): wahl is VideoWahl {
+  return !!wahl && wahl.optionen.length > 1 && (typ?.mode ?? "video") === "video";
+}
 
 const TZ = "Europe/Berlin";
 const ymdOf = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(d);
@@ -24,11 +30,12 @@ function nextWorkday(now = new Date()): string {
 }
 
 /** Formular für Datum und Uhrzeit (Buchen und Verschieben), mit Warnhinweis bei Überschneidung. */
-function TerminForm({
+export function TerminForm({
   action,
   hidden,
   types,
   defaultType,
+  videoWahl,
   email,
   defaultDate,
   defaultTime,
@@ -40,6 +47,8 @@ function TerminForm({
   hidden: Record<string, string>;
   types?: TerminTypeOption[];
   defaultType?: string;
+  /** Google Meet oder Microsoft Teams; Vorauswahl = Anbieter des Kalenders */
+  videoWahl?: VideoWahl | null;
   email?: string | null;
   defaultDate: string;
   defaultTime: string;
@@ -51,7 +60,7 @@ function TerminForm({
   // Nach einer Änderung gilt die Warnung nicht mehr: erneut prüfen statt trotzdem buchen
   const [editedAt, setEditedAt] = useState<AdminTerminState | null>(null);
   // Gesteuerte Felder: React setzt das Formular nach der Aktion zurück, die Warnung bezieht sich aber auf diese Werte
-  const [v, setV] = useState({ art: defaultType ?? "", date: defaultDate, time: defaultTime, email: email ?? "" });
+  const [v, setV] = useState({ art: defaultType ?? "", date: defaultDate, time: defaultTime, email: email ?? "", video: videoWahl?.standard ?? "" });
   const bind = (k: keyof typeof v) => ({ name: k, value: v[k], onChange: (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value })) });
   const warned = !!state.conflicts?.length && editedAt !== state;
   useEffect(() => {
@@ -85,6 +94,18 @@ function TerminForm({
           <input type="time" {...bind("time")} required className="input mt-1" />
         </label>
       </div>
+      {types && zeigtVideoWahl(videoWahl, types.find((t) => t.slug === v.art)) ? (
+        <label className="block text-xs font-medium text-slate-500" data-admin-termin-videolink>
+          Videolink
+          <select {...bind("video")} className="input mt-1">
+            {videoWahl.optionen.map((o) => (
+              <option key={o} value={o}>
+                {VIDEO_ANBIETER_LABEL[o]}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       {types ? (
         <label className="block text-xs font-medium text-slate-500">
           Einladung an
@@ -126,6 +147,7 @@ export function AdminTerminButton({
   email,
   types,
   defaultType,
+  videoWahl,
   decisionLink,
   oeffnen,
   label = "Termin",
@@ -137,6 +159,8 @@ export function AdminTerminButton({
   email: string | null;
   types: TerminTypeOption[];
   defaultType: string;
+  /** Wahl Google Meet / Microsoft Teams (lib/vertrieb/teams-meeting.ts vertriebVideoWahl), null = keine Wahl */
+  videoWahl?: VideoWahl | null;
   decisionLink: string | null;
   /** Neuer Admin („+ Neu → Termin“): jeder neue Wert öffnet das Fenster sofort. */
   oeffnen?: string | null;
@@ -164,6 +188,7 @@ export function AdminTerminButton({
           hidden={{ contactId }}
           types={types}
           defaultType={defaultType}
+          videoWahl={videoWahl}
           email={email}
           defaultDate={nextWorkday()}
           defaultTime="10:00"

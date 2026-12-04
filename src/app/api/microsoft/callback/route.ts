@@ -8,6 +8,7 @@ import { isVersandState, userFromVersandState, versandExchange } from "@/lib/ppl
 import { neuRuecksprungCookie, ruecksprungZiel } from "@/lib/admin-neu/ruecksprung";
 import { crmPostfachCallback } from "@/lib/vertrieb/crm-postfach-routes";
 import { isCrmState } from "@/lib/vertrieb/crm-postfach";
+import { isTeamsState, teamsExchange, userFromTeamsState } from "@/lib/vertrieb/teams-meeting";
 
 // Microsoft-OAuth-Callback: Code gegen Tokens tauschen (verschlüsselt speichern).
 export const dynamic = "force-dynamic";
@@ -22,6 +23,8 @@ export async function GET(req: Request): Promise<Response> {
   if (isVersandState(state)) return versandCallback(req);
   // Eigenes Postfach eines Admins für E-Mails aus der Kontaktakte: state „crmmail:…“
   if (isCrmState(state)) return crmPostfachCallback(req, "microsoft");
+  // Teams-Besprechungen für den Google-Vertriebskalender (Admin, OnlineMeetings.ReadWrite): state „vtteams:…“
+  if (isTeamsState(state)) return teamsCallback(req);
   return callbackRoute(req, microsoftExchangeCode, "microsoft");
 }
 
@@ -71,5 +74,30 @@ async function versandCallback(req: Request): Promise<Response> {
     console.error("[ppl-versand callback]", err);
     const msg = err instanceof Error ? err.message : "";
     return back(msg.includes("Mail.Send") ? "recht" : "fehler");
+  }
+}
+
+/** Zurück zu Einstellungen › Buchungsseiten mit ?teams=… (verbunden, freigabe, abgelehnt, recht, fehler). */
+async function teamsCallback(req: Request): Promise<Response> {
+  const url = new URL(req.url);
+  const back = (status: string) => {
+    const dest = new URL(ruecksprungZiel("/admin/neu/einstellungen/buchungsseiten", req.headers.get("cookie")), publicOrigin(req));
+    dest.searchParams.set("teams", status);
+    const headers = new Headers({ Location: dest.toString() });
+    headers.append("Set-Cookie", neuRuecksprungCookie(null));
+    return new Response(null, { status: 302, headers });
+  };
+  const session = await getCurrentSession();
+  const userId = userFromTeamsState(url.searchParams.get("state") ?? "");
+  if (!session || session.role !== "ADMIN" || !userId || session.userId !== userId) return back("fehler");
+  if (url.searchParams.get("error")) return back(url.searchParams.get("error")!.includes("consent") ? "freigabe" : "abgelehnt");
+  const code = url.searchParams.get("code");
+  if (!code) return back("fehler");
+  try {
+    await teamsExchange(code, userId);
+    return back("verbunden");
+  } catch (err) {
+    console.error("[vertrieb-teams callback]", err);
+    return back(err instanceof Error && err.message.includes("OnlineMeetings") ? "recht" : "fehler");
   }
 }

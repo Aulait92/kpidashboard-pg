@@ -49,7 +49,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
   if (c.customerId && !embedded) redirect(`/admin/neu/kunden/${c.customerId}`);
   const {
     emailSources, extraPhones, extrasSummary, open, done, activeFollowup, threadMail, followupMail, suggested,
-    onboarding, obOffer, acceptedOffer, freeCustomers, linkable, duplicates, decisionLink, entscheidungsHinweis, bookingTypes, defaultTermin,
+    onboarding, obOffer, acceptedOffer, freeCustomers, linkable, duplicates, decisionLink, entscheidungsHinweis, bookingTypes, defaultTermin, videoWahl,
     referral, referralBenefit, referralDiscount, pdfs, appUrl, praesLink, praesAufrufe, praesFassung,
   } = await ladeKontaktakte(c);
   // Datenschutz und Recht (Ole, 19.11.2026): Fälle mit Frist und Antwortvorlagen
@@ -122,6 +122,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
             email={c.email || null}
             types={bookingTypes}
             defaultType={defaultTermin}
+            videoWahl={videoWahl}
             decisionLink={decisionLink}
           />
           <ContactMore contactId={c.id} name={shortName(c.name)} url={c.url} linkedinUrl={c.linkedinUrl} duplicates={duplicates} geloescht={!!c.art17GeloeschtAt} gesperrt={!!c.nieKontaktierenAt || rechtsFaelle.length > 0} />

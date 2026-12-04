@@ -9,6 +9,7 @@
 import { kontaktGesperrt } from "@/lib/vertrieb/sperrliste";
 import { direktNachBestaetigung, erinnerungsFenster, vorlaufOk } from "@/lib/vertrieb/termin-erinnerungen";
 import { decryptSecret } from "@/lib/encryption";
+import { istTeamsLink } from "@/lib/vertrieb/videolink";
 import { reportError } from "@/lib/monitoring";
 import { prisma } from "@/lib/prisma";
 import { addDaysYmd, berlinYmd } from "@/lib/absence";
@@ -212,6 +213,7 @@ export function terminArt(loc: { type?: string | null; location?: string | null;
   if (type === "inbound_call") return loc?.location ? `telefonisch unter ${loc.location}` : "telefonisch";
   if (type === "physical" || type === "in_person_meeting") return loc?.location ? `vor Ort: ${loc.location}` : "vor Ort";
   if (/zoom|google|teams|webex|conference|video|gotomeeting/.test(type) || loc?.join_url) {
+    if (istTeamsLink(loc?.join_url)) return `per Video (Microsoft Teams): ${loc!.join_url}`;
     return loc?.join_url ? `per Video: ${loc.join_url}` : "per Video, den Link finden Sie in Ihrer Bestätigungsmail";
   }
   if (loc?.location) return loc.location;

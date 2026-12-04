@@ -136,6 +136,11 @@ export type NewEvent = {
   attendeeEmails: string[];
   /** true = Meet/Teams-Link vom Kalender erzeugen lassen. */
   video: boolean;
+  /**
+   * Fertiger Videolink (z. B. Teams-Besprechung zum Google-Kalender, lib/vertrieb/teams-meeting.ts): Der Kalender
+   * erzeugt dann keinen eigenen Meet-/Teams-Link, der Link steht als Ort im Termin.
+   */
+  videoUrl?: string | null;
   /** Ort des Termins, z. B. fester Webex-Link. */
   location?: string | null;
 };

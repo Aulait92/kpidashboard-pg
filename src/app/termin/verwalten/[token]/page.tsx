@@ -5,6 +5,7 @@ import { TerminForm } from "@/components/termin/termin-form";
 import { availableSlots, calendarReady, isOpenMeeting, meetingByToken, publicSalesBookingUrl } from "@/lib/vertrieb/buchung";
 import { cancelTerminAction, rescheduleTerminAction } from "../../actions";
 import { slotsToDays, terminMetadata } from "../../booking-page";
+import { videocallLabel } from "@/lib/vertrieb/videolink";
 
 export const metadata = { ...terminMetadata, title: "Termin verwalten · performancegrowth" };
 
@@ -70,7 +71,7 @@ export default async function TerminVerwaltenPage({ params, searchParams }: Prop
       {sp.gebucht || sp.verschoben ? <p className="mt-3 text-sm text-[color:var(--muted)]">Die Bestätigung kommt per E-Mail, die Einladung in Ihren Kalender.</p> : null}
       {open && m.joinUrl ? (
         <a href={m.joinUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 font-semibold text-white">
-          <Video className="h-4 w-4" /> Zum Videocall
+          <Video className="h-4 w-4" /> Zum {videocallLabel(m.joinUrl)}
         </a>
       ) : null}
       {open && m.bookingType?.thanksPage ? (

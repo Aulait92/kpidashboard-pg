@@ -77,6 +77,7 @@ export function NaechsterSchritt({ c, a, termin }: { c: Kontakt; a: Akte; termin
               email={c.email || null}
               types={a.bookingTypes as TerminTypeOption[]}
               defaultType={a.defaultTermin}
+              videoWahl={a.videoWahl}
               decisionLink={a.decisionLink}
               oeffnen={termin}
               label="Termin buchen"

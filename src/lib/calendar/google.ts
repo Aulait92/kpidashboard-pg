@@ -169,8 +169,11 @@ export async function googleGetBusy(customerId: string, min: Date, max: Date): P
   return busy;
 }
 
-export async function googleCreateEvent(customerId: string, ev: NewEvent): Promise<CreatedEvent> {
-  const token = await accessToken(customerId);
+/**
+ * Anfrage für einen neuen Termin (rein, getestet). Mit fertigem Videolink (ev.videoUrl, z. B. Teams) entsteht kein
+ * Meet: Der Link steht als Ort im Termin, Google verschickt die Einladung wie sonst.
+ */
+export function googleEventRequest(ev: NewEvent): { body: Record<string, unknown>; qs: string } {
   const body: Record<string, unknown> = {
     summary: ev.summary,
     description: ev.description,
@@ -179,7 +182,8 @@ export async function googleCreateEvent(customerId: string, ev: NewEvent): Promi
   };
   if (ev.attendeeEmails.length) body.attendees = ev.attendeeEmails.map((email) => ({ email }));
   if (ev.location) body.location = ev.location;
-  if (ev.video) {
+  else if (ev.videoUrl) body.location = ev.videoUrl;
+  if (ev.video && !ev.videoUrl) {
     body.conferenceData = {
       createRequest: {
         requestId: `wa-${Date.now()}`,
@@ -190,6 +194,12 @@ export async function googleCreateEvent(customerId: string, ev: NewEvent): Promi
   // sendUpdates=all: Google mailt den Teilnehmern die Einladung (inkl. Video-Link)
   // — als echte Kalendereinladung, die auch Outlook/Exchange direkt einträgt.
   const qs = `conferenceDataVersion=1${ev.attendeeEmails.length ? "&sendUpdates=all" : ""}`;
+  return { body, qs };
+}
+
+export async function googleCreateEvent(customerId: string, ev: NewEvent): Promise<CreatedEvent> {
+  const token = await accessToken(customerId);
+  const { body, qs } = googleEventRequest(ev);
   const res = await fetch(`${CAL_BASE}/calendars/primary/events?${qs}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -202,6 +212,7 @@ export async function googleCreateEvent(customerId: string, ev: NewEvent): Promi
   };
   if (!res.ok || !json.id) throw new Error(`Google-Event fehlgeschlagen (${res.status}).`);
   const videoUrl =
+    ev.videoUrl ??
     json.hangoutLink ??
     json.conferenceData?.entryPoints?.find((e) => e.entryPointType === "video")?.uri ??
     null;

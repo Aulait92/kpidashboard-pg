@@ -238,7 +238,7 @@ export async function microsoftCreateEvent(
     body: { contentType: "text", content: ev.description },
     start: toGraph(ev.start),
     end: toGraph(ev.end),
-    ...(ev.location ? { location: { displayName: ev.location } } : {}),
+    ...(ev.location || ev.videoUrl ? { location: { displayName: ev.location || ev.videoUrl } } : {}),
     // Mit Teilnehmer verschickt Outlook die Einladung automatisch per Mail.
     ...(ev.attendeeEmails.length
       ? {
@@ -258,11 +258,11 @@ export async function microsoftCreateEvent(
     });
 
   let res = await create(
-    ev.video ? { ...base, isOnlineMeeting: true, onlineMeetingProvider: "teamsForBusiness" } : base,
+    ev.video && !ev.videoUrl ? { ...base, isOnlineMeeting: true, onlineMeetingProvider: "teamsForBusiness" } : base,
   );
   // Private Microsoft-Konten (outlook.com) können keine Teams-Business-Links
   // erzeugen → ohne Online-Meeting erneut versuchen statt zu scheitern.
-  if (!res.ok && ev.video && res.status === 400) {
+  if (!res.ok && ev.video && !ev.videoUrl && res.status === 400) {
     res = await create(base);
   }
   const json = (await res.json().catch(() => ({}))) as {
@@ -270,7 +270,7 @@ export async function microsoftCreateEvent(
     onlineMeeting?: { joinUrl?: string } | null;
   };
   if (!res.ok || !json.id) throw new Error(`Outlook-Termin fehlgeschlagen (${res.status}).`);
-  return { eventId: json.id, videoUrl: json.onlineMeeting?.joinUrl ?? null };
+  return { eventId: json.id, videoUrl: ev.videoUrl ?? json.onlineMeeting?.joinUrl ?? null };
 }
 
 /** Ende eines Termins ändern (Komplettcheck: 45 Min.); Outlook schickt den Teilnehmern die Aktualisierung. */

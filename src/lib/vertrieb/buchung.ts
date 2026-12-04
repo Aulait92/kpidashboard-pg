@@ -31,6 +31,7 @@ import { PROVIDER } from "@/lib/legal-texts";
 import { legalUrls } from "@/lib/offers";
 import { AB_TERMIN, vorabFrageTermin } from "@/lib/vertrieb/ab-tests";
 import { fassung, zuteilungMerken } from "@/lib/vertrieb/ab-tests-server";
+import { istTeamsLink, videocallLabel, type VideoAnbieter } from "@/lib/vertrieb/videolink";
 import type { SalesBookingType } from "@/generated/prisma/client";
 
 /** Interner Mandant, an dem der Vertriebskalender hängt (Migration 20261118705300). */
@@ -350,6 +351,10 @@ async function reserveAndCreate(opts: {
   rescheduledFromId?: string | null;
   /** Vom Team (Admin) gebucht: erster Kalender des Typs, keine Belegt-Prüfung (Überschneidungen wurden vorher angezeigt). */
   admin?: boolean;
+  /** Gewählter Videolink (Dialog „Termin buchen“): „microsoft“ beim Google-Kalender = Teams-Besprechung statt Meet. */
+  video?: VideoAnbieter | null;
+  /** Bestehender Teams-Link (Verschieben): bleibt gültig und wird übernommen. */
+  teamsJoinUrl?: string | null;
 }): Promise<Created> {
   const { type: t, start } = opts;
   const end = new Date(start.getTime() + t.durationMin * MIN);
@@ -401,17 +406,24 @@ async function reserveAndCreate(opts: {
     });
     return m.id;
   });
-  // 3) Kalendertermin mit Einladung an den Interessenten (Meet/Teams-Link entsteht dort)
+  // 3) Kalendertermin mit Einladung an den Interessenten (Meet/Teams-Link entsteht dort). Teams zum Google-Kalender
+  //    (Ole, 04.12.2026): Teams-Besprechung über Graph, der Google-Termin trägt nur deren Link (lib/vertrieb/teams-meeting.ts).
   try {
+    const teamsUrl = await teamsLinkFuer({ mode: t.mode, provider: adapter.provider, video: opts.video, bestehend: opts.teamsJoinUrl }, () =>
+      import("@/lib/vertrieb/teams-meeting").then(async ({ createTeamsMeeting }) =>
+        (await createTeamsMeeting({ subject: `${t.title}: ${opts.input.name} (${opts.input.company})`, start, end })).joinUrl,
+      ),
+    );
     const event = await adapter.createEvent({
       start,
       end,
       summary: `${t.title}: ${opts.input.name} (${opts.input.company})`,
       // Die Beschreibung sehen die Gäste (Ole, 18.11.2026): nur Begrüßung, Link bzw. Telefon und Verschieben/Absagen.
       // Interna (CRM-Link, Antworten, „vom Team eingetragen“) stehen im CRM, Push und Terminübersicht.
-      description: gastBeschreibung({ name: opts.input.name, mode: t.mode, videoUrl: t.videoUrl, phone, manageUrl: manageLink(manageToken) }),
+      description: gastBeschreibung({ name: opts.input.name, mode: t.mode, videoUrl: teamsUrl ?? t.videoUrl, phone, manageUrl: manageLink(manageToken) }),
       attendeeEmails: [opts.input.email, ...(opts.input.weitereGaeste ?? [])],
       video: t.mode === "video",
+      videoUrl: teamsUrl,
       location: t.mode === "phone" && phone ? `Telefon: ${phone}` : null,
     });
     const joinUrl = t.mode === "video" ? event.videoUrl ?? t.videoUrl ?? null : null;
@@ -423,13 +435,26 @@ async function reserveAndCreate(opts: {
   }
 }
 
+/**
+ * Teams-Link für einen Termin im Google-Kalender: bestehender Teams-Link beim Verschieben, sonst neue Besprechung,
+ * wenn Teams gewählt ist. null = Kalender wie bisher (Meet bzw. Outlook mit eigenem Teams-Link, Telefon).
+ */
+export async function teamsLinkFuer(
+  o: { mode: string; provider: string; video?: VideoAnbieter | null; bestehend?: string | null },
+  anlegen: () => Promise<string>,
+): Promise<string | null> {
+  if (o.mode !== "video" || o.provider !== "google") return null;
+  if (istTeamsLink(o.bestehend)) return o.bestehend!;
+  return o.video === "microsoft" ? anlegen() : null;
+}
+
 /** Beschreibung der Kalendereinladung für den Gast: ohne interne Angaben, ohne Gedankenstriche. */
 export function gastBeschreibung(o: { name: string; mode: string; videoUrl: string | null; phone: string | null; manageUrl: string }): string {
   return [
     anredeZeile("sie", { fullName: o.name }),
     "",
     "ich freue mich auf unser Gespräch.",
-    o.mode === "video" && o.videoUrl ? `Videocall: ${o.videoUrl}` : null,
+    o.mode === "video" && o.videoUrl ? `${videocallLabel(o.videoUrl)}: ${o.videoUrl}` : null,
     o.mode === "phone" ? (o.phone ? `Ich rufe Sie zur vereinbarten Zeit unter ${o.phone} an.` : "Ich rufe Sie zur vereinbarten Zeit an.") : null,
     "",
     `Verschieben oder absagen: ${o.manageUrl}`,
@@ -488,7 +513,7 @@ export function teamMailContent(
   const list = [
     m.email ? `E-Mail: ${m.email}` : null,
     ...(m.answers ?? "").split("\n").map((l) => l.trim()),
-    kind !== "cancelled" && m.joinUrl ? `Videocall: ${m.joinUrl}` : null,
+    kind !== "cancelled" && m.joinUrl ? `${videocallLabel(m.joinUrl)}: ${m.joinUrl}` : null,
     kind === "cancelled" ? `Grund: ${m.reason?.trim() || "keiner angegeben"}` : null,
   ].filter((l): l is string => !!l);
   return { subject: head.subject, paragraphs: [head.line], list };
@@ -664,7 +689,7 @@ async function moveMeeting(m: MovableMeeting, t: SalesBookingType, start: Date, 
   const input = inputFromMeeting(m);
   let res: Created;
   try {
-    res = await reserveAndCreate({ type: t, contactId: m.contactId, start, input, consentAt: m.consentAt, rescheduledFromId: m.id, admin });
+    res = await reserveAndCreate({ type: t, contactId: m.contactId, start, input, consentAt: m.consentAt, rescheduledFromId: m.id, admin, teamsJoinUrl: m.joinUrl });
   } catch (err) {
     if (err instanceof SlotBusyError) return { ok: false, error: "taken" };
     reportError(err, "vertrieb-buchung-verschieben");
@@ -737,7 +762,7 @@ export function conflictText(c: Conflict): string {
 
 export type AdminResult =
   | { ok: true; meetingId: string; manageToken: string }
-  | { ok: false; error: "not_found" | "closed" | "unavailable" | "past" | "email" | "error" }
+  | { ok: false; error: "not_found" | "closed" | "unavailable" | "past" | "email" | "teams" | "error" }
   | { ok: false; error: "conflict"; conflicts: Conflict[] };
 
 /** Admin bucht für einen Vertriebskontakt: Datum und Uhrzeit frei, auch außerhalb der freien Zeiten. */
@@ -747,6 +772,8 @@ export async function adminBookSalesMeeting(opts: {
   start: Date;
   /** Abweichende E-Mail für Einladung und Bestätigung (sonst die des Kontakts) */
   email?: string | null;
+  /** Videolink: Google Meet oder Microsoft Teams (lib/vertrieb/videolink.ts); leer = Kalender wie bisher */
+  video?: VideoAnbieter | null;
   force?: boolean;
   now?: Date;
 }): Promise<AdminResult> {
@@ -779,10 +806,10 @@ export async function adminBookSalesMeeting(opts: {
   };
   let res: Created;
   try {
-    res = await reserveAndCreate({ type: t, contactId: c.id, start, input, consentAt: null, admin: true });
+    res = await reserveAndCreate({ type: t, contactId: c.id, start, input, consentAt: null, admin: true, video: opts.video });
   } catch (err) {
     reportError(err, "vertrieb-buchung-admin");
-    return { ok: false, error: "error" };
+    return { ok: false, error: err instanceof Error && err.name === "TeamsError" ? "teams" : "error" };
   }
   if (!c.email) await prisma.salesContact.update({ where: { id: c.id }, data: { email } }).catch(() => {});
   await recordCrm(c.id, res.meetingId, t, start, res.joinUrl, `Vom Team eingetragen, Einladung an ${[email, ...weitere].join(", ")}`, `Termin gebucht: ${t.title} am ${fmtDateTime(start)}`).catch((e) =>
@@ -863,7 +890,7 @@ export type MailMeeting = {
 export function inviteeMailContent(kind: InviteeMailKind, m: MailMeeting) {
   const w = when(m.startAt);
   const greeting = m.inviteeName ? `Guten Tag ${m.inviteeName},` : "Guten Tag,";
-  const how = m.joinUrl ? `Den Videocall starten Sie über diesen Link: ${m.joinUrl}` : "Die Einladung mit allen Details finden Sie in Ihrem Kalender.";
+  const how = m.joinUrl ? `Den ${videocallLabel(m.joinUrl)} starten Sie über diesen Link: ${m.joinUrl}` : "Die Einladung mit allen Details finden Sie in Ihrem Kalender.";
   const manage = { label: "Termin verschieben oder absagen", url: manageLink(m.manageToken) };
   switch (kind) {
     case "booked":
