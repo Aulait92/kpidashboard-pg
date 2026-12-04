@@ -45,7 +45,7 @@ import {
 import { GUARANTEES_FROM, angebotMitGarantien, garantieDatum, isGuaranteeProduct } from "@/lib/garantien";
 import { VERTRAGS_GARANTIE_MIN_VERTRAEGE, breakEvenTageFuer, vertragTageFuer } from "@/lib/rechner";
 import { abrechnungsplan, abrechnungstagSaetze } from "@/lib/abrechnungstag";
-import { ersteWocheAus, ersteWocheBetrag, ersteWocheName, ersteWocheSteuerKurz, ersteWocheZahlen, eurCent, ERSTE_WOCHE_ABBUCHUNG, NUR_LEADS_ABBUCHUNG } from "@/lib/ppl/erste-woche-shared";
+import { ersteBestellungen, ersteBestellungSumme, ersteWocheBetrag, ersteWocheName, ersteWocheSteuerKurz, ersteWocheZahlen, eurCent, ERSTE_WOCHE_ABBUCHUNG, NUR_LEADS_ABBUCHUNG, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
 import { bruttoJeLead } from "@/lib/ppl/steuer";
 import { addMonthsIso, fmtIso, nachtraeglichErsteIso, nachtraeglichLeistungsmonat, PPL_LEADS_SEPARAT, PPL_NACHLIEFERUNG, PPL_NUR_LEADS_REKLAMATION, PPL_NUR_LEADS_REKLAMATION_ALT, PPL_NUR_LEADS_SEPARAT, PPL_REKLAMATION, PPL_REKLAMATION_ALT, vorauszahlungFaellig, VORAUSZAHLUNG_MIT_ANNAHME } from "@/lib/vertrag-laufzeit";
 
@@ -117,6 +117,8 @@ export type OfferDoc = {
   pplLabel?: string | null;
   pplPrice?: unknown;
   pplQuantity?: number | null;
+  /** Weitere Produkte der ersten Bestellung (Ole, 04.12.2026; Json, lib/ppl/erste-woche-shared.ts ersteBestellungen). */
+  pplWeitere?: unknown;
   /** Variante „Kampagnen im eigenen Werbekonto“ (Ole, 20.11.2026; lib/ppl/kundenkonto.ts). */
   pplModell?: string | null;
   pplProdukte?: unknown;
@@ -287,14 +289,21 @@ export function OfferDocument({
   // Vor der Annahme: Laufzeit/Start wählt der Kunde unten selbst (Werte hier = Vorschlag).
   const open = offer.status === "draft" || offer.status === "sent";
   // Erste Woche (Pay-per-Lead + Software mit Lead-Produkt): Menge, Preis je Lead, Summe, Steuer
-  const ersteW = ppl ? ersteWocheAus(offer) : null;
+  // Mehrere Produkte (Ole, 04.12.2026): Summe aller Produkte, Untertitel mit Leads und Anzahl der Produkte
+  const ersteListe = ppl ? ersteBestellungen(offer) : [];
+  const ersteW = ersteListe[0] ?? null;
   // Kampagnen im eigenen Werbekonto (Ole, 20.11.2026): Startpaket und Software inklusive statt erster Woche
   const kk = kundenkontoAus(offer);
-  const woche = ersteW ? ersteWocheZahlen(ersteW) : null;
-  const wocheSub =
-    ersteW && woche
-      ? `${ersteW.quantity} Leads ${ersteWocheName(ersteW)} à ${eurCent(woche.jeLead)}, ${woche.steuer === "steuerfrei_4_11" ? "umsatzsteuerfrei für geprüfte Vermittler" : ersteWocheSteuerKurz(woche.steuer)} · ${open ? "Anzahl wählen Sie bei der Annahme" : "keine Einrichtungsgebühr"}`
-      : "";
+  const woche = ersteW ? (ersteListe.length > 1 ? { summe: ersteBestellungSumme(ersteListe).summe } : ersteWocheZahlen(ersteW)) : null;
+  const wahlText = open ? (ersteListe.length > 1 ? "Anzahl je Produkt wählen Sie bei der Annahme" : "Anzahl wählen Sie bei der Annahme") : "keine Einrichtungsgebühr";
+  const wocheSub = !ersteW
+    ? ""
+    : ersteListe.length > 1
+      ? `${ersteListe.map((w) => `${w.quantity} Leads ${ersteWocheName(w)}`).join(", ")} · ${wahlText}`
+      : (() => {
+          const z = ersteWocheZahlen(ersteW);
+          return `${ersteW.quantity} Leads ${ersteWocheName(ersteW)} à ${eurCent(z.jeLead)}, ${z.steuer === "steuerfrei_4_11" ? "umsatzsteuerfrei für geprüfte Vermittler" : ersteWocheSteuerKurz(z.steuer)} · ${wahlText}`;
+        })();
   const termOpen = open && !!offer.customerChoosesTerm;
   const startOpen = open && !!offer.customerChoosesStart;
   const produkteOpen = open && !!offer.customerChoosesProducts;
@@ -962,8 +971,10 @@ export function OfferDocument({
 
 /** Erste Woche im Angebot (Pay-per-Lead + Software): Produkt, Anzahl, Preis je Lead mit Steuerhinweis, eigene Rechnung. */
 function ErsteWocheNote({ offer, nurLeads = false }: { offer: OfferDoc; nurLeads?: boolean }) {
-  const w = ersteWocheAus(offer);
+  const liste = ersteBestellungen(offer);
+  const w = liste[0];
   if (!w) return null;
+  if (liste.length > 1) return <ErsteBestellungenNote offer={offer} liste={liste} nurLeads={nurLeads} />;
   const b = ersteWocheBetrag(w, w.quantity);
   const frei = b.steuer === "steuerfrei_4_11";
   const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
@@ -978,16 +989,47 @@ function ErsteWocheNote({ offer, nurLeads = false }: { offer: OfferDoc; nurLeads
   );
 }
 
+/** Mehrere Produkte (Ole, 04.12.2026): je Produkt eine Zeile mit Anzahl, Preis je Lead, Summe und Steuer, dann zusammen. */
+function ErsteBestellungenNote({ offer, liste, nurLeads }: { offer: OfferDoc; liste: ErsteWoche[]; nurLeads: boolean }) {
+  const frei = liste.some((w) => ersteWocheZahlen(w).steuer === "steuerfrei_4_11");
+  return (
+    <Note>
+      <span data-offer-erste-woche>
+        {nurLeads ? "Ihre erste Bestellung" : "Ihre erste Woche"}:
+        <span className="mt-1 block">
+          {liste.map((w) => {
+            const z = ersteWocheZahlen(w);
+            return (
+              <span key={`${w.productKey}|${w.label ?? ""}`} className="block" data-offer-erste-woche-produkt>
+                {w.quantity} Leads {ersteWocheName(w)} à {eurCent(z.jeLead)}, zusammen {eurCent(z.summe)} {ersteWocheSteuerKurz(z.steuer)}
+              </span>
+            );
+          })}
+        </span>
+        <span className="mt-1 block">
+          Zusammen {eurCent(ersteBestellungSumme(liste).summe)}.{frei ? " Umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler." : ""}
+          {offer.acceptedAt ? "" : " Die Anzahl je Produkt wählen Sie bei der Annahme."} Je Produkt eine eigene Rechnung.
+        </span>
+      </span>
+    </Note>
+  );
+}
+
+/** Kurzangabe der ersten Bestellung: „510,00 € (30 Leads, umsatzsteuerfrei)“, bei mehreren Produkten mit Anzahl. */
+function ersteBestellungKurz(liste: ErsteWoche[]): string {
+  if (liste.length === 1) {
+    const z = ersteWocheZahlen(liste[0]);
+    return `${eurCent(z.summe)} (${liste[0].quantity} Leads, ${ersteWocheSteuerKurz(z.steuer)}), eigene Rechnung`;
+  }
+  const s = ersteBestellungSumme(liste);
+  return `${eurCent(s.summe)} (${s.leads} Leads, ${liste.length} Produkte${s.steuer ? `, ${ersteWocheSteuerKurz(s.steuer)}` : ""}), je Produkt eine eigene Rechnung`;
+}
+
 /** Satz unter „Bei Annahme fällig“: Leads der ersten Woche (eigene Rechnung, Abbuchung nach der Registerprüfung). */
 function ErsteWocheFaelligSatz({ offer }: { offer: OfferDoc }) {
-  const w = ersteWocheAus(offer);
-  if (!w) return null;
-  const z = ersteWocheZahlen(w);
-  return (
-    <span data-offer-erste-woche-faellig>
-      {` Leads der ersten Woche: ${eurCent(z.summe)} (${w.quantity} Leads, ${ersteWocheSteuerKurz(z.steuer)}), eigene Rechnung, ${ERSTE_WOCHE_ABBUCHUNG}.`}
-    </span>
-  );
+  const liste = ersteBestellungen(offer);
+  if (!liste.length) return null;
+  return <span data-offer-erste-woche-faellig>{` Leads der ersten Woche: ${ersteBestellungKurz(liste)}, ${ERSTE_WOCHE_ABBUCHUNG}.`}</span>;
 }
 
 /**
@@ -1218,8 +1260,7 @@ function PplSoftwareBody({
 
 /** Inhalt „Nur Leads“ (Ole, 24.11.2026): Gegenstand, Preise, Reklamation, Besondere Bedingungen. */
 function NurLeadsBody({ offer, collapse }: { offer: OfferDoc; collapse: boolean }) {
-  const w = ersteWocheAus(offer);
-  const z = w ? ersteWocheZahlen(w) : null;
+  const liste = ersteBestellungen(offer);
   return (
     <>
       <H2>1. Angebotsgegenstand und Umfang</H2>
@@ -1257,9 +1298,9 @@ function NurLeadsBody({ offer, collapse }: { offer: OfferDoc; collapse: boolean 
         ) : null}
         <Tr k="Bei Annahme fällig">
           <b className="text-[#111827]">{eur(0)}</b>, Sie hinterlegen nur Ihre Zahlungsart
-          {w && z ? (
+          {liste.length ? (
             <Note>
-              <span data-offer-erste-woche-faellig>{`Erste Bestellung: ${eurCent(z.summe)} (${w.quantity} Leads, ${ersteWocheSteuerKurz(z.steuer)}), eigene Rechnung, ${NUR_LEADS_ABBUCHUNG}.`}</span>
+              <span data-offer-erste-woche-faellig>{`Erste Bestellung: ${ersteBestellungKurz(liste)}, ${NUR_LEADS_ABBUCHUNG}.`}</span>
             </Note>
           ) : null}
         </Tr>

@@ -32,7 +32,7 @@ import { entscheidungsCallText, type EntscheidungsCallText } from "@/lib/vertrie
 import { ueberweisungMoeglich } from "@/lib/ueberweisung";
 import { nowMs } from "@/lib/now";
 import { nachtraeglichErsteIso } from "@/lib/vertrag-laufzeit";
-import { ersteWocheAus, ersteWocheName } from "@/lib/ppl/erste-woche-shared";
+import { ersteBestellungen, ersteWocheName } from "@/lib/ppl/erste-woche-shared";
 import { registerVorschlag } from "@/lib/ppl/erste-woche";
 import { kundenkontoAus, kundenkontoFaellig } from "@/lib/ppl/kundenkonto";
 import { agbLinkFuerAngebot } from "@/lib/legal-texts";
@@ -101,13 +101,11 @@ export default async function OfferPage({
   const call = offer.salesContactId && offer.status !== "superseded" && !abgelehnt && !offer.ohneEntscheidungsCall ? await entscheidungsCallStand(offer.salesContactId, new Date(nowMs())).catch(() => null) : null;
   const callText = call && (offer.status !== "accepted" || call.art === "gebucht") ? entscheidungsCallText(call) : null;
   // „Ihre erste Woche“ (Pay-per-Lead + Software, Ole 20.11.2026): nur zur Annahme, Registernummer als Vorschlag
-  const woche = canAccept ? ersteWocheAus(offer) : null;
-  const ersteWoche = woche
+  // Mehrere Produkte (Ole, 04.12.2026): Anzahl je Produkt
+  const wochen = canAccept ? ersteBestellungen(offer) : [];
+  const ersteWoche = wochen.length
     ? {
-        name: ersteWocheName(woche),
-        productKey: woche.productKey,
-        price: woche.price,
-        quantity: woche.quantity,
+        produkte: wochen.map((w) => ({ name: ersteWocheName(w), productKey: w.productKey, price: w.price, quantity: w.quantity })),
         softwareMonatlich: offerAddOns(offerAddOnsOf(offer)).monthlyTotal,
         registerVorschlag: await registerVorschlag(offer.salesContactId).catch(() => null),
         nurLeads: offer.package === "ppl",

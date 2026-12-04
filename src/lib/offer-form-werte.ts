@@ -18,7 +18,7 @@ import {
   type OfferTerm,
   type OfferVermittler,
 } from "@/lib/offer-pricing";
-import { ERSTE_WOCHE_STANDARD } from "@/lib/ppl/erste-woche-shared";
+import { ERSTE_WOCHE_STANDARD, weitereErsteBestellungenAus } from "@/lib/ppl/erste-woche-shared";
 import { bezugSteuer, nettoAusBrutto } from "@/lib/ppl/steuer";
 import type { OfferFormInput } from "@/lib/offers";
 import { KUNDENKONTO_VORSCHLAEGE, kundenkontoProdukteAus, normalizePplModell, startMengeFuer, type PplModell } from "@/lib/ppl/kundenkonto";
@@ -72,11 +72,17 @@ export type OfferFormWerte = {
   wochePreis: string;
   wocheBrutto: boolean;
   wocheMenge: string;
+  /** Weitere Produkte der ersten Bestellung (Ole, 04.12.2026), gleich aufgebaut wie die erste Zeile; erst nach Klick. */
+  wocheWeitere: WocheZeile[];
   /** Variante von Pay-per-Lead + Software (Ole, 20.11.2026): „pool“ (Standard, bisher) oder „kundenkonto“. */
   pplModell: PplModell;
   /** Nur „kundenkonto“: Produkte mit Preis je Lead (brutto) und Startmenge, wie getippt. */
   kkProdukte: { name: string; preis: string; menge: string }[];
 };
+
+/** Weitere Produktzeile der ersten Bestellung, wie getippt. */
+export type WocheZeile = { produkt: string; label: string; preis: string; brutto: boolean; menge: string };
+export const leereWocheZeile = (): WocheZeile => ({ produkt: "", label: "", preis: "", brutto: false, menge: String(ERSTE_WOCHE_STANDARD) });
 
 /** Erste Zeile der Variante „kundenkonto“: Privatschutz 35 € mit Startmenge bis zur Mindestbestellung (43 Leads). */
 export const kkStandardZeile = (v: { name: string; preis: number } = KUNDENKONTO_VORSCHLAEGE[0]) => ({ name: v.name, preis: String(v.preis), menge: String(startMengeFuer(v.preis)) });
@@ -144,6 +150,7 @@ export function standardFormWerte(initial: OfferFormInitial, referralDiscount: {
     wochePreis: "",
     wocheBrutto: false,
     wocheMenge: String(ERSTE_WOCHE_STANDARD),
+    wocheWeitere: [],
     pplModell: "pool",
     kkProdukte: [kkStandardZeile()],
   };
@@ -189,6 +196,7 @@ export type OfferEntwurf = {
   pplLabel: string | null;
   pplPrice: unknown;
   pplQuantity: number | null;
+  pplWeitere?: unknown;
   pplModell?: string | null;
   pplProdukte?: unknown;
   validUntil: Date;
@@ -282,6 +290,7 @@ export function entwurfZuFormWerte(o: OfferEntwurf, referralDiscount: { amount: 
     wochePreis: o.pplPrice == null ? "" : text(Number(o.pplPrice)),
     wocheBrutto: false,
     wocheMenge: String(o.pplQuantity ?? ERSTE_WOCHE_STANDARD),
+    wocheWeitere: weitereErsteBestellungenAus(o.pplWeitere).map((w) => ({ produkt: w.productKey, label: w.label ?? "", preis: text(w.price), brutto: false, menge: String(w.quantity) })),
     pplModell: ppl ? normalizePplModell(o.pplModell) : "pool",
     kkProdukte: (() => {
       const kk = kundenkontoProdukteAus(o.pplProdukte);
@@ -364,5 +373,11 @@ export function formWerteZuInput(w: OfferFormWerte, opts: { referral: boolean; u
     pplModell: ppl ? w.pplModell : null,
     kundenkontoProdukte: ppl && w.pplModell === "kundenkonto" ? w.kkProdukte : null,
     ersteWoche: ppl && w.pplModell !== "kundenkonto" && w.wocheProdukt.trim() ? { productKey: w.wocheProdukt, label: w.wocheLabel || null, price: wocheNettoAus(w), quantity: num(w.wocheMenge) } : null,
+    weitereErsteBestellungen:
+      ppl && w.pplModell !== "kundenkonto" && w.wocheProdukt.trim()
+        ? w.wocheWeitere
+            .filter((z) => z.produkt.trim())
+            .map((z) => ({ productKey: z.produkt, label: z.label || null, price: wocheNettoAus({ wocheProdukt: z.produkt, wochePreis: z.preis, wocheBrutto: z.brutto }), quantity: num(z.menge) }))
+        : null,
   };
 }

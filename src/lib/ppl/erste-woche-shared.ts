@@ -107,3 +107,104 @@ export function ersteWocheMailzeile(w: Omit<ErsteWocheWahl, "autoRenew">, du: bo
     : "Die Anzahl wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.";
   return `Erste Woche: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}. ${wahl}`;
 }
+
+// ─── Mehrere Produkte in der ersten Bestellung (Ole, 04.12.2026) ──────────────────────────────────────────────────
+// Das erste Produkt steht wie bisher in Offer.pplProductKey/pplLabel/pplPrice/pplQuantity, weitere in Offer.pplWeitere
+// (Json). Alte Angebote ohne weitere verhalten sich exakt wie vorher (alle Texte bei einem Produkt unverändert).
+// Bei der Annahme bekommt jedes Produkt einen eigenen Bezug und eine eigene erste Bestellung (eigene Rechnung,
+// lib/ppl/erste-woche.ts ersteWocheAnlegen); Wiederholung und Registernummer gelten für alle Produkte.
+
+/** Höchstens so viele Produkte in der ersten Bestellung (erstes + weitere). */
+export const ERSTE_BESTELLUNG_MAX_PRODUKTE = 5;
+
+/**
+ * Schlüssel Produkt + Bezeichnung: so unterscheiden sich Bezüge (LeadSubscription.productKey + label). Ohne
+ * Bezeichnung zählt nur das Produkt. Groß- und Kleinschreibung zählen nicht, damit „TKV-Katze“ nicht zweimal kommt.
+ */
+export const ersteBestellungSchluessel = (w: { productKey: string; label?: string | null }) => `${w.productKey.trim().toLowerCase()}|${(w.label ?? "").trim().toLowerCase()}`;
+
+/** Weitere Produkte aus Offer.pplWeitere (Json); Ungültiges fällt weg, höchstens 4. */
+export function weitereErsteBestellungenAus(raw: unknown): ErsteWoche[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ErsteWoche[] = [];
+  for (const r of raw) {
+    if (!r || typeof r !== "object") continue;
+    const e = r as { productKey?: unknown; label?: unknown; price?: unknown; quantity?: unknown };
+    const productKey = typeof e.productKey === "string" ? e.productKey.trim() : "";
+    const price = Number(e.price);
+    if (!productKey || !Number.isFinite(price) || price <= 0) continue;
+    const q = Math.round(Number(e.quantity));
+    out.push({ productKey, label: typeof e.label === "string" && e.label.trim() ? e.label.trim() : null, price, quantity: Number.isFinite(q) && q > 0 ? q : ERSTE_WOCHE_STANDARD });
+  }
+  return out.slice(0, ERSTE_BESTELLUNG_MAX_PRODUKTE - 1);
+}
+
+/** Alle Produkte der ersten Bestellung (erstes + weitere); leer = ohne erste Bestellung. */
+export function ersteBestellungen(o: Parameters<typeof ersteWocheAus>[0] & { pplWeitere?: unknown }): ErsteWoche[] {
+  const erste = ersteWocheAus(o);
+  return erste ? [erste, ...weitereErsteBestellungenAus(o.pplWeitere)] : [];
+}
+
+/** Prüft Anzahl der Produkte und doppelte Kombinationen Produkt + Bezeichnung (null = in Ordnung). */
+export function ersteBestellungenFehler(list: Pick<ErsteWoche, "productKey" | "label">[]): string | null {
+  if (list.length > ERSTE_BESTELLUNG_MAX_PRODUKTE) return `Höchstens ${ERSTE_BESTELLUNG_MAX_PRODUKTE} Produkte in der ersten Bestellung.`;
+  // Schlüssel → Name des ersten Vorkommens (so, wie es zuerst eingetragen wurde)
+  const gesehen = new Map<string, string>();
+  for (const w of list) {
+    const k = ersteBestellungSchluessel(w);
+    const erst = gesehen.get(k);
+    if (erst) return `${erst} steht doppelt in der ersten Bestellung. Für dasselbe Produkt bitte eine andere Bezeichnung wählen.`;
+    gesehen.set(k, w.label?.trim() || w.productKey.trim());
+  }
+  return null;
+}
+
+/** Summe aller Produkte, wie abgebucht (je Produkt eine Rechnung, dann addiert), Leads gesamt und gemeinsame Steuer. */
+export function ersteBestellungSumme(list: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity">[]) {
+  const zahlen = list.map((w) => ersteWocheZahlen(w));
+  const summe = Math.round(zahlen.reduce((n, z) => n + z.summe, 0) * 100) / 100;
+  const steuern = [...new Set(zahlen.map((z) => z.steuer))];
+  return { summe, leads: list.reduce((n, w) => n + w.quantity, 0), steuer: steuern.length === 1 ? steuern[0] : null };
+}
+
+/** Satzende ohne doppelten Punkt („… inkl. 19 % USt.“ endet schon mit Punkt). */
+const satz = (t: string) => (t.endsWith(".") ? t : `${t}.`);
+
+/** „30 Leads TKV-Katze zu je 17,00 €, zusammen 510,00 €, umsatzsteuerfrei …“ für ein Produkt. */
+function produktTeil(w: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity" | "name">): string {
+  const z = ersteWocheZahlen(w);
+  return `${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}`;
+}
+
+/**
+ * Vertragszeile für alle Produkte. Ein Produkt: genau wie {@link ersteWocheVertragszeile}. Mehrere: „Erste Woche:
+ * 30 Leads TKV-Katze zu je 17,00 €, zusammen 510,00 €, …; 20 Leads Sterbegeld zu je 29,75 €, zusammen 595,00 € inkl.
+ * 19 % USt. Zusammen 1.105,00 €, je Produkt eine eigene Rechnung, Abbuchung …“
+ */
+export function ersteBestellungVertragszeile(list: ErsteWocheWahl[], nurLeads = false): string {
+  if (list.length <= 1) return ersteWocheVertragszeile(list[0], nurLeads);
+  const s = ersteBestellungSumme(list);
+  const danach = list[0].autoRenew ? "Danach jede Woche dieselben Mengen, in der App jederzeit änderbar." : "Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.";
+  return `${ersteBestellungTitel(nurLeads)}: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}, je Produkt eine eigene Rechnung, ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}. ${danach}`;
+}
+
+/** Zeile über dem Annahmeknopf für alle Produkte (ein Produkt: wie {@link ersteWocheFaellig}). */
+export function ersteBestellungFaellig(list: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity">[], nurLeads = false): { label: string; betrag: string; zusatz: string } {
+  if (list.length <= 1) return ersteWocheFaellig(list[0], nurLeads);
+  const s = ersteBestellungSumme(list);
+  return {
+    label: `${ersteBestellungTitel(nurLeads)}: `,
+    betrag: eurCent(s.summe),
+    zusatz: ` (${s.leads} Leads, ${list.length} Produkte${s.steuer ? `, ${ersteWocheSteuerKurz(s.steuer)}` : ""}), ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}`,
+  };
+}
+
+/** Zeile in der Angebotsmail für alle Produkte (ein Produkt: wie {@link ersteWocheMailzeile}). */
+export function ersteBestellungMailzeile(list: Omit<ErsteWocheWahl, "autoRenew">[], du: boolean): string {
+  if (list.length <= 1) return ersteWocheMailzeile(list[0], du);
+  const s = ersteBestellungSumme(list);
+  const wahl = du
+    ? "Die Anzahl je Produkt wählst du bei der Annahme, abgebucht wird zum Start, nach Prüfung deiner Registernummer."
+    : "Die Anzahl je Produkt wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.";
+  return `Erste Woche: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}. ${wahl}`;
+}

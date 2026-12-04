@@ -51,7 +51,7 @@ export async function acceptOfferAction(token: string, _prev: AcceptState, formD
     // Erste Woche (nur Pay-per-Lead + Software mit Lead-Produkt): Anzahl, Wiederholung, Registernummer
     ersteWoche:
       formData.get("ersteWocheMenge") != null
-        ? { quantity: formData.get("ersteWocheMenge"), autoRenew: formData.get("ersteWocheWiederholen") === "on", registerNr: String(formData.get("registerNr") ?? "") }
+        ? { quantity: formData.get("ersteWocheMenge"), quantities: formData.getAll("ersteWocheMenge"), autoRenew: formData.get("ersteWocheWiederholen") === "on", registerNr: String(formData.get("registerNr") ?? "") }
         : null,
     ip: ip === "unknown" ? null : ip,
     agent: h.get("user-agent"),

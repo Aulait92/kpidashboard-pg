@@ -21,7 +21,7 @@ import { ZAHLART_HINWEIS, ZAHLART_HINWEIS_HALBJAHR, ZAHLART_HINWEIS_JAHR } from 
 import { addMonthsIso, contractSummaryLines, hasPriceStep, priceStepAckText, type ContractSummaryInput } from "@/lib/vertrag-laufzeit";
 import { BUSINESS_CONFIRM_TEXT } from "@/lib/unternehmer";
 import { ErsteWocheFelder, type ErsteWocheProps } from "./erste-woche-felder";
-import { ERSTE_WOCHE_MIN, ersteWocheFaellig } from "@/lib/ppl/erste-woche-shared";
+import { ERSTE_WOCHE_MIN, ersteBestellungFaellig } from "@/lib/ppl/erste-woche-shared";
 
 /** Wahl von Laufzeit/Startdatum (vom Server vorberechnet; verbindlich rechnet der Server bei Annahme neu). */
 export type OfferChoiceProps = {
@@ -108,12 +108,12 @@ export function AcceptForm({
   const [annualPick, setAnnualPick] = useState(!!choice?.initialAnnual);
   const [produkte, setProdukte] = useState<OfferProduct[]>(choice?.products ?? []);
   // Erste Woche: Anzahl und Wiederholung hier, damit Zusammenfassung und fälliger Betrag live mitgehen
-  const [wocheQty, setWocheQty] = useState(Math.max(ERSTE_WOCHE_MIN, ersteWoche?.quantity ?? ERSTE_WOCHE_MIN));
+  // Mehrere Produkte (Ole, 04.12.2026): Anzahl je Produkt
+  const [wocheQtys, setWocheQtys] = useState<number[]>(() => (ersteWoche?.produkte ?? []).map((p) => Math.max(ERSTE_WOCHE_MIN, p.quantity)));
   // „Nur Leads“: einmalige Bestellung als Standard (wiederholen nur auf Wunsch)
   const [wocheRenew, setWocheRenew] = useState(!ersteWoche?.nurLeads);
-  const wocheWahl = ersteWoche
-    ? { productKey: ersteWoche.productKey, name: ersteWoche.name, price: ersteWoche.price, quantity: Math.max(ERSTE_WOCHE_MIN, wocheQty), autoRenew: wocheRenew }
-    : null;
+  const wocheWahlen = (ersteWoche?.produkte ?? []).map((p, i) => ({ productKey: p.productKey, name: p.name, price: p.price, quantity: Math.max(ERSTE_WOCHE_MIN, wocheQtys[i] ?? ERSTE_WOCHE_MIN), autoRenew: wocheRenew }));
+  const wocheWahl = wocheWahlen[0] ?? null;
   // Produktwahl: Monatsgebühr nach Staffel (null = individuell, dann keine Online-Annahme)
   const waehltProdukte = !!choice?.choosesProducts && produkte.length > 0;
   const gebuehr = waehltProdukte ? listenMonatsgebuehr(produkte) : null;
@@ -132,7 +132,7 @@ export function AcceptForm({
     setup: choice ? (choice.options.find((o) => o.term === effTerm)?.setup ?? pricing.setup) : pricing.setup,
     annual,
     ...(choice ? { freeMonths: freiFuer(choice, effTerm) } : {}),
-    ...(wocheWahl ? { ersteWoche: wocheWahl } : {}),
+    ...(wocheWahl ? { ersteWoche: wocheWahl, ersteWocheWeitere: wocheWahlen.slice(1) } : {}),
     // „Ich zahle später“ wie unten angeboten (sonst „fällig mit der Annahme“)
     payLater,
   };
@@ -169,9 +169,9 @@ export function AcceptForm({
 
   return (
     <form action={action} className="space-y-4">
-      {ersteWoche ? <ErsteWocheFelder {...ersteWoche} qty={wocheQty} setQty={setWocheQty} autoRenew={wocheRenew} setAutoRenew={setWocheRenew} /> : null}
+      {ersteWoche ? <ErsteWocheFelder {...ersteWoche} qtys={wocheQtys} setQtys={setWocheQtys} autoRenew={wocheRenew} setAutoRenew={setWocheRenew} /> : null}
       {choice && hasChoice ? (
-        <ChoiceFields choice={{ ...choice, monthlyTotal }} produkte={produkte} setProdukte={setProdukte} individuell={individuell} term={term} setTerm={setTerm} startDate={startDate} setStartDate={setStartDate} annual={annualPick} setAnnual={setAnnualPick} arrears={!!pricing.paymentInArrears} payLater={payLater} faellig={wocheWahl ? ersteWocheFaellig(wocheWahl, !!ersteWoche?.nurLeads) : kundenkontoFaellig} />
+        <ChoiceFields choice={{ ...choice, monthlyTotal }} produkte={produkte} setProdukte={setProdukte} individuell={individuell} term={term} setTerm={setTerm} startDate={startDate} setStartDate={setStartDate} annual={annualPick} setAnnual={setAnnualPick} arrears={!!pricing.paymentInArrears} payLater={payLater} faellig={wocheWahl ? ersteBestellungFaellig(wocheWahlen, !!ersteWoche?.nurLeads) : kundenkontoFaellig} />
       ) : null}
       <div className="rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-4 text-sm sm:p-5" data-accept-summary aria-live="polite">
         <div className="font-semibold">Das vereinbaren Sie mit dem Klick</div>
@@ -310,7 +310,7 @@ function ChoiceFields({
   /** Zahlung nachträglich für den abgelaufenen Monat (Ole, 19.11.2026) */
   arrears?: boolean;
   /** Erste Woche (Pay-per-Lead + Software): Leadkosten statt „Jetzt fällig: 0 €“ */
-  faellig?: ReturnType<typeof ersteWocheFaellig> | null;
+  faellig?: ReturnType<typeof ersteBestellungFaellig> | null;
   /** „Ich zahle später“ erlaubt: nicht „Jetzt fällig“, sondern „jetzt oder später“ (Ole, 23.11.2026) */
   payLater?: boolean;
 }) {

@@ -45,7 +45,7 @@ import { referralSetupDiscount } from "@/lib/kollegen";
 import { checkBusiness, type BusinessInput } from "@/lib/unternehmer";
 import { contractSummaryLines, hasPriceStep, NACHTRAEGLICH_MAX_STARTTAG, nachtraeglichStartOk, type ContractSummaryInput } from "@/lib/vertrag-laufzeit";
 import { kostenlosTage, parseAbrechnungstag } from "@/lib/abrechnungstag";
-import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_STANDARD, ersteWocheAus, ersteWocheMenge, ersteWocheName } from "@/lib/ppl/erste-woche-shared";
+import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_STANDARD, ersteBestellungen, ersteBestellungenFehler, ersteWocheMenge, ersteWocheName, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
 import { normalizeRegisterNummer } from "@/lib/erstinformation-shared";
 import { kundenkontoAus, normalizePplModell, PPL_MODELL_KUNDENKONTO, pruefeKundenkontoProdukte, type KundenkontoProdukt } from "@/lib/ppl/kundenkonto";
 import { TEST_SONDERVEREINBARUNG } from "@/lib/offer-form-werte";
@@ -128,6 +128,11 @@ export type OfferFormInput = {
    * Bezug, Bezeichnung (optional), Preis je Lead netto und vorausgewählte Anzahl (Standard 20, ab 5). Leer = ohne.
    */
   ersteWoche?: { productKey: string; label?: string | null; price: number | null; quantity?: number | null } | null;
+  /**
+   * Weitere Produkte der ersten Bestellung (Ole, 04.12.2026), gleich aufgebaut wie ersteWoche; nur mit ersteWoche.
+   * Zusammen höchstens 5 Produkte, jede Kombination Produkt + Bezeichnung nur einmal. Leere Zeilen fallen weg.
+   */
+  weitereErsteBestellungen?: { productKey: string; label?: string | null; price: number | null; quantity?: number | null }[] | null;
   /**
    * Variante von Pay-per-Lead + Software (Ole, 20.11.2026; lib/ppl/kundenkonto.ts): fehlt/„pool“ = bisher (Leads aus
    * unserem Pool, optional erste Woche), „kundenkonto“ = Kampagnen im eigenen Werbekonto des Kunden.
@@ -239,15 +244,22 @@ async function angebotsDaten(owner: OfferOwner, input: OfferFormInput) {
     if (!k.ok) throw new Error(k.error);
     kundenkontoProdukte = k.produkte;
   }
-  // Erste Woche (Pay-per-Lead + Software): Produkt, Preis netto, Anzahl
-  let ersteWoche: { productKey: string; label: string | null; price: number; quantity: number } | null = null;
-  if (ppl && !kundenkonto && input.ersteWoche?.productKey?.trim()) {
-    const w = input.ersteWoche;
+  // Erste Woche (Pay-per-Lead + Software): Produkt, Preis netto, Anzahl; weitere Produkte gleich (Ole, 04.12.2026)
+  const ersteZeile = (w: NonNullable<OfferFormInput["ersteWoche"]>, nr: number): ErsteWoche => {
+    const welche = nr === 0 ? "" : ` (Produkt ${nr + 1})`;
     const wPrice = Number(w.price);
-    if (!Number.isFinite(wPrice) || wPrice <= 0) throw new Error("Bitte einen Preis je Lead für die erste Woche angeben.");
+    if (!Number.isFinite(wPrice) || wPrice <= 0) throw new Error(`Bitte einen Preis je Lead für die erste Woche angeben${welche}.`);
     const quantity = w.quantity == null ? ERSTE_WOCHE_STANDARD : ersteWocheMenge(w.quantity);
-    if (quantity == null) throw new Error(`Die erste Woche braucht mindestens ${ERSTE_WOCHE_MIN} Leads.`);
-    ersteWoche = { productKey: w.productKey.trim().slice(0, 120), label: w.label?.trim().slice(0, 120) || null, price: Math.round(wPrice * 100) / 100, quantity };
+    if (quantity == null) throw new Error(`Die erste Woche braucht mindestens ${ERSTE_WOCHE_MIN} Leads${welche}.`);
+    return { productKey: w.productKey.trim().slice(0, 120), label: w.label?.trim().slice(0, 120) || null, price: Math.round(wPrice * 100) / 100, quantity };
+  };
+  let ersteWoche: ErsteWoche | null = null;
+  let weitere: ErsteWoche[] = [];
+  if (ppl && !kundenkonto && input.ersteWoche?.productKey?.trim()) {
+    ersteWoche = ersteZeile(input.ersteWoche, 0);
+    weitere = (input.weitereErsteBestellungen ?? []).filter((w) => w?.productKey?.trim()).map((w, i) => ersteZeile(w, i + 1));
+    const fehler = ersteBestellungenFehler([ersteWoche, ...weitere]);
+    if (fehler) throw new Error(fehler);
   }
   // „Nur Leads“: ohne erste Bestellung gäbe es nichts zu kaufen
   if (nurLeads && !ersteWoche) throw new Error("Bei „Nur Leads“ bitte die erste Bestellung angeben (Produkt, Preis je Lead, Anzahl).");
@@ -377,6 +389,7 @@ async function angebotsDaten(owner: OfferOwner, input: OfferFormInput) {
     pplLabel: ersteWoche?.label ?? null,
     pplPrice: ersteWoche?.price ?? null,
     pplQuantity: ersteWoche?.quantity ?? null,
+    pplWeitere: weitere.length ? weitere : Prisma.DbNull,
     pplAutoRenew: true,
     // Variante gespeichert, damit die spätere wöchentliche Abrechnung sie findet (null = bisher)
     pplModell: kundenkonto ? PPL_MODELL_KUNDENKONTO : null,
@@ -528,8 +541,11 @@ export async function acceptOffer(
     annual?: boolean | null;
     /** Produkte mit Tagesbudget (nur mit customerChoosesProducts; serverseitig geprüft, Preis neu nach Staffel); fehlt = wie im Angebot. */
     products?: unknown;
-    /** Erste Woche (nur Angebote mit erster Woche): Anzahl (ab 5), jede Woche wiederholen, Registernummer (Pflicht). */
-    ersteWoche?: { quantity?: unknown; autoRenew?: boolean | null; registerNr?: string | null } | null;
+    /**
+     * Erste Woche (nur Angebote mit erster Woche): Anzahl (ab 5), jede Woche wiederholen, Registernummer (Pflicht).
+     * Mehrere Produkte (Ole, 04.12.2026): quantities = Anzahl je Produkt in der Reihenfolge des Angebots (geht vor quantity).
+     */
+    ersteWoche?: { quantity?: unknown; quantities?: unknown[] | null; autoRenew?: boolean | null; registerNr?: string | null } | null;
   },
 ): Promise<AcceptResult> {
   const offer = await getOfferByToken(token);
@@ -546,14 +562,20 @@ export async function acceptOffer(
   if (!business.ok) return { ok: false, error: business.error };
 
   // Erste Woche (Ole, 20.11.2026): Anzahl ab 5, Registernummer Pflicht (Format D-XXXX-XXXXX-XX)
-  const ersteWoche = ersteWocheAus(offer);
-  let ersteWocheWahl: { quantity: number; autoRenew: boolean; registerNr: string } | null = null;
-  if (ersteWoche) {
-    const quantity = opts.ersteWoche?.quantity == null ? ersteWoche.quantity : ersteWocheMenge(opts.ersteWoche.quantity);
-    if (quantity == null) return { ok: false, error: `Bitte mindestens ${ERSTE_WOCHE_MIN} Leads für die erste Woche wählen.` };
+  // Mehrere Produkte (Ole, 04.12.2026): Anzahl je Produkt, Wiederholung und Registernummer für alle
+  const bestellungen = ersteBestellungen(offer);
+  let ersteWocheWahl: { quantity: number; quantities: number[]; autoRenew: boolean; registerNr: string } | null = null;
+  if (bestellungen.length) {
+    const quantities: number[] = [];
+    for (const [i, w] of bestellungen.entries()) {
+      const raw = opts.ersteWoche?.quantities?.[i] ?? (i === 0 ? opts.ersteWoche?.quantity : undefined);
+      const q = raw == null ? w.quantity : ersteWocheMenge(raw);
+      if (q == null) return { ok: false, error: `Bitte mindestens ${ERSTE_WOCHE_MIN} Leads ${bestellungen.length > 1 ? `${ersteWocheName(w)} ` : ""}für die erste Woche wählen.` };
+      quantities.push(q);
+    }
     const registerNr = normalizeRegisterNummer(opts.ersteWoche?.registerNr);
     if (!registerNr) return { ok: false, error: "Bitte Ihre Registernummer so angeben, wie sie im Vermittlerregister steht, z. B. D-XXXX-XXXXX-XX." };
-    ersteWocheWahl = { quantity, autoRenew: opts.ersteWoche?.autoRenew !== false, registerNr };
+    ersteWocheWahl = { quantity: quantities[0], quantities, autoRenew: opts.ersteWoche?.autoRenew !== false, registerNr };
   }
 
   // Produkte und Tagesbudget: Wahl prüfen, Monatsgebühr nach Staffel neu (Ole, 19.11.2026)
@@ -626,13 +648,15 @@ export async function acceptOffer(
       prepayAtAcceptance: choice.annualPrepay,
       ...(produktWahl.geaendert ? { products: produktWahl.products, monthlyFee: produktWahl.monthlyFee } : {}),
       ...(ersteWocheWahl ? { pplQuantity: ersteWocheWahl.quantity, pplAutoRenew: ersteWocheWahl.autoRenew, pplRegisterNr: ersteWocheWahl.registerNr } : {}),
+      // Weitere Produkte mit der gewählten Anzahl (nur, wenn es welche gibt: alte Angebote bleiben unberührt)
+      ...(ersteWocheWahl && bestellungen.length > 1 ? { pplWeitere: bestellungen.slice(1).map((w, i) => ({ ...w, quantity: ersteWocheWahl.quantities[i + 1] })) } : {}),
     },
   });
   if (updated.count === 0) return { ok: false, error: "Dieses Angebot kann nicht mehr angenommen werden." };
   // Ab hier mit den angenommenen Werten weiterarbeiten.
   const accepted = { ...offerEff, term: choice.term, startDate, annualPrepay: choice.annualPrepay, annualFreeMonths: choice.annualFreeMonths };
   const produktText = produktWahl.geaendert ? `${produktWahl.products.map((p) => `${p.name} ${p.dailyBudget} €/Tag`).join(", ")}, ` : "";
-  const chosenText = `${produktText}${TERM_SHORT[choice.term]}${offer.annualChoice && prepayPossible(choice.term) ? (choice.annualPrepay ? (choice.term === "6m" ? ", 6 Monate im Voraus" : ", jährlich im Voraus") : ", monatlich") : ""}${startDate ? `, Start ${startDate.toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })}` : ""}${ersteWocheWahl ? `, erste Woche ${ersteWocheWahl.quantity} Leads${ersteWocheWahl.autoRenew ? " (jede Woche)" : ""}, Registernummer ${ersteWocheWahl.registerNr}` : ""}`;
+  const chosenText = `${produktText}${TERM_SHORT[choice.term]}${offer.annualChoice && prepayPossible(choice.term) ? (choice.annualPrepay ? (choice.term === "6m" ? ", 6 Monate im Voraus" : ", jährlich im Voraus") : ", monatlich") : ""}${startDate ? `, Start ${startDate.toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })}` : ""}${ersteWocheWahl ? `, erste Woche ${bestellungen.length > 1 ? bestellungen.map((w, i) => `${ersteWocheWahl.quantities[i]} Leads ${ersteWocheName(w)}`).join(" und ") : `${ersteWocheWahl.quantity} Leads`}${ersteWocheWahl.autoRenew ? " (jede Woche)" : ""}, Registernummer ${ersteWocheWahl.registerNr}` : ""}`;
   await audit("offer.accept", {
     entity: "Offer",
     entityId: offer.id,
@@ -718,16 +742,22 @@ type OfferRecord = NonNullable<Awaited<ReturnType<typeof getOfferByToken>>>;
 /** Eingaben für {@link contractSummaryLines} aus einem Angebot (Wahl des Kunden geht vor). */
 export function offerSummaryInput(
   offer: Pick<OfferRecord, "term" | "startDate" | "setupFee" | "introMonthlyFee" | "introMonths" | "annualPrepay" | "annualFreeMonths"> &
-    Partial<Pick<OfferRecord, "billingDay" | "billingFreeStart" | "billingFreeStartTage" | "acceptedAt" | "prepayAtAcceptance" | "paymentInArrears" | "allowPayLater" | "isTest" | "package" | "pplProductKey" | "pplLabel" | "pplPrice" | "pplQuantity" | "pplAutoRenew" | "pplModell" | "pplProdukte">> &
+    Partial<Pick<OfferRecord, "billingDay" | "billingFreeStart" | "billingFreeStartTage" | "acceptedAt" | "prepayAtAcceptance" | "paymentInArrears" | "allowPayLater" | "isTest" | "package" | "pplProductKey" | "pplLabel" | "pplPrice" | "pplQuantity" | "pplWeitere" | "pplAutoRenew" | "pplModell" | "pplProdukte">> &
     Parameters<typeof offerAddOnsOf>[0],
-  chosen: Partial<{ term: OfferTerm; startIso: string | null; setup: number; annual: boolean; freeMonths: number | null; ersteWoche: { quantity: number; autoRenew: boolean } | null }> = {},
+  chosen: Partial<{ term: OfferTerm; startIso: string | null; setup: number; annual: boolean; freeMonths: number | null; ersteWoche: { quantity: number; quantities?: number[]; autoRenew: boolean } | null }> = {},
 ): ContractSummaryInput {
   const add = offerAddOns(offerAddOnsOf(offer));
   // Erste Woche (Pay-per-Lead + Software): Wahl des Kunden geht vor, sonst wie im Angebot
-  const w = ersteWocheAus(offer);
-  const ersteWoche = w
-    ? { productKey: w.productKey, name: ersteWocheName(w), price: w.price, quantity: chosen.ersteWoche?.quantity ?? w.quantity, autoRenew: chosen.ersteWoche?.autoRenew ?? offer.pplAutoRenew ?? true }
-    : null;
+  // Mehrere Produkte (Ole, 04.12.2026): erstes wie bisher, weitere mit derselben Wiederholung
+  const autoRenew = chosen.ersteWoche?.autoRenew ?? offer.pplAutoRenew ?? true;
+  const wahlen = ersteBestellungen(offer).map((w, i) => ({
+    productKey: w.productKey,
+    name: ersteWocheName(w),
+    price: w.price,
+    quantity: chosen.ersteWoche?.quantities?.[i] ?? (i === 0 ? chosen.ersteWoche?.quantity : undefined) ?? w.quantity,
+    autoRenew,
+  }));
+  const ersteWoche = wahlen[0] ?? null;
   const extras = add.monthlyTotal - Number(offer.monthlyFee);
   const intro = offer.introMonthlyFee != null && offer.introMonths ? { months: offer.introMonths, monthly: Math.round((Number(offer.introMonthlyFee) + extras) * 100) / 100 } : null;
   const startIso = chosen.startIso !== undefined ? chosen.startIso : offer.startDate ? offer.startDate.toISOString().slice(0, 10) : null;
@@ -746,6 +776,7 @@ export function offerSummaryInput(
     paymentInArrears: !!offer.paymentInArrears,
     paket: offer.package ?? null,
     ersteWoche,
+    ...(wahlen.length > 1 ? { ersteWocheWeitere: wahlen.slice(1) } : {}),
     kundenkonto: kundenkontoAus(offer),
     // „Ich zahle später“: wie auf der Angebotsseite nur, wenn erlaubt und der Start weit genug weg ist
     payLater: !!offer.allowPayLater && !offer.isTest && !!erinnerungsGrenzen(berlinTodayIso(new Date()), startIso),

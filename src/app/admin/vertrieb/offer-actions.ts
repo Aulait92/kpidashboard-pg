@@ -12,7 +12,7 @@ import { createOffer, updateDraftOffer, type OfferFormInput } from "@/lib/offers
 import { abschlussBonusJetzt, berlinTagesendeIso, berlinTodayIso, isIsoDate, offerSetupDiscount, prepayPossible, PRICE_LIST } from "@/lib/offer-pricing";
 import { prisma } from "@/lib/prisma";
 import { nachtraeglichErsteIso } from "@/lib/vertrag-laufzeit";
-import { ersteWocheAus, ersteWocheName } from "@/lib/ppl/erste-woche-shared";
+import { ersteBestellungen, ersteWocheName } from "@/lib/ppl/erste-woche-shared";
 import { kundenkontoAus } from "@/lib/ppl/kundenkonto";
 import { customerGreeting, logOfferActivity, offerAdminHref, type OfferTarget } from "@/lib/offer-links";
 import { AUDIENCE_LABEL, getPresentation, isAudience, rechnerUrl, type Audience } from "@/lib/vertrieb/praesentationen";
@@ -213,9 +213,10 @@ async function angebotsMailVorbereiten(
       ? { ersteIso: offer.startDate ? nachtraeglichErsteIso(offer.startDate.toISOString().slice(0, 10)) : null, setup: Number(offer.setupFee) }
       : null,
     // Erste Woche (Pay-per-Lead + Software): Menge, Preis je Lead, Summe, Steuer
-    ersteWoche: (() => {
-      const w = ersteWocheAus(offer);
-      return w ? { productKey: w.productKey, name: ersteWocheName(w), price: w.price, quantity: w.quantity } : null;
+    // Mehrere Produkte (Ole, 04.12.2026): erstes wie bisher, weitere dahinter in derselben Zeile
+    ...(() => {
+      const [w, ...weitere] = ersteBestellungen(offer).map((x) => ({ productKey: x.productKey, name: ersteWocheName(x), price: x.price, quantity: x.quantity }));
+      return { ersteWoche: w ?? null, ersteWocheWeitere: weitere };
     })(),
     // Kampagnen im eigenen Werbekonto (Ole, 20.11.2026): Absatz zur Variante, Software zum Listenpreis
     kundenkonto: (() => {

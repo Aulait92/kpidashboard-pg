@@ -27,10 +27,10 @@ import {
 import { EMPFEHLUNG_MODULE_AVAILABLE } from "@/lib/empfehlung/shared";
 import { BESTAND_MODULE_AVAILABLE } from "@/lib/bestand/sichtbar";
 import { EMAIL_RE } from "@/lib/whatsapp/phone";
-import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_PRODUKTE, ERSTE_WOCHE_STANDARD, ersteWocheBetrag } from "@/lib/ppl/erste-woche-shared";
+import { ERSTE_BESTELLUNG_MAX_PRODUKTE, ERSTE_WOCHE_MIN, ERSTE_WOCHE_PRODUKTE, ERSTE_WOCHE_STANDARD, ersteBestellungenFehler, ersteWocheBetrag } from "@/lib/ppl/erste-woche-shared";
 import { bezugSteuer, bruttoJeLead } from "@/lib/ppl/steuer";
 import { KUNDENKONTO_NAME, KUNDENKONTO_VORSCHLAEGE, MINDESTBESTELLUNG_KUNDENKONTO, pruefeKundenkontoProdukte, startUmsatz, type PplModell } from "@/lib/ppl/kundenkonto";
-import { formWerteZuInput, num, produktWahlMoeglich as produktWahlMoeglichAus, standardFormWerte, vorauszahlungMoeglich, wocheNettoAus, type OfferFormWerte } from "@/lib/offer-form-werte";
+import { formWerteZuInput, leereWocheZeile, num, produktWahlMoeglich as produktWahlMoeglichAus, standardFormWerte, vorauszahlungMoeglich, wocheNettoAus, type OfferFormWerte, type WocheZeile } from "@/lib/offer-form-werte";
 import { abrechnungsplan, ABRECHNUNGSTAG_MAX, ersterAbrechnungstag, VORAUSZAHLUNG_OHNE_ABRECHNUNGSTAG } from "@/lib/abrechnungstag";
 
 const PRODUCT_SUGGESTIONS = PRODUKT_VORSCHLAEGE;
@@ -123,6 +123,8 @@ export function OfferForm({
   const [wochePreis, setWochePreis] = useState(w0.wochePreis);
   const [wocheBrutto, setWocheBrutto] = useState(w0.wocheBrutto);
   const [wocheMenge, setWocheMenge] = useState(w0.wocheMenge);
+  // Weitere Produkte der ersten Bestellung (Ole, 04.12.2026): erst nach Klick auf „+ Weiteres Produkt“
+  const [wocheWeitere, setWocheWeitere] = useState<WocheZeile[]>(w0.wocheWeitere);
   // Variante (Ole, 20.11.2026): Leads aus unserem Pool (Standard, bisher) oder Kampagnen im eigenen Werbekonto
   const [pplModell, setPplModell] = useState<PplModell>(w0.pplModell);
   const [kkProdukte, setKkProdukte] = useState(w0.kkProdukte);
@@ -130,7 +132,7 @@ export function OfferForm({
     contactName, company, email, street, zip, city, products, pkg, term, setupOverride, discount, monthlyOverride, introFee, introMonths,
     specialTerms, startDate, billingDay, billingFree, validDays, seats, annual, bestand, empfehlung, vermittler, customerChoice,
     customerProducts, allowPayLater, arrears, allowBankTransfer, bankTransferDays, bonusVorhanden, bonusAn, bonusBetrag, bonusBis, test,
-    wocheProdukt, wocheLabel, wochePreis, wocheBrutto, wocheMenge, pplModell, kkProdukte,
+    wocheProdukt, wocheLabel, wochePreis, wocheBrutto, wocheMenge, wocheWeitere, pplModell, kkProdukte,
   };
 
   const parsedProducts = products.map((p) => ({ name: p.name, dailyBudget: num(p.daily) ?? 0 }));
@@ -210,6 +212,19 @@ export function OfferForm({
     if (ppl && !kk && wocheProdukt.trim() && (wocheNetto == null || wocheNetto <= 0)) {
       setError("Bitte einen Preis je Lead für die erste Woche angeben.");
       return;
+    }
+    if (ppl && !kk && wocheProdukt.trim()) {
+      const weitere = wocheWeitere.filter((z) => z.produkt.trim());
+      const ohnePreis = weitere.findIndex((z) => (wocheNettoAus({ wocheProdukt: z.produkt, wochePreis: z.preis, wocheBrutto: z.brutto }) ?? 0) <= 0);
+      if (ohnePreis >= 0) {
+        setError(`Bitte einen Preis je Lead für ${weitere[ohnePreis].produkt.trim()} angeben.`);
+        return;
+      }
+      const doppelt = ersteBestellungenFehler([{ productKey: wocheProdukt, label: wocheLabel || null }, ...weitere.map((z) => ({ productKey: z.produkt, label: z.label || null }))]);
+      if (doppelt) {
+        setError(doppelt);
+        return;
+      }
     }
     if (!street.trim() || !zip.trim() || !city.trim()) {
       setError("Bitte die Adresse des Empfängers angeben (Straße, PLZ, Ort). Sie steht im Vertrag und auf der Rechnung.");
@@ -415,6 +430,27 @@ export function OfferForm({
                       Preis ist brutto kalkuliert (inkl. 19 % USt.)
                     </label>
                   ) : null}
+                </div>
+              ) : null}
+              {wocheWeitere.map((z, i) => (
+                <WeitereWocheZeile
+                  key={i}
+                  nr={i + 2}
+                  zeile={z}
+                  onChange={(neu) => setWocheWeitere((zs) => zs.map((x, j) => (j === i ? { ...x, ...neu } : x)))}
+                  onRemove={() => setWocheWeitere((zs) => zs.filter((_, j) => j !== i))}
+                />
+              ))}
+              {wocheProdukt.trim() && wocheWeitere.length < ERSTE_BESTELLUNG_MAX_PRODUKTE - 1 ? (
+                <div className="sm:col-span-2">
+                  <button
+                    type="button"
+                    data-weiteres-produkt
+                    onClick={() => setWocheWeitere((zs) => [...zs, leereWocheZeile()])}
+                    className="inline-flex h-9 items-center gap-1 text-sm font-semibold text-[color:var(--brand)] hover:underline"
+                  >
+                    <Plus className="h-4 w-4" /> Weiteres Produkt
+                  </button>
                 </div>
               ) : null}
             </div>
@@ -894,6 +930,58 @@ function AbrechnungstagFeld({
         </p>
       </div>
     </details>
+  );
+}
+
+/**
+ * Weiteres Produkt der ersten Bestellung (Ole, 04.12.2026): gleich aufgebaut wie die erste Zeile (Produkt, Bezeichnung,
+ * Preis, Anzahl), mit Entfernen-Knopf und kurzem Preis-Hinweis.
+ */
+function WeitereWocheZeile({ nr, zeile, onChange, onRemove }: { nr: number; zeile: WocheZeile; onChange: (z: Partial<WocheZeile>) => void; onRemove: () => void }) {
+  const steuer = bezugSteuer({ productKey: zeile.produkt });
+  const netto = wocheNettoAus({ wocheProdukt: zeile.produkt, wochePreis: zeile.preis, wocheBrutto: zeile.brutto });
+  const menge = num(zeile.menge) ?? ERSTE_WOCHE_STANDARD;
+  const brutto = zeile.brutto && steuer === "steuerpflichtig";
+  return (
+    <div className="grid gap-3 border-t border-[color:var(--border)] pt-3 sm:col-span-2 sm:grid-cols-2" data-erste-woche-weitere={nr}>
+      <div className="flex items-center justify-between sm:col-span-2">
+        <span className="text-sm font-semibold">Produkt {nr}</span>
+        <button
+          type="button"
+          aria-label={`Produkt ${nr} entfernen`}
+          onClick={onRemove}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)]"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+      <Field l="Lead-Produkt (wie im Bezug)">
+        <input className={input} list="ppl-lead-produkte" value={zeile.produkt} onChange={(e) => onChange({ produkt: e.target.value })} placeholder="z. B. Sterbegeld" />
+      </Field>
+      <Field l="Bezeichnung (optional)">
+        <input className={input} value={zeile.label} onChange={(e) => onChange({ label: e.target.value })} />
+      </Field>
+      <Field l={brutto ? "Preis je Lead (brutto inkl. 19 %)" : "Preis je Lead (netto)"}>
+        <input className={input} inputMode="decimal" value={zeile.preis} onChange={(e) => onChange({ preis: e.target.value })} placeholder="z. B. 25" />
+      </Field>
+      <Field l={`Anzahl vorausgewählt (ab ${ERSTE_WOCHE_MIN})`}>
+        <input className={input} inputMode="numeric" value={zeile.menge} onChange={(e) => onChange({ menge: e.target.value })} />
+      </Field>
+      {zeile.produkt.trim() ? (
+        <div className="space-y-2 text-xs text-[color:var(--muted)] sm:col-span-2">
+          <p>
+            {steuer === "steuerfrei_4_11" ? "Umsatzsteuerfrei nach Registerprüfung (sonst 19 %)." : "Steuerpflichtig: 19 % USt. kommen dazu."}
+            {netto != null && netto > 0 ? ` Kunde zahlt ${eur(bruttoJeLead(netto, steuer))} je Lead, ${menge} Leads = ${eur(ersteWocheBetrag({ productKey: zeile.produkt, price: netto }, menge).brutto)}.` : ""}
+          </p>
+          {steuer === "steuerpflichtig" ? (
+            <label className="flex items-center gap-2 text-sm text-[color:var(--foreground)]">
+              <input type="checkbox" className="h-4 w-4" checked={zeile.brutto} onChange={(e) => onChange({ brutto: e.target.checked })} />
+              Preis ist brutto kalkuliert (inkl. 19 % USt.)
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   );
 }
 

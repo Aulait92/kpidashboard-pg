@@ -9,7 +9,7 @@
 
 import { eur, prepayMonthsFor, prepayPossible, TERM_MONTHS, type OfferTerm } from "@/lib/offer-pricing";
 import { abrechnungsplan, abrechnungstagSaetze } from "@/lib/abrechnungstag";
-import { ersteWocheVertragszeile, type ErsteWocheWahl } from "@/lib/ppl/erste-woche-shared";
+import { ersteBestellungVertragszeile, type ErsteWocheWahl } from "@/lib/ppl/erste-woche-shared";
 import { kundenkontoSoftwareZeile, kundenkontoVertragszeilen, type KundenkontoAngebot } from "@/lib/ppl/kundenkonto";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -161,6 +161,8 @@ export type ContractSummaryInput = {
   paket?: string | null;
   /** Erste Woche (nur Pay-per-Lead + Software mit Lead-Produkt): Produkt, Preis netto, Anzahl, jede Woche wiederholen. */
   ersteWoche?: ErsteWocheWahl | null;
+  /** Weitere Produkte der ersten Bestellung (Ole, 04.12.2026), nur zusammen mit ersteWoche; gleiche Wiederholung. */
+  ersteWocheWeitere?: ErsteWocheWahl[];
   /** Variante „Kampagnen im eigenen Werbekonto“ (Ole, 20.11.2026; lib/ppl/kundenkonto.ts), nur Pay-per-Lead + Software. */
   kundenkonto?: KundenkontoAngebot | null;
   /**
@@ -425,7 +427,7 @@ export function contractSummaryLines(i: ContractSummaryInput): string[] {
     const end = billIso ? periodEndIso(billIso, months) : null;
     lines.push(`Mindestlaufzeit ${months} Monate${end ? ` bis ${fmtIso(end)}` : " ab Start"}, danach kündbar zum Ende des jeweiligen Abrechnungsmonats.`);
   }
-  if (ppl && !kk && i.ersteWoche) lines.push(ersteWocheVertragszeile(i.ersteWoche, nurLeads));
+  if (ppl && !kk && i.ersteWoche) lines.push(ersteBestellungVertragszeile([i.ersteWoche, ...(i.ersteWocheWeitere ?? [])], nurLeads));
   if (nurLeads) lines.push(PPL_NUR_LEADS_SEPARAT, PPL_NUR_LEADS_REKLAMATION, PPL_NACHLIEFERUNG);
   else if (ppl && !kk) lines.push(PPL_LEADS_SEPARAT, PPL_REKLAMATION, PPL_NACHLIEFERUNG);
   // Pay-per-Lead + Software: 19 % gelten für die Software; die Steuer der Leads steht an der ersten Woche bzw. an der Bestellung.

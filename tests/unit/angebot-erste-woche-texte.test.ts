@@ -126,9 +126,33 @@ describe("Annahme-Formular", () => {
     start: { min: "2026-11-26", max: "2027-02-17", preset: "2026-12-01" },
     ohneEinrichtung: true,
   };
-  const ersteWoche = { name: "TKV-Katze", productKey: "TKV-Katze", price: 17, quantity: 30, softwareMonatlich: 349, registerVorschlag: null };
-  const render = () =>
-    text(renderToStaticMarkup(createElement(AcceptForm, { token: "tok", termsUrl: "https://a/agb", dpaUrl: "https://a/avv", defaultName: "Paula Pay", pricing: base, choice, ersteWoche })));
+  const ersteWoche = { produkte: [{ name: "TKV-Katze", productKey: "TKV-Katze", price: 17, quantity: 30 }], softwareMonatlich: 349, registerVorschlag: null };
+  const render = (ew: typeof ersteWoche = ersteWoche) =>
+    text(renderToStaticMarkup(createElement(AcceptForm, { token: "tok", termsUrl: "https://a/agb", dpaUrl: "https://a/avv", defaultName: "Paula Pay", pricing: base, choice, ersteWoche: ew })));
+
+  it("mehrere Produkte (Ole, 04.12.2026): Anzahl je Produkt, Summe, ein Punkt in der Zusammenfassung", () => {
+    const html = renderToStaticMarkup(
+      createElement(AcceptForm, {
+        token: "tok",
+        termsUrl: "https://a/agb",
+        dpaUrl: "https://a/avv",
+        defaultName: "Paula Pay",
+        pricing: base,
+        choice,
+        ersteWoche: { ...ersteWoche, produkte: [...ersteWoche.produkte, { name: "Sterbegeld", productKey: "Sterbegeld", price: 25, quantity: 20 }] },
+      }),
+    );
+    expect(html.match(/name="ersteWocheMenge"/g)).toHaveLength(2);
+    const t = text(html);
+    // 30 × 17 € steuerfrei = 510 €, 20 × 25 € steuerfrei = 500 €
+    expect(t).toContain("Zusammen 1.010,00 €");
+    expect(t).toMatch(/Erste Woche: 1\.010,00 € \(50 Leads, 2 Produkte, umsatzsteuerfrei\), Abbuchung zum Start/);
+    expect(t).toContain("Erste Woche: 30 Leads TKV-Katze zu je 17,00 €, zusammen 510,00 €");
+    expect(t).toContain("; 20 Leads Sterbegeld zu je 25,00 €, zusammen 500,00 €");
+    expect(t).toContain("Zusammen 1.010,00 €, je Produkt eine eigene Rechnung");
+    expect(t).toContain("Danach jede Woche dieselben Mengen");
+    expect(hatGedankenstrich(t)).toBe(false);
+  });
 
   it("Leadkosten statt „Jetzt fällig: 0 €“, Zusatz keine Einrichtungsgebühr", () => {
     const t = render();

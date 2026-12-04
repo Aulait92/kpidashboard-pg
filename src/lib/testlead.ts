@@ -93,7 +93,7 @@ export async function gebuchteProdukte(customerId: string): Promise<string[]> {
     prisma.onboarding.findUnique({ where: { customerId }, select: { offerId: true } }).catch(() => null),
   ]);
   const offer = ob?.offerId
-    ? await prisma.offer.findUnique({ where: { id: ob.offerId }, select: { products: true, pplProductKey: true, pplProdukte: true } }).catch(() => null)
+    ? await prisma.offer.findUnique({ where: { id: ob.offerId }, select: { products: true, pplProductKey: true, pplProdukte: true, pplWeitere: true } }).catch(() => null)
     : null;
   const namen = (raw: unknown) =>
     (Array.isArray(raw) ? raw : [])
@@ -104,6 +104,8 @@ export async function gebuchteProdukte(customerId: string): Promise<string[]> {
     subs.map((s) => s.productKey),
     namen(offer?.pplProdukte),
     offer?.pplProductKey ? [offer.pplProductKey] : [],
+    // Weitere Produkte der ersten Bestellung (Ole, 04.12.2026)
+    (Array.isArray(offer?.pplWeitere) ? offer.pplWeitere : []).map((p) => (p && typeof p === "object" && typeof (p as { productKey?: unknown }).productKey === "string" ? String((p as { productKey: string }).productKey).trim() : "")).filter(Boolean),
     namen(offer?.products),
     sources.map((s) => s.productKey),
   );

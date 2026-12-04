@@ -1885,6 +1885,10 @@ model Offer {
   pplQuantity             Int?
   pplAutoRenew            Boolean       @default(true)
   pplRegisterNr           String?
+  // Weitere Produkte der ersten Bestellung (Ole, 04.12.2026, lib/ppl/erste-woche-shared.ts ersteBestellungen): zusätzlich
+  // zum ersten Produkt oben [{ productKey, label, price (netto je Lead), quantity }], höchstens 4 (zusammen 5). Bei der
+  // Annahme mit der gewählten Anzahl je Produkt überschrieben. null/leer = nur ein Produkt (wie bisher).
+  pplWeitere              Json?
   // Variante (Ole, 20.11.2026, nur Paket ppl_software; lib/ppl/kundenkonto.ts): null/"pool" = Leads aus unserem Pool
   // (bisher), "kundenkonto" = Kampagnen im eigenen Meta-Werbekonto des Kunden, Abrechnung wöchentlich je Lead
   // abzüglich seiner Meta-Kosten. pplProdukte: [{ name, preis (Endpreis brutto je Lead, Obergrenze), menge (Startmenge) }].

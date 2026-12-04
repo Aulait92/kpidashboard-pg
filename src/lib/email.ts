@@ -3,7 +3,7 @@ import { MAIL_BLOCKED_TEXT, mailClient, wasBlocked } from "@/lib/mail-guard";
 import { PROVIDER } from "@/lib/legal-texts";
 import { eur } from "@/lib/offer-pricing";
 import { VORAUSZAHLUNG_MIT_ANNAHME } from "@/lib/vertrag-laufzeit";
-import { ersteWocheMailzeile } from "@/lib/ppl/erste-woche-shared";
+import { ersteBestellungMailzeile } from "@/lib/ppl/erste-woche-shared";
 import { kundenkontoMailAbsatz, type KundenkontoAngebot } from "@/lib/ppl/kundenkonto";
 import { entscheidungsCallMailText, entscheidungsCallText, type EntscheidungsCall } from "@/lib/vertrieb/entscheidungs-call";
 import { naechsteSchritteAngebot } from "@/lib/vertrieb/ab-tests";
@@ -274,6 +274,8 @@ export type AngebotsMailInhalt = {
   nachtraeglich?: { ersteIso: string | null; setup: number } | null;
   /** Erste Woche (Pay-per-Lead + Software, Ole 20.11.2026): Leadkosten statt nur „0 €“ */
   ersteWoche?: { productKey: string; name: string; price: number; quantity: number } | null;
+  /** Weitere Produkte der ersten Bestellung (Ole, 04.12.2026), nur zusammen mit ersteWoche. */
+  ersteWocheWeitere?: { productKey: string; name: string; price: number; quantity: number }[];
   /** Kampagnen im eigenen Werbekonto (Ole, 20.11.2026): kurzer Absatz zur Variante, Software-Listenpreis netto */
   kundenkonto?: { angebot: KundenkontoAngebot; softwareNetto: number } | null;
   /**
@@ -309,7 +311,7 @@ export function baueAngebotsMail(opts: AngebotsMailInhalt): { subject: string; t
   const wocheText = opts.kundenkonto
     ? kundenkontoMailAbsatz(opts.kundenkonto.angebot, opts.kundenkonto.softwareNetto, !!opts.du)
     : opts.ersteWoche
-      ? ersteWocheMailzeile(opts.ersteWoche, !!opts.du)
+      ? ersteBestellungMailzeile([opts.ersteWoche, ...(opts.ersteWocheWeitere ?? [])], !!opts.du)
       : null;
   const schritte = opts.naechsteSchritte ? naechsteSchritteAngebot(!!opts.du) : null;
   const text = [

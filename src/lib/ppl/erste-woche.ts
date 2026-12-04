@@ -19,7 +19,7 @@ import { sendToAdmins } from "@/lib/push";
 import { normalizeRegisterNummer } from "@/lib/erstinformation-shared";
 import { weekRange } from "@/lib/ppl/periods";
 import { bestellBetrag, bezugSteuer } from "@/lib/ppl/steuer";
-import { ersteWocheAus } from "@/lib/ppl/erste-woche-shared";
+import { ersteBestellungen, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
 
 /** Admin-Seite zum Bezug (Registerprüfung eintragen). */
 export const bezugAdminPfad = (subscriptionId: string) => `/admin/neu/leads/ppl/bezug/${subscriptionId}`;
@@ -30,15 +30,42 @@ function berlinWochenende(now: Date): boolean {
   return wd === "Sat" || wd === "Sun";
 }
 
+/** Ergebnis je Produkt der ersten Bestellung. */
+export type ErsteWocheAnlage = { subscriptionId: string; orderId: string; created: boolean };
+
 /**
- * Bezug und erste Bestellung aus dem angenommenen Angebot anlegen (idempotent: je Angebot höchstens einmal).
- * Gibt die Bezugs-ID zurück (null = Angebot ohne erste Woche).
+ * Bezug und erste Bestellung aus dem angenommenen Angebot anlegen (idempotent: je Angebot und Produkt höchstens einmal).
+ * Mehrere Produkte (Ole, 04.12.2026): je Produkt ein eigener Bezug und eine eigene Bestellung, also auch eine eigene
+ * Rechnung bei der Abbuchung (LeadOrder.stripeInvoiceId ist eindeutig, Zahlungsfehler und Gutschriften laufen je
+ * Bestellung; so wie jede spätere Wochenbestellung). Gibt das erste Produkt zurück, alle stehen in `alle`
+ * (null = Angebot ohne erste Woche).
  */
-export async function ersteWocheAnlegen(offerId: string, customerId: string, now = new Date()): Promise<{ subscriptionId: string; orderId: string; created: boolean } | null> {
+export async function ersteWocheAnlegen(offerId: string, customerId: string, now = new Date()): Promise<(ErsteWocheAnlage & { alle: ErsteWocheAnlage[] }) | null> {
   const offer = await prisma.offer.findUnique({ where: { id: offerId } });
   if (!offer || offer.status !== "accepted") return null;
-  const w = ersteWocheAus(offer);
-  if (!w) return null;
+  const liste = ersteBestellungen(offer);
+  if (!liste.length) return null;
+  // Registernummer übernehmen (Status „zu prüfen“): nur, wenn noch nicht geprüft
+  const nr = normalizeRegisterNummer(offer.pplRegisterNr);
+  const kunde = await prisma.customer.findUnique({ where: { id: customerId }, select: { vermittlerGeprueftAt: true, vermittlerRegisterNr: true } });
+  if (nr && !kunde?.vermittlerGeprueftAt) {
+    await prisma.customer.update({ where: { id: customerId }, data: { vermittlerRegisterNr: nr, vermittlerRegisterStatus: null } });
+  }
+  const alle: ErsteWocheAnlage[] = [];
+  for (const w of liste) alle.push(await bezugUndBestellung(offer, w, customerId, nr, now));
+  // Schon geprüft (Bestandskunde): gleich freigeben (alle wartenden Bestellungen auf einmal)
+  if (kunde?.vermittlerGeprueftAt && alle.some((a) => a.created)) await wartendeFreigeben(customerId, { role: "system" }, now);
+  return { ...alle[0], alle };
+}
+
+/** Ein Produkt der ersten Bestellung: Bezug finden bzw. anlegen und die wartende Bestellung anlegen. */
+async function bezugUndBestellung(
+  offer: { number: string; startDate: Date | null; pplAutoRenew: boolean },
+  w: ErsteWoche,
+  customerId: string,
+  nr: string | null,
+  now: Date,
+): Promise<ErsteWocheAnlage> {
   const marker = `Angebot ${offer.number}`;
   const existing = await prisma.leadSubscription.findFirst({ where: { customerId, productKey: w.productKey, label: w.label ?? marker }, include: { orders: { take: 1, orderBy: { createdAt: "asc" } } } });
   if (existing?.orders[0]) return { subscriptionId: existing.id, orderId: existing.orders[0].id, created: false };
@@ -57,12 +84,6 @@ export async function ersteWocheAnlegen(offerId: string, customerId: string, now
         active: true,
       },
     }));
-  // Registernummer übernehmen (Status „zu prüfen“): nur, wenn noch nicht geprüft
-  const nr = normalizeRegisterNummer(offer.pplRegisterNr);
-  const kunde = await prisma.customer.findUnique({ where: { id: customerId }, select: { vermittlerGeprueftAt: true, vermittlerRegisterNr: true } });
-  if (nr && !kunde?.vermittlerGeprueftAt) {
-    await prisma.customer.update({ where: { id: customerId }, data: { vermittlerRegisterNr: nr, vermittlerRegisterStatus: null } });
-  }
   // Erste Woche zum Starttermin (Ole, 23.11.2026): liegt der Start in der Zukunft, gilt die Bestellung für die Woche
   // des Starts; abgebucht und geliefert wird erst dann (wartendeFreigeben, Cron).
   const startAb = offer.startDate && offer.startDate.getTime() > now.getTime() ? offer.startDate : now;
@@ -72,8 +93,6 @@ export async function ersteWocheAnlegen(offerId: string, customerId: string, now
     data: { subscriptionId: sub.id, periodStart: start, periodEnd: end, quantity: w.quantity, amount: betrag.netto, autoRenew: offer.pplAutoRenew, status: "wartet" },
   });
   await audit("ppl.erste_woche", { entity: "LeadSubscription", entityId: sub.id, customerId, actor: { role: "system" }, details: { offer: offer.number, quantity: w.quantity, price: w.price, autoRenew: offer.pplAutoRenew, registerNr: nr } });
-  // Schon geprüft (Bestandskunde): gleich freigeben
-  if (kunde?.vermittlerGeprueftAt) await wartendeFreigeben(customerId, { role: "system" }, now);
   return { subscriptionId: sub.id, orderId: order.id, created: true };
 }
 

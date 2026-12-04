@@ -5,18 +5,19 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { Minus, Plus } from "lucide-react";
-import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_MAX, ersteWocheBetrag } from "@/lib/ppl/erste-woche-shared";
+import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_MAX, ersteBestellungSumme, ersteWocheBetrag } from "@/lib/ppl/erste-woche-shared";
 import { bruttoJeLead } from "@/lib/ppl/steuer";
 
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const field =
   "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 
+/** Ein Produkt der ersten Bestellung (Name, Produkt, Preis je Lead netto, vorausgewählte Anzahl). */
+export type ErsteWocheProdukt = { name: string; productKey: string; price: number; quantity: number };
+
 export type ErsteWocheProps = {
-  name: string;
-  productKey: string;
-  price: number;
-  quantity: number;
+  /** Produkte der ersten Bestellung (Ole, 04.12.2026: mehrere möglich; Anzahl wählt der Kunde je Produkt) */
+  produkte: ErsteWocheProdukt[];
   /** Software im Monat netto (eigene Rechnung) */
   softwareMonatlich: number;
   /** Vorschlag aus Erstinformation bzw. Kundenkonto */
@@ -25,56 +26,106 @@ export type ErsteWocheProps = {
   nurLeads?: boolean;
 };
 
-/** Gewählte Anzahl und Wiederholung liegen im Annahmeformular (für „Das vereinbaren Sie mit dem Klick“). */
-export type ErsteWocheWahlState = { qty: number; setQty: Dispatch<SetStateAction<number>>; autoRenew: boolean; setAutoRenew: (v: boolean) => void };
+/** Gewählte Anzahl je Produkt und Wiederholung liegen im Annahmeformular (für „Das vereinbaren Sie mit dem Klick“). */
+export type ErsteWocheWahlState = { qtys: number[]; setQtys: Dispatch<SetStateAction<number[]>>; autoRenew: boolean; setAutoRenew: (v: boolean) => void };
 
-export function ErsteWocheFelder({ qty, setQty, autoRenew, setAutoRenew, ...p }: ErsteWocheProps & ErsteWocheWahlState) {
-  const betrag = ersteWocheBetrag(p, qty);
-  const frei = betrag.steuer === "steuerfrei_4_11";
+/** Minus, Anzahl, Plus (Feld „ersteWocheMenge“ je Produkt, in der Reihenfolge des Angebots). */
+function Menge({ qty, setQty, label }: { qty: number; setQty: (f: (q: number) => number) => void; label: string }) {
   const step = qty >= 50 ? 10 : 5;
   return (
+    <div className="flex shrink-0 items-center rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white">
+      <button type="button" aria-label="Weniger" onClick={() => setQty((q) => Math.max(ERSTE_WOCHE_MIN, q - step))} className="flex h-11 w-11 items-center justify-center text-[color:var(--muted)] hover:text-[color:var(--foreground)]">
+        <Minus className="h-4 w-4" />
+      </button>
+      <input
+        name="ersteWocheMenge"
+        inputMode="numeric"
+        value={qty}
+        onChange={(e) => {
+          const v = Math.min(ERSTE_WOCHE_MAX, Number(e.target.value.replace(/\D/g, "")) || 0);
+          setQty(() => v);
+        }}
+        onBlur={() => setQty((q) => Math.max(ERSTE_WOCHE_MIN, q))}
+        className="h-11 w-16 border-x border-[color:var(--border)] text-center text-base font-semibold tabular-nums outline-none"
+        aria-label={label}
+      />
+      <button type="button" aria-label="Mehr" onClick={() => setQty((q) => Math.min(ERSTE_WOCHE_MAX, q + step))} className="flex h-11 w-11 items-center justify-center text-[color:var(--muted)] hover:text-[color:var(--foreground)]">
+        <Plus className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+export function ErsteWocheFelder({ qtys, setQtys, autoRenew, setAutoRenew, ...p }: ErsteWocheProps & ErsteWocheWahlState) {
+  const mehrere = p.produkte.length > 1;
+  const zeilen = p.produkte.map((w, i) => {
+    const qty = qtys[i] ?? ERSTE_WOCHE_MIN;
+    return { w, qty, betrag: ersteWocheBetrag(w, qty), setQty: (f: (q: number) => number) => setQtys((qs) => qs.map((q, j) => (j === i ? f(q) : q))) };
+  });
+  const frei = zeilen.some((z) => z.betrag.steuer === "steuerfrei_4_11");
+  const summe = ersteBestellungSumme(zeilen.map((z) => ({ productKey: z.w.productKey, price: z.w.price, quantity: z.qty }))).summe;
+  const titel = p.nurLeads ? "Ihre erste Bestellung" : "Ihre erste Woche";
+  const zuWenig = zeilen.some((z) => z.qty < ERSTE_WOCHE_MIN);
+  const software = p.nurLeads ? null : (
+    <div className="text-[color:var(--muted)] sm:ml-auto sm:text-right">
+      dazu Software {eur(p.softwareMonatlich)} netto im Monat
+      <span className="block text-xs">eigene Rechnung</span>
+    </div>
+  );
+  const erste = zeilen[0];
+  return (
     <div className="rounded-xl border border-[#e5e7eb] bg-white p-4 text-sm sm:p-5" data-erste-woche>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="text-base font-semibold">{p.nurLeads ? "Ihre erste Bestellung" : "Ihre erste Woche"}</div>
-        <div className="text-[color:var(--muted)]">
-          {p.name} · {eur(bruttoJeLead(p.price, betrag.steuer))} je Lead
-        </div>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-4">
-        <div className="flex items-center rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white">
-          <button type="button" aria-label="Weniger" onClick={() => setQty((q) => Math.max(ERSTE_WOCHE_MIN, q - step))} className="flex h-11 w-11 items-center justify-center text-[color:var(--muted)] hover:text-[color:var(--foreground)]">
-            <Minus className="h-4 w-4" />
-          </button>
-          <input
-            name="ersteWocheMenge"
-            inputMode="numeric"
-            value={qty}
-            onChange={(e) => setQty(Math.min(ERSTE_WOCHE_MAX, Number(e.target.value.replace(/\D/g, "")) || 0))}
-            onBlur={() => setQty((q) => Math.max(ERSTE_WOCHE_MIN, q))}
-            className="h-11 w-16 border-x border-[color:var(--border)] text-center text-base font-semibold tabular-nums outline-none"
-            aria-label={p.nurLeads ? "Anzahl Leads in der ersten Bestellung" : "Anzahl Leads in der ersten Woche"}
-          />
-          <button type="button" aria-label="Mehr" onClick={() => setQty((q) => Math.min(ERSTE_WOCHE_MAX, q + step))} className="flex h-11 w-11 items-center justify-center text-[color:var(--muted)] hover:text-[color:var(--foreground)]">
-            <Plus className="h-4 w-4" />
-          </button>
-        </div>
-        <div>
-          <div className="text-lg font-semibold tabular-nums" data-erste-woche-summe>
-            {eur(betrag.brutto)}
+      {mehrere ? (
+        <>
+          <div className="text-base font-semibold">{titel}</div>
+          <ul className="mt-2 divide-y divide-[#e5e7eb]">
+            {zeilen.map((z) => (
+              <li key={`${z.w.productKey}|${z.w.name}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3" data-erste-woche-produkt={z.w.name}>
+                <div className="min-w-0 flex-1 basis-full sm:basis-0">
+                  <div className="font-medium">{z.w.name}</div>
+                  <div className="text-xs text-[color:var(--muted)]">
+                    {eur(bruttoJeLead(z.w.price, z.betrag.steuer))} je Lead · {z.betrag.steuer === "steuerfrei_4_11" ? "umsatzsteuerfrei" : "inkl. 19 % USt."}
+                  </div>
+                </div>
+                <Menge qty={z.qty} setQty={z.setQty} label={`Anzahl Leads ${z.w.name}`} />
+                <div className="ml-auto w-24 text-right font-semibold tabular-nums">{eur(z.betrag.brutto)}</div>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center gap-4 border-t border-[#e5e7eb] pt-3">
+            <div>
+              <span className="text-[color:var(--muted)]">Zusammen </span>
+              <span className="text-lg font-semibold tabular-nums" data-erste-woche-summe>
+                {eur(summe)}
+              </span>
+            </div>
+            {software}
           </div>
-          <div className="text-[color:var(--muted)]">{frei ? "umsatzsteuerfrei nach § 4 Nr. 11 UStG" : "inkl. 19 % USt."}</div>
-        </div>
-        {p.nurLeads ? null : (
-        <div className="text-[color:var(--muted)] sm:ml-auto sm:text-right">
-          dazu Software {eur(p.softwareMonatlich)} netto im Monat
-          <span className="block text-xs">eigene Rechnung</span>
-        </div>
-        )}
-      </div>
-      {qty < ERSTE_WOCHE_MIN ? <p className="mt-2 text-rose-700">Bitte mindestens {ERSTE_WOCHE_MIN} Leads wählen.</p> : null}
+        </>
+      ) : erste ? (
+        <>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="text-base font-semibold">{titel}</div>
+            <div className="text-[color:var(--muted)]">
+              {erste.w.name} · {eur(bruttoJeLead(erste.w.price, erste.betrag.steuer))} je Lead
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <Menge qty={erste.qty} setQty={erste.setQty} label={p.nurLeads ? "Anzahl Leads in der ersten Bestellung" : "Anzahl Leads in der ersten Woche"} />
+            <div>
+              <div className="text-lg font-semibold tabular-nums" data-erste-woche-summe>
+                {eur(erste.betrag.brutto)}
+              </div>
+              <div className="text-[color:var(--muted)]">{erste.betrag.steuer === "steuerfrei_4_11" ? "umsatzsteuerfrei nach § 4 Nr. 11 UStG" : "inkl. 19 % USt."}</div>
+            </div>
+            {software}
+          </div>
+        </>
+      ) : null}
+      {zuWenig ? <p className="mt-2 text-rose-700">Bitte mindestens {ERSTE_WOCHE_MIN} Leads wählen.</p> : null}
       <label className="mt-3 flex min-h-10 items-center gap-2">
         <input type="checkbox" name="ersteWocheWiederholen" checked={autoRenew} onChange={(e) => setAutoRenew(e.target.checked)} className="h-5 w-5 accent-[color:var(--brand)]" />
-        Jede Woche wiederholen (in der App jederzeit änderbar)
+        {mehrere ? "Jede Woche wiederholen, alle Produkte (in der App jederzeit änderbar)" : "Jede Woche wiederholen (in der App jederzeit änderbar)"}
       </label>
       <div className="mt-3">
         <label htmlFor="registerNr" className="font-medium">
