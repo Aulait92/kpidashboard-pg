@@ -232,8 +232,11 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   // Maklervollmacht v5 (Ole, 03.12.2026): „damit wir …“ statt [BeraterNom] (fester Inhabername in der Vorlage, obwohl eine
   // Mitarbeiterin den Kontakt bearbeitet). Platzhalter gleich; bis zur Freigabe bei Meta sendet die App die freigegebene v4,
   // im offenen Fenster geht der Freitext mit dem Bearbeiter.
-  maklervollmacht: "v5",
-  maklervollmacht_erinnerung: "v5",
+  // v6 (Ole, 04.12.2026: „dort muss aber immer der Name des Bearbeiters stehen“): der zuständige Berater als Platzhalter
+  // {{2}} (je Nachricht befüllt, lib/maklervollmacht/whatsapp.ts), Link {{3}}. Bis zur Freigabe bei Meta sendet die App die
+  // freigegebene v5 bzw. v4 mit deren Belegung (nur der Link, PLATZHALTER_AB).
+  maklervollmacht: "v6",
+  maklervollmacht_erinnerung: "v6",
 };
 
 /**
@@ -303,8 +306,9 @@ export const REST_PARAMS: Record<NoticePurpose, string[]> = {
   referral_request: ["Thema der Empfehlung", "Empfehlungslink"],
   referral_thanks: [],
   referral_update: ["Stand der Empfehlung"],
-  maklervollmacht: ["Vollmacht-Link"],
-  maklervollmacht_erinnerung: ["Vollmacht-Link"],
+  // Ab v6 (Ole, 04.12.2026): zuständiger Berater (Sie „Frau Leinweber“, Du der Vorname), dann der Link; v4/v5 nur der Link (PLATZHALTER_AB)
+  maklervollmacht: ["Vermittler (Nominativ)", "Vollmacht-Link"],
+  maklervollmacht_erinnerung: ["Vermittler (Nominativ)", "Vollmacht-Link"],
 };
 
 /** Bezeichnung des Namensplatzhalters je Fassung. */
@@ -465,13 +469,15 @@ export const TEMPLATE_BODY: Record<NoticePurpose, { du?: string; sie: string }> 
   // „Vielen Dank!“ am Ende, weil Meta keinen Platzhalter am Textende annimmt.
   // v5 (Ole, 03.12.2026, Kundenfall CL Capital Living): ohne [BeraterNom]. Der Name wird beim Einreichen je Kunde fest
   // eingesetzt (Inhaber), die Leads bearbeitet aber oft jemand anderes; daher „damit wir“. Version: PURPOSE_VERSION.
+  // v6 (Ole, 04.12.2026): wieder mit Person, jetzt als Platzhalter {{2}} = zuständiger Berater je Nachricht (wie im
+  // Freitext). Sachlich gehalten (Meta: UTILITY), kein Platzhalter am Ende, keine zwei Platzhalter nebeneinander.
   maklervollmacht: {
-    du: "damit wir deine bestehenden Verträge übernehmen und für dich betreuen können, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
-    sie: "damit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+    du: "damit {{2}} deine bestehenden Verträge übernehmen und für dich betreuen kann, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
+    sie: "damit {{2}} Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
   },
   maklervollmacht_erinnerung: {
-    du: "kurze Erinnerung: Damit wir deine bestehenden Verträge übernehmen und für dich betreuen können, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
-    sie: "kurze Erinnerung: Damit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+    du: "kurze Erinnerung: Damit {{2}} deine bestehenden Verträge übernehmen und für dich betreuen kann, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
+    sie: "kurze Erinnerung: Damit {{2}} Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
   },
 };
 
@@ -565,6 +571,9 @@ export const PLATZHALTER_AB: Partial<Record<NoticePurpose, { version: number; fr
   outreach_kfz: { version: 10, frueher: ERSTANSCHREIBEN_V9_PARAMS("outreach_kfz") },
   outreach_kfz_wechsel: { version: 10, frueher: ERSTANSCHREIBEN_V9_PARAMS("outreach_kfz_wechsel") },
   outreach_kfz_neu: { version: 10, frueher: ERSTANSCHREIBEN_V9_PARAMS("outreach_kfz_neu") },
+  // Maklervollmacht v6 (Ole, 04.12.2026): Berater als Platzhalter; v4 (Name fest eingesetzt) und v5 („damit wir“) nur der Link
+  maklervollmacht: { version: 6, frueher: ["Vollmacht-Link"] },
+  maklervollmacht_erinnerung: { version: 6, frueher: ["Vollmacht-Link"] },
 };
 
 /** Hat die Vorlage dieser Textversion schon die aktuelle Platzhalter-Belegung (REST_PARAMS)? Von Hand angelegte (0): nein. */

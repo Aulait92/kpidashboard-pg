@@ -1,6 +1,7 @@
 // Maklervollmacht per WhatsApp und „Wer schickt sie?“ (Ole, 18.11.2026), gegen die Test-DB; WhatsApp und Push simuliert:
 //   im 24-h-Fenster freie Nachricht, außerhalb nur mit freigegebener Vorlage, sonst kein Versand (Karte bietet E-Mail)
 //   ohne WhatsApp-Chat kein Versand; genau eine Erinnerung nach 2 Tagen, Stopp bei Unterschrift und Abmeldung
+//   Vorlage v6 mit dem Berater als Parameter (v5 nur Link); Zustellfehler: Karte „nicht zugestellt“, keine Erinnerung
 //   „Eigene Vollmacht liegt vor“ sperrt Versand und Link; Nicht-Makler bekommen nichts; Entscheidungsfrage speichern
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -22,8 +23,9 @@ vi.mock("@/lib/push", () => ({
 
 import { prisma } from "@/lib/prisma";
 import { encryptSecret } from "@/lib/encryption";
-import { pruefeEingabe } from "@/lib/maklervollmacht/regeln";
-import { eigeneVollmacht, ladeSeite, setzeVollmachtVersand, unterschreiben, vollmachtAnlegen, vollmachtVersandStand } from "@/lib/maklervollmacht/server";
+import { erinnerungGeplantAm, pruefeEingabe, waNichtZugestellt } from "@/lib/maklervollmacht/regeln";
+import { eigeneVollmacht, ladeSeite, setzeVollmachtVersand, unterschreiben, vollmachtAnlegen, vollmachtFuerLead, vollmachtVersandStand } from "@/lib/maklervollmacht/server";
+import { handleFailedStatus } from "@/lib/whatsapp/kein-whatsapp";
 import { runVollmachtErinnerungen, sendeVollmachtWhatsApp, whatsAppStand } from "@/lib/maklervollmacht/whatsapp";
 import { templateBodyFor, templateNameFor, TEMPLATE_VERSION } from "@/lib/whatsapp/template-plan";
 import { cleanupCustomer, makeCustomer, requireTestDb } from "./db";
@@ -108,6 +110,70 @@ describe("Maklervollmacht per WhatsApp", () => {
     const msg = (await gesendet("maklervollmacht")).find((m) => (m.body ?? "").includes(v.token))!;
     expect(msg.body ?? "").toContain("Guten Tag Frau Wolf, damit Herr Berger Ihre bestehenden Verträge übernehmen");
     expect(msg.body ?? "").toMatch(/Vielen Dank!$/);
+  });
+
+  it("Vorlage v6: zuständiger Berater als Parameter vor dem Link; noch freigegebene v5 nur mit dem Link (Ole, 04.12.2026)", async () => {
+    const l = await kontakt({ fensterH: -5 });
+    const v = await vollmacht(l.id);
+    // Die Vorlagen aus dem Test davor (v6, Sie) sind freigegeben: Berater als {{2}}, Link als {{3}}
+    expect(await sendeVollmachtWhatsApp(v.id, makler)).toEqual({ ok: true });
+    const [art, , , name, , components] = waSend.mock.calls[0] as [string, string, string, string, string, { type: string; parameters: { text: string }[] }[]];
+    expect(art).toBe("template");
+    expect(name).toBe("pg_maklervollmacht_v6_sie");
+    const body = components.find((c) => c.type === "body")!;
+    expect(body.parameters.map((p) => p.text)).toEqual(["Frau Wolf", "Herr Berger", expect.stringContaining(v.token)]);
+
+    // Nur die alte v5 freigegeben (Text ohne Berater-Platzhalter): [Name, Link]
+    const ander = (await makeCustomer({ vermittlerTyp: "makler", leadAddress: "sie" })).id;
+    try {
+      await prisma.whatsAppAccount.create({ data: { customerId: ander, status: "connected", phoneNumberId: `pnid-vv-${ander}`, apiKeyEnc: encryptSecret("k") } });
+      const v5 = "damit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten:";
+      await prisma.messageTemplate.createMany({
+        data: [
+          { name: "pg_maklervollmacht_v5_sie", body: `Guten Tag {{1}}, ${v5} {{2}} Vielen Dank!` },
+          { name: "pg_maklervollmacht_v5_sie_ohne_name", body: `Guten Tag, ${v5} {{1}} Vielen Dank!` },
+        ].map((t) => ({ ...t, customerId: ander, purpose: "maklervollmacht", category: "utility", status: "approved", auto: true })),
+      });
+      const l2 = await kontakt({ fensterH: -5, customerId: ander });
+      const v2 = await vollmacht(l2.id, ander);
+      waSend.mockClear();
+      expect(await sendeVollmachtWhatsApp(v2.id, ander)).toEqual({ ok: true });
+      const [, , , name2, , comps2] = waSend.mock.calls[0] as [string, string, string, string, string, { type: string; parameters: { text: string }[] }[]];
+      expect(name2).toBe("pg_maklervollmacht_v5_sie");
+      expect(comps2.find((c) => c.type === "body")!.parameters.map((p) => p.text)).toEqual(["Frau Wolf", expect.stringContaining(v2.token)]);
+    } finally {
+      await cleanupCustomer(ander);
+    }
+  });
+
+  it("Zustellfehler (Meta 131049): Karte „nicht zugestellt“, Verlauf, keine Erinnerung; erneut gesendet plant sie wieder ein", async () => {
+    const jetzt = mittag(new Date());
+    const l = await kontakt({ fensterH: 20 });
+    const v = await vollmacht(l.id);
+    expect(await sendeVollmachtWhatsApp(v.id, makler, { now: new Date(jetzt.getTime() - 3 * DAY) })).toEqual({ ok: true });
+    const msg = (await gesendet("maklervollmacht")).find((m) => (m.body ?? "").includes(v.token))!;
+    const fehler = [{ code: 131049, title: "This message was not delivered to maintain healthy ecosystem engagement." }];
+    const r = await handleFailedStatus(msg.waMessageId!, fehler, new Date(jetzt.getTime() - 3 * DAY + 5000));
+    expect(r.vollmacht).toBe("markiert");
+    // doppelt geliefert: nur einmal
+    expect((await handleFailedStatus(msg.waMessageId!, fehler, new Date(jetzt.getTime() - 3 * DAY + 9000))).vollmacht).toBe("schon");
+    const s = await prisma.maklervollmacht.findUniqueOrThrow({ where: { id: v.id } });
+    expect(s).toMatchObject({ waFehlerCode: 131049, erinnerungStatus: "nicht_zugestellt" });
+    expect(waNichtZugestellt(s)).toBe(true);
+    expect(await prisma.leadHistory.count({ where: { leadId: l.id, text: "Maklervollmacht per WhatsApp nicht zugestellt" } })).toBe(1);
+    // Karte: „Per WhatsApp nicht zugestellt“ statt „gesendet“, Erinnerung nicht geplant
+    const fl = await vollmachtFuerLead(l.id, makler);
+    expect(waNichtZugestellt(fl!)).toBe(true);
+    expect(erinnerungGeplantAm(fl!)).toBeNull();
+    // Keine Erinnerung auf eine nie zugestellte Nachricht
+    waSend.mockClear();
+    await runVollmachtErinnerungen(jetzt);
+    expect((await gesendet("maklervollmacht_erinnerung")).some((m) => (m.body ?? "").includes(v.token))).toBe(false);
+    // Makler sendet erneut (Fenster offen): Fehler gilt nicht mehr, Erinnerung wieder geplant
+    expect(await sendeVollmachtWhatsApp(v.id, makler, { now: jetzt })).toEqual({ ok: true });
+    const n = await prisma.maklervollmacht.findUniqueOrThrow({ where: { id: v.id } });
+    expect(waNichtZugestellt(n)).toBe(false);
+    expect(n).toMatchObject({ erinnerungAt: null, erinnerungStatus: null });
   });
 
   it("ohne WhatsApp-Chat: kein Versand, Karte bleibt bei E-Mail/Link", async () => {

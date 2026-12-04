@@ -9,7 +9,7 @@
 import { prisma } from "@/lib/prisma";
 import { logLeadHistory } from "@/lib/lead-history";
 import { asAnsprache } from "@/lib/ansprache";
-import { ERINNERUNG_NACH_TAGE } from "@/lib/maklervollmacht/regeln";
+import { ERINNERUNG_NACH_TAGE, ERINNERUNG_NICHT_ZUGESTELLT, vollmachtParams, waNichtZugestellt } from "@/lib/maklervollmacht/regeln";
 import { vollmachtWhatsAppText } from "@/lib/maklervollmacht/texte";
 import { istMakler, maklerDaten, VV_LINK_TAGE, vollmachtLink } from "@/lib/maklervollmacht/server";
 
@@ -100,7 +100,9 @@ export async function sendeVollmachtWhatsApp(id: string, customerId: string, opt
       customerId,
       to: conv.contactPhone,
       purpose: opts.erinnerung ? "maklervollmacht_erinnerung" : "maklervollmacht",
-      params: [templates.firstNameOf(conv.contactName ?? lead.name), link],
+      params: [templates.firstNameOf(conv.contactName ?? lead.name), person.nom, link],
+      // Ab v6 (Ole, 04.12.2026) mit dem zuständigen Berater vor dem Link; freigegebene v4/v5 nur mit dem Link
+      paramsFor: ({ version, purpose }) => vollmachtParams(templates.neuePlatzhalter(purpose, version), templates.firstNameOf(conv.contactName ?? lead.name), person.nom, link),
       text: vollmachtWhatsAppText(an, person.nom, link, !!opts.erinnerung),
       leadId: v.leadId,
       contactName: conv.contactName,
@@ -121,11 +123,51 @@ export async function sendeVollmachtWhatsApp(id: string, customerId: string, opt
     where: { id: v.id },
     data: opts.erinnerung ? { erinnerungAt: now, erinnerungStatus: "gesendet" } : { waSentAt: now },
   });
+  // Erneut gesendet, nachdem die vorige Nachricht nicht zugestellt wurde: die eine Erinnerung wieder einplanen (nur wenn
+  // der Fehler älter ist als dieser Versand, damit ein schnell eintreffender Fehler zu DIESER Nachricht nicht verloren geht)
+  if (!opts.erinnerung) {
+    await prisma.maklervollmacht.updateMany({
+      where: { id: v.id, erinnerungStatus: ERINNERUNG_NICHT_ZUGESTELLT, waFehlerAt: { lt: now } },
+      data: { erinnerungAt: null, erinnerungStatus: null },
+    });
+  }
   await logLeadHistory(v.leadId, "dokument", opts.erinnerung ? "Erinnerung an die Maklervollmacht per WhatsApp gesendet" : "Maklervollmacht per WhatsApp gesendet", {
     customerId,
     userId: opts.userId ?? null,
   });
   return { ok: true };
+}
+
+/**
+ * Status-Webhook „failed“ zu einer Vollmacht-Nachricht (Ole, 04.12.2026, Prod-Fall 131049): Die Karte zeigt ehrlich
+ * „Per WhatsApp nicht zugestellt“ mit „Per E-Mail senden“ (regeln.ts waNichtZugestellt), die automatische Erinnerung
+ * baut nicht auf einer nie zugestellten Nachricht auf (ausgesetzt; ein erneuter Versand plant sie wieder ein).
+ * Betrifft die zuletzt per WhatsApp gesendete offene Vollmacht des Leads. Einmal je Fehler (Webhook kann doppelt kommen).
+ */
+export async function vollmachtNichtZugestellt(
+  leadId: string,
+  customerId: string,
+  opts: { erinnerung: boolean; code?: number | null; now?: Date },
+): Promise<"markiert" | "schon" | "keine"> {
+  const now = opts.now ?? new Date();
+  const v = await prisma.maklervollmacht.findFirst({
+    where: { leadId, customerId, status: "offen", waSentAt: { not: null } },
+    orderBy: { waSentAt: "desc" },
+    select: { id: true, waSentAt: true, sentAt: true, erinnerungAt: true, waFehlerAt: true },
+  });
+  if (!v) return "keine";
+  if (waNichtZugestellt(v)) return "schon";
+  await prisma.maklervollmacht.update({
+    where: { id: v.id },
+    data: {
+      waFehlerAt: now,
+      waFehlerCode: opts.code ?? null,
+      // Erste Nachricht nicht angekommen: keine Erinnerung darauf; Erinnerung nicht angekommen: als solche vermerken
+      ...(opts.erinnerung || !v.erinnerungAt ? { erinnerungAt: v.erinnerungAt ?? now, erinnerungStatus: ERINNERUNG_NICHT_ZUGESTELLT } : {}),
+    },
+  });
+  await logLeadHistory(leadId, "dokument", "Maklervollmacht per WhatsApp nicht zugestellt", { customerId, userId: null });
+  return "markiert";
 }
 
 /** Berliner Stunde (Erinnerungen nur tagsüber). */

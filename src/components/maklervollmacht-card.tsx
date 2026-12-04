@@ -6,7 +6,7 @@
 import { FileSignature } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui";
 import { istMakler, vollmachtFuerLead } from "@/lib/maklervollmacht/server";
-import { erinnerungGeplantAm } from "@/lib/maklervollmacht/regeln";
+import { erinnerungGeplantAm, waNichtZugestellt } from "@/lib/maklervollmacht/regeln";
 import { prisma } from "@/lib/prisma";
 import { MaklervollmachtAktionen } from "@/components/maklervollmacht-aktionen";
 import { uebertragungenFuerVollmacht } from "@/lib/maklervollmacht/uebertragung";
@@ -17,7 +17,12 @@ const kurz = (d: Date) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/B
 /** „Erinnerung geplant am 20.11.“, „Erinnerung gesendet am 20.11.“, gestoppt: „keine Erinnerung“ */
 export function erinnerungZeile(v: { status: string; waSentAt: Date | null; erinnerungAt: Date | null; erinnerungStatus: string | null }): string | null {
   if (!v.waSentAt) return null;
-  if (v.erinnerungAt) return v.erinnerungStatus === "gesendet" ? `Erinnerung gesendet am ${kurz(v.erinnerungAt)}` : "keine Erinnerung (Ihr Kunde möchte keine WhatsApp)";
+  if (v.erinnerungAt)
+    return v.erinnerungStatus === "gesendet"
+      ? `Erinnerung gesendet am ${kurz(v.erinnerungAt)}`
+      : v.erinnerungStatus === "nicht_zugestellt"
+        ? "keine Erinnerung (nicht zugestellt)"
+        : "keine Erinnerung (Ihr Kunde möchte keine WhatsApp)";
   const geplant = erinnerungGeplantAm(v);
   return geplant ? `Erinnerung geplant am ${kurz(geplant)}` : null;
 }
@@ -69,6 +74,7 @@ export async function MaklervollmachtCard({
                   stand: v.stand,
                   waGesendet: v.waSentAt ? kurz(v.waSentAt) : null,
                   erinnerung: erinnerungZeile(v),
+                  waNichtZugestellt: waNichtZugestellt(v),
                   uebertragung: uebertragung.map((g) => ({
                     versicherer: g.versicherer,
                     stand: g.stand,

@@ -231,6 +231,30 @@ export function erinnerungGeplantAm(v: { status: string; waSentAt: Date | null; 
   return new Date(v.waSentAt.getTime() + ERINNERUNG_NACH_TAGE * 86_400_000);
 }
 
+/**
+ * WhatsApp mit der Vollmacht kam nicht an (Status-Webhook „failed“, z. B. Meta 131049/131026; Ole, 04.12.2026): solange
+ * danach weder erneut per WhatsApp noch per E-Mail gesendet wurde. Die Karte zeigt dann „Per WhatsApp nicht zugestellt“
+ * mit „Per E-Mail senden“ (lib/maklervollmacht/whatsapp.ts vollmachtNichtZugestellt).
+ */
+export function waNichtZugestellt(v: { waFehlerAt: Date | null; waSentAt: Date | null; sentAt?: Date | null }): boolean {
+  if (!v.waFehlerAt) return false;
+  const t = v.waFehlerAt.getTime();
+  if (v.waSentAt && v.waSentAt.getTime() > t) return false;
+  if (v.sentAt && v.sentAt.getTime() > t) return false;
+  return true;
+}
+
+/**
+ * Platzhalter nach Version der gewählten Vorlage (Ole, 04.12.2026): ab v6 [Name, Berater, Link], die noch freigegebenen
+ * v4/v5 (Name fest eingesetzt bzw. „damit wir“) [Name, Link]. neu = templates.neuePlatzhalter(Zweck, Version).
+ */
+export function vollmachtParams(neu: boolean, name: string, berater: string, link: string): string[] {
+  return neu ? [name, berater, link] : [name, link];
+}
+
+/** erinnerungStatus, wenn die Vollmacht per WhatsApp nicht zugestellt wurde (Erinnerung ausgesetzt). */
+export const ERINNERUNG_NICHT_ZUGESTELLT = "nicht_zugestellt";
+
 // ─── Bearbeiter und Stand je Versicherer (Ole, 03.12.2026, Kundenfall CL Capital Living) ───────────────────
 
 /** Woher der Name des Bearbeiters kommt: zugewiesener Berater, wer die Vollmacht angefordert hat, sonst Erstinformation. */

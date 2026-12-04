@@ -322,6 +322,7 @@ export async function vollmachtFuerLead(leadId: string, customerId: string) {
       waSentAt: true,
       erinnerungAt: true,
       erinnerungStatus: true,
+      waFehlerAt: true,
     },
   });
   if (!v) return null;
@@ -436,7 +437,7 @@ export async function eigeneVollmacht(leadId: string, customerId: string, an: bo
     return { ok: true };
   }
   if (v?.status !== "eigene") return { ok: true };
-  await prisma.maklervollmacht.update({ where: { id: v.id }, data: { status: "offen", createdAt: new Date(), waSentAt: null, erinnerungAt: null, erinnerungStatus: null } });
+  await prisma.maklervollmacht.update({ where: { id: v.id }, data: { status: "offen", createdAt: new Date(), waSentAt: null, erinnerungAt: null, erinnerungStatus: null, waFehlerAt: null, waFehlerCode: null } });
   await logLeadHistory(leadId, "dokument", "Eigene Maklervollmacht zurückgenommen", { customerId, userId });
   return { ok: true };
 }

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   erinnerungGeplantAm,
   geburtsdatum,
+  vollmachtParams,
+  waNichtZugestellt,
   gesundheitNoetig,
   bearbeiterName,
   gesendetAmFuer,
@@ -16,7 +18,7 @@ import {
   VERSAND_FRAGE,
 } from "@/lib/maklervollmacht/regeln";
 import { categoryFor, purposesFor, templateBodyFor, templateNameFor } from "@/lib/whatsapp/template-plan";
-import { TEMPLATE_BODY } from "@/lib/whatsapp/templates";
+import { neuePlatzhalter, paramLabelsFor, PLATZHALTER_AB, REST_PARAMS, TEMPLATE_BODY } from "@/lib/whatsapp/templates";
 import {
   beauftragtSatz,
   einwilligungGesundheit,
@@ -252,22 +254,53 @@ describe("Maklervollmacht per WhatsApp: Texte, Vorlagen, Entscheidung", () => {
       expect(t, t).not.toMatch(/\{\{\d+\}\}\s*$/);
     }
     expect(templateBodyFor("maklervollmacht", names, "sie")).toBe(
-      "Guten Tag {{1}}, damit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+      "Guten Tag {{1}}, damit {{2}} Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
     );
-    expect(templateBodyFor("maklervollmacht", names, "du")).toContain("Hallo {{1}}, damit wir deine bestehenden Verträge");
+    expect(templateBodyFor("maklervollmacht", names, "du")).toBe(
+      "Hallo {{1}}, damit {{2}} deine bestehenden Verträge übernehmen und für dich betreuen kann, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
+    );
+    expect(templateBodyFor("maklervollmacht", names, "sie_ohne_name")).toBe(
+      "Guten Tag, damit {{1}} Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{2}} Vielen Dank!",
+    );
+    expect(templateBodyFor("maklervollmacht_erinnerung", names, "sie")).toBe(
+      "Guten Tag {{1}}, kurze Erinnerung: Damit {{2}} Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
+    );
   });
-  it("Vorlagen ohne Person (Ole, 03.12.2026): kein [BeraterNom], kein Name beim Einreichen, neue Version v5", () => {
+  it("v6 (Ole, 04.12.2026): Berater als Platzhalter, nie fest eingesetzt; keine zwei Platzhalter nebeneinander", () => {
     for (const p of ["maklervollmacht", "maklervollmacht_erinnerung"] as const) {
       expect(TEMPLATE_BODY[p].sie).not.toMatch(/\[Berater/);
       expect(TEMPLATE_BODY[p].du ?? "").not.toMatch(/\[Berater/);
-      expect(TEMPLATE_BODY[p].sie).toContain("amit wir Ihre bestehenden Verträge übernehmen und für Sie betreuen können");
-      expect(TEMPLATE_BODY[p].du).toContain("amit wir deine bestehenden Verträge übernehmen und für dich betreuen können");
       for (const f of ["du", "sie", "sie_ohne_name"] as const) {
         const body = templateBodyFor(p, { ...names, vermittler: { name: "Karsten Inhaber", anrede: "Herr" as const } }, f);
         expect(body, `${p} ${f}`).not.toMatch(/Karsten|Inhaber|Berger/);
+        expect(body, `${p} ${f}`).not.toMatch(/\}\}\s*\{\{/);
+        expect(body, `${p} ${f}`).not.toMatch(/[–—]/);
       }
-      expect(templateNameFor(p, undefined, "sie")).toBe(`pg_${p}_v5_sie`);
+      expect(templateNameFor(p, undefined, "sie")).toBe(`pg_${p}_v6_sie`);
+      expect(REST_PARAMS[p]).toEqual(["Vermittler (Nominativ)", "Vollmacht-Link"]);
+      expect(paramLabelsFor(p, "sie")).toEqual(["Anrede und Nachname", "Vermittler (Nominativ)", "Vollmacht-Link"]);
+      expect(PLATZHALTER_AB[p]).toEqual({ version: 6, frueher: ["Vollmacht-Link"] });
     }
+  });
+  it("Parameter je Version: v6 mit Berater vor dem Link, freigegebene v4/v5 nur der Link", () => {
+    const l = "https://x/vollmacht/abc";
+    for (const p of ["maklervollmacht", "maklervollmacht_erinnerung"] as const) {
+      expect(vollmachtParams(neuePlatzhalter(p, 6), "Frau Kunde", "Frau Leinweber", l)).toEqual(["Frau Kunde", "Frau Leinweber", l]);
+      expect(vollmachtParams(neuePlatzhalter(p, 7), "Frau Kunde", "Frau Leinweber", l)).toEqual(["Frau Kunde", "Frau Leinweber", l]);
+      expect(vollmachtParams(neuePlatzhalter(p, 5), "Frau Kunde", "Frau Leinweber", l)).toEqual(["Frau Kunde", l]);
+      expect(vollmachtParams(neuePlatzhalter(p, 4), "Frau Kunde", "Frau Leinweber", l)).toEqual(["Frau Kunde", l]);
+      // von Hand angelegte Vorlage (Version 0): alte Belegung
+      expect(vollmachtParams(neuePlatzhalter(p, 0), "Lisa", "Lisa", l)).toEqual(["Lisa", l]);
+    }
+  });
+  it("Nicht zugestellt gilt, bis erneut per WhatsApp oder per E-Mail gesendet wurde", () => {
+    const t0 = new Date("2026-12-02T17:21:00Z");
+    const fehler = new Date("2026-12-02T17:21:05Z");
+    expect(waNichtZugestellt({ waFehlerAt: null, waSentAt: t0, sentAt: null })).toBe(false);
+    expect(waNichtZugestellt({ waFehlerAt: fehler, waSentAt: t0, sentAt: null })).toBe(true);
+    expect(waNichtZugestellt({ waFehlerAt: fehler, waSentAt: new Date("2026-12-03T09:00:00Z"), sentAt: null })).toBe(false);
+    expect(waNichtZugestellt({ waFehlerAt: fehler, waSentAt: t0, sentAt: new Date("2026-12-03T09:00:00Z") })).toBe(false);
+    expect(waNichtZugestellt({ waFehlerAt: fehler, waSentAt: t0, sentAt: new Date("2026-12-01T09:00:00Z") })).toBe(true);
   });
   it("Vorlagen nur für Makler eingereicht, als Service (UTILITY)", () => {
     expect(purposesFor({ bestand: false })).not.toContain("maklervollmacht");

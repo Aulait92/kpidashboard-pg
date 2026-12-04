@@ -202,3 +202,4 @@ Zwischendurch 22.11.2026 (Ole: „webseite vorziehen“): Garantien entfernt (He
 
 - 01.12.2026: Maklervollmacht nennt den Bearbeiter aus dem Team (nur falls die Seite die Vollmacht erwähnt: „Vollmacht im Namen deines Teams“).
 - 03.12.2026: Maklervollmacht: Nach der Unterschrift siehst du je Versicherer, ob dein Schreiben noch offen ist oder auf die Bestätigung der Gesellschaft wartet. Nur falls die Seite die Vollmacht bzw. Bestandsübertragung erwähnt, so ergänzen: „Du siehst je Versicherer, welches Schreiben noch raus muss.“ Keine Versprechen, keine Preise.
+- 04.12.2026: Maklervollmacht per WhatsApp nennt den zuständigen Berater; kommt die Nachricht nicht an, zeigt die App das und bietet den Versand per E-Mail an. Nur falls die Seite die Vollmacht per WhatsApp erwähnt, so ergänzen: „Kommt die WhatsApp nicht an, schickst du die Vollmacht mit einem Klick per E-Mail.“ Keine Versprechen, keine Preise.
