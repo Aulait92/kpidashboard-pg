@@ -194,6 +194,14 @@ export function ContactMore({
   const [open, setOpen] = useState<"menu" | "delete" | "merge" | "art17" | null>(null);
   const [pending, start] = useTransition();
   const [art17Info, setArt17Info] = useState<string | null>(null);
+  const [art17NurDomain, setArt17NurDomain] = useState(false);
+  const art17 = (keinKunde: boolean) =>
+    start(async () => {
+      const r = await art17LoeschenAction(contactId, { keinKunde }).catch(() => ({ ok: false, message: "Löschen fehlgeschlagen.", nurDomain: false }));
+      setArt17Info(r.message);
+      setArt17NurDomain(!!("nurDomain" in r && r.nurDomain));
+      router.refresh();
+    });
   const router = useRouter();
   const actions: SheetAction[] = [
     ...(praesentationHref ? [{ label: "Präsentation öffnen", icon: Presentation, href: praesentationHref }] : []),
@@ -229,27 +237,23 @@ export function ContactMore({
         onClose={() => {
           setOpen(null);
           setArt17Info(null);
+          setArt17NurDomain(false);
         }}
         title="Auf Verlangen löschen (Art. 17)?"
         message="Name, Adressen, Verlauf und Mails werden gelöscht, auch in Instantly. Gesperrt bleibt der Kontakt. Kunden und Leads werden nicht gelöscht, dafür gibt es eine Aufgabe."
       >
         <div className="p-5">
           {art17Info ? (
-            <p className="text-sm" role="status">{art17Info}</p>
+            <div className="space-y-4">
+              <p className="text-sm" role="status">{art17Info}</p>
+              {art17NurDomain ? (
+                <Button variant="danger" size="md" className="w-full" disabled={pending} onClick={() => art17(true)} data-art17-kein-kunde>
+                  Kein Kunde, trotzdem löschen
+                </Button>
+              ) : null}
+            </div>
           ) : (
-            <Button
-              variant="danger"
-              size="md"
-              className="w-full"
-              disabled={pending}
-              onClick={() =>
-                start(async () => {
-                  const r = await art17LoeschenAction(contactId).catch(() => ({ ok: false, message: "Löschen fehlgeschlagen." }));
-                  setArt17Info(r.message);
-                  router.refresh();
-                })
-              }
-            >
+            <Button variant="danger" size="md" className="w-full" disabled={pending} onClick={() => art17(false)}>
               Daten löschen, Sperre behalten
             </Button>
           )}

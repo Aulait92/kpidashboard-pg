@@ -198,6 +198,14 @@ describe("Vertrieb: Löschung auf Verlangen (Art. 17)", () => {
     const kollege = await makeContact({ email: `kollege@login-${tag}.test` });
     const r = await vertriebArt17Loeschen(kollege.id, { quelle: "admin", actor: { role: "admin" } });
     expect(r).toEqual({ status: "ausnahme", gruende: ["kunde_domain"] });
+    // „Kein Kunde, trotzdem löschen“ (Ole, 04.12.2026): Domain-Ausnahme entfällt, Domain kommt nicht auf die Sperrliste
+    const r2 = await vertriebArt17Loeschen(kollege.id, { quelle: "admin", actor: { role: "admin" }, keinKunde: true });
+    expect(r2.status).toBe("geloescht");
+    const weg = await prisma.salesContact.findUniqueOrThrow({ where: { id: kollege.id } });
+    expect(weg.art17GeloeschtAt).not.toBeNull();
+    expect(weg.sperrHashes).not.toContain(domainHash(`login-${tag}.test`));
+    // echte Kunden bleiben geschützt, auch mit keinKunde
+    expect((await vertriebArt17Loeschen(kunde.id, { quelle: "admin", actor: { role: "admin" }, keinKunde: true })).gruende).toContain("kunde");
     await prisma.user.delete({ where: { id: login.id } });
   });
 

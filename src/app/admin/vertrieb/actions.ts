@@ -573,16 +573,23 @@ export async function setNieKontaktierenAction(contactId: string, an: boolean): 
  * „Auf Verlangen löschen (Art. 17)“ in der Kontaktakte (Ole, 19.11.2026): Löschverlangen per Mail oder Telefon. Gleiche
  * Logik wie bei einer Antwort (lib/vertrieb/art17.ts): Kunden, Angebote, Leads und Empfehlungen werden nur gesperrt.
  */
-export async function art17LoeschenAction(contactId: string): Promise<{ ok: boolean; message: string }> {
+export async function art17LoeschenAction(
+  contactId: string,
+  o: { keinKunde?: boolean } = {},
+): Promise<{ ok: boolean; message: string; nurDomain?: boolean }> {
   const session = await requireAuth();
   if (!contactId) return { ok: false, message: "Kontakt fehlt." };
   const { vertriebArt17Loeschen, ART17_AUSNAHME_LABEL } = await import("@/lib/vertrieb/art17");
-  const r = await vertriebArt17Loeschen(contactId, { quelle: "admin", wer: session.email });
+  // „Kein Kunde, trotzdem löschen“ (Ole, 04.12.2026): nur die Ausnahme „Domain eines Kunden-Logins“ wird übergangen
+  const r = await vertriebArt17Loeschen(contactId, { quelle: "admin", wer: session.email, keinKunde: !!o.keinKunde });
+  if (o.keinKunde) await audit("vertrieb.art17_kein_kunde", { entity: "SalesContact", entityId: contactId });
   refresh(contactId);
   if (r.status === "geloescht") {
     return { ok: true, message: r.instantly === "fehler" ? "Gelöscht. Instantly war nicht erreichbar: Aufgabe zum Nachholen angelegt." : "Gelöscht. Der Sperrvermerk bleibt." };
   }
   if (r.status === "ausnahme") {
+    const nurDomain = (r.gruende ?? []).every((g) => g === "kunde_domain");
+    if (nurDomain) return { ok: false, nurDomain, message: "Nicht gelöscht: gleiche Mail-Domain wie ein Kunden-Login. Ist der Kontakt kein Kunde, können Sie trotzdem löschen." };
     return { ok: false, message: `Nicht gelöscht (${(r.gruende ?? []).map((g) => ART17_AUSNAHME_LABEL[g]).join(", ")}). Kontakt gesperrt, Aufgabe „Löschverlangen prüfen“ angelegt.` };
   }
   return { ok: r.status === "schon_geloescht", message: r.status === "schon_geloescht" ? "Schon gelöscht." : "Kontakt nicht gefunden." };

@@ -138,6 +138,11 @@ type Opts = {
   actor?: AuditActor;
   /** für das Nachweisprotokoll: Admin-Login bzw. „automatisch“ */
   wer?: string;
+  /**
+   * Admin hat geprüft: trotz gleicher Domain wie ein Kunden-Login kein Kunde (Ole, 04.12.2026). Nur die Ausnahme
+   * „Domain eines Kunden-Logins“ entfällt; die Domain kommt dann nicht auf die Sperrliste (sonst wären Kollegen des Kunden gesperrt).
+   */
+  keinKunde?: boolean;
 };
 
 /**
@@ -163,7 +168,7 @@ export async function vertriebArt17Loeschen(contactId: string, opts: Opts): Prom
 
     // Ausnahmen über alle Kontakte mit derselben Adresse (Kunde, Lead eines Kunden, PPL-Bezieher mit Login, Angebot …)
     const weitere = await weitereKontakte(contactId, await adressen(contactId, c));
-    const gruende = [...new Set((await Promise.all([contactId, ...weitere].map(art17Ausnahmen))).flat())];
+    const gruende = [...new Set((await Promise.all([contactId, ...weitere].map(art17Ausnahmen))).flat())].filter((g) => !(opts.keinKunde && g === "kunde_domain"));
     if (gruende.length) {
       for (const id of weitere) await nieKontaktierenSetzen(id, opts.grund ?? "widerspruch", { at: eingang, quelle: "Löschverlangen (gleiche Adresse)", instantly: false, now });
       await aufgabe(
@@ -180,7 +185,7 @@ export async function vertriebArt17Loeschen(contactId: string, opts: Opts): Prom
 
   const liste = await adressen(contactId, c);
   // Sperrvermerk: Adressen und eigene Agentur-Domain (nie Freemail bzw. Konzern, Ole 19.11.2026) nur als Hash
-  const domains = ausLoeschprotokoll ? [] : await sperrDomains(liste);
+  const domains = ausLoeschprotokoll || opts.keinKunde ? [] : await sperrDomains(liste);
   const hashes = [...new Set([...c.sperrHashes, ...liste.map(emailHash), ...domains.map(domainHash)])];
   // „Überall“ (Ole, 19.11.2026): weitere Vertriebskontakte mit dieser Adresse (Haupt- oder Zusatzadresse) ganz löschen
   // (nur die Adressen des Verlangens werden gesperrt, nicht weitere Adressen dieser Kontakte, z. B. eine Sammeladresse)
