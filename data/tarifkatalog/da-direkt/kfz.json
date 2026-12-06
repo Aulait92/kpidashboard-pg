@@ -28,7 +28,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.da-direkt.de/autoversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Autoversicherung Komfort",
@@ -50,7 +50,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.da-direkt.de/autoversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Autoversicherung Komfort Plus",
@@ -72,7 +72,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.da-direkt.de/autoversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -86,6 +86,6 @@
     "Neuwert 24 Monate in der Kasko, gegen Aufpreis auf 36 Monate verlängerbar; Kaufpreisentschädigung für Gebrauchtwagen 24 Monate (erweiterbar). Fahrerschutz nur in Komfort Plus.",
     "Rabattschutz und Schutzbrief zuwählbar. Elektroauto: Allgefahrendeckung für den Akku laut Produktseite, Tarifzuordnung nicht ausgewiesen.",
     "Kraftfahrt-Versicherungsbedingungen (AKB, Stand 01.09.2026) am 29.11.2026 über den Link der Produktseite abrufbar (Adresse mit Zusatz sc_lang korrigiert); Werte an der Produktseite geprüft.",
-    "Geprüft am 29.11.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
+    "Geprüft am 06.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
   ]
 }

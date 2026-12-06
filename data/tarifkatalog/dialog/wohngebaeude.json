@@ -34,7 +34,7 @@
         "notfall": "nein"
       },
       "quelle": "https://www.dialog-versicherung.de/resource/blob/5186/f898d1c62affbb873f4770fa5e16162c/Leistungs%C3%BCbersicht%20Wohngeb%C3%A4ude.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Wohngebäude Premium",
@@ -61,7 +61,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.dialog-versicherung.de/resource/blob/5186/f898d1c62affbb873f4770fa5e16162c/Leistungs%C3%BCbersicht%20Wohngeb%C3%A4ude.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -21,7 +21,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vgh.de/de/altersvorsorge/basisrente",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "BasisRente Balance",
@@ -35,7 +35,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vgh.de/de/altersvorsorge/basisrente",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "BasisRente Chance",
@@ -48,7 +48,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vgh.de/de/altersvorsorge/basisrente",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -58,6 +58,6 @@
     "VGH Versicherungen (Niedersachsen, vgh.de). Werte aus dem Tarifvergleich der Produktseite, Abruf 17.11.2026.",
     "Drei Anlagemodelle; Sicherheit und Balance garantieren bei Abschluss eine lebenslange Mindestrente, Chance legt Sparbeiträge und Überschüsse im VGH Altersvorsorge Fonds an. Keine Empfehlung; Balance als mittlere Stufe.",
     "Todesfall: Vertragsguthaben wird als Hinterbliebenen- bzw. Waisenrente gezahlt (vor Rentenbeginn und bis 85). Flexibilität und Beitragsgarantie nicht beziffert.",
-    "Geprüft am 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 06.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

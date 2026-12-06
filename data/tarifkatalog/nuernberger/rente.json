@@ -26,7 +26,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.nuernberger.de/beruf-vorsorge/rentenversicherung/klassische-rentenversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "NÜRNBERGER DAX-Rente",
@@ -46,7 +46,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.nuernberger.de/beruf-vorsorge/rentenversicherung/dax-rente/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Fondsgebundene Privatrente (NFX3300)",
@@ -66,7 +66,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.nuernberger.de/beruf-vorsorge/rentenversicherung/fondsgebundene-rentenversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -20,13 +20,14 @@
         "au": "optional",
         "nachversicherung": "ja",
         "rueckwirkend": "AU-Option: ab 1. Tag",
-        "dynamik": "Ausbau in 5 Jahren"
+        "dynamik": "Ausbau in 5 Jahren",
+        "stundung": "bis 24 Monate zinslos"
       },
       "bausteine": {
         "au": "optional"
       },
       "quelle": "https://www.vkb.de/v/einkommenssicherung/berufsunfaehigkeitsversicherung.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -38,7 +39,7 @@
     "AU-Option: Rente nach 3 Monaten ununterbrochener Arbeitsunfähigkeit bei Prognose von 6 Monaten, rückwirkend ab dem ersten Tag der Krankschreibung (Meldefrist 12 Monate). Rückwirkende Leistung bei verspäteter BU-Meldung allgemein nicht belegt.",
     "Nachversicherung: ereignisunabhängig in den ersten 5 Jahren bis 500 € Rente, bei bestimmten Anlässen bis 50 Jahre. Umorganisation: als Hilfe genannt; ein ausdrücklicher Verzicht auf Umorganisation für Selbstständige steht nicht auf der Seite.",
     "Weltweit, Teilzeit, Pflege und Infektionsklausel nicht genannt. Dienstunfähigkeit ist im Grundbaustein enthalten; eine eigene DU-Versicherung gibt es nicht.",
-    "Beitragsstundung bis 24 Monate steht nicht (mehr) auf der Produktseite, daher entfernt. Umorganisationshilfe für Selbstständige: sechs Monatsrenten; Verzicht auf Umorganisation nicht belegt, daher kein Wert.",
-    "Geprüft am 29.11.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt)."
+    "Beitragsstundung: am 06.12.2026 steht wieder „bis zu 24 Monate zinslos“ auf der Produktseite (z. B. Elternzeit, Kurzarbeit, Pflege), daher wieder als Wert gesetzt. Umorganisationshilfe für Selbstständige: sechs Monatsrenten; Verzicht auf Umorganisation nicht belegt, daher kein Wert.",
+    "Geprüft am 06.12.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt)."
   ]
 }

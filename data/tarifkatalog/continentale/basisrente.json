@@ -25,7 +25,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.continentale.de/basisrente",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "BasisRente Invest Garant (Tarif BRIG)",
@@ -43,7 +43,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.continentale.de/basisrente",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "BasisRente Invest (Tarif BRI)",
@@ -61,7 +61,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.continentale.de/basisrente",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -30,7 +30,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.nv-online.de/fileadmin/downloadcenter/unfall/5-0/Produktvergleich_NV_Unfall_5.0.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "NV Unfallmax. 5.0",
@@ -53,7 +53,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.nv-online.de/fileadmin/downloadcenter/unfall/5-0/Produktvergleich_NV_Unfall_5.0.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "NV UnfallPremium 5.0",
@@ -76,7 +76,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.nv-online.de/fileadmin/downloadcenter/unfall/5-0/Produktvergleich_NV_Unfall_5.0.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

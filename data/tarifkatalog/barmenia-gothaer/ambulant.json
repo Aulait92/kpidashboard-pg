@@ -2,7 +2,7 @@
   "gesellschaft": "BarmeniaGothaer",
   "sparte": "ambulant",
   "produkt": "Ambulante Zusatzversicherung Mehr Gesundheit",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Arznei- und Heilmittel 100 %",
     "Gesetzliche Zuzahlungen 100 %",
@@ -26,31 +26,12 @@
         "sehhilfen": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/ambulante-zusatzversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Mehr Gesundheit 1.000 D",
       "kurz": "Budget 1.000 €",
       "stufe": 2,
-      "empfohlen": true,
-      "werte": {
-        "heilpraktiker": "80 %",
-        "sehhilfen": "nein",
-        "vorsorge": "100 %",
-        "arznei": "100 %",
-        "hoergeraete": "100 %",
-        "wartezeit": "keine, Heilpr. 3 Monate"
-      },
-      "bausteine": {
-        "sehhilfen": "optional"
-      },
-      "quelle": "https://www.barmeniagothaer.de/ambulante-zusatzversicherung/",
-      "stand": "2026-11-29"
-    },
-    {
-      "name": "Mehr Gesundheit 2.000 D",
-      "kurz": "Budget 2.000 €",
-      "stufe": 3,
       "empfohlen": false,
       "werte": {
         "heilpraktiker": "80 %",
@@ -64,7 +45,26 @@
         "sehhilfen": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/ambulante-zusatzversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
+    },
+    {
+      "name": "Mehr Gesundheit 2.000 D",
+      "kurz": "Budget 2.000 €",
+      "stufe": 3,
+      "empfohlen": true,
+      "werte": {
+        "heilpraktiker": "80 %",
+        "sehhilfen": "nein",
+        "vorsorge": "100 %",
+        "arznei": "100 %",
+        "hoergeraete": "100 %",
+        "wartezeit": "keine, Heilpr. 3 Monate"
+      },
+      "bausteine": {
+        "sehhilfen": "optional"
+      },
+      "quelle": "https://www.barmeniagothaer.de/ambulante-zusatzversicherung/",
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -74,7 +74,7 @@
     "Die Stufen unterscheiden sich nur im jährlichen Leistungsbudget (bis 500, 1.000 oder 2.000 €); alle Leistungen zählen auf das Budget.",
     "Hörgeräte als Hilfsmittel 100 % (Hilfsmittel ohne Sehhilfen). Brillen und Kontaktlinsen nicht enthalten, über die Augenversicherung „Mehr Sehen“ zusätzlich wählbar.",
     "Wartezeit nur für Naturheilverfahren und Heilpraktiker 3 Monate. Schutzimpfungen (auch Reiseimpfungen) 100 %. Auslandsreise-Krankenschutz nicht enthalten (eigenes Produkt).",
-    "BarmeniaGothaer markiert keine Stufe; 1.000 D als mittlere Stufe.",
-    "Geprüft am 29.11.2026 an der Produkttabelle auf barmeniagothaer.de."
+    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Mehr Gesundheit 2.000 D mit dem Hinweis „Empfehlung“ (Abruf 06.12.2026; bis 29.11.2026 war 1.000 D als mittlere Stufe gesetzt).",
+    "Geprüft am 06.12.2026 an der Produkttabelle auf barmeniagothaer.de."
   ]
 }

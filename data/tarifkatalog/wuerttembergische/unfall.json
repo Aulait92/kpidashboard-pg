@@ -30,7 +30,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Unfallversicherung Komfort",
@@ -53,7 +53,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Unfallversicherung Premium",
@@ -76,7 +76,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

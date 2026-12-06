@@ -31,7 +31,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vgh.de/de/bauen-wohnen/wohngebaeudeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Wohngebäude Komfort",
@@ -55,7 +55,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vgh.de/de/bauen-wohnen/wohngebaeudeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Wohngebäude Premium",
@@ -79,7 +79,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vgh.de/de/bauen-wohnen/wohngebaeudeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -92,6 +92,6 @@
     "Keine Empfehlung markiert; Komfort als mittlere Stufe.",
     "Kosten = Folgekosten durch Aufräumungs- und Abbrucharbeiten (Basis 50.000 €, Komfort 100.000 €, Premium ohne Betrag). Vandalismus mit 250 € Selbstbeteiligung. Hotelkosten, Überspannung und undichte Fugen stehen nicht im Tarifvergleich.",
     "Elementar laut Seite „bereits integriert“; Ableitungsrohre und Allgefahrendeckung für Photovoltaik als Schutzbausteine. Selbstbeteiligung allgemein nicht genannt.",
-    "Geprüft am 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 06.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

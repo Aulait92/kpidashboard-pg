@@ -25,7 +25,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.hannoversche.de/altersvorsorge/private-rentenversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Fondsgebundene Rentenversicherung (Fondsrente)",
@@ -43,7 +43,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/altersvorsorge/fondsgebundene-rentenversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -34,7 +34,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.swisslife.de/content/dam/de/documents/49/8855.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Swiss Life BU plus",
@@ -61,7 +61,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.swisslife.de/content/dam/de/documents/49/8855.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -77,6 +77,6 @@
     "Umorganisation: Verzicht bei Arbeitnehmern immer, bei Selbstständigen unter 5 Mitarbeitern oder mit akademischem Abschluss und mindestens 90 % kaufmännischer Tätigkeit.",
     "Akuthilfe: 18 Monate BU-Rente bei schwerer Krankheit (z. B. Krebs). Leistung bei voller Erwerbsminderung nur unter Voraussetzungen (u. a. ab Alter 50).",
     "Swiss Life markiert keine Variante. Die Grundfähigkeitsversicherung heißt Swiss Life Vitalschutz (siehe grundfaehigkeit.json).",
-    "Geprüft am 29.11.2026 an Broschüre bzw. Bedingungen (Produktseiten swisslife.de weiter gesperrt, 403)."
+    "Geprüft am 06.12.2026 an Broschüre bzw. Bedingungen (Produktseiten swisslife.de weiter gesperrt, 403)."
   ]
 }

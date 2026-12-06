@@ -31,7 +31,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.ottonova.de/v/private-krankenversicherung/tarifleistungen",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "ottonova Business Class Pro",
@@ -55,7 +55,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.ottonova.de/v/private-krankenversicherung/tarifleistungen",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "ottonova First Class",
@@ -79,7 +79,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.ottonova.de/v/private-krankenversicherung/tarifleistungen",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "ottonova First Class Pro+",
@@ -103,7 +103,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.ottonova.de/v/private-krankenversicherung/tarifleistungen",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -29,7 +29,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.dialog-versicherung.de/resource/blob/4984/76fcac4ed783dede5111a06ab100bac5/Leistungs%C3%BCbersicht%20Unfall.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Unfall Premium",
@@ -50,7 +50,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.dialog-versicherung.de/resource/blob/4984/76fcac4ed783dede5111a06ab100bac5/Leistungs%C3%BCbersicht%20Unfall.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -25,7 +25,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.ruv.de/altersvorsorge/private-rentenversicherung/privat-rente-indexinvest",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "AnsparKombi Safe+Smart",
@@ -41,7 +41,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.ruv.de/geldanlage/ansparkombi",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Fondsgebundene Rentenversicherung (VorsorgeKonzept)",
@@ -58,7 +58,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.ruv.de/altersvorsorge/private-rentenversicherung/rv-vorsorge-konzept",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

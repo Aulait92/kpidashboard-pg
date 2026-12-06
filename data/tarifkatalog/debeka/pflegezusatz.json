@@ -26,7 +26,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.debeka.de/content/dam/de/webauftritt/vertragsgrundlagen/krankenversicherung-unisex-tarife/CKV118.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Tarife EPG und EPC (Komfort)",
@@ -46,7 +46,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.debeka.de/content/dam/de/webauftritt/vertragsgrundlagen/krankenversicherung-unisex-tarife/CKV119.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -62,6 +62,6 @@
     "Wartezeit: Produktseite PKV nennt 3 Jahre für die Pflegezusatzversicherung; für EPG gilt die Wartezeit nach MB/GEPV 2022 (nicht ausgelesen). Bei Unfall entfällt sie.",
     "Beitragsbefreiung im Pflegefall und Demenz-Regel in den Tarifbedingungen nicht gefunden. Dynamik: alle 3 Jahre nach Inflation, solange keine Leistung bezogen wird.",
     "Debeka markiert keinen Tarif.",
-    "Geprüft am 29.11.2026 an Tarifbedingungen und Produktseite auf debeka.de."
+    "Geprüft am 06.12.2026 an Tarifbedingungen und Produktseite auf debeka.de."
   ]
 }

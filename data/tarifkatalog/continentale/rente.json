@@ -25,7 +25,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.continentale.de/continentale-rente-classic-pro",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Rente Invest Garant (Tarif RIG)",
@@ -40,7 +40,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.continentale.de/private-altersvorsorge",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Rente Invest (Tarif RI)",
@@ -58,7 +58,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.continentale.de/private-altersvorsorge",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "EasyRente Invest (Tarif ERI)",
@@ -73,7 +73,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.continentale.de/private-altersvorsorge",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

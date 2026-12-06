@@ -23,7 +23,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.generali.de/privatkunden/gesundheit-freizeit/krankentagegeld-zusatzversicherte",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Krankentagegeld für Arbeitnehmer (KTAN)",
@@ -40,7 +40,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.generali.de/privatkunden/gesundheit-freizeit/krankentagegeld-vollversicherte/arbeitnehmer",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Krankentagegeld für Freiberufler (KTFB)",
@@ -55,7 +55,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.generali.de/privatkunden/gesundheit-freizeit/krankentagegeld-vollversicherte/freiberufler",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Krankentagegeld für Gewerbetreibende (KTGT)",
@@ -70,7 +70,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.generali.de/privatkunden/gesundheit-freizeit/krankentagegeld-vollversicherte/gewerbetreibende",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

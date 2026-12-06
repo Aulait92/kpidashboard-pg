@@ -27,7 +27,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.diebayerische.de/rentenversicherung/klassische-rente/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Fondsrente Hallo Zukunft",
@@ -46,7 +46,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.diebayerische.de/rentenversicherung/fonds-rente-ohne-garantien/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Blue Invest (nachhaltige Fondsrente)",
@@ -65,7 +65,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.diebayerische.de/rentenversicherung/blue-invest/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

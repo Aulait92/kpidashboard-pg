@@ -34,7 +34,7 @@
         "fahrrad": "optional"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/hausrat/leistungsuebersicht_hr.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Komfort-Schutz",
@@ -61,7 +61,7 @@
         "fahrrad": "optional"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/hausrat/leistungsuebersicht_hr.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Top-Schutz",
@@ -88,7 +88,7 @@
         "fahrrad": "optional"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/hausrat/leistungsuebersicht_hr.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -102,6 +102,6 @@
     "Wertsachen als Eurobetrag (Höchstentschädigung 500.000 €), nicht als Anteil der Versicherungssumme.",
     "Domcura markiert keinen Tarif; Komfort als mittlere Stufe.",
     "Bargeld Komfort widersprüchlich: Leistungsübersicht 2019 nennt 2.500 €, Produktseite (Fragen und Antworten, Abruf 29.11.2026) 1.500 €; bitte bei Domcura klären.",
-    "Geprüft am 29.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
+    "Geprüft am 06.12.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
   ]
 }

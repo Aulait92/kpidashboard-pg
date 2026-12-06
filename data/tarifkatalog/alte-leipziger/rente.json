@@ -27,7 +27,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/privatkunden/private-vorsorge/private-rentenversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Moderne flexible Rente",
@@ -47,7 +47,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/privatkunden/private-vorsorge/private-rentenversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Smarte Rente (AL_DuoSmart)",
@@ -67,7 +67,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/privatkunden/private-vorsorge/private-rentenversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Flexible Fondsrente (AL_RenteFlex)",
@@ -87,7 +87,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/privatkunden/private-vorsorge/private-rentenversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -105,6 +105,6 @@
     "Beitragspause: in den Bedingungen von Klassik, Flexibel, Smart und Fondsrente mit Garantien geregelt, in der Fondsrente ohne Garantien (PM 2400) nicht. Entnahmen bei Smart nicht ausgewertet.",
     "Hinterbliebenenschutz: Rentengarantiezeit vereinbar; Todesfallleistung vor Rentenbeginn nicht je Produkt ausgewertet. Norwegen-Konzept (Basis Moderne flexible Rente) und Fondsanlage mit Einmalzahlung nicht als Stufe aufgenommen.",
     "Effektivkosten und Dynamik je Produkt nicht ausgewertet (Basisinformationsblätter). Keine Renditeangaben.",
-    "Geprüft am 29.11.2026 an Produktseite, Deklarationsvergleich bzw. Bedingungen der Alte Leipziger."
+    "Geprüft am 06.12.2026 an Produktseite, Deklarationsvergleich bzw. Bedingungen der Alte Leipziger."
   ]
 }

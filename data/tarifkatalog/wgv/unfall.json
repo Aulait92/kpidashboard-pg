@@ -30,7 +30,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wgv.de/gesundheit-vorsorge/unfall/unfallversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Unfallversicherung OPTIMAL",
@@ -53,7 +53,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wgv.de/gesundheit-vorsorge/unfall/unfallversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Unfallversicherung PLUS",
@@ -76,7 +76,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wgv.de/gesundheit-vorsorge/unfall/unfallversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

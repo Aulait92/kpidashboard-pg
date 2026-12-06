@@ -26,7 +26,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/wohngebaeudeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "WohngebäudePlusProtect",
@@ -43,7 +43,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/wohngebaeudeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "WohngebäudePremium",
@@ -60,7 +60,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/wohngebaeudeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -25,7 +25,7 @@
         "au": "nein"
       },
       "quelle": "https://www.axa.de/pk/existenzsicherung/p/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Berufsunfähigkeitsversicherung M Gut versichert",
@@ -43,7 +43,7 @@
         "au": "inklusive"
       },
       "quelle": "https://www.axa.de/pk/existenzsicherung/p/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Berufsunfähigkeitsversicherung L Premiumschutz",
@@ -62,7 +62,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.axa.de/pk/existenzsicherung/p/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

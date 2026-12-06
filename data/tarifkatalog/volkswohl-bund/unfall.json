@@ -27,7 +27,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/516/documents/Leistungs%C3%BCbersicht_AusGleich.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "AusGleich SMART",
@@ -48,7 +48,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/516/documents/Leistungs%C3%BCbersicht_AusGleich.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "AusGleich BEST",
@@ -68,7 +68,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/516/documents/Leistungs%C3%BCbersicht_AusGleich.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -82,6 +82,6 @@
     "Grundsumme frei wählbar (Beispiele mit 100.000 €). Progressionen laut Bedingungen 225 %, 350 %, 20/350 %, 500 % und 20/500 %; Leistung ab welchem Invaliditätsgrad nicht genannt.",
     "Unfallrente, Krankenhaustagegeld und Genesungsgeld „sofern vereinbart“; Unfallrente ab 50 % Invalidität. Krankenhaustagegeld bis 3 bzw. 5 Jahre.",
     "„Leistungsturbo“ (Verdopplung der Gliedertaxe bis 100 %) laut Produktseite; ob er in jeder Stufe gilt, ist nicht genannt. Keine Empfehlung markiert, SMART als mittlere Stufe.",
-    "Geprüft am 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 06.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

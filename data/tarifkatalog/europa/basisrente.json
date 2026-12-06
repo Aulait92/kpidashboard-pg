@@ -22,7 +22,7 @@
         "beitragspause": "bis 6 Monate"
       },
       "quelle": "https://www.europa.de/versicherungen/private-rentenversicherung/klassische-basisrente/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Fondsgebundene Basis-Rente mit Garantie (E-BRIG)",
@@ -37,7 +37,7 @@
         "beitragspause": "bis 6 Monate"
       },
       "quelle": "https://www.europa.de/versicherungen/private-rentenversicherung/fonds-basisrente-mit-garantie/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Fondsgebundene Basis-Rentenversicherung (E-BRI)",
@@ -52,7 +52,7 @@
         "beitragspause": "bis 6 Monate"
       },
       "quelle": "https://www.europa.de/versicherungen/private-rentenversicherung/fondsgebundene-basisrente/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -69,6 +69,6 @@
     "Garantierter Rentenfaktor in allen Varianten, Höhe nicht genannt.",
     "Sonderzahlungen klassisch und mit Garantie 4x im Jahr ab 500 €, fondsgebunden 6x ab 250 €; Fondswechsel bis 6x im Jahr, Ablaufmanagement.",
     "Hinterbliebene: E-BRI mit Rentengarantiezeit (1 bis 30 Jahre) oder Kapitalrückgewähr als Rente; bei klassisch und E-BRIG auf der Produktseite nicht genannt. Beitragsunterbrechung bis 6 Monate (Hinweistext der Leistungstabelle). Effektivkosten nicht genannt.",
-    "Geprüft am 29.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
+    "Geprüft am 06.12.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
   ]
 }

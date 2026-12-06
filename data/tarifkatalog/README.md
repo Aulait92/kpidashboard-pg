@@ -1,4 +1,4 @@
-# Tarifkatalog (Stand 29.11.2026)
+# Tarifkatalog (Stand 06.12.2026)
 
 Tarifdaten für die Terminvorbereitung (Entwurf: `docs/ux/2026-11-15-aufraeumen-und-terminvorbereitung.md`, Teil 2 bis 4).
 Je Sparte bis zu 3 Tarife einer Gesellschaft auf der Vergleichsfolie, höchstens 5 Merkmale und 2 Bausteine.
@@ -86,7 +86,7 @@ erkennt „Barmenia“, „Gothaer“ und „BarmeniaGothaer“; früher gespeic
   (IPID), Leistungsvergleich. Vergleichsportale höchstens als Hinweis, nie als einzige Quelle.
 - Jeder Tarif hat `quelle` (exakte URL) und `stand` (Datum des Abrufs, hier 15.11.2026). Stand der Dokumente steht unten.
 - Nichts erfunden: Was nicht belegbar ist, fehlt und steht in `offen`. Lieber weniger, aber richtig.
-- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 29.11.2026 (Abschnitt „Änderungen 29.11.2026“).
+- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 06.12.2026 (Abschnitt „Änderungen 06.12.2026“).
 
 ## Stand je Datei
 
@@ -113,11 +113,11 @@ Summen bzw. Selbstbeteiligung (Stufe „Tarif“).
 
 | Sparte | AGILA | BarmeniaGothaer | DFV | ERGO | HanseMerkur | R+V | Uelzener |
 |---|---|---|---|---|---|---|---|
-| katze-kranken | vollständig (3 Stufen) | vollständig (4 Stufen) | fehlt (nur Hunde) | fehlt (kein Produkt) | vollständig (3 Stufen) | fehlt (kein Produkt) | vollständig (1 Tarif) |
-| katze-op | vollständig (3 Stufen) | vollständig (2 Stufen) | fehlt (nur Hunde) | fehlt (kein Produkt) | teilweise (3 Stufen, Vorsorge nicht genannt) | fehlt (kein Produkt) | vollständig (1 Tarif) |
-| hund-kranken | vollständig (3 Stufen) | vollständig (4 Stufen) | vollständig (1 Tarif) | fehlt (kein Produkt) | vollständig (3 Stufen) | fehlt (nur OP) | vollständig (1 Tarif) |
+| katze-kranken | vollständig (3 Stufen) | vollständig (2 Stufen, neue Generation 11/2026) | fehlt (nur Hunde) | fehlt (kein Produkt) | vollständig (3 Stufen) | fehlt (kein Produkt) | vollständig (1 Tarif) |
+| katze-op | vollständig (3 Stufen) | vollständig (3 Stufen, Unfall-OP neu) | fehlt (nur Hunde) | fehlt (kein Produkt) | teilweise (3 Stufen, Vorsorge nicht genannt) | fehlt (kein Produkt) | vollständig (1 Tarif) |
+| hund-kranken | vollständig (3 Stufen) | vollständig (2 Stufen, neue Generation 11/2026) | vollständig (1 Tarif) | fehlt (kein Produkt) | vollständig (3 Stufen) | fehlt (nur OP) | vollständig (1 Tarif) |
 | hund-op | vollständig (3 Stufen) | vollständig (3 Stufen) | vollständig (1 Tarif) | fehlt (kein Produkt) | teilweise (3 Stufen, Vorsorge nicht genannt) | teilweise (3 Stufen, Vorsorge nicht genannt) | vollständig (1 Tarif) |
-| pferd-op | fehlt (nur Hund, Katze) | teilweise (3 Stufen, Erstattung %, Vorsorge offen) | fehlt (nur Hunde) | fehlt (kein Produkt) | fehlt (kein Pferdeprodukt) | teilweise (3 Stufen, Erstattung %, Vorsorge offen) | vollständig (1 Tarif) |
+| pferd-op | fehlt (nur Hund, Katze) | teilweise (2 Stufen, Erstattung %, Vorsorge offen) | fehlt (nur Hunde) | fehlt (kein Produkt) | fehlt (kein Pferdeprodukt) | teilweise (3 Stufen, Erstattung %, Vorsorge offen) | vollständig (1 Tarif) |
 | pferd-kranken | fehlt (nur Hund, Katze) | fehlt (kein Vollschutz für Pferde) | fehlt (nur Hunde) | fehlt (kein Produkt) | fehlt (kein Pferdeprodukt) | fehlt (kein Produkt) | vollständig (1 Tarif) |
 | tierhalter-hund | vollständig (3 Stufen) | teilweise (1 Tarif, siehe Privatschutz) | vollständig (1 Tarif) | teilweise (1 Tarif, Fremdhüter offen) | vollständig (2 Stufen) | teilweise (3 Stufen, SB nur classic) | vollständig (1 Tarif) |
 | tierhalter-pferd | fehlt (kein Produkt) | teilweise (1 Tarif, siehe Privatschutz) | fehlt (kein Produkt) | teilweise (1 Tarif, Flurschäden offen) | fehlt (kein Produkt) | teilweise (3 Stufen, SB offen) | vollständig (1 Tarif) |
@@ -200,9 +200,11 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 
 ### BarmeniaGothaer
 - Eine Gesellschaft (Ordner `barmenia-gothaer`): barmenia.de und gothaer.de leiten auf barmeniagothaer.de um.
-- Tier: Leistungsübersichten WS1281 (Tier-OP) und WS1282 (Tierkranken), Stand 01/2026, sowie die Produkttabellen auf
-  barmeniagothaer.de. Risikoträger Barmenia Allgemeine. Tierkranken Basis, Top, Premium („meistgewählt“), Premium Plus;
-  Tier-OP Unfall (nur Hunde), Premium, Premium Plus; Pferde-OP Basis, Top, Premium.
+- Tier (neue Generation 11/2026, seit 06.12.2026): Produkttabellen auf barmeniagothaer.de und AVB A 3987-01 (Tier-OP/KV),
+  A 3995-01 (Tier-Unfall-OP), A 3994-01 (Pferde-OP); die Leistungsübersichten WS1281/WS1282 sind nicht mehr abrufbar.
+  Risikoträger Barmenia Allgemeine. Tierkranken Premium („Empfehlung“), Premium Plus (OP-Schutz plus Heilbehandlung);
+  Tier-OP Unfall-OP-Schutz (jetzt auch Katzen), Premium („Empfehlung“), Premium Plus; Pferde-OP Premium, Premium Plus
+  („Empfehlung“). Care Plus (Vorsorge u. a.) steht in `offen`.
 - Privatschutz: Die Sachtarife (Privat Kompakt) trägt laut Bedingungen die Gothaer Allgemeine Versicherung AG. Quelle
   sind die Leistungsübersichten „im Überblick“ in den Bedingungen (Download-Links der Produktseiten): Haftpflicht Spar,
   Basis, Premium (09/2026); Hausrat Klassik, Plus, Premium (06/2026); Wohngebäude Basis, Plus, Premium (06/2026);
@@ -299,7 +301,7 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 
 ### VHV (ungeprüft)
 - Quelle: Produktübersichten (PDF) auf vhv.de: Haftpflicht 09.2024, Hausrat 09.2025, Wohngebäude 06.2026, Unfall
-  07.2026, Tierhalter 09.2024, Rechtsschutz 10.2025 (Risikoträger NRV), dazu die Produktseiten.
+  07.2026, Tierhalter 09.2024, Rechtsschutz 10.2026 (Risikoträger NRV), dazu die Produktseiten.
 - Stufen: KLASSIK-GARANT und KLASSIK-GARANT mit Zusatzpaket EXKLUSIV; Tierhalter nur KLASSIK-GARANT.
 - Die Übersichten kennzeichnen enthalten/optional/nicht enthalten mit Symbolen, die nicht lesbar sind; erfasst sind
   nur Zeilen mit Beträgen und Angaben der Produktseiten.
@@ -353,8 +355,7 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
   fehlen. Verbindliche Werte bitte über die DVAG-Unterlagen bzw. Bedingungen ergänzen.
 - Tierversicherer: HanseMerkur OP ohne Angabe zur Vorsorge; BarmeniaGothaer Pferde-OP ohne Erstattungssatz in Prozent und
   ohne Vorsorge; ERGO Hundehaftpflicht ohne Angabe zu fremden Hütern, Pferdehaftpflicht ohne Flurschäden; Uelzener
-  ohne veröffentlichte SB-Beträge bei Hund und Pferdehaftpflicht; BarmeniaGothaer Premium Plus Ausland widersprüchlich
-  (12 Monate bzw. unbegrenzt).
+  ohne veröffentlichte SB-Beträge bei Hund und Pferdehaftpflicht.
 - Pferdekranken gibt es nur bei Allianz und Uelzener; Pferde-OP zusätzlich bei BarmeniaGothaer und R+V.
 - Allianz Hausrat: Überspannung, Hotelkosten, Außenversicherung, Diebstahl aus dem Auto stehen nicht
   im aktuellen Tarifvergleich.
@@ -583,3 +584,45 @@ Nicht erreichbar bzw. gesperrt (nicht umgangen): Zurich-Produktseiten, Swiss-Lif
 ergo-meine-druckstuecke.de, Bedingungs-PDFs der Württembergischen (Fehlerseite), ERV-Produktinformationsblätter
 (Zeitüberschreitung), Volkswohl-Bund-Bedingungen Risikoleben (404), Condor-Produktseite (nur per Skript). curl-Sperren
 bei ukv.de, vkb.de, devk.de und Domcura: dort per WebFetch gelesen.
+
+## Änderungen 06.12.2026
+
+Wöchentliche Quellprüfung: alle 82 Gesellschaften, 1031 Dateien, rund 2.100 Quellen neu gelesen. `stand` steht auf
+2026-12-06, außer wo die Quelle nicht lesbar war: ERGO (alle 23 Dateien, ergo.de wegen Wartung HTTP 503), ERV (2,
+HTTP 503), VKB (8 Dateien, Tarifvergleichstabellen per Abruf nicht lesbar), NÜRNBERGER (9 Dateien, Tabelle „Tarife im
+Detail“ wird per Skript geladen), Zurich `buendel.json` (Bot-Schutz). Zahlen und Tarifnamen überall gegen die Quelle
+abgeglichen, ja/nein-Werte in Stichproben.
+
+- **BarmeniaGothaer:** neue Tier-Tarifgeneration 11/2026. Tierkranken Hund und Katze jetzt Premium und Premium Plus
+  (statt Basis, Top, Premium, Premium Plus), SB 0, 250 oder 500 € im Jahr (statt 20 %, max. 250 €), Physio 300/600 €,
+  Nachbehandlung 30/120 Tage; Katzen-OP neu mit Unfall-OP-Schutz (3 Stufen), Empfehlung Premium statt Premium Plus;
+  Pferde-OP Premium und Premium Plus (statt Basis, Top, Premium), Empfehlung Premium Plus, SB 0 bis 2.000 €;
+  Ausland weltweit vorübergehend (Widerspruch geklärt). Wohngebäude-Empfehlung Premium, Ambulant „Mehr Gesundheit
+  2.000 D“ (Markierung der Gesellschaft). Rechtsschutz und Bündel: 20-%-Aktion bis 30.11. abgelaufen (in `offen`).
+- **LVM:** „Beliebt“-Markierung übernommen: Hunde- und Pferdehalter MeinPremium, Zahn ZahnPremium (statt ZahnKomfort);
+  Hund MeineKlassik Forderungsausfall „ab 500 €, bis 10 Mio. €“, MeinPremium Nebenberuf bis 22.000 € Umsatz;
+  Versicherungssumme Hund widersprüchlich (Broschüre 5 bis 100 Mio. € wählbar, Tabelle 20 bzw. 100 Mio. €, in `offen`).
+- **DA Direkt:** Hunde- und Katzenkranken Empfehlung der Gesellschaft („Kundenfavorit“ Premium) statt mittlere Stufe.
+- **Provinzial:** Haftpflicht, Hausrat, Wohngebäude `empfehlung` „mittlere Stufe“ statt „keine“ (Formatkorrektur).
+- **Volkswohl Bund:** Rente FONDS PUR Garantie „10 bis 50 % wählbar“; Bedingungen Risikoleben und jetzt auch Pflege 404.
+- **VKB:** BU Stundung „bis 24 Monate zinslos“; Basis- und Privatrente heißen auf der Seite jetzt „WachstumGarant (Basic)“
+  (nur in `offen`).
+- **Continentale:** AVB Zusatzversicherte umgezogen (neue Fassung 01.11.2026), Werte gleich.
+- **HanseMerkur:** Pflege Assistance ab Pflegegrad 2 bis 2.500 € in den ersten 3 Monaten belegt (Lücke geschlossen).
+- **Württembergische:** Reise-Kranken „nur bei Verschlechterung“ durch AVB RK belegt (Lücke geschlossen); neue
+  Bedingungsstände 2026 bei PHV, Unfall, Tierhalter, Werte gleich.
+- **petolo:** Neuabschluss Kranken bis vor dem 8. Geburtstag; SOS-Budget Katze einheitlich 160/200/240 €.
+- **Ostangler:** Wohngebäude Leistungsübersicht VGV_3.4 (05.11.2026), Werte gleich.
+- **VHV:** Rechtsschutz-Produktübersicht Stand 10.2026, Werte gleich.
+- **Hannoversche:** Risikoleben-Aktion 110 % am 30.11. ausgelaufen (nur `offen`).
+- **NÜRNBERGER:** Hundehalter laut Übersicht zwei Tarife Kompakt und Komfort, Forderungsausfall nur Komfort; Datei
+  führt einen Tarif (neu in `offen`, bitte am Bildschirm prüfen).
+- **Alte Leipziger, Nürnberger:** neue Bedingungsfassungen 12.2026 (Basisrente bzw. BU, DU, Grundfähigkeit), Werte gleich.
+- Ohne Wertänderung: alle übrigen Gesellschaften.
+
+Nicht erreichbar bzw. gesperrt (nicht umgangen): ergo.de komplett (Wartung, nächste Woche nachholen), ERV-Seiten und
+-Produktinformationsblätter (503), Zurich-Produktseiten (Bot-Schutz; Tarifdateien über die PDFs geprüft), VKB- und
+NÜRNBERGER-Tariftabellen (per Abruf nicht lesbar), Condor-Produktseite (nur Skript), Barmenia WS1281/WS1282 (Fehler 500),
+Allianz Tierhalter-Merkblatt MMS--2108Z0 (404, von allianz.de noch verlinkt), Volkswohl-Bund-Bedingungen Risikoleben und
+Pflege (404). curl-Sperren bei devk.de, ukv.de, vkb.de, wuerttembergische.de, Domcura und nuernberger.de: dort per
+WebFetch gelesen.

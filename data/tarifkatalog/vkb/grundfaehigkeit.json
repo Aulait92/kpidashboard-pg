@@ -22,7 +22,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/einkommenssicherung/grundfaehigkeit.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -32,6 +32,6 @@
     "Versicherungskammer Bayern (vkb.de, Bayern und Pfalz). Werte aus dem Tarifvergleich bzw. Text der Produktseite, Abruf 17.11.2026.",
     "Ein Tarif aus Bausteinen: 19 Basisfähigkeiten immer versichert, dazu Mobilitätsbaustein (Auto, Fahrrad, öffentliche Verkehrsmittel), berufsspezifische Bausteine sowie Psyche und Psyche Plus (volle Erwerbsminderung durch psychische Erkrankung).",
     "Pflegebedürftigkeit steht in der Liste der Basisfähigkeiten. Nachversicherung, weltweiter Schutz und Dynamik nicht belegt; Rente kann im Leistungsfall um einen vereinbarten Prozentsatz steigen. „Unabhängig vom Beruf“ steht so nicht auf der Seite (es gibt berufsspezifische Bausteine) und wurde ersetzt.",
-    "Geprüft am 29.11.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt)."
+    "Geprüft am 06.12.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt)."
   ]
 }

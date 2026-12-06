@@ -23,7 +23,7 @@
         "wartezeit": "keine"
       },
       "quelle": "https://www.hansemerkur.de/pflegeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Pflege Schutz + (Tarif PGA + PGS + PZG)",
@@ -39,7 +39,7 @@
         "wartezeit": "keine"
       },
       "quelle": "https://www.hansemerkur.de/pflegeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -48,9 +48,9 @@
   ],
   "offen": [
     "Pflegemonatsgeld für ambulante und stationäre Pflege getrennt wählbar: ambulant 100 % erst bei Pflegegrad 5, stationär 100 % ab Pflegegrad 2, darunter anteilig. Staffel je Pflegegrad nicht veröffentlicht.",
-    "Einmalige Erhöhung um je 300 € ohne Risikoprüfung bei Ereignissen (z. B. Heirat, Geburt); Vorauszahlung ab Pflegegrad 2. Pflege Schutz + übernimmt zusätzlich Assistance-Kosten (Höchstbetrag auf der Produktseite am 29.11.2026 nicht mehr genannt).",
+    "Einmalige Erhöhung um je 300 € ohne Risikoprüfung bei Ereignissen (z. B. Heirat, Geburt); Vorauszahlung ab Pflegegrad 2. Pflege Schutz + übernimmt zusätzlich Kosten für Assistance-Leistungen ab Pflegegrad 2 bis 2.500 € in den ersten 3 Monaten (Produktseite Pflegeversicherung, 06.12.2026); Pflege Schutz nur Vermittlung.",
     "Einsteigertarif „Pflege für Einsteiger“ (PGE, 1.000 € Pflegemonatsgeld, bis 49 Jahre) nicht als Stufe aufgenommen. Dynamik und Demenz nicht genannt.",
     "Zwei Stufen ohne Markierung der Gesellschaft: keine Empfehlung gesetzt.",
-    "Geprüft am 29.11.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge und Markierung im HTML beachtet) und den verlinkten Leistungsübersichten."
+    "Geprüft am 06.12.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge und Markierung im HTML beachtet) und den verlinkten Leistungsübersichten."
   ]
 }

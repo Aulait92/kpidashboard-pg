@@ -25,7 +25,7 @@
         "au": "nein"
       },
       "quelle": "https://www.hdi.de/versicherungen/einkommensschutz/berufsunfaehigkeitsversicherung/ego-young/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "EGO Top",
@@ -47,7 +47,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hdi.de/versicherungen/einkommensschutz/berufsunfaehigkeitsversicherung/ego-top/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "EGO Top mit Leistungen wegen Krankschreibung",
@@ -69,7 +69,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hdi.de/versicherungen/einkommensschutz/berufsunfaehigkeitsversicherung/ego-top/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

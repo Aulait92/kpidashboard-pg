@@ -55,7 +55,7 @@
     "Schäden durch wildlebende Tiere als Leistung genannt, Stufe nicht angegeben. Selbstbehalt wählbar in 50-€-Schritten von 150 bis 10.000 € (FAQ).",
     "Ergänzungsschutz zusätzlich: Carports, Gewächshäuser, Pools, Aufräumen umgestürzter Bäume, Gartenbepflanzung.",
     "Grobe Fahrlässigkeit, gleitender Neuwert und undichte Fugen stehen nicht im Tarifvergleich. Überspannung durch Blitz laut Produktseite Teil der Feuerversicherung.",
-    "29.11.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
+    "29.11. und 06.12.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
     "Geprüft am 18.11.2026 am Tarifvergleich und Text der Produktseite."
   ]
 }

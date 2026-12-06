@@ -27,7 +27,7 @@
         "prophylaxe": "optional"
       },
       "quelle": "https://www.inter.de/gesundheit/zahnzusatzversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "INTER QualiMed Z Exklusiv (Z80)",
@@ -48,7 +48,7 @@
         "prophylaxe": "optional"
       },
       "quelle": "https://www.inter.de/gesundheit/zahnzusatzversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "INTER QualiMed Z Premium (Z90Plus)",
@@ -69,7 +69,7 @@
         "prophylaxe": "inklusive"
       },
       "quelle": "https://www.inter.de/gesundheit/zahnzusatzversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

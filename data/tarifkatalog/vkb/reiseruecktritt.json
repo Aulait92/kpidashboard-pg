@@ -23,7 +23,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.vkb.de/v/reiseversicherungen/reiseruecktritt-einmal.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Jahres-Reiserücktrittsversicherung",
@@ -39,7 +39,7 @@
         "abbruch": "inklusive"
       },
       "quelle": "https://www.vkb.de/v/reiseversicherungen/reiseruecktritt-jahres.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -51,7 +51,7 @@
     "Auslandsreisekranken (UKV/URV) siehe Ordner ukv; nicht hier.",
     "Versicherungssumme, Erkrankung an Pandemien und Mitversicherung der Familie sind auf den Seiten nicht beziffert. Jahrespolice laut Seite ganz ohne Selbstbehalt und mit Reiseabbruch.",
     "Jobverlust (betriebsbedingte Kündigung) als Grund nur auf der Seite der Einmalpolice genannt; die Jahrespolice nennt die Aufnahme einer neuen Arbeitsstelle.",
-    "Geprüft am 29.11.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt).",
+    "Geprüft am 06.12.2026 an der Produktseite (über WebFetch; curl von CloudFront gesperrt).",
     "Produktgeber ist die URV Union Reiseversicherung AG. Stufen Einmalpolice (mit oder ohne Selbstbehalt von 20 %, mindestens 25 €, mit oder ohne Reiseabbruch) und Jahrespolice."
   ]
 }

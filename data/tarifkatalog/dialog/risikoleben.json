@@ -26,7 +26,7 @@
         "verbunden": "optional"
       },
       "quelle": "https://www.dialog-versicherung.de/resource/blob/3702/5fb1229318c6dc2c4d33167d6009ef2a/Highlightblatt%20Risikoleben.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "RISK-vario",
@@ -45,7 +45,7 @@
         "verbunden": "optional"
       },
       "quelle": "https://www.dialog-versicherung.de/resource/blob/3702/5fb1229318c6dc2c4d33167d6009ef2a/Highlightblatt%20Risikoleben.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "RISK-vario Premium",
@@ -64,7 +64,7 @@
         "verbunden": "optional"
       },
       "quelle": "https://www.dialog-versicherung.de/resource/blob/3702/5fb1229318c6dc2c4d33167d6009ef2a/Highlightblatt%20Risikoleben.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -31,7 +31,7 @@
         "erneuerbar": "optional"
       },
       "quelle": "https://www.diebayerische.de/dam/jcr:092a53f0-46a4-43ae-96be-caf259f7ed31/333243_tarifuebersicht_wohngebaeude_bf.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Wohngebäudeversicherung Komfort",
@@ -55,7 +55,7 @@
         "erneuerbar": "optional"
       },
       "quelle": "https://www.diebayerische.de/dam/jcr:092a53f0-46a4-43ae-96be-caf259f7ed31/333243_tarifuebersicht_wohngebaeude_bf.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Wohngebäudeversicherung Prestige",
@@ -80,7 +80,7 @@
         "erneuerbar": "optional"
       },
       "quelle": "https://www.diebayerische.de/dam/jcr:092a53f0-46a4-43ae-96be-caf259f7ed31/333243_tarifuebersicht_wohngebaeude_bf.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

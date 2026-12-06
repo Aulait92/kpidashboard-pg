@@ -24,7 +24,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/private-rente-fonds/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "GarantieRente Invest",
@@ -43,7 +43,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/anlagegebundene-rentenversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -57,6 +57,6 @@
     "Garantierter Rentenfaktor und Effektivkosten nicht auf den Produktseiten genannt.",
     "Zusatz: Beitragsbefreiung oder Zusatzrente bei Berufsunfähigkeit; Fondsrente auch Pflegerente (PflegeRent-Option). Weitere Produkte (Sofortrente, Kapitallebensversicherung) nicht aufgenommen.",
     "Zwei Produkte ohne Markierung der Gesellschaft: keine Empfehlung gesetzt.",
-    "Geprüft am 29.11.2026 an den Produktseiten auf barmeniagothaer.de. Korrigiert: GarantieRente Invest nennt Beiträge reduzieren, aussetzen, erhöhen und Teilauszahlungen, aber keine Zuzahlungen; Wert entsprechend angepasst."
+    "Geprüft am 06.12.2026 an den Produktseiten auf barmeniagothaer.de. Korrigiert am 29.11.2026: GarantieRente Invest nennt Beiträge reduzieren, aussetzen, erhöhen und Teilauszahlungen, aber keine Zuzahlungen; Wert entsprechend angepasst."
   ]
 }

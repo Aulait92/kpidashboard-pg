@@ -28,7 +28,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.continentale.de/pkv",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "SELECT + SP2",
@@ -49,7 +49,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.continentale.de/pkv",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "PREMIUM + SP1",
@@ -70,7 +70,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.continentale.de/pkv",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

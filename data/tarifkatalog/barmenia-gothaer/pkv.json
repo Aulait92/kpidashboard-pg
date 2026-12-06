@@ -26,7 +26,7 @@
         "sehhilfen": "150 € je Sehhilfe"
       },
       "quelle": "https://cdn.barmeniagothaer.de/barmeniagothaer/media/gesundheit_pflege/gesundheit/private_krankenvollversicherung/avb-prima.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Barmenia einsA prima+",
@@ -45,7 +45,7 @@
         "sehhilfen": "300 € je Sehhilfe"
       },
       "quelle": "https://cdn.barmeniagothaer.de/barmeniagothaer/media/gesundheit_pflege/gesundheit/private_krankenvollversicherung/avb-prima-2.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Barmenia einsA expert",
@@ -64,7 +64,7 @@
         "sehhilfen": "600 € alle 2 Jahre"
       },
       "quelle": "https://cdn.barmeniagothaer.de/barmeniagothaer/media/gesundheit_pflege/gesundheit/private_krankenvollversicherung/avb-expert.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Barmenia einsA expert+",
@@ -83,7 +83,7 @@
         "sehhilfen": "600 € alle 2 Jahre"
       },
       "quelle": "https://cdn.barmeniagothaer.de/barmeniagothaer/media/gesundheit_pflege/gesundheit/private_krankenvollversicherung/avb-expert-2.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -100,6 +100,6 @@
     "prima und prima+: Primärarzttarife, bei direktem Facharztbesuch 75 bzw. 80 %. expert und expert+ sind Kompakttarife ohne Primärarztregel. Hilfsmittel 75/80/85/100 %.",
     "Sehhilfen: Rechnungsbetrag je Sehhilfe, neue Sehhilfe nach 2 Jahren (bei expert so belegt). Krankentagegeld und Pflegezusatz nicht in den Unterlagen genannt.",
     "BarmeniaGothaer markiert keine Stufe; bei 4 Stufen die dritte (einsA expert).",
-    "Geprüft am 29.11.2026 an Produkttabelle, Produktseite bzw. Bedingungen auf barmeniagothaer.de."
+    "Geprüft am 06.12.2026 an Produkttabelle, Produktseite bzw. Bedingungen auf barmeniagothaer.de."
   ]
 }

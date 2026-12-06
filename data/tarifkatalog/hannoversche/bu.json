@@ -31,7 +31,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Berufsunfähigkeitsversicherung Premium-Plus",
@@ -55,7 +55,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Berufsunfähigkeitsversicherung Premium-Exklusiv",
@@ -79,7 +79,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -28,7 +28,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.nv-online.de/versicherungen/wohngebaeude",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "NV Wohnhausmax. 2.0",
@@ -50,7 +50,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.nv-online.de/versicherungen/wohngebaeude",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "NV WohnhausPremium 2.0",
@@ -72,7 +72,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.nv-online.de/versicherungen/wohngebaeude",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

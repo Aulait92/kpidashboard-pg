@@ -24,7 +24,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.volkswohl-bund.de/versicherungen/rente/klassik-modern/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "FONDS MODERN",
@@ -40,7 +40,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.volkswohl-bund.de/versicherungen/rente/fonds-modern/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "FONDS FITTERY",
@@ -56,7 +56,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.volkswohl-bund.de/versicherungen/rente/fonds-fittery/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "FONDS PUR",
@@ -66,7 +66,7 @@
       "werte": {
         "hinterbliebene": "wählbar",
         "kapital": "ja",
-        "garantie": "optional anteilig",
+        "garantie": "10 bis 50 % wählbar",
         "rentenfaktor": "garantiert",
         "anlage": "Fonds und ETF",
         "flexibel": "Zuzahlung, Entnahme",
@@ -74,7 +74,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.volkswohl-bund.de/versicherungen/rente/fonds-pur/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -89,9 +89,9 @@
     "KLASSIK MODERN: Guthaben und Mindestrente garantiert; Überschüsse wahlweise INDEX CHANCE, INDEX ZINS oder KLASSIK ZINS (DAX, DAX Risk Control 10, EURO STOXX 50, MSCI World SRI).",
     "FONDS MODERN: Beitragsgarantie 50 bis 80 % wählbar, mit GARANTIE PLUS auch über 100 %; Rentenfaktor nicht genannt.",
     "FONDS FITTERY: 7 gemanagte ETF-Fondsboxen; Faktor für die Monatsrente wird schon bei Abschluss mindestens zugesagt. Garantie nicht genannt.",
-    "FONDS PUR: garantierter Rentenfaktor, Beitragspause bis 12 Monate (Elternzeit bis 36), Variante mit anteiliger Beitragserhaltungsgarantie; Rentenbeginn bis Alter 88.",
+    "FONDS PUR: garantierter Rentenfaktor, Beitragspause bis 12 Monate (Elternzeit bis 36), Variante mit anteiliger Beitragserhaltungsgarantie (Beitragsgarantie 10 bis 50 % der Beitragssumme wählbar, FAQ der Produktseite); Rentenbeginn bis Alter 88.",
     "Hinterbliebene laut Privatrente-Seite wählbar: Beitragsrückzahlung bei Tod in der Ansparphase, Rentengarantiezeit oder Restkapital in der Rentenphase.",
     "BU-Zusatz, Dynamik und Effektivkosten nicht auf den Produktseiten der Privatrente.",
-    "Geprüft am 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 06.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

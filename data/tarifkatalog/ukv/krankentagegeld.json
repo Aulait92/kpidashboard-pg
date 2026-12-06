@@ -24,7 +24,7 @@
       },
       "bausteine": {},
       "quelle": "https://mein-premiumservice.vkb.de/service2/rest/api/material-service/public/v1/material/331917",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Krankentagegeld KT (Selbstständige, Freiberufler, Arbeitnehmer)",
@@ -44,7 +44,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://mein-premiumservice.vkb.de/service2/rest/api/material-service/public/v1/material/331682",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -61,6 +61,6 @@
     "Leistungsdauer: Produktseite nennt keine Begrenzung bis Genesung oder Berufsunfähigkeit. Vertrag endet mit Eintritt der Berufsunfähigkeit (über 50 %), bei laufender Arbeitsunfähigkeit spätestens 3 Monate danach (AVB).",
     "Wartezeit 3 Monate (entfällt bei Unfall), besondere Wartezeiten 8 Monate (AVB). Im europäischen Ausland nur bei stationärer Behandlung in öffentlichem Krankenhaus.",
     "KT: Dynamisierung entsprechend der Einkommensentwicklung ohne erneute Risikoprüfung als Möglichkeit genannt; bei S-KG nur Erhöhung bei höherem Nettoeinkommen. Höchstes Tagegeld als Betrag nicht veröffentlicht.",
-    "Geprüft am 29.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 06.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

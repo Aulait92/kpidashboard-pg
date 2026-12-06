@@ -26,7 +26,7 @@
         "rente": "nein"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/unfall/leistungsuebersicht_unfall.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Komfort-Schutz",
@@ -45,7 +45,7 @@
         "rente": "nein"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/unfall/leistungsuebersicht_unfall.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Top-Schutz",
@@ -65,7 +65,7 @@
         "rente": "optional"
       },
       "quelle": "https://www.domcura.de/fileadmin/content/downloads/unfall/leistungsuebersicht_unfall.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -78,6 +78,6 @@
     "Unfallrente: nur Baustein „Unfall-Rente PLUS“ im Top-Schutz (ab 35 %); ob Standard und Komfort eine Rente haben, ist nicht belegt.",
     "Bergung Top: 500.000 € im Inland, 1 Mio. € im Ausland. Baustein „First Aid“ (Chefarzt, Zweibettzimmer) nicht im Schema.",
     "Domcura markiert keinen Tarif; Komfort als mittlere Stufe.",
-    "Geprüft am 29.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
+    "Geprüft am 06.12.2026 an Produktseite (Tarifvergleich mit Symbolen) und Leistungsübersicht, IPID bzw. Bedingungen."
   ]
 }

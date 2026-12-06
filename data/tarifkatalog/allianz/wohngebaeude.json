@@ -37,7 +37,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.allianz.de/recht-und-eigentum/wohngebaeudeversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Wohngebäude Smart",
@@ -67,7 +67,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.allianz.de/recht-und-eigentum/wohngebaeudeversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Wohngebäude Komfort",
@@ -97,7 +97,7 @@
         "notfall": "inklusive"
       },
       "quelle": "https://www.allianz.de/recht-und-eigentum/wohngebaeudeversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Wohngebäude Premium",
@@ -127,7 +127,7 @@
         "notfall": "inklusive"
       },
       "quelle": "https://www.allianz.de/recht-und-eigentum/wohngebaeudeversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

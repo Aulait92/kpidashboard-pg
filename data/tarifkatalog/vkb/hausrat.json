@@ -67,7 +67,7 @@
     "Einfacher Diebstahl in der Wohnung nicht genannt (nur Einbruch; Optimal: Trickdiebstahl von Wertsachen bis 1.500 €). Wertsachen laut Tarifvergleich innerhalb eines Sicherheitsbehältnisses 20 bzw. 30 %, laut FAQ höchstens 40 % der VS.",
     "Fahrrad, Diebstahl aus Fahrzeugen bis 5.000 €, Elementar, Überspannung und Glas sind in beiden Stufen zuwählbare Bausteine. Online-Betrug: Optimal nur Missbrauch von Karten und Telefonen bis 200 €.",
     "Selbstbeteiligung nur im Rechenbeispiel (150 €).",
-    "29.11.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
+    "29.11. und 06.12.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
     "Geprüft am 18.11.2026 am Tarifvergleich und Text der Produktseite."
   ]
 }

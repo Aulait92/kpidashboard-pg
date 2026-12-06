@@ -10,28 +10,27 @@
   ],
   "tarife": [
     {
-      "name": "Hunde-Unfall-OP-Versicherung",
-      "kurz": "Unfall",
+      "name": "Hunde-Unfall-OP-Schutz",
+      "kurz": "Unfall-OP",
       "stufe": 1,
       "empfohlen": false,
       "werte": {
         "erstattung": "100 %, nur Unfall-OPs",
-        "sb": "keine",
-        "wartezeit": "entfällt",
-        "kastration": "nein",
-        "nachbehandlung": "bis 30 Tage",
-        "ausland": "12 Monate weltweit",
-        "got": "3-fach, Notfall 4-fach",
+        "got": "bis 4-fach",
         "jhl": "unbegrenzt",
+        "nachbehandlung": "bis 30 Tage",
         "vorsorge": "nein",
-        "zahn": "Extraktion, Wurzelbeh.",
-        "physio": "bis 10 Behandlungen"
+        "zahn": "nur als OP nach Unfall",
+        "kastration": "nein",
+        "sb": "keine",
+        "wartezeit": "keine",
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "nein"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "OP-Schutz Premium",
@@ -39,23 +38,23 @@
       "stufe": 2,
       "empfohlen": true,
       "werte": {
-        "erstattung": "100 %, SB wählbar",
-        "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage",
-        "kastration": "nur bei Diagnose",
+        "erstattung": "bis 100 %",
+        "got": "bis 4-fach",
+        "jhl": "2.500/5.000 €/unbegr.",
         "nachbehandlung": "bis 30 Tage",
-        "ausland": "12 Monate weltweit",
-        "got": "3-fach, Notfall 4-fach",
-        "jhl": "unbegrenzt",
         "vorsorge": "nein",
-        "zahn": "Extraktion, Wurzelbeh.",
-        "physio": "bis 10 Behandlungen"
+        "zahn": "optional (Zahnbaustein)",
+        "kastration": "bei Indikation",
+        "physio": "bis 300 € im Jahr",
+        "sb": "0, 250 o. 500 € im Jahr",
+        "wartezeit": "30 Tage, bes. 12 Mon.",
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "OP-Schutz Premium Plus",
@@ -63,38 +62,40 @@
       "stufe": 3,
       "empfohlen": false,
       "werte": {
-        "erstattung": "100 %, SB wählbar",
-        "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage",
-        "kastration": "Zuschuss 150 €",
+        "erstattung": "bis 100 %",
+        "got": "bis 4-fach",
+        "jhl": "2.500/5.000 €/unbegr.",
         "nachbehandlung": "bis 120 Tage",
-        "ausland": "weltweit, unbegrenzt",
-        "got": "3-fach, Notfall 4-fach",
-        "jhl": "unbegrenzt",
         "vorsorge": "nein",
-        "zahn": "Extraktion, Wurzelbeh.",
-        "physio": "bis 10 Behandlungen"
+        "zahn": "optional (Zahnbaustein)",
+        "kastration": "bei Indikation",
+        "physio": "bis 600 € im Jahr",
+        "sb": "0, 250 o. 500 € im Jahr",
+        "wartezeit": "30 Tage, bes. 6 Mon.",
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
     "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-    "https://media.barmenia.de/media/global_media/dokumente/dokumentencenter/ba/verkaufshilfen/WS1281.pdf"
+    "https://cdn.barmeniagothaer.de/barmeniagothaer/media/tiere_freizeit/tiere/tierkranken/a_3987-01_avb_tier-opkv_2026-11_ev.pdf",
+    "https://cdn.barmeniagothaer.de/barmeniagothaer/media/tiere_freizeit/tiere/tierkranken/a_3995-01_avb_tier-unfall-op_2026-11_ev.pdf"
   ],
   "offen": [
-    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Premium mit dem Hinweis „Empfehlung“ (Abruf 29.11.2026).",
-    "Risikoträger ist die Barmenia Allgemeine Versicherungs-AG (Marke BarmeniaGothaer); Quelle die Leistungsübersichten 01/2026 und barmeniagothaer.de.",
-    "Selbstbeteiligung wählbar: 20 %, höchstens 250 € je Einreichung; sonst 100 % Erstattung.",
-    "Besondere Operationen (z. B. HD, ED, Patellaluxation): Wartezeit 18 Monate, im Premium Plus 6 Monate.",
-    "Physiotherapie in der Nachbehandlung einer OP: bis zu 10 Behandlungen je 30 Minuten.",
-    "Prothesen 500 € (Premium), unbegrenzt (Premium Plus); Goldakupunktur nur Premium Plus.",
-    "Tiere ab 2 Monate bis einschließlich 9 Jahre versicherbar.",
-    "Die Unfall-OP-Versicherung leistet nur für Operationen nach Unfällen (gleicher Beitrag für alle Hunde).",
-    "Ausland Premium Plus laut Produktseite ohne zeitliche Begrenzung."
+    "Risikoträger ist die Barmenia Allgemeine Versicherungs-AG (Marke BarmeniaGothaer). Neue Tarifgeneration laut Produkttabelle, AVB Tier-OP/KV (A 3987-01) und AVB Tier-Unfall-OP (A 3995-01), beide Stand 11/2026, Abruf 06.12.2026.",
+    "Die Produkttabelle markiert Premium mit „Empfehlung“.",
+    "Unfall-OP-Schutz: nur Operationen nach Unfällen, Jahreshöchstentschädigung unbegrenzt, keine Selbstbeteiligung, keine Gesundheitsfragen, ohne Zusatzbausteine; Prothesen nach Unfall bis 500 €.",
+    "Premium und Premium Plus: Jahreshöchstentschädigung 2.500 €, 5.000 € oder unbegrenzt; Jahres-Selbstbeteiligung keine, 250 oder 500 €. Zahnextraktion und Wurzelbehandlung nur mit Zahnbaustein. Heilbehandlung als Baustein macht daraus eine Krankenversicherung (eigene Datei).",
+    "Besondere Wartezeit Premium 12, Premium Plus 6 Monate; allgemeine Wartezeit 30 Tage, entfällt bei Unfall. Prothesen Premium bis 500 €, Premium Plus mitversichert; Goldakupunktur Premium 500 € einmalig, Premium Plus voll.",
+    "Physiotherapie je Jahr 300 € (Premium) bzw. 600 € (Premium Plus) laut Produkttabelle der Krankenversicherung (gleicher OP-Schutz); für den Unfall-OP-Schutz nicht genannt. GOT: AVB „nach der GOT“, Produktseiten bis 4-fach.",
+    "Ausland: AVB weltweit bei vorübergehendem Aufenthalt ohne Frist; eine ältere FAQ auf der Seite nennt noch 12 Monate bzw. unbegrenzt nur im Premium Plus.",
+    "Abschluss ab der 8. Lebenswoche; beim Unfall-OP-Schutz kein Höchstalter.",
+    "Die frühere Quelle Leistungsübersicht 01/2026 (media.barmenia.de, WS1281) liefert am 06.12.2026 Fehler 500 und wurde durch die AVB 11/2026 ersetzt.",
+    "Geprüft am 06.12.2026 an Produkttabelle, Produktseite und AVB auf barmeniagothaer.de."
   ]
 }

@@ -28,7 +28,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.continentale.de/pflegeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Pflegetagegeld Komfort PG-K",
@@ -49,7 +49,7 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.continentale.de/pflegeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Pflegetagegeld Komfort-plus PG-K-plus",
@@ -70,12 +70,12 @@
         "dynamik": "inklusive"
       },
       "quelle": "https://www.continentale.de/pflegeversicherung",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
     "https://www.continentale.de/pflegeversicherung",
-    "https://www.continentale.de/documents/39054/16670191/continentale-kv-avb-zusatzversicherte-versicherungsbedingungen-2106.pdf/33481af8-ae36-c93f-1793-e8a73ddad364?version=6.4&t=1776843588444&download=true"
+    "https://www.continentale.de/documents/39054/16670191/continentale-kv-avb-zusatzversicherte-versicherungsbedingungen-2106.pdf/33481af8-ae36-c93f-1793-e8a73ddad364?version=7.0&t=1796132209946&download=true"
   ],
   "offen": [
     "Werte aus der Tarifübersicht der Produktseite (Pflegetagegeldtarife PG-E, PG-K, PG-K-plus); Continentale markiert keinen Tarif, PG-K als mittlere Stufe gesetzt.",

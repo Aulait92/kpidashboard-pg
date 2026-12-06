@@ -2,7 +2,7 @@
   "gesellschaft": "BarmeniaGothaer",
   "sparte": "pferd-op",
   "produkt": "Pferde-OP-Versicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Alle Operationen versichert",
     "Freie Tierarztwahl weltweit",
@@ -10,64 +10,52 @@
   ],
   "tarife": [
     {
-      "name": "Pferde-OP-Versicherung Basis",
-      "kurz": "Basis",
+      "name": "Pferde-OP-Versicherung Premium",
+      "kurz": "Premium",
       "stufe": 1,
       "empfohlen": false,
       "werte": {
-        "jhl": "2.500 € je OP",
         "got": "2-fach",
-        "chips": "nein",
+        "jhl": "15.000 € bis unbegrenzt",
+        "chips": "bis 1.500 € (OP-Tag)",
+        "kolik": "5 Tage (Kolik-OP)",
         "nachbehandlung": "bis 7 Tage",
-        "sb": "0 bis 1.000 € je Fall",
+        "physio": "300 € im Jahr",
+        "zahn": "optional (Baustein)",
+        "kastration": "Care Plus: 300 €",
+        "sb": "0 bis 2.000 € im Jahr",
         "wartezeit": "3 Monate",
-        "ausland": "12 Monate weltweit"
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/pferde-op-versicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
-      "name": "Pferde-OP-Versicherung Top",
-      "kurz": "Top",
+      "name": "Pferde-OP-Versicherung Premium Plus",
+      "kurz": "Premium Plus",
       "stufe": 2,
       "empfohlen": true,
       "werte": {
-        "jhl": "unbegrenzt",
-        "got": "2-fach",
-        "chips": "bis 1.500 € je OP",
-        "nachbehandlung": "bis 10 Tage",
-        "sb": "0 bis 1.000 € je Fall",
-        "wartezeit": "3 Monate",
-        "ausland": "12 Monate weltweit"
-      },
-      "bausteine": {
-        "sb0": "optional"
-      },
-      "quelle": "https://www.barmeniagothaer.de/pferde-op-versicherung/",
-      "stand": "2026-11-29"
-    },
-    {
-      "name": "Pferde-OP-Versicherung Premium",
-      "kurz": "Premium",
-      "stufe": 3,
-      "empfohlen": false,
-      "werte": {
-        "jhl": "unbegrenzt",
         "got": "2-fach, Notfall 4-fach",
+        "jhl": "15.000 € bis unbegrenzt",
         "chips": "ja",
+        "kolik": "5 Tage (Kolik-OP)",
         "nachbehandlung": "bis 14 Tage",
-        "sb": "0 bis 1.000 € je Fall",
+        "physio": "600 € im Jahr",
+        "zahn": "optional (Baustein)",
+        "kastration": "Care Plus: 300 €",
+        "sb": "0 bis 2.000 € im Jahr",
         "wartezeit": "3 Monate",
-        "ausland": "12 Monate weltweit"
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/pferde-op-versicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -75,12 +63,13 @@
     "https://cdn.barmeniagothaer.de/barmeniagothaer/media/tiere_freizeit/tiere/tierkranken/barmeniagothaer-avb-pferde-op-a3726-02.pdf"
   ],
   "offen": [
-    "BarmeniaGothaer markiert keine Stufe; Top als mittlere Stufe gesetzt.",
-    "Erstattungssatz in Prozent auf der Produktseite nicht genannt; Basis erstattet bis 2.500 € je Operation, bildgebende Verfahren dort bis 1.000 € je Fall zusätzlich.",
-    "Selbstbeteiligung wählbar 0, 250, 500 oder 1.000 € je Versicherungsfall.",
-    "Gelenk-Chip-OPs: besondere Wartezeit 12 Monate.",
-    "Unterbringung: Basis 15 € am Tag (7 Tage), Top 30 € am Tag (10 Tage), Premium bis 14 Tage.",
-    "Vorsorge, Physiotherapie, Kastration und Kolik ohne OP auf der Produktseite nicht genannt.",
-    "Für Pferde keine Krankenvollversicherung auf barmeniagothaer.de gefunden."
+    "Neue Tarifgeneration laut Produkttabelle und AVB Pferde-OP (A 3994-01, Stand 11/2026; Datei weiterhin unter der bisherigen Adresse), Abruf 06.12.2026: Premium und Premium Plus; die bisherigen Stufen Basis, Top und Premium entfallen. Die Produkttabelle markiert Premium Plus mit „Empfehlung“.",
+    "Jahreshöchstentschädigung wählbar 15.000, 30.000, 60.000 € oder unbegrenzt; Jahres-Selbstbeteiligung keine, 500, 1.000, 1.500 oder 2.000 €. Erstattungssatz in Prozent nicht genannt.",
+    "GOT: Premium bis 2-fach; Premium Plus bis 2-fach, im Notfall 4-fach mit Notdienstgebühr (Care Plus: bis 3-fach, im Premium auch Notfall 4-fach).",
+    "Wartezeit 3 Monate allgemein, besondere Wartezeit 12 Monate (u. a. OC/OCD/Chip-OPs), Kolik-OP 5 Tage, keine Wartezeit bei Unfall. Chip-OP Premium bis 1.500 € am Tag der OP.",
+    "Unterbringung Premium 30 €, Premium Plus 50 € am Tag; Prothesen Premium bis 500 €, Premium Plus mitversichert; regenerative Heilmethoden (IRAP, PRP, Stammzellen) nur Premium Plus bis 1.000 €.",
+    "Bausteine Care Plus (u. a. Kastrationszuschuss 300 €, Goldakupunktur 500 €, Rücktransport 500 €, Euthanasie 500 €, Wegfall der Unterbringungsgrenze; im Premium Nachbehandlung 14 Tage) und Zahnbehandlung; Care Plus ist im Schema kein eigener Baustein. Vorsorge und Kolik ohne OP nicht genannt.",
+    "Für Pferde keine Krankenvollversicherung auf barmeniagothaer.de gefunden.",
+    "Geprüft am 06.12.2026 an Produkttabelle, Produktseite und AVB auf barmeniagothaer.de."
   ]
 }

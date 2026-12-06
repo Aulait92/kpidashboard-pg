@@ -30,7 +30,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.universa.de/produkte/private-krankenversicherung/intro-privat/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "ECONOMY uni-VE 1300/2000",
@@ -53,7 +53,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.universa.de/produkte/private-krankenversicherung/economy/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "CLASSIC uni-A, uni-ST 1/100, uni-ZA",
@@ -76,7 +76,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.universa.de/produkte/private-krankenversicherung/classic/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "uni-Top|Privat 300/1000",
@@ -99,7 +99,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.universa.de/produkte/private-krankenversicherung/top-privat/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

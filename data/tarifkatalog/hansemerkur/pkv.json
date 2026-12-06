@@ -30,7 +30,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.hansemerkur.de/private-krankenversicherung/angestellte",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Advanced Fit",
@@ -53,7 +53,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.hansemerkur.de/private-krankenversicherung/angestellte",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Best Fit",
@@ -75,7 +75,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.hansemerkur.de/private-krankenversicherung/angestellte",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
@@ -89,6 +89,6 @@
     "Primärarztprinzip in Best Fit nicht genannt (ambulant 100 % ohne Einschränkung). Hilfsmittel und Ausland nicht im Tarifvergleich.",
     "Bausteine: Krankentagegeld (Tarif T) und Pflegemonatsgeld (Tarif PG) in allen Stufen optional; ebenso Kurtagegeld (KUT) und Beitragsreduzierung ab 65 (BEN). Best Fit zusätzlich LASIK bis 4.000 € in 60 Monaten.",
     "Empfehlung: HanseMerkur markiert Best Fit als „Bestseller“.",
-    "Geprüft am 29.11.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge und Markierung im HTML beachtet) und den verlinkten Leistungsübersichten."
+    "Geprüft am 06.12.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge und Markierung im HTML beachtet) und den verlinkten Leistungsübersichten."
   ]
 }

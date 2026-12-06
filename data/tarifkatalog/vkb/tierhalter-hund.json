@@ -58,7 +58,7 @@
     "Welpen bis 12 Monate beitragsfrei.",
     "Selbstbeteiligung nur im Rechenbeispiel (150 €). 50 % Nachlass ab dem zweiten Tier.",
     "Gewerblicher Einsatz bis 10.000 € Jahresumsatz und Schadenersatzausfall stehen in der Leistungsliste der Produktseite ohne Stufenangabe; Schadenersatzausfall deshalb nicht als Wert gesetzt.",
-    "29.11.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
+    "29.11. und 06.12.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
     "Geprüft am 18.11.2026 an Tarifvergleich und Leistungsliste der Produktseite."
   ]
 }

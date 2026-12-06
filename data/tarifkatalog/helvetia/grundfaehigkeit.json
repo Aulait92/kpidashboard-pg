@@ -27,7 +27,7 @@
         "ernst": "optional"
       },
       "quelle": "https://www.helvetia.de/de/privatkunden/grundfaehigkeit.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Grundfähigkeitenversicherung Silber",
@@ -47,7 +47,7 @@
         "ernst": "optional"
       },
       "quelle": "https://www.helvetia.de/de/privatkunden/grundfaehigkeit.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Grundfähigkeitenversicherung Gold",
@@ -67,7 +67,7 @@
         "ernst": "optional"
       },
       "quelle": "https://www.helvetia.de/de/privatkunden/grundfaehigkeit.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

@@ -2,7 +2,7 @@
   "gesellschaft": "Provinzial",
   "sparte": "hausrat",
   "produkt": "Hausratversicherung",
-  "empfehlung": "keine",
+  "empfehlung": "mittlere Stufe",
   "inAllenTarifen": [
     "Verzicht auf Unterversicherung ab 650 € je m²",
     "Einbruchdiebstahl, Raub, Vandalismus",
@@ -30,7 +30,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.provinzial.de/dam/jcr:f14e9202-5cf3-4ee0-b91f-1e8dae297fa6/202006000940_0324_Leistungsuebersicht_Hausratversicherung-west.pdf?view=",
-      "stand": "2026-11-29",
+      "stand": "2026-12-06",
       "ungeprueft": true
     },
     {
@@ -58,7 +58,7 @@
         "internet": "optional"
       },
       "quelle": "https://www.provinzial.de/dam/jcr:f14e9202-5cf3-4ee0-b91f-1e8dae297fa6/202006000940_0324_Leistungsuebersicht_Hausratversicherung-west.pdf?view=",
-      "stand": "2026-11-29",
+      "stand": "2026-12-06",
       "ungeprueft": true
     },
     {
@@ -86,7 +86,7 @@
         "internet": "optional"
       },
       "quelle": "https://www.provinzial.de/dam/jcr:f14e9202-5cf3-4ee0-b91f-1e8dae297fa6/202006000940_0324_Leistungsuebersicht_Hausratversicherung-west.pdf?view=",
-      "stand": "2026-11-29",
+      "stand": "2026-12-06",
       "ungeprueft": true
     }
   ],

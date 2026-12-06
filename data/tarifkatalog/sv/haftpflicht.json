@@ -33,7 +33,7 @@
         "tiere": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:5b8d8e25-06ba-48ca-a86e-c91e8cdccc86/leistungs%C3%BCbersicht-haftpflicht.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Private Haftpflicht Komfort",
@@ -59,7 +59,7 @@
         "tiere": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:5b8d8e25-06ba-48ca-a86e-c91e8cdccc86/leistungs%C3%BCbersicht-haftpflicht.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Private Haftpflicht Top",
@@ -86,7 +86,7 @@
         "oeltank": "inklusive"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:5b8d8e25-06ba-48ca-a86e-c91e8cdccc86/leistungs%C3%BCbersicht-haftpflicht.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [

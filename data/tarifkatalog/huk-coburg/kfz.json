@@ -28,7 +28,7 @@
         "rabattschutz": "nein"
       },
       "quelle": "https://static.c.huk.de/content/dam/hukde/dokumente/produkte/allgemeine_versicherungsbedingungen_kfz.pdf",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Autoversicherung Classic",
@@ -52,7 +52,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.huk.de/fahrzeuge/kfz-versicherung/autoversicherung.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     },
     {
       "name": "Autoversicherung Classic mit Kasko PLUS",
@@ -76,7 +76,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.huk.de/fahrzeuge/kfz-versicherung/autoversicherung.html",
-      "stand": "2026-11-29"
+      "stand": "2026-12-06"
     }
   ],
   "quellen": [
