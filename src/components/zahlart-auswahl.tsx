@@ -1,8 +1,8 @@
 import { ueberweisungOption, ZAHLART_HINWEIS, ZAHLART_OPTIONEN, ZAHLART_STANDARD, type Zahlart } from "@/lib/zahlart";
 
 /**
- * Auswahl der Zahlart vor dem Weiterleiten zu Stripe: Lastschrift zuerst und vorausgewählt,
- * danach Karte mit Apple Pay und Google Pay (siehe lib/zahlart.ts). Ohne Hooks, damit sie in
+ * Auswahl der Zahlart vor dem Weiterleiten zu Stripe: Karte (mit Apple Pay und Google Pay) zuerst und
+ * vorausgewählt, danach Lastschrift (Ole, 07.12.2026) (siehe lib/zahlart.ts). Ohne Hooks, damit sie in
  * Server-Formularen und in Client-Komponenten funktioniert. Feldname „zahlart“.
  */
 export function ZahlartAuswahl({
@@ -14,7 +14,7 @@ export function ZahlartAuswahl({
   hint?: string;
   /** Überweisung am Angebot freigegeben (nur auf Anfrage): dritte Option mit Zahlungsziel in Tagen */
   ueberweisungTage?: number | null;
-  /** gesteuert (Client-Komponente); sonst Lastschrift vorausgewählt */
+  /** gesteuert (Client-Komponente); sonst Karte vorausgewählt */
   value?: Zahlart;
   onChange?: (z: Zahlart) => void;
 }) {

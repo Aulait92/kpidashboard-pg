@@ -46,11 +46,12 @@ describe("Schalter", () => {
 });
 
 describe("Checkout-Arten", () => {
-  it("ohne Freigabe: Überweisung wird zur Lastschrift, Checkout nur Lastschrift und Karte", () => {
-    expect(parseZahlart("ueberweisung")).toBe("sepa");
-    expect(parseZahlart("ueberweisung", { ueberweisung: false })).toBe("sepa");
+  it("ohne Freigabe: Überweisung wird zur Karte (Standard seit 07.12.2026), Checkout nur Lastschrift und Karte", () => {
+    expect(parseZahlart("ueberweisung")).toBe("card");
+    expect(parseZahlart("ueberweisung", { ueberweisung: false })).toBe("card");
     expect(parseZahlart("card")).toBe("card");
-    expect(parseZahlart(undefined)).toBe("sepa");
+    expect(parseZahlart("sepa")).toBe("sepa");
+    expect(parseZahlart(undefined)).toBe("card");
     expect(allowedPaymentMethodTypes(null)).toEqual(["sepa_debit", "card"]);
     expect(allowedPaymentMethodTypes("sepa")).toEqual(["sepa_debit"]);
     expect(allowedPaymentMethodTypes("card")).toEqual(["card"]);

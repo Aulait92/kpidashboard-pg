@@ -15,18 +15,20 @@
 // Kein Stripe Checkout, sondern Rechnung mit Zahlungsziel über die Stripe-Banküberweisung.
 export type Zahlart = "sepa" | "card" | "ueberweisung";
 
-export const ZAHLART_STANDARD: Zahlart = "sepa";
+// Karte zuerst und vorausgewählt (Ole, 07.12.2026, nach dem Fall Kuhn): Stripe hat die erste Lastschrift eines neuen
+// Kunden ohne Angabe von Gründen blockiert, aufgefallen erst Tage später. Eine Karte wird sofort geprüft.
+export const ZAHLART_STANDARD: Zahlart = "card";
 
 /** Hinweis unter der Auswahl (Ole, 14.11.2026). */
-export const ZAHLART_HINWEIS = "Am einfachsten per Lastschrift, der Betrag wird monatlich automatisch eingezogen.";
+export const ZAHLART_HINWEIS = "Am schnellsten per Karte: sofort bestätigt, danach wird monatlich automatisch abgebucht.";
 /** Hinweis bei Jahreszahlung (Zahlweise im Angebot gewählt, Ole 18.11.2026). */
-export const ZAHLART_HINWEIS_JAHR = "Am einfachsten per Lastschrift, der Betrag wird jährlich automatisch eingezogen.";
+export const ZAHLART_HINWEIS_JAHR = "Am schnellsten per Karte: sofort bestätigt, danach wird jährlich automatisch abgebucht.";
 /** Hinweis bei 6 Monaten im Voraus (Laufzeit 6 Monate, Ole 18.11.2026). */
-export const ZAHLART_HINWEIS_HALBJAHR = "Am einfachsten per Lastschrift, der Betrag wird alle 6 Monate automatisch eingezogen.";
+export const ZAHLART_HINWEIS_HALBJAHR = "Am schnellsten per Karte: sofort bestätigt, danach wird alle 6 Monate automatisch abgebucht.";
 
 export const ZAHLART_OPTIONEN: { value: Zahlart; label: string; detail: string }[] = [
-  { value: "sepa", label: "Lastschrift (SEPA)", detail: "Empfohlen. Einmal die IBAN angeben, fertig." },
-  { value: "card", label: "Karte, Apple Pay oder Google Pay", detail: "Kreditkarte oder Wallet auf dem Handy." },
+  { value: "card", label: "Karte, Apple Pay oder Google Pay", detail: "Empfohlen. Sofort bestätigt, keine Wartezeit." },
+  { value: "sepa", label: "Lastschrift (SEPA)", detail: "Mit IBAN. Die erste Abbuchung dauert einige Tage." },
 ];
 
 /** Auswahl „Per Überweisung zahlen“ (nur, wenn am Angebot freigegeben). */
@@ -35,11 +37,12 @@ export function ueberweisungOption(tage: number): { value: Zahlart; label: strin
 }
 
 /**
- * Formularwert lesen: „card“ ist Karte, „ueberweisung“ nur mit Freigabe am Angebot, alles andere Lastschrift
- * (Standard).
+ * Formularwert lesen: „sepa“ ist Lastschrift, „ueberweisung“ nur mit Freigabe am Angebot, alles andere Karte
+ * (Standard seit 07.12.2026).
  */
 export function parseZahlart(v: unknown, opts: { ueberweisung?: boolean } = {}): Zahlart {
   if (v === "card") return "card";
+  if (v === "sepa") return "sepa";
   if (v === "ueberweisung" && opts.ueberweisung) return "ueberweisung";
   return ZAHLART_STANDARD;
 }

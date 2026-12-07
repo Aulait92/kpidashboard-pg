@@ -142,9 +142,10 @@ beforeEach(() => {
 });
 
 describe("Zahlart-Auswahl", () => {
-  it("Lastschrift ist Standard, Karte nur ausdrücklich", () => {
-    expect(parseZahlart(null)).toBe("sepa");
-    expect(parseZahlart("irgendwas")).toBe("sepa");
+  it("Karte ist Standard (Ole, 07.12.2026), Lastschrift nur ausdrücklich", () => {
+    expect(parseZahlart(null)).toBe("card");
+    expect(parseZahlart("irgendwas")).toBe("card");
+    expect(parseZahlart("sepa")).toBe("sepa");
     expect(parseZahlart("card")).toBe("card");
     expect(allowedPaymentMethodTypes("sepa")).toEqual(["sepa_debit"]);
     expect(allowedPaymentMethodTypes("card")).toEqual(["card"]);
@@ -152,18 +153,18 @@ describe("Zahlart-Auswahl", () => {
     expect(allowedPaymentMethodTypes(null)).toEqual(["sepa_debit", "card"]);
   });
 
-  it("zeigt Lastschrift zuerst und vorausgewählt, darunter den Hinweis ohne Gedankenstriche", () => {
+  it("zeigt Karte zuerst und vorausgewählt, darunter den Hinweis ohne Gedankenstriche", () => {
     const html = renderToStaticMarkup(createElement(ZahlartAuswahl));
     const sepa = html.indexOf('value="sepa"');
     const card = html.indexOf('value="card"');
-    expect(sepa).toBeGreaterThan(-1);
-    expect(card).toBeGreaterThan(sepa);
-    expect(html).toMatch(/<input[^>]*checked=""[^>]*value="sepa"/);
-    expect(html).not.toMatch(/<input[^>]*checked=""[^>]*value="card"/);
+    expect(card).toBeGreaterThan(-1);
+    expect(sepa).toBeGreaterThan(card);
+    expect(html).toMatch(/<input[^>]*checked=""[^>]*value="card"/);
+    expect(html).not.toMatch(/<input[^>]*checked=""[^>]*value="sepa"/);
     expect(html).toContain("Apple Pay");
     expect(html).toContain("Google Pay");
-    expect(html.indexOf(ZAHLART_HINWEIS)).toBeGreaterThan(card);
-    expect(ZAHLART_HINWEIS).toBe("Am einfachsten per Lastschrift, der Betrag wird monatlich automatisch eingezogen.");
+    expect(html.indexOf(ZAHLART_HINWEIS)).toBeGreaterThan(sepa);
+    expect(ZAHLART_HINWEIS).toBe("Am schnellsten per Karte: sofort bestätigt, danach wird monatlich automatisch abgebucht.");
     expect(html.replace(/<[^>]+>/g, " ")).not.toMatch(/[–—]/);
   });
 });
