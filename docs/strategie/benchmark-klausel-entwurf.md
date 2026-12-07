@@ -95,6 +95,19 @@ Geprüft: pgmain Live (`origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 31fe
 
 Ampel für den Ist-Zustand damit von **ROT (24.11.) auf GELB**: Die technischen Zusagen sind abgesichert; offen sind Information des Quellkunden, Bannertext und T1.
 
+### 10. **[NEU 07.12.]** Code-Prüfung: Stand 07.12.
+
+Geprüft: pgmain Live (`origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 99bb8c03 vom 04.12.2026). **Antwort weiter: nein**, Creative-Lernen über fremde Konten ist nicht auf Oles Konten und Testkunden beschränkt.
+
+| Funktion | Code | Ergebnis |
+|---|---|---|
+| `vorlagenVon` (gemeinsames Anzeigenlernen) | `src/app/api/ops/kampagne/route.ts:110` ff., `src/lib/kampagnen/context.ts:52` ff., `:80` ff. | unverändert seit 30.11.: jeder Kunde kann Quelle sein, geprüft wird nur der Widerspruch. Lücke aus 9. bleibt |
+| Neu: „Mit KI füllen“ (Anzeige hinzufügen) | `src/lib/kampagnen/anzeige-ki-server.ts` (Vorlage muss zum Werbekonto des Kunden gehören), `src/app/admin/neu/kunden/[id]/anzeige/actions.ts:107` ff. (`loadCampaignContext` mit `vorlagen: false`) | **grün**: lernt nur aus dem eigenen Konto, keine Fremdvorlagen, keine Kennzahlen anderer Kunden |
+| Neu: Kfz-Vorlagen | `src/lib/kampagnen/anzeige-creative.ts:104` ff., Recherche `docs/recherche/2026-12-01-kfz-creatives.md` | **grün**: eigene Vorlagen von performancegrowth aus öffentlicher Recherche (Ideen, keine Übernahme fremder Gestaltungen); feste Fotomotive aus Stockfotos |
+| Tipps „Schnitt aller Kunden“ | `src/lib/zahlen-tipps-server.ts:31` ff. | unverändert, T1 offen |
+
+Ampel Ist-Zustand: unverändert **GELB**. Nächster Schritt bleibt Auftrag A13 (Quelle nur nach Information) in `docs/recht/auftrag-pg-2026-12-07.md`; die Klausel selbst wird nicht weitergegeben.
+
 ## Klauseln (überarbeitet)
 
 ### A. **[NEU]** Hauptvertrag/AGB, neue Ziffer (ersetzt die Nutzung „für eigene Zwecke“ aus der AVV)

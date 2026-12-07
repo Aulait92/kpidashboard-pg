@@ -555,3 +555,15 @@ Geprüft: pgmain Live `origin/claude/facebook-ad-media-buyer-GdTgt` (Stand 31fe3
 
 **Was vor „v2 für alle“ noch fehlt (aktualisiert):** (1) Anlage 2 der AVV an alle betroffenen Kunden, zuerst CL Capital Living; (2) Oles Test bzw. Bestätigung, wer im Pilot ist; ~~(3) Satz in der Vortags-Erinnerung ohne werblichen Zusatz~~ erledigt; ~~(4) AWS Bedrock in die Unterauftragnehmerliste~~ erledigt (24.11.). E1 (EU-Upload-Link) bleibt Empfehlung.
 
+
+## Prüfung Live-Code 07.12.
+
+Geprüft: Live `origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 99bb8c03 vom 04.12.2026 (46 Commits seit 31fe3ff3). Code der Policen-Strecke seit 30.11. unverändert (`src/lib/policen`, `src/lib/gesundheitsdaten.ts`, `src/lib/vorbereitung`, `src/lib/whatsapp/termin-strecke.ts`); Textversionen Chat `2026-11-18.g2`, Formular `2026-11-19.g1`.
+
+**Ampel: unverändert GELB.** A1 bis A9 im Code erfüllt wie am 30.11. Offen wie bisher: Anlage 2 bei allen Kunden, Pilotliste v2 (G12), ZDR-Nachweis (K2; Kranken, BU, Leben werden nicht ausgelesen).
+
+Neue Berührungspunkte:
+- **P1 Team „Mir zuteilen“ (zu A5 und AVV-Ergänzung § 5):** Wer einen fremden Lead übernimmt, wird Zuständiger und öffnet Policen und Chat-Dokumente (2FA bleibt Pflicht). Art. 25 Abs. 2 DSGVO [LDH, 07.12.] verlangt, dass standardmäßig nur die erforderlichen Daten verarbeitet werden, auch bezogen auf ihre Zugänglichkeit ([EUR-Lex 32016R0679](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679)). Vorschlag: Übernahme fremder Leads standardmäßig aus, bei Gesundheitssparten immer gesperrt (Entscheidung Ole, Auftrag 07.12. B1).
+- **P2 Unterlagen ohne 2FA:** führen jetzt zur Einrichtung der 2FA statt zu einem toten Text (a224be19). Stärkt die Zugriffskontrolle, kein Befund.
+
+Details: `docs/recht/rechtspruefung-2026-12-07.md`.

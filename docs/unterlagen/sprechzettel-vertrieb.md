@@ -20,7 +20,7 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 - Kurz, nur als Beleg. Nicht länger als 20 Sekunden.
 
 ## 5. Leadgenerierung im großen Stil
-- 200.000 Leads im Versicherungsbereich für die Allianz.
+- 200.000 Leads im Versicherungsbereich für die Allianz. Nur so sagen, wie es belegt ist (Rechtsprüfung 07.12.2026, § 5 UWG).
 - „Wir kennen die Produkte, die Zielgruppen und die Fragen, die Ihre Kunden stellen.“
 
 ## 6. Mirko Thurm
@@ -82,17 +82,18 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 - Nach der Terminbuchung bittet der Assistent den Kunden per WhatsApp, Fotos oder PDFs seiner aktuellen Policen zu schicken, aller Sparten und nur mit seiner Einwilligung; kommt nichts, erinnert er freundlich daran.
 - Die Vertragsdaten werden automatisch ausgelesen, und Sie bekommen in der Terminvorbereitung ein Vergleichsblatt: Beiträge im Monat, Verträge mit Kündigungstermin in den nächsten 3 Monaten, Doppelversicherungen und fehlende Bausteine.
 - Kernsatz: „Ihr Kunde schickt seine Policen, Sie sehen vor dem Termin, wo er doppelt zahlt.“ Das macht Termine kürzer und besser und öffnet den Weg zum Komplettcheck und zu weiteren Verträgen.
-- Keine Zahlen versprechen; bei Datenschutzfragen: Einwilligung des Kunden, Speicherung in der EU, nur Sie sehen die Unterlagen, automatische Löschung. Nebenbei erwähnen: Der Assistent stellt Zwischenfragen vor dem Termin und schickt die Einladung erst, wenn alles feststeht.
+- Keine Zahlen versprechen; bei Datenschutzfragen: Einwilligung des Kunden, Speicherung in der EU, nur Sie und Ihr Team sehen die Unterlagen, automatische Löschung. Nebenbei erwähnen: Der Assistent stellt Zwischenfragen vor dem Termin und schickt die Einladung erst, wenn alles feststeht.
 
 ## 20. Sie wissen jederzeit, ob es sich rechnet
 - Kosten je Lead, je Termin, je Abschluss und Ertrag, automatisch aus dem Werbekonto.
-- „Ihre Kampagnen werden laufend nach Umsatz je Werbe-Euro optimiert.“ Nicht sagen, dass Daten anderer Kunden genutzt werden.
+- „Ihre Kampagnen werden laufend nach Umsatz je Werbe-Euro optimiert.“
+- Auf Nachfrage offen sagen: „Muster und Ergebnisse aller Kampagnen fließen anonym in die Anzeigen ein, ohne Namen, Fotos, Logos oder Zahlen einzelner Kunden. Wer das nicht möchte, widerspricht mit einem Klick in den Einstellungen.“ Nichts verschweigen (Rechtsprüfung 07.12.2026, § 5a UWG, § 307 BGB).
 - „Sie sehen jeden Monat schwarz auf weiß, was es Ihnen bringt.“
 
 ## 21. Rechnet sich das?
 - Echtes Ergebnis eines Allianz-Vertreters mit Katzenversicherung.
 - Gemeinsam mit seinen Zahlen rechnen: „Wie viel Provision bekommen Sie für einen Vertrag?“
-- Wichtig: Setup nach etwa 1,5 Monaten wieder drin.
+- Als Beispiel sagen, nicht versprechen: „In diesem Beispiel war das Setup nach etwa 1,5 Monaten wieder drin. Rechnen wir das mit Ihren Zahlen nach.“
 
 ## Nur Makler: Mit Tarifvergleich alles zurück nach 7 Monaten
 - „Unsere 12 % erzielen Vertreter mit einem Versicherer. Mit Tarifvergleich finden Sie für mehr Kunden den passenden Tarif.“
@@ -105,7 +106,7 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 - Frage: „Welches Budget pro Tag können Sie sich für den Start vorstellen?“
 
 ## 23. Und wenn es schlecht läuft? Ihr Risiko ist klar begrenzt.
-- Garantien kurz erklären, Voraussetzungen offen nennen.
+- Keine Garantie zusagen, Garantien stehen seit 26.11.2026 nicht mehr im Angebot (Rechtsprüfung 07.12.2026, § 5 UWG). Stattdessen: „Was gilt, steht schwarz auf weiß im Angebot: Laufzeit, Kündigung und bei Leadbestellungen kostenloser Ersatz für jede anerkannte Reklamation.“
 - „Ihr Bestand gehört Ihnen, auch wenn Sie aufhören.“
 
 ## 24. Ihr Start in 3 Schritten
