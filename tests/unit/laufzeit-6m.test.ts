@@ -318,7 +318,7 @@ describe("Angebotsseite: Zahlweise bei 6 Monaten", () => {
     // 1.490 € Setup + 5.490 € = 6.980 € netto jetzt, danach alle 6 Monate ab der Verlängerung
     expect(t).toMatch(/Jetzt fällig \(Setup und Vorauszahlung\): 6\.980 € netto/);
     expect(t).toMatch(/Danach alle 6 Monate ab 01\.07\.2027: 5\.490 € netto/);
-    expect(t).toContain("der Betrag wird alle 6 Monate automatisch eingezogen.");
+    expect(t).toContain("danach wird alle 6 Monate automatisch abgebucht.");
     expect(hatGedankenstrich(t)).toBe(false);
   });
 

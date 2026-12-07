@@ -118,7 +118,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
                 <p className="min-w-0 flex-1 text-sm">Für Bestellungen brauchen wir einmalig eine Zahlungsart.</p>
               </div>
               <form action={paymentSetupAction} className="max-w-md space-y-4">
-                <ZahlartAuswahl hint="Am einfachsten per Lastschrift, der Betrag wird je Bestellung automatisch eingezogen." />
+                <ZahlartAuswahl hint="Am schnellsten per Karte: sofort bestätigt, danach wird je Bestellung automatisch abgebucht." />
                 <Button type="submit" variant="primary" size="md">Zahlungsart hinterlegen</Button>
               </form>
             </div>

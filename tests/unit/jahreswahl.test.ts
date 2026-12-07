@@ -108,7 +108,7 @@ describe("Jahreswahl: Texte der Angebotsseite", () => {
     expect(t).toMatch(/Monatlich 1\.098 € netto im Monat/);
     expect(t).toMatch(/Jährlich im Voraus Empfohlen 10\.980 € netto im Jahr 2 Monate geschenkt, Sie sparen 2\.196 €/);
     expect(t).toContain("Monatlich: 1.098 € netto ab 01.01.2027, im Voraus.");
-    expect(t).toContain("Am einfachsten per Lastschrift, der Betrag wird monatlich automatisch eingezogen.");
+    expect(t).toContain("Am schnellsten per Karte: sofort bestätigt, danach wird monatlich automatisch abgebucht.");
     expect(t).toContain("mit der hier gewählten Laufzeit und Zahlweise und dem gewählten Start");
     expect(hatGedankenstrich(t)).toBe(false);
   });
@@ -121,7 +121,7 @@ describe("Jahreswahl: Texte der Angebotsseite", () => {
     // Jetzt fällig: Setup und Jahresbetrag zusammen, danach jährlich ab der Verlängerung
     expect(t).toMatch(/Jetzt fällig \(Setup und Vorauszahlung\): 11\.970 € netto · 14\.244,30 € brutto/);
     expect(t).toMatch(/Danach jährlich ab 01\.01\.2028: 10\.980 € netto/);
-    expect(t).toContain("der Betrag wird jährlich automatisch eingezogen.");
+    expect(t).toContain("danach wird jährlich automatisch abgebucht.");
     // Überweisung bleibt bei Jahreszahlung wählbar, wenn am Angebot freigegeben
     expect(t).toContain("Per Überweisung zahlen");
     expect(hatGedankenstrich(t)).toBe(false);
