@@ -8,9 +8,23 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type FilterOption = { value: string; label: string; hint?: string };
+/** `kurz`: Text im aktiven Chip, wenn er anders lauten soll als in der Auswahl („Ohne Verlorene“). */
+export type FilterOption = { value: string; label: string; hint?: string; kurz?: string };
 export type FilterField =
-  | { kind: "select"; key: string; label: string; options: FilterOption[] }
+  | {
+      kind: "select";
+      key: string;
+      label: string;
+      options: FilterOption[];
+      /**
+       * Wert ohne URL-Parameter (Chip ist dann schon aktiv, z. B. „Ohne Verlorene“). Ein Tipp auf × schreibt
+       * `leer` in die URL, damit der Filter auch beim Neuladen aus bleibt.
+       */
+      standard?: string;
+      leer?: string;
+      /** Aktiver Chip zeigt nur den Wert („Ohne Verlorene ד), spart auf dem Handy eine Zeile. */
+      nurWert?: boolean;
+    }
   | {
       kind: "period";
       label: string;
@@ -74,7 +88,12 @@ export function FilterChips({ fields, searchKey = "q", searchPlaceholder = "Such
   // Ohne eigenes Suchfeld gehört die Suche der Seite (z. B. Chats): nicht mitzählen und nicht mit zurücksetzen.
   // Bei nur einem Filter ohne Suche reicht das „ד am Chip, kein zusätzliches „Alle zurücksetzen“.
   const resetKeysAll = noSearch ? activeKeys : [...activeKeys, searchKey];
-  const anyActive = !(noSearch && fields.length === 1) && resetKeysAll.some((k) => params.get(k));
+  // Ein Chip, der per Parameter auf „aus“ steht (`leer`, z. B. Verlorene eingeblendet), zählt nicht als aktiver Filter
+  const leerWert = (k: string) => {
+    const f = fields.find((x) => x.kind === "select" && x.key === k);
+    return f?.kind === "select" && f.standard ? f.leer : undefined;
+  };
+  const anyActive = !(noSearch && fields.length === 1) && resetKeysAll.some((k) => params.get(k) && params.get(k) !== leerWert(k));
 
   return (
     <div className={cn("flex flex-wrap items-center gap-2 transition-opacity", pending && "opacity-60")}>
@@ -248,18 +267,24 @@ function SelectChip({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
-  const current = field.options.find((o) => o.value === value)?.label ?? (value || null);
+  // Mit Standardwert gilt er ohne Parameter; `leer` heißt „Filter aus“
+  const roh = value ?? field.standard ?? null;
+  const wirksam = roh && roh !== field.leer ? roh : null;
+  const opt = field.options.find((o) => o.value === wirksam);
+  const current = wirksam ? (opt?.kurz ?? opt?.label ?? wirksam) : null;
+  const aus = () => onChange(field.standard ? (field.leer ?? null) : null);
   return (
     <div ref={ref} className={cn("min-w-0 max-w-full", !kompakt && "relative")}>
-      <Chip label={field.label} valueLabel={current} open={open} kompakt={kompakt} onClick={() => setOpen((o) => !o)} onClear={() => onChange(null)} />
+      <Chip label={field.label} valueLabel={current} open={open} kompakt={kompakt || !!field.nurWert} onClick={() => setOpen((o) => !o)} onClear={aus} />
       {open ? (
         <Popover leisteBreit={kompakt}>
           <OptionList
             options={field.options}
-            value={value}
+            value={wirksam}
             onPick={(v) => {
               setOpen(false);
-              onChange(v === value ? null : v);
+              if (v === wirksam) aus();
+              else onChange(v === field.standard ? null : v);
             }}
           />
         </Popover>

@@ -1,6 +1,9 @@
 // Kontakte-Liste (UX-Runde 19.11.2026, Team B): Eingang als „vor 4 Min.“ statt Datum (Reaktionszeit sichtbar),
 // ein Text für den nächsten Schritt je Zeile und die Reihenfolge der Ansicht „Zu erledigen“ (Dringendes zuerst).
 
+import type { Prisma } from "@/generated/prisma/client";
+import { LOST_STATUSES } from "@/lib/lead-lost";
+
 const MIN = 60_000;
 const berlinTag = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(d);
 
@@ -75,4 +78,42 @@ export function kontaktAnsicht(view: string | null | undefined, o: { suche?: boo
  */
 export function kontakteZeitraumWhere(range: { from: Date; to: Date }): { createdAt: { gte: Date; lte: Date } } {
   return { createdAt: { gte: range.from, lte: range.to } };
+}
+
+/**
+ * Verlorene Kontakte ausblenden (Ole, 08.12.2026: „damit der Verkäufer eine bessere Übersicht hat“).
+ * Verloren = Status „Kein Interesse“ oder „Disqualifiziert“ (inklusive Alt-Werte, LOST_STATUSES in lib/lead-lost.ts):
+ * beide setzt der Dialog „Verloren“ je nach Grund (falsche Daten, nicht erreichbar → Disqualifiziert).
+ *
+ * - URL-Parameter `verlorene`: „aus“ (ausblenden), „zeigen“, „nur“ (nur verlorene).
+ * - Ohne Parameter sind Verlorene ausgeblendet (Standard wie offene Deals in Pipedrive); der Chip zeigt das sichtbar
+ *   („Ohne Verlorene ד), ein Tipp auf × blendet sie ein.
+ * - Ohne Parameter trotzdem alle bei einer Suche (wer einen Namen sucht, will ihn finden), bei Phase „Kein Interesse“
+ *   bzw. „Disqualifiziert“ und beim Filter aus „Warum Leads verloren gehen“ (dort geht es genau um Verlorene).
+ * - Ein verlorener Kontakt, der im Chat wieder geschrieben hat und auf Antwort wartet, bleibt sichtbar: er ist eine
+ *   neue Chance und gehört in „Zu erledigen“.
+ */
+export const VERLORENE_PARAM = "verlorene";
+export type VerloreneModus = "aus" | "zeigen" | "nur";
+const VERLORENE_MODI: readonly string[] = ["aus", "zeigen", "nur"];
+type VerloreneKontext = { suche?: boolean; verlorenePhase?: boolean; verlustFilter?: boolean };
+
+export function verloreneModus(param: string | null | undefined, o: VerloreneKontext = {}): VerloreneModus {
+  if (o.verlustFilter) return "zeigen";
+  if (param && VERLORENE_MODI.includes(param)) return param as VerloreneModus;
+  return verloreneStandard(o);
+}
+
+/** Wert ohne Parameter: ausgeblendet, außer bei Suche, verlorener Phase oder Verlust-Filter. */
+export function verloreneStandard(o: VerloreneKontext = {}): VerloreneModus {
+  return o.suche || o.verlorenePhase || o.verlustFilter ? "zeigen" : "aus";
+}
+
+/** Datenbank-Bedingung für Liste und alle Zähler der Ansichten; leer bei „zeigen“. */
+export function verloreneWhere(modus: VerloreneModus): Prisma.LeadWhereInput {
+  if (modus === "zeigen") return {};
+  const verloren = { status: { in: [...LOST_STATUSES] } };
+  if (modus === "nur") return verloren;
+  // Status NULL zählt als offen (NOT IN schließt NULL in SQL sonst mit aus)
+  return { OR: [{ status: null }, { NOT: verloren }, { conversations: { some: { needsAttention: true } } }] };
 }

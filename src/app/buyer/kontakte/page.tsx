@@ -29,6 +29,7 @@ type SearchParams = Promise<{
   modus?: string;
   produkt?: string;
   zustaendig?: string;
+  verlorene?: string;
 }>;
 
 export const dynamic = "force-dynamic";
@@ -49,7 +50,7 @@ export default async function KontaktePage({ searchParams }: { searchParams: Sea
 
   // Umschalter behält Zeitraum und Produkt; Suche/Ansicht gelten nur für die Liste.
   const keep = new URLSearchParams();
-  for (const k of ["range", "from", "to", "produkt", "zustaendig"] as const) if (sp[k]) keep.set(k, sp[k]!);
+  for (const k of ["range", "from", "to", "produkt", "zustaendig", "verlorene"] as const) if (sp[k]) keep.set(k, sp[k]!);
   const hrefFor = (mode: "liste" | "pipeline") => {
     const p = new URLSearchParams(keep);
     if (mode === "pipeline") p.set("modus", "pipeline");
