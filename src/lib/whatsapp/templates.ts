@@ -541,17 +541,17 @@ export const TEMPLATE_BODY: Record<NoticePurpose, { du?: string; sie: string }> 
   // Fassung der Rechtsvorprüfung 16.11.2026 (§ 5 UWG: allgemeine Aussage statt „Viele meiner Kunden haben … eine Lücke“).
   // Kampagnen, Empfehlungen und Bewertungen ab v5 bzw. v4: [Berater] ist ein Meta-Platzhalter (BERATER_PLATZHALTER_AB).
   campaign_cross_sell: {
-    sie: "hier ist [Berater][Rolle]. Beim Thema {{2}} gibt es oft Lücken, die erst im Schadenfall auffallen. Soll ich in 10 Minuten kurz prüfen, ob das bei Ihnen auch so ist?",
+    sie: "hier ist [Berater] von [Firma]. Beim Thema {{2}} gibt es oft Lücken, die erst im Schadenfall auffallen. Soll ich in 10 Minuten kurz prüfen, ob das bei Ihnen auch so ist?",
   },
   campaign_review: {
-    sie: "hier ist [Berater][Rolle]. Es ist Zeit für Ihren kurzen Jahres-Check: Passt Ihr Schutz noch zu Ihrer aktuellen Situation? Soll ich mir das in 10 Minuten mit Ihnen anschauen?",
+    sie: "hier ist [Berater] von [Firma]. Es ist Zeit für Ihren kurzen Jahres-Check: Passt Ihr Schutz noch zu Ihrer aktuellen Situation? Soll ich mir das in 10 Minuten mit Ihnen anschauen?",
   },
   // v5 (08.12.2026): Person vorn, weil Meta keinen Platzhalter am Textende annimmt (vorher „… wünscht Ihnen [Berater].“)
   campaign_birthday: {
     sie: "herzlichen Glückwunsch zum Geburtstag! [Berater] wünscht Ihnen alles Gute für das neue Lebensjahr.",
   },
   campaign_renewal: {
-    sie: "hier ist [Berater][Rolle]. Bei Ihrem Vertrag ({{2}}) steht bald ein guter Zeitpunkt an, um Beitrag und Leistung zu prüfen. Soll ich mir das kurz für Sie anschauen?",
+    sie: "hier ist [Berater] von [Firma]. Bei Ihrem Vertrag ({{2}}) steht bald ein guter Zeitpunkt an, um Beitrag und Leistung zu prüfen. Soll ich mir das kurz für Sie anschauen?",
   },
   // Alle bekommen dieselbe Nachricht: erst der direkte Draht, dann die neutrale Bitte um eine ehrliche Bewertung
   // (kein Gating, nie „5 Sterne“). Abmelden über den Knopf „Keine Nachrichten mehr“. Version: PURPOSE_VERSION.
@@ -611,7 +611,7 @@ export const TEMPLATE_BODY_B: Partial<Record<NoticePurpose, { du?: string; sie: 
     sie: "hier ist nochmal der digitale KI-Assistent von [Firma]. Ich möchte Sie nicht weiter stören: Soll [BeraterNom] sich noch um Ihre Anfrage kümmern?",
   },
   campaign_cross_sell: {
-    sie: "hier ist [Berater][Rolle]. Beim Thema {{2}} sehe ich oft Lücken, die erst im Schadenfall auffallen. Darf ich in 10 Minuten kurz mit Ihnen prüfen, ob bei Ihnen alles passt?",
+    sie: "hier ist [Berater] von [Firma]. Beim Thema {{2}} sehe ich oft Lücken, die erst im Schadenfall auffallen. Darf ich in 10 Minuten kurz mit Ihnen prüfen, ob bei Ihnen alles passt?",
   },
 };
 
