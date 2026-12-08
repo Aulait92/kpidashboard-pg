@@ -9,7 +9,7 @@ import { getStornogruendePerLead } from "@/app/buyer/actions";
 import { isAdvisor, ladeZustaendigFilter, leadScope, type TeamCtx } from "@/lib/team";
 import { loadRetainerConfig } from "@/lib/customer-spend";
 import { prisma } from "@/lib/prisma";
-import { findPhaseIn, pipelinePhasesFor, WHATSAPP_STATUS_LABELS } from "@/lib/products";
+import { findPhaseIn, PIPELINE_PHASES, pipelinePhasesFor, WHATSAPP_STATUS_LABELS } from "@/lib/products";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { pastOpenAppointmentWhere, upcomingAppointmentWhere, withoutNextStepWhere, type NextStepState } from "@/lib/lead-next-step";
 import { countWithoutNextStep, loadNextStepFlags, stateFor } from "@/lib/lead-next-step-server";
@@ -23,7 +23,8 @@ import { weitereEmailsSuche } from "@/lib/lead-emails";
 import { CROSS_SELL_FILTER, CROSS_SELL_LABEL, crossSellOffenWhere } from "@/lib/cross-sell-offen";
 import { ladeCrossSellVerkauf } from "@/lib/cross-sell-verkauf-server";
 import { CrossSellLeiste } from "@/components/bestand/cross-sell-angebot";
-import { istZuTun, kontaktAnsicht, kontakteZeitraumWhere, zuTunRang } from "@/lib/kontakt-liste";
+import { istZuTun, kontaktAnsicht, kontakteZeitraumWhere, VERLORENE_PARAM, verloreneModus, verloreneStandard, verloreneWhere, zuTunRang } from "@/lib/kontakt-liste";
+import { isLostStatus } from "@/lib/lead-lost";
 import { zaehltAlsTermin } from "@/lib/kpis";
 import { produktWhere } from "@/lib/produkt-filter";
 import { ladeProduktFilter } from "@/lib/produkt-filter-server";
@@ -78,33 +79,46 @@ export async function BuyerLeadsBody({
   const zustaendig = await ladeZustaendigFilter(team, params.zustaendig);
   // Team-Leads (Ole, 01.12.2026, lib/lead-ziehen.ts): Berater sehen freie Leads und übernehmen sie mit „Mir zuteilen“
   const teamLeads = isAdvisor(team) ? await ziehbareLeads(team, 100, zeitraum) : null;
+  // Verlorene ausblenden (Ole, 08.12.2026, lib/kontakt-liste.ts): wirkt auf Liste und alle Zähler der Ansichten
+  const kontext = {
+    suche: !!q,
+    verlorenePhase: !!PIPELINE_PHASES.find((p) => p.key === phaseKey)?.statuses.some((s) => isLostStatus(s)),
+    verlustFilter: !!verlust,
+  };
+  const verlorene = verloreneModus(params[VERLORENE_PARAM], kontext);
+  const ohneVerlorene = verloreneWhere(verlorene);
+  // Chip erst, wenn es überhaupt Verlorene gibt (wie der Produktfilter erst ab zwei Produkten)
+  const verloreneChip =
+    !verlust && (!!params[VERLORENE_PARAM] || (await prisma.lead.count({ where: { ...leadScope(team), ...verloreneWhere("nur") }, take: 1 })) > 0);
   const nachProdukt = {
     ...(produktFilter.aktiv ? produktWhere(produktFilter.aktiv) : verlust && params.produkt ? { source: params.produkt } : {}),
     ...zustaendig.where,
   };
+  const listeWhere = {
+    ...leadScope(team),
+    ...nachProdukt,
+    ...(noStepView ? withoutNextStepWhere(now) : {}),
+    // Bei einer Suche über alle Zeiträume (Rückrufer sind oft älter).
+    ...(noStepView
+      ? {}
+      : crossSell
+      ? crossSellOffenWhere(now)
+      : verlust
+      ? verlorenImZeitraum(range.from, range.to)
+      : q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" as const } },
+            { email: { contains: q, mode: "insensitive" as const } },
+            ...weitereEmailsSuche(q),
+            ...(qDigits.length >= 3 ? [{ phone: { contains: qDigits } }] : []),
+          ],
+        }
+      : zeitraum),
+  };
   const leadRowsAll = await prisma.lead.findMany({
-    where: {
-      ...leadScope(team),
-      ...nachProdukt,
-      ...(noStepView ? withoutNextStepWhere(now) : {}),
-      // Bei einer Suche über alle Zeiträume (Rückrufer sind oft älter).
-      ...(noStepView
-        ? {}
-        : crossSell
-        ? crossSellOffenWhere(now)
-        : verlust
-        ? verlorenImZeitraum(range.from, range.to)
-        : q
-        ? {
-            OR: [
-              { name: { contains: q, mode: "insensitive" as const } },
-              { email: { contains: q, mode: "insensitive" as const } },
-              ...weitereEmailsSuche(q),
-              ...(qDigits.length >= 3 ? [{ phone: { contains: qDigits } }] : []),
-            ],
-          }
-        : zeitraum),
-    },
+    // Verloren-Bedingung über AND daneben: sie hat ein eigenes OR (wie die Suche), „Ohne nächsten Schritt“ ein eigenes AND
+    where: { AND: [ohneVerlorene, listeWhere] },
     orderBy: { createdAt: "desc" },
     take: 200,
     select: {
@@ -249,6 +263,7 @@ export async function BuyerLeadsBody({
             ...leadScope(team),
             ...nachProdukt,
             createdAt: { lt: range.from },
+            AND: [ohneVerlorene],
             OR: [withoutNextStepWhere(now), { followUpAt: { lte: endOfToday }, closedAt: null, erasedAt: null }, { conversations: { some: { needsAttention: true } }, erasedAt: null }],
           },
         })
@@ -256,6 +271,17 @@ export async function BuyerLeadsBody({
   const aelterHref = (() => {
     const p = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && !["range", "from", "to", "ansicht"].includes(k)) as [string, string][]);
     p.set("range", "max");
+    return `${basePath}?${p.toString()}`;
+  })();
+  // Leer, weil Verlorene ausgeblendet sind? Dann direkt „Verlorene anzeigen“ anbieten (nur für leere Zustände abgefragt)
+  const verloreneVersteckt =
+    // Nur in „Alle“ ohne Phase genau: dort wären die Verlorenen nach dem Einblenden auch zu sehen
+    shown.length === 0 && verlorene === "aus" && activeView.key === "alle" && !phase
+      ? (await prisma.lead.count({ where: { ...leadScope(team), ...nachProdukt, ...(noStepView ? {} : zeitraum), ...verloreneWhere("nur") }, take: 1 })) > 0
+      : false;
+  const verloreneHref = (() => {
+    const p = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && k !== VERLORENE_PARAM) as [string, string][]);
+    p.set(VERLORENE_PARAM, "zeigen");
     return `${basePath}?${p.toString()}`;
   })();
   // Gibt es überhaupt Kontakte? (nur für leere Zustände abgefragt)
@@ -299,6 +325,24 @@ export async function BuyerLeadsBody({
             ? [{ kind: "select" as const, key: "produkt", label: "Produkt", options: produktFilter.optionen.map((p) => ({ value: p.value, label: p.label })) }]
             : []),
           ...(zustaendig.optionen.length ? [{ kind: "select" as const, key: "zustaendig", label: "Zuständig", options: zustaendig.optionen }] : []),
+          // Verlorene (Ole, 08.12.2026): ohne Parameter ausgeblendet und als aktiver Chip „Ohne Verlorene ד sichtbar;
+          // × blendet sie ein.
+          // Nicht beim Filter aus „Warum Leads verloren gehen“ (zeigt nur Verlorene).
+          ...(!verloreneChip
+            ? []
+            : [
+                {
+                  kind: "select" as const,
+                  key: VERLORENE_PARAM,
+                  label: "Verlorene",
+                  options: [
+                    { value: "aus", label: "Ausblenden", kurz: "Ohne Verlorene" },
+                    { value: "nur", label: "Nur verlorene zeigen", kurz: "Nur Verlorene" },
+                  ],
+                  nurWert: true,
+                  ...(verloreneStandard(kontext) === "aus" ? { standard: "aus", leer: "zeigen" } : {}),
+                },
+              ]),
         ]}
       />
       <nav className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" aria-label="Ansichten">
@@ -367,7 +411,7 @@ export async function BuyerLeadsBody({
       ) : (
         <BuyerLeadsTable
           leads={shown}
-          title={[crossSell ? CROSS_SELL_LABEL : activeView.key === "alle" ? "Alle Kontakte" : activeView.label, phase?.label, produktFilter.aktiv?.label, zustaendig.aktivLabel].filter(Boolean).join(" · ")}
+          title={[crossSell ? CROSS_SELL_LABEL : activeView.key === "alle" ? "Alle Kontakte" : activeView.label, phase?.label, produktFilter.aktiv?.label, zustaendig.aktivLabel, verlorene === "nur" ? "Verlorene" : null].filter(Boolean).join(" · ")}
           statusLabels={WHATSAPP_STATUS_LABELS}
           showLeadCost={!(await loadRetainerConfig(customerId))}
           detailBase={detailBase}
@@ -379,6 +423,14 @@ export async function BuyerLeadsBody({
                 Alle Kunden mit Abschluss haben schon ein weiteres Produkt.{" "}
                 <Link href={alleHref} className="font-medium text-[color:var(--brand)] underline">
                   Alle Kontakte anzeigen
+                </Link>
+              </>
+            ) : verloreneVersteckt ? (
+              // Leer nur wegen ausgeblendeter Verlorener: eine Handlung, sie einzublenden
+              <>
+                Keine offenen Kontakte, nur verlorene.{" "}
+                <Link href={verloreneHref} scroll={false} className="font-medium text-[color:var(--brand)] underline" data-verlorene-anzeigen>
+                  Verlorene anzeigen
                 </Link>
               </>
             ) : zuTunView && hatKontakte ? (

@@ -1,5 +1,47 @@
 import { describe, expect, it } from "vitest";
-import { eingangKurz, frischUnberuehrt, istZuTun, kontaktAnsicht, kontakteZeitraumWhere, zuTunRang } from "@/lib/kontakt-liste";
+import {
+  eingangKurz,
+  frischUnberuehrt,
+  istZuTun,
+  kontaktAnsicht,
+  kontakteZeitraumWhere,
+  verloreneModus,
+  verloreneStandard,
+  verloreneWhere,
+  zuTunRang,
+} from "@/lib/kontakt-liste";
+import { LOST_STATUSES } from "@/lib/lead-lost";
+
+describe("Verlorene ausblenden (Ole, 08.12.2026)", () => {
+  it("ohne Parameter ausgeblendet, außer bei Suche, verlorener Phase und Verlust-Filter", () => {
+    expect(verloreneModus(undefined)).toBe("aus");
+    expect(verloreneModus("")).toBe("aus");
+    expect(verloreneModus(null, { suche: true })).toBe("zeigen");
+    expect(verloreneModus(null, { verlorenePhase: true })).toBe("zeigen");
+    expect(verloreneStandard({ suche: true })).toBe("zeigen");
+    expect(verloreneStandard()).toBe("aus");
+  });
+
+  it("Parameter gewinnt (bleibt beim Neuladen), unbekannte Werte fallen auf den Standard", () => {
+    expect(verloreneModus("zeigen")).toBe("zeigen");
+    expect(verloreneModus("nur")).toBe("nur");
+    expect(verloreneModus("aus", { suche: true })).toBe("aus");
+    expect(verloreneModus("quatsch")).toBe("aus");
+    // Filter aus „Warum Leads verloren gehen“ zeigt immer Verlorene
+    expect(verloreneModus("aus", { verlustFilter: true })).toBe("zeigen");
+  });
+
+  it("Bedingung: Kein Interesse und Disqualifiziert (auch Alt-Werte) sind verloren, NULL-Status bleibt sichtbar", () => {
+    expect(verloreneWhere("zeigen")).toEqual({});
+    expect(verloreneWhere("nur")).toEqual({ status: { in: [...LOST_STATUSES] } });
+    expect(LOST_STATUSES).toEqual(expect.arrayContaining(["Kein Interesse", "Disqualifiziert", "Disqualified", "Nicht qualifiziert"]));
+    const aus = verloreneWhere("aus") as { OR: unknown[] };
+    expect(aus.OR).toContainEqual({ status: null });
+    expect(aus.OR).toContainEqual({ NOT: { status: { in: [...LOST_STATUSES] } } });
+    // wartende Antwort im Chat: bleibt sichtbar
+    expect(aus.OR).toContainEqual({ conversations: { some: { needsAttention: true } } });
+  });
+});
 
 const now = new Date("2026-11-19T15:00:00+01:00");
 const vor = (min: number) => new Date(now.getTime() - min * 60_000);
