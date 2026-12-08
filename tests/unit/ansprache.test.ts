@@ -188,9 +188,9 @@ describe("Meta-Vorlagen: Fassungen, Namen, Regeln", () => {
     expect(previewBodyFor("outreach", names, "sie")).not.toContain("Susanne Meier");
     // Ohne Status neutral, sonst nach Erstinformation (rolleText)
     // Kampagnen ab v5 (08.12.2026): die Person als Platzhalter, die Rolle bleibt fest; in der Vorschau der eigene Name
-    expect(templateBodyFor("campaign_review", names, "sie")).toContain("hier ist {{2}}, Ihr Versicherungsvermittler.");
-    expect(previewBodyFor("campaign_review", names, "sie")).toContain("hier ist Susanne Meier, Ihr Versicherungsvermittler.");
-    expect(previewBodyFor("campaign_review", templateNamesOf("Agentur Susanne Meier", rolleText("vertreter", ["Allianz"])), "sie")).toContain("hier ist Susanne Meier von der Allianz.");
+    // Vorstellung „von [Firma]“ statt Rolle des Inhabers (Ole, 08.12.2026: „Lisa Leinweber von CL …“)
+    expect(templateBodyFor("campaign_review", names, "sie")).toContain("hier ist {{2}} von Agentur Susanne Meier.");
+    expect(previewBodyFor("campaign_review", names, "sie")).toContain("hier ist Susanne Meier von Agentur Susanne Meier.");
     expect(templateBodyFor("campaign_review", names, "sie")).not.toContain("Versicherungsberater");
     expect(templateNamesOf("Allianz Anid Brand")).toMatchObject({ firm: "Anid Brand", advisor: "Anid Brand", kurz: "Anid Brand" });
     expect(personFromCustomerName("Allianz Generalvertretung Meier")).toBe("Generalvertretung Meier");

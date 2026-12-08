@@ -121,10 +121,10 @@ describe("Vorlagen-Plan", () => {
       expect(t, p).not.toContain("Allianz-Berater");
     }
     // Selbstbezeichnung nach Status ([Rolle]), nie „Versicherungsberater“ (geschützter Beruf, § 34d Abs. 2 GewO)
-    // ab v5 (08.12.2026) ist die Person ein Platzhalter, die Rolle bleibt fest je Kunde
+    // ab v5 (08.12.2026) ist die Person ein Platzhalter; Vorstellung „von [Firma]“ statt Rolle des Inhabers (Ole, 08.12.2026)
     for (const p of ["campaign_cross_sell", "campaign_review", "campaign_renewal"] as const) {
-      expect(TEMPLATE_BODY[p].sie).toContain("hier ist [Berater][Rolle].");
-      expect(SUGGESTED_TEMPLATE_TEXT[p]).toContain("hier ist {{2}}[Rolle].");
+      expect(TEMPLATE_BODY[p].sie).toContain("hier ist [Berater] von [Firma].");
+      expect(SUGGESTED_TEMPLATE_TEXT[p]).toContain("hier ist {{2}} von [Firma].");
     }
     for (const t of Object.values(SUGGESTED_TEMPLATE_TEXT)) expect(t).not.toContain("Versicherungsberater");
     expect(SUGGESTED_TEMPLATE_TEXT.followup_noshow).toBe(
