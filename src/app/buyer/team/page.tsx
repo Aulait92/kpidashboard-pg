@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/buyer-shell";
 import { Card, CardHeader } from "@/components/ui";
 import { getBuyerContext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
-import { memberName, nutzerMitPush, teamMembers } from "@/lib/team";
+import { agenturKalenderUeber, memberName, nutzerMitPush, teamMembers } from "@/lib/team";
 import { berlinYmd, teamAbsences } from "@/lib/absence";
 import { addSeatCostHint, addsSeatCost, berlinDayStart, isActiveSeller, seatSummary } from "@/lib/seats";
 import { InviteForm } from "./invite-form";
@@ -42,7 +42,8 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   // Kontakt öffnen mit Rücksprung auf die aufgeklappte Person (neue Oberfläche), sonst die alte Kontaktseite
   const leadHref = (userId: string) => (newUi ? `/buyer/kontakte/{id}?von=team&m=${encodeURIComponent(userId)}` : "/buyer/leads/{id}");
   // Bereit für Leads erst mit Kalender und App mit Mitteilungen (Ole, 21.11.2026, lib/team-bereit.ts)
-  const mitPush = await nutzerMitPush(members.map((m) => m.id));
+  const [mitPush, agentur] = await Promise.all([nutzerMitPush(members.map((m) => m.id)), agenturKalenderUeber(ctx.customerId, members)]);
+  const kalenderDa = (m: (typeof members)[number]) => m.advisorCalendar?.status === "connected" || agentur.has(m.id);
   const since = daysAgo(30);
   const counts = await prisma.lead.groupBy({
     by: ["assignedUserId"],
@@ -69,7 +70,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
           const m = members.find((x) => x.id === r.userId);
           if (!m) return [];
           // Greift nur, wenn die Person Leads bekommt und bereit ist (lib/team.ts assignLead), sonst reihum
-          const bereit = m.receivesLeads && bereitFuerLeads({ owner: m.teamRole !== "advisor", kalender: m.advisorCalendar?.status === "connected", push: mitPush.has(m.id) }).bereit;
+          const bereit = m.receivesLeads && bereitFuerLeads({ owner: m.teamRole !== "advisor", kalender: kalenderDa(m), push: mitPush.has(m.id) }).bereit;
           const werktags = r.wochentage.length > 0 && r.wochentage.every((t) => t >= 1 && t <= 5);
           return [{ id: r.id, sort: (werktags ? 0 : r.wochentage.length ? 2 : 1) * 10_000 + r.vonMin, tage: tageText(r.wochentage), von: minZuUhrzeit(r.vonMin), bis: minZuUhrzeit(r.bisMin), name: memberName(m), hinweis: bereit ? null : "Noch nicht bereit für Leads, bis dahin reihum" }];
         })
@@ -102,9 +103,9 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
                   isMe: m.id === ctx.userId,
                   owner: m.teamRole !== "advisor",
                   receivesLeads: m.receivesLeads,
-                  ownCalendar: m.advisorCalendar?.status === "connected",
+                  ownCalendar: kalenderDa(m),
                   wartet: m.receivesLeads
-                    ? wartetText(bereitFuerLeads({ owner: m.teamRole !== "advisor", kalender: m.advisorCalendar?.status === "connected", push: mitPush.has(m.id) }).fehlt)
+                    ? wartetText(bereitFuerLeads({ owner: m.teamRole !== "advisor", kalender: kalenderDa(m), push: mitPush.has(m.id) }).fehlt)
                     : null,
                   leads30: leads30.get(m.id) ?? 0,
                   loggedIn: !!m.lastLoginAt,
