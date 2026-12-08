@@ -158,9 +158,18 @@ export const TEMPLATE_VERSION = "v4";
  *   referral_thanks, referral_update v3: unverändert seit v3.
  */
 export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
-  review_request: "v3",
-  referral_thanks: "v3",
-  referral_update: "v3",
+  // Berater als Meta-Platzhalter (Ole, 08.12.2026, BERATER_PLATZHALTER_AB): review_request v4, referral_thanks und
+  // referral_update v4 (Gruß „Herzliche Grüße, [Berater]“ am Ende geht nicht als Platzhalter: „hier ist …“ vorn)
+  review_request: "v4",
+  referral_thanks: "v4",
+  referral_update: "v4",
+  referral_request: "v5",
+  // Kampagnen v5: Berater als Platzhalter; „Lücke schließen“ zugleich mit der vorgemerkten Fassung (Rechtsvorprüfung
+  // 16.11.2026, § 5 UWG: „Beim Thema … gibt es oft Lücken“ statt „Viele meiner Kunden haben …“)
+  campaign_cross_sell: "v5",
+  campaign_review: "v5",
+  campaign_birthday: "v5",
+  campaign_renewal: "v5",
   // Erstanschreiben v8 (Ole, 17.11.2026, freigegeben zum Einreichen: kurz, Thema fest je Produkt, Frage fett, Fußzeile
   // ERSTINFO_FOOTER_V8): wird eingereicht, nur mit PDF-Kopf; bis zur Freigabe bei Meta sendet die App die neueste
   // freigegebene mit PDF-Kopf (v7 bzw. v6, rankOutreach) mit deren Platzhaltern (PLATZHALTER_AB)
@@ -197,10 +206,12 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   // 24-h-Fenster öffnet. Platzhalter gleich; bis zur Freigabe bei Meta sendet die App die freigegebene v4 (rankTemplates).
   // v6/v2 (Ole, 26.11.2026): Nutzen der Fragen klar machen („kann … Ihr Angebot schon vorbereiten und Sie bekommen es
   // schneller“). Bis zur Freigabe die zuletzt freigegebene Fassung (v5 bzw. v4).
-  booking_confirmation: "v6",
-  booking_prep_nudge: "v2",
+  // v7/v3 (Ole, 08.12.2026): Berater als Meta-Platzhalter (BERATER_PLATZHALTER_AB), Text gleich
+  booking_confirmation: "v7",
+  booking_prep_nudge: "v3",
   // Verschoben v5 (26.11.2026): „Ihr Termin bei Herrn Schwarzkopf“ statt „bei [Firma]“; Platzhalter gleich
-  reschedule: "v5",
+  // v6 (Ole, 08.12.2026): Berater als Meta-Platzhalter
+  reschedule: "v6",
   reminder: "v5",
   reminder_soon: "v5",
   reminder_start: "v5",
@@ -213,22 +224,26 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   // v6 (Ole, 23.11.2026): „Angebot zum Thema {{2}}“ statt „für {{2}}“ (fehlender Artikel, „für Kfz-Versicherung“).
   // Platzhalter gleich; bis zur Freigabe bei Meta sendet die App die freigegebene v5.
   offer_send: "v6",
-  followup_offer_selbst: "v5",
+  followup_offer_selbst: "v6", // v6 (08.12.2026): Berater als Meta-Platzhalter
   // v5 (Ole, 23.11.2026): „das Angebot zum Thema {{2}}“ statt „zu {{2}}“; bis zur Freigabe bleibt v4 im Einsatz
   followup_offer: "v5",
   // Bedenkzeit zum Angebot (Paket P5, Ole 17.11.2026): zur Einreichung freigegeben (CORE_PURPOSES, BEDENKZEIT_PURPOSES)
-  offer_bedenkzeit: "v6", // v6 (23.11.2026): „zu Ihrem Angebot zum Thema {{2}}“ statt „für {{2}}“
+  // v6 (23.11.2026): „zu Ihrem Angebot zum Thema {{2}}“ statt „für {{2}}“; v7 (08.12.2026): Berater als Meta-Platzhalter
+  offer_bedenkzeit: "v7",
   // Nachfassen v5 (Ole, 18.11.2026, zur Einreichung freigegeben): Vermittler als Person („mit Herrn Kannapinn“), vorher
   // in NAECHSTE_FASSUNG vorgemerkt. Platzhalter unverändert, bis zur Freigabe bei Meta bleibt v4 im Einsatz.
-  followup: "v5",
+  // v6 (Ole, 08.12.2026): Berater als Meta-Platzhalter, Text gleich
+  followup: "v6",
   // Erinnerung v5 (Ole, 24.11.2026, direkt beauftragt): „hier ist noch einmal [Firma]. Sollen wir mit Ihrer Anfrage zur
   // Kfz-Versicherung weitermachen?“ Ohne „digitaler KI-Assistent“ (die Kennzeichnung steht nur in der ersten Nachricht,
   // KI_ERST), mit der Sparte als Platzhalter (lib/whatsapp/anfrage-sparte.ts). Bis zur Freigabe bei Meta bleibt die
   // freigegebene v4 im Einsatz (rankTemplates, PLATZHALTER_AB), im offenen Fenster geht schon der neue Text.
   followup_nudge: "v5",
-  followup_noshow: "v5",
-  followup_absage: "v1",
-  followup_last: "v5",
+  // Berater als Meta-Platzhalter (Ole, 08.12.2026): noshow v6, absage v2, letzte Nachricht v6 (Fassung a ohne Person,
+  // gleicher Text; Fassung b „Soll [BeraterNom] sich …“ mit Platzhalter; A/B-Zählung läuft über die Versionen weiter)
+  followup_noshow: "v6",
+  followup_absage: "v2",
+  followup_last: "v6",
   // Maklervollmacht v5 (Ole, 03.12.2026): „damit wir …“ statt [BeraterNom] (fester Inhabername in der Vorlage, obwohl eine
   // Mitarbeiterin den Kontakt bearbeitet). Platzhalter gleich; bis zur Freigabe bei Meta sendet die App die freigegebene v4,
   // im offenen Fenster geht der Freitext mit dem Bearbeiter.
@@ -244,6 +259,13 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
  * weil der alte Text nicht mehr verwendet werden darf. Bis zur Freigabe wartet der Versand.
  */
 export const CURRENT_VERSION_ONLY: readonly NoticePurpose[] = ["review_request"];
+
+/**
+ * Für CURRENT_VERSION_ONLY: ältere automatisch eingereichte Fassungen ab dieser Textversion dürfen bis zur Freigabe der
+ * aktuellen weiter raus (ihr Text ist noch zulässig). review_request: v3 (Anwalts-Memo 15.11.2026, neutrale Bitte); v4
+ * (Ole, 08.12.2026) setzt nur den Berater als Platzhalter ein. Ohne Eintrag: nur die aktuelle Fassung.
+ */
+export const MINDEST_VERSION: Partial<Record<NoticePurpose, number>> = { review_request: 3 };
 
 const versionNo = (v: string) => Number(/^v(\d+)$/.exec(v)?.[1] ?? 0);
 
@@ -313,6 +335,87 @@ export const REST_PARAMS: Record<NoticePurpose, string[]> = {
 
 /** Bezeichnung des Namensplatzhalters je Fassung. */
 export const NAME_PARAM: Record<"du" | "sie", string> = { du: "Vorname", sie: "Anrede und Nachname" };
+
+/**
+ * Berater als Meta-Platzhalter (Ole, 08.12.2026, freigegeben „ja bau das“; Vorbild Maklervollmacht v6): Bis zu diesen
+ * Textversionen wurde die Person ([BeraterNom], [BeraterDat], [Berater]) beim Einreichen je Kunde FEST in den
+ * Vorlagentext geschrieben, also immer der Inhaber (z. B. „Herr Grzella“), auch wenn eine Beraterin den Lead bearbeitet.
+ * Ab dieser Version wird jede Person-Marke beim Einreichen zu einem eigenen Platzhalter {{n}} (templateTextFor,
+ * mitBeraterPlatzhaltern), Text sonst gleich. Beim Senden setzt sendWhatsAppNotice die Person je Nachricht ein: der
+ * zuständige Berater des Leads, sonst der Inhaber laut Anbieterangaben (lib/lead-anrede.ts ansprechpartner, wie im
+ * Freitext); Sie „Herr Schmidt“ bzw. „Herrn Schmidt“ (ohne Anrede Vor- und Nachname), Du der Vorname, [Berater] der
+ * volle Name. Nur wenn die gewählte freigegebene Vorlage diese Version (oder neuer) hat; bis zur Freigabe bei Meta geht
+ * die bisherige mit ihrer alten Belegung (PLATZHALTER_AB). Die Absender liefern weiter nur REST_PARAMS (ohne Person).
+ * Im Freitext (offenes 24-h-Fenster) bleibt alles, wie es war: fillNames setzt die Person aus den Namen ein.
+ */
+export const BERATER_PLATZHALTER_AB: Partial<Record<NoticePurpose, number>> = {
+  booking_confirmation: 7,
+  booking_prep_nudge: 3,
+  reschedule: 6,
+  followup: 6,
+  followup_offer_selbst: 6,
+  offer_bedenkzeit: 7,
+  followup_noshow: 6,
+  followup_absage: 2,
+  followup_last: 6,
+  campaign_cross_sell: 5,
+  campaign_review: 5,
+  campaign_birthday: 5,
+  campaign_renewal: 5,
+  review_request: 4,
+  referral_request: 5,
+  referral_thanks: 4,
+  referral_update: 4,
+};
+
+/** Person-Marke → Bezeichnung des Platzhalters (Beispielwerte: template-plan.ts EXAMPLES). */
+export const BERATER_PARAM = {
+  BeraterNom: "Vermittler (Nominativ)",
+  BeraterDat: "Vermittler (Dativ)",
+  Berater: "Vermittler (voller Name)",
+} as const;
+type BeraterMarke = keyof typeof BERATER_PARAM;
+/** Person je Nachricht: nom „Herr Schmidt“, dat „Herrn Schmidt“ (Du: Vorname), voll „Thomas Schmidt“. */
+export type BeraterWerte = { nom: string; dat: string; voll: string };
+const BERATER_WERT: Record<BeraterMarke, keyof BeraterWerte> = { BeraterNom: "nom", BeraterDat: "dat", Berater: "voll" };
+
+/**
+ * Passen die Werte des Absenders (params, Knopf-Payloads) zu dieser freigegebenen Vorlage? Die aktuelle Fassung, bei
+ * Berater-Zwecken auch die Fassung direkt davor (BERATER_PLATZHALTER_AB − 1: gleicher Text und gleiche Knöpfe, die Person
+ * nur fest eingesetzt). Sonst bekäme z. B. die freigegebene followup v5, solange v6 bei Meta in Prüfung ist, die
+ * legacyParams einer viel älteren Fassung (nur der Name) und Meta lehnte den Versand ab.
+ */
+export function absenderBelegung(purpose: NoticePurpose, tplName: string, current: boolean): boolean {
+  if (current) return true;
+  const ab = BERATER_PLATZHALTER_AB[purpose];
+  return ab !== undefined && templateVersionOfName(tplName) >= ab - 1;
+}
+
+/** Platzhalter {{n}} und Person-Marken in Textreihenfolge. */
+const TOKEN_RE = /\{\{(\d+)\}\}|\[(BeraterNom|BeraterDat|Berater)\]/g;
+function tokensOf(text: string): ({ n: number } | { marke: BeraterMarke })[] {
+  return [...text.matchAll(TOKEN_RE)].map((m) => (m[1] ? { n: Number(m[1]) } : { marke: m[2] as BeraterMarke }));
+}
+
+/** Wird die Person in diesem Zweck (ab dessen Textversion BERATER_PLATZHALTER_AB) als Platzhalter eingereicht? */
+export function beraterPlatzhalter(purpose: NoticePurpose, version: number): boolean {
+  const ab = BERATER_PLATZHALTER_AB[purpose];
+  return ab !== undefined && version > 0 && version >= ab;
+}
+
+/**
+ * Person-Marken als fortlaufende Meta-Platzhalter (rein): „Guten Tag {{1}}, Ihr Termin bei [BeraterDat] ist bestätigt:
+ * {{2}} ({{3}}) …“ → „… bei {{2}} ist bestätigt: {{3}} ({{4}}) …“. [Firma] und [Rolle] bleiben (fest je Kunde).
+ */
+export function mitBeraterPlatzhaltern(text: string): string {
+  let next = 0;
+  const neu = new Map<string, number>();
+  return text.replace(TOKEN_RE, (_, n: string | undefined) => {
+    if (!n) return `{{${++next}}}`;
+    if (!neu.has(n)) neu.set(n, ++next);
+    return `{{${neu.get(n)}}}`;
+  });
+}
 
 /**
  * Text NACH der Anrede-Zeile. {{2}}, {{3}} … = REST_PARAMS. [Firma] = Kundenname („Buchung bei …“),
@@ -434,35 +537,39 @@ export const TEMPLATE_BODY: Record<NoticePurpose, { du?: string; sie: string }> 
     du: "schön, dass du dich für deinen neuen Schutz entschieden hast! Bei Fragen erreichst du {{2}} jederzeit hier.",
     sie: "schön, dass Sie sich für Ihren neuen Schutz entschieden haben! Bei Fragen erreichen Sie {{2}} jederzeit hier.",
   },
-  // Cross-Selling mit Grund und konkretem, kleinem nächsten Schritt (Ole, 15.11.2026). Freigegeben bei Meta als v4,
-  // NICHT ändern: Der Text muss zur Freigabe passen. Neue Fassung ist vorgemerkt in NAECHSTE_FASSUNG (v5).
+  // Cross-Selling mit Grund und konkretem, kleinem nächsten Schritt (Ole, 15.11.2026). v5 (08.12.2026) mit der vorgemerkten
+  // Fassung der Rechtsvorprüfung 16.11.2026 (§ 5 UWG: allgemeine Aussage statt „Viele meiner Kunden haben … eine Lücke“).
+  // Kampagnen, Empfehlungen und Bewertungen ab v5 bzw. v4: [Berater] ist ein Meta-Platzhalter (BERATER_PLATZHALTER_AB).
   campaign_cross_sell: {
-    sie: "hier ist [Berater][Rolle]. Viele meiner Kunden haben beim Thema {{2}} eine Lücke, die erst im Schadenfall auffällt. Soll ich in 10 Minuten kurz prüfen, ob das bei Ihnen auch so ist?",
+    sie: "hier ist [Berater][Rolle]. Beim Thema {{2}} gibt es oft Lücken, die erst im Schadenfall auffallen. Soll ich in 10 Minuten kurz prüfen, ob das bei Ihnen auch so ist?",
   },
   campaign_review: {
     sie: "hier ist [Berater][Rolle]. Es ist Zeit für Ihren kurzen Jahres-Check: Passt Ihr Schutz noch zu Ihrer aktuellen Situation? Soll ich mir das in 10 Minuten mit Ihnen anschauen?",
   },
+  // v5 (08.12.2026): Person vorn, weil Meta keinen Platzhalter am Textende annimmt (vorher „… wünscht Ihnen [Berater].“)
   campaign_birthday: {
-    sie: "herzlichen Glückwunsch zum Geburtstag! Alles Gute für das neue Lebensjahr wünscht Ihnen [Berater].",
+    sie: "herzlichen Glückwunsch zum Geburtstag! [Berater] wünscht Ihnen alles Gute für das neue Lebensjahr.",
   },
   campaign_renewal: {
     sie: "hier ist [Berater][Rolle]. Bei Ihrem Vertrag ({{2}}) steht bald ein guter Zeitpunkt an, um Beitrag und Leistung zu prüfen. Soll ich mir das kurz für Sie anschauen?",
   },
   // Alle bekommen dieselbe Nachricht: erst der direkte Draht, dann die neutrale Bitte um eine ehrliche Bewertung
   // (kein Gating, nie „5 Sterne“). Abmelden über den Knopf „Keine Nachrichten mehr“. Version: PURPOSE_VERSION.
+  // v4 (08.12.2026): Person als Platzhalter vorn („hier ist …“) statt im Gruß am Ende (Meta: kein Platzhalter am Ende).
   review_request: {
-    sie: "ich hoffe, Sie sind mit Ihrem neuen Vertrag gut versorgt. Wenn etwas nicht passt, antworten Sie mir einfach direkt hier, ich kümmere mich persönlich darum. Außerdem freue ich mich über Ihre ehrliche Bewertung bei Google: {{2}} Herzliche Grüße, [Berater]",
+    sie: "hier ist [Berater]. Ich hoffe, Sie sind mit Ihrem neuen Vertrag gut versorgt. Wenn etwas nicht passt, antworten Sie mir einfach direkt hier, ich kümmere mich persönlich darum. Außerdem freue ich mich über Ihre ehrliche Bewertung bei Google: {{2}} Vielen Dank!",
   },
   // Konkret mit Thema (Ole, 15.11.2026); geht direkt nach einem guten Moment raus (Lob, Gespräch, Abschluss)
   referral_request: {
     sie: "hier ist [Berater]. Kennen Sie jemanden, für den das Thema {{2}} gerade auch wichtig ist? Über Ihren persönlichen Link kann die Person ganz einfach selbst Kontakt mit mir aufnehmen: {{3}} Vielen Dank für Ihr Vertrauen!",
   },
+  // v4 (08.12.2026): „hier ist …“ vorn statt „Herzliche Grüße, [Berater]“ am Ende (Person als Platzhalter)
   referral_thanks: {
-    sie: "ich wollte mich noch einmal herzlich für Ihre Empfehlung bedanken. Ich konnte weiterhelfen. Das ist das schönste Lob für meine Arbeit! Herzliche Grüße, [Berater]",
+    sie: "hier ist [Berater]. Ich wollte mich noch einmal herzlich für Ihre Empfehlung bedanken. Ich konnte weiterhelfen. Das ist das schönste Lob für meine Arbeit!",
   },
-  // Nur mit Einwilligung der empfohlenen Person (Empfehlungsseite). {{2}} = ein Satz zum Stand.
+  // Nur mit Einwilligung der empfohlenen Person (Empfehlungsseite). {{2}} = ein Satz zum Stand. v4 wie referral_thanks.
   referral_update: {
-    sie: "kurze Rückmeldung zu Ihrer Empfehlung: {{2}} Vielen Dank, dass Sie an mich gedacht haben! Herzliche Grüße, [Berater]",
+    sie: "hier ist [Berater] mit einer kurzen Rückmeldung zu Ihrer Empfehlung: {{2}} Vielen Dank, dass Sie an mich gedacht haben!",
   },
   // Maklervollmacht per WhatsApp (Ole, 18.11.2026; nur Makler, Einreichung: template-plan.ts MAKLER_PURPOSES, UTILITY).
   // Freitext im offenen Fenster: lib/maklervollmacht/texte.ts vollmachtWhatsAppText (mit dem Bearbeiter als Person).
@@ -557,6 +664,10 @@ export const ERSTANSCHREIBEN_V9_PARAMS = (purpose: NoticePurpose): string[] => (
 //   Erstanschreiben v10 (Ole, 19.11.2026): feste Frage, nur noch das Tier (TKV) als Platzhalter; v9 hatte die erste
 //   Frage als Platzhalter (ERSTANSCHREIBEN_V9_PARAMS), v8 Vermittler und Frage (ERSTANSCHREIBEN_V8_PARAMS).
 export const PLATZHALTER_AB: Partial<Record<NoticePurpose, { version: number; frueher: string[] }>> = {
+  // Berater als Platzhalter (Ole, 08.12.2026): ältere freigegebene Fassungen haben nur die Werte des Absenders (REST_PARAMS)
+  ...(Object.fromEntries(Object.entries(BERATER_PLATZHALTER_AB).map(([p, version]) => [p, { version, frueher: [...REST_PARAMS[p as NoticePurpose]] }])) as Partial<
+    Record<NoticePurpose, { version: number; frueher: string[] }>
+  >),
   reminder: { version: 5, frueher: ["Datum/Uhrzeit", "Art", "Link/Hinweis"] },
   reminder_soon: { version: 5, frueher: ["Uhrzeit", "Art", "Link/Hinweis"] },
   // Erinnerung v5 (Ole, 24.11.2026): mit der Anfrage samt Sparte; die freigegebene v4 hat nur den Namen
@@ -584,10 +695,7 @@ export function neuePlatzhalter(purpose: NoticePurpose, version: number): boolea
 
 export const NAECHSTE_FASSUNG: Partial<Record<NoticePurpose, NaechsteFassung>> = {
   // followup, followup_noshow, followup_last v5 (Vermittler-Nennung) sind seit 18.11.2026 aktiv (TEMPLATE_BODY, PURPOSE_VERSION)
-  campaign_cross_sell: {
-    version: "v5",
-    sie: "hier ist [Berater][Rolle]. Beim Thema {{2}} gibt es oft Lücken, die erst im Schadenfall auffallen. Soll ich in 10 Minuten kurz prüfen, ob das bei Ihnen auch so ist?",
-  },
+  // campaign_cross_sell v5 (Rechtsvorprüfung 16.11.2026) ist seit 08.12.2026 aktiv (mit dem Berater als Platzhalter)
 };
 
 const ALL_PURPOSES = Object.keys(TEMPLATE_BODY) as NoticePurpose[];
@@ -631,6 +739,40 @@ function bodyOf(purpose: NoticePurpose, variant: TemplateVariant): { du?: string
   return (variant === "b" && TEMPLATE_BODY_B[purpose]) || TEMPLATE_BODY[purpose];
 }
 
+/** Hat die aktuelle Textversion dieses Zwecks den Berater als Platzhalter? */
+function beraterAktuell(purpose: NoticePurpose): boolean {
+  return beraterPlatzhalter(purpose, versionNo(templateVersionFor(purpose)));
+}
+
+/** Reihenfolge der Werte nach dem Namen in der Vorlage einer Fassung: REST_PARAMS-Index bzw. Person-Marke. */
+function restFolge(purpose: NoticePurpose, variant: TemplateVariant): ({ n: number } | { marke: BeraterMarke })[] {
+  const seen = new Set<number>();
+  return tokensOf(bodyOf(purpose, variant).sie).filter((t) => !("n" in t) || (!seen.has(t.n) && !!seen.add(t.n)));
+}
+
+/** Platzhalter nach dem Namen (Bezeichnungen) der aktuellen Textversion einer Fassung, mit Berater-Platzhaltern. */
+export function restLabelsFor(purpose: NoticePurpose, variant: TemplateVariant = "a"): string[] {
+  if (!beraterAktuell(purpose)) return [...REST_PARAMS[purpose]];
+  return restFolge(purpose, variant).map((t) => ("n" in t ? REST_PARAMS[purpose][t.n - 2] : BERATER_PARAM[t.marke]));
+}
+
+/** Person für eine Ansprache aus den Namen (wie fillNames): nom/dat nach der Nennungsregel, voll = [Berater]. */
+export function beraterWerte(names: TemplateNames | string, an: Ansprache): BeraterWerte {
+  const n = typeof names === "string" ? { firm: names, advisor: names } : names;
+  return { ...personAus(n, an), voll: n.advisor };
+}
+
+/**
+ * Werte nach dem Namen für eine freigegebene Vorlage (rein): rest = Werte des Absenders (REST_PARAMS, ohne Person). Hat
+ * die Vorlage den Berater als Platzhalter (Name ab BERATER_PLATZHALTER_AB), wird die Person an ihren Stellen eingesetzt,
+ * sonst bleibt rest unverändert (ältere freigegebene Fassung bzw. von Hand angelegte Vorlage).
+ */
+export function vorlagenRest(purpose: NoticePurpose, tplName: string, rest: string[], werte: BeraterWerte | (() => BeraterWerte)): string[] {
+  if (!beraterPlatzhalter(purpose, templateVersionOfName(tplName))) return rest;
+  const w = typeof werte === "function" ? werte() : werte;
+  return restFolge(purpose, variantOfName(tplName)).map((t) => ("n" in t ? (rest[t.n - 2] ?? "") : w[BERATER_WERT[t.marke]]));
+}
+
 /**
  * Text für Freitext im offenen 24-h-Fenster (keine Meta-Vorlage, daher sofort die vorgemerkte nächste Fassung, z. B.
  * der KI-Hinweis nach Memo). Ohne vorgemerkte Fassung: derselbe Text wie die Vorlage.
@@ -650,21 +792,22 @@ export function freitextButtonsOf(purpose: NoticePurpose): string[] | undefined 
 }
 
 /**
- * Vorlagentext einer Fassung (mit [Firma]/[Berater]/[Rolle]). Statt einer Fassung geht auch die Ansprache:
+ * Vorlagentext einer Fassung (mit [Firma]/[Rolle], bis BERATER_PLATZHALTER_AB auch [Berater]/[BeraterNom]/[BeraterDat],
+ * danach ist die Person ein Platzhalter). Statt einer Fassung geht auch die Ansprache:
  * „du“ → Du-Fassung (bzw. Sie, wenn es keine gibt), „sie“ → Sie-Fassung mit Namen.
  */
 export function templateTextFor(purpose: NoticePurpose, form: TemplateForm | Ansprache = "du", variant: TemplateVariant = "a"): string {
   const b = bodyOf(purpose, variant);
   // Erstanschreiben ab v5: „Hallo“ auch gesiezt („Hallo Herr Müller,“), genau eine Begrüßung
   const gruss = isOutreachPurpose(purpose) ? "Hallo" : "Guten Tag";
-  if (form === "du" && b.du) return `Hallo {{1}}, ${b.du}`;
-  if (form === "sie_ohne_name") return `${gruss}, ${shiftVars(b.sie, -1)}`;
-  return `${gruss} {{1}}, ${b.sie}`;
+  const text = form === "du" && b.du ? `Hallo {{1}}, ${b.du}` : form === "sie_ohne_name" ? `${gruss}, ${shiftVars(b.sie, -1)}` : `${gruss} {{1}}, ${b.sie}`;
+  // Ab BERATER_PLATZHALTER_AB: die Person als Meta-Platzhalter statt fest eingesetzt (Ole, 08.12.2026)
+  return beraterAktuell(purpose) ? mitBeraterPlatzhaltern(text) : text;
 }
 
 /** Platzhalter-Bezeichnungen einer Fassung (Reihenfolge {{1}}, {{2}} …). */
-export function paramLabelsFor(purpose: NoticePurpose, form: TemplateForm | Ansprache = "du"): string[] {
-  const rest = REST_PARAMS[purpose];
+export function paramLabelsFor(purpose: NoticePurpose, form: TemplateForm | Ansprache = "du", variant: TemplateVariant = "a"): string[] {
+  const rest = restLabelsFor(purpose, variant);
   if (form === "sie_ohne_name") return [...rest];
   return [NAME_PARAM[form === "du" && hasDuVariant(purpose) ? "du" : "sie"], ...rest];
 }
@@ -916,7 +1059,8 @@ function rankGruppe<T extends Candidate>(
   // Unter älteren Fassungen die neueste bevorzugen (v2 vor v1)
   const older = (n: string) => 0.5 - Math.min(Number(/^pg_[a-z_]+?_v(\d+)(?:_|$)/.exec(n)?.[1] ?? 0), 99) / 1000;
   const strict = CURRENT_VERSION_ONLY.includes(purpose);
-  const olderAuto = (n: string) => new RegExp(`^pg_${purpose}_v\\d+`).test(n) && !isCurrentTemplateName(n, purpose);
+  const olderAuto = (n: string) =>
+    new RegExp(`^pg_${purpose}_v\\d+`).test(n) && !isCurrentTemplateName(n, purpose) && templateVersionOfName(n) < (MINDEST_VERSION[purpose] ?? Infinity);
   const wanted = opts.variant ?? "a";
   const score = (t: T): number | null => {
     if (strict && olderAuto(t.name)) return null; // alter Text darf nicht mehr raus
@@ -1242,6 +1386,11 @@ export async function sendWhatsAppNotice(opts: {
   paramsFor?: (t: { version: number; ansprache: Ansprache; current: boolean; purpose: NoticePurpose }) => string[];
   /** Freitext für das offene 24h-Fenster (und Fallback-Inhalt der Inbox). */
   text: string;
+  /**
+   * Namen für den Berater-Platzhalter (BERATER_PLATZHALTER_AB), falls schon geladen (z. B. ansprechpartner des Leads).
+   * Ohne: wird bei Bedarf wie im Freitext bestimmt (lib/lead-anrede.ts ansprechpartner: zuständiger Berater, sonst Inhaber).
+   */
+  berater?: TemplateNames | null;
   leadId?: string | null;
   contactName?: string | null;
   /** Name und Anrede des Kontakts (sonst nur contactName, Anrede unbekannt). */
@@ -1368,12 +1517,18 @@ export async function sendWhatsAppNotice(opts: {
     purpose = pick.purpose ?? opts.purpose;
     version = templateVersionOfName(tpl.name);
     // Ältere Fassung mit anderer Belegung: deren Parameter. Nur so viele Werte, wie die Vorlage Platzhalter hat.
+    const passend = absenderBelegung(purpose, tpl.name, pick.current);
     const base = opts.paramsFor
       ? opts.paramsFor({ version, ansprache: templateAnspracheOf(tpl), current: pick.current, purpose })
-      : !pick.current && opts.legacyParams
+      : !passend && opts.legacyParams
         ? opts.legacyParams
         : opts.params;
-    const params = pick.params(base.slice(1)).slice(0, placeholderCount(tpl.body));
+    // Berater als Platzhalter (Ole, 08.12.2026): nur bei Vorlagen ab BERATER_PLATZHALTER_AB, Person je Lead wie im Freitext
+    const berater = beraterPlatzhalter(purpose, version)
+      ? (opts.berater ?? (await (await import("@/lib/lead-anrede")).ansprechpartner({ customerId: opts.customerId, leadId, phone: opts.to, name: opts.contactName ?? null })))
+      : null;
+    const rest = berater ? vorlagenRest(purpose, tpl.name, base.slice(1), beraterWerte(berater, templateAnspracheOf(tpl))) : base.slice(1);
+    const params = pick.params(rest).slice(0, placeholderCount(tpl.body));
     const buttons = Array.isArray(tpl.buttons) ? (tpl.buttons as unknown[]).length : 0;
     const docSource = pick.dokument === "entwurf" ? (opts.outreach?.documentEntwurf ?? null) : (opts.document ?? null);
     const doc = tpl.headerFormat === "DOCUMENT" ? docSource : null;
@@ -1395,7 +1550,7 @@ export async function sendWhatsAppNotice(opts: {
     // Zweck ohne Fassung mit Fußzeile bzw. sie ist bei Meta noch nicht freigegeben: sichtbar machen (ohne Personendaten)
     if (kiErst && !opts.outreach && !traegtKiHinweis(tpl)) console.warn("[whatsapp] erste Nachricht im Chat ohne KI-Kennzeichnung", opts.customerId, opts.purpose, tpl.name);
     body = `${doc ? `${ERSTINFO_HEADER_MARK}\n` : ""}${renderTemplate(tpl.body, params)}${fuss}`;
-    const components = templateComponents({ params, document: doc, buttonPayloads: pick.current ? opts.buttonPayloads : null, buttonCount: buttons });
+    const components = templateComponents({ params, document: doc, buttonPayloads: passend ? opts.buttonPayloads : null, buttonCount: buttons });
     messageId = (await sendTemplate(apiKey, opts.to, tpl.name, tpl.language, components)).messageId;
   }
 

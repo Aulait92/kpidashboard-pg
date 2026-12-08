@@ -2,7 +2,7 @@
 // C) Vermittler-Nennung „Herr/Frau Nachname“ beim Siezen.
 import { describe, expect, it } from "vitest";
 import { erstanschreibenText, erstanschreibenV8Params, erstanschreibenV9, erstanschreibenV9Params, frageplan, tierFuerErstanschreiben } from "@/lib/whatsapp/erstanschreiben";
-import { buildTemplateRequest, exampleRestFor, exampleValuesFor, metaTemplateProblems, plannedTemplates, purposesFor, templateBodyFor, templateNamesOf } from "@/lib/whatsapp/template-plan";
+import { buildTemplateRequest, exampleRestFor, exampleValuesFor, metaTemplateProblems, plannedTemplates, previewBodyFor, purposesFor, templateBodyFor, templateNamesOf } from "@/lib/whatsapp/template-plan";
 import {
   ERSTINFO_FOOTER_V8,
   ERSTINFO_FOOTER_V9,
@@ -331,24 +331,28 @@ describe("C) Vermittler-Nennung", () => {
     // Ansprechpartner-Form (lib/lead-anrede.ts) ohne fertige person
     const who = { firm: "Agentur", advisor: "Susanne Meier", vermittler: { name: "Susanne Meier", anrede: "Frau" as const } };
     expect(noticeText("followup", "sie", who, null, ["heute", "morgen"])).toContain("mit Frau Meier hätte ich");
-    // neu eingereichte Vorlagen P3/P5 (Ole, 17.11.2026): Vermittler nach der Regel fest im Text, wie in der Erstnachricht
+    // neu eingereichte Vorlagen P3/P5 (Ole, 17.11.2026): Vermittler nach der Regel, wie in der Erstnachricht
     // Nachfassen v5 (Ole, 18.11.2026): ebenso followup, followup_noshow (followup_last nennt den Vermittler nur in Fassung b)
+    // Ab 08.12.2026 ist der Vermittler ein Platzhalter (zuständiger Berater je Nachricht): in der Vorlage kein Name, in der
+    // Vorschau des Kunden (und beim Senden) gebeugt nach der Regel
     for (const p of ["offer_bedenkzeit", "followup_offer_selbst"] as NoticePurpose[]) {
-      expect(templateBodyFor(p, names, "sie")).toContain("digitale KI-Assistent von Herrn Kannapinn.");
-      expect(templateBodyFor(p, names, "du")).toContain("digitale KI-Assistent von Ole.");
-      expect(templateBodyFor(p, names, "sie")).not.toContain("Ole Kannapinn");
+      expect(previewBodyFor(p, names, "sie")).toContain("digitale KI-Assistent von Herrn Kannapinn.");
+      expect(previewBodyFor(p, names, "du")).toContain("digitale KI-Assistent von Ole.");
+      expect(previewBodyFor(p, names, "sie")).not.toContain("Ole Kannapinn");
+      expect(templateBodyFor(p, names, "sie")).toContain("digitale KI-Assistent von {{2}}.");
     }
-    expect(templateBodyFor("followup", names, "sie")).toContain("Gespräch mit Herrn Kannapinn hätte ich");
-    expect(templateBodyFor("followup", names, "du")).toContain("Gespräch mit Ole hätte ich");
-    expect(templateBodyFor("followup_noshow", names, "sie")).toContain("neuen Termin mit Herrn Kannapinn finden?");
-    expect(templateBodyFor("followup_last", names, "sie", "b")).toContain("Soll Herr Kannapinn sich noch um Ihre Anfrage kümmern?");
+    expect(previewBodyFor("followup", names, "sie")).toContain("Gespräch mit Herrn Kannapinn hätte ich");
+    expect(previewBodyFor("followup", names, "du")).toContain("Gespräch mit Ole hätte ich");
+    expect(previewBodyFor("followup_noshow", names, "sie")).toContain("neuen Termin mit Herrn Kannapinn finden?");
+    expect(previewBodyFor("followup_last", names, "sie", "b")).toContain("Soll Herr Kannapinn sich noch um Ihre Anfrage kümmern?");
+    for (const p of ["followup", "followup_noshow", "booking_confirmation"] as NoticePurpose[]) expect(templateBodyFor(p, names, "sie")).not.toMatch(/Herrn? Kannapinn/);
     // andere eingereichte Texte ändern sich dadurch nicht (keine ungewollte Neueinreichung)
     for (const p of ["followup_last"] as NoticePurpose[]) {
       expect(templateBodyFor(p, names, "sie")).toBe(templateBodyFor(p, templateNamesOf("Agentur Ole Kannapinn"), "sie"));
     }
     // Bestätigung ab v5 (Ole, 26.11.2026, Kundenfall Schwarzkopf): ebenfalls der Vermittler als Person
-    expect(templateBodyFor("booking_confirmation", names, "sie")).toContain("Ihr Termin bei Herrn Kannapinn ist bestätigt");
-    expect(templateBodyFor("booking_confirmation", names, "sie")).not.toContain("Ole Kannapinn");
+    expect(previewBodyFor("booking_confirmation", names, "sie")).toContain("Ihr Termin bei Herrn Kannapinn ist bestätigt");
+    expect(previewBodyFor("booking_confirmation", names, "sie")).not.toContain("Ole Kannapinn");
   });
 
   it("Bot-Prompt: feste Regel und keine Vorschläge mit Vor- und Nachnamen", () => {

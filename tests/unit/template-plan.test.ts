@@ -41,9 +41,10 @@ describe("Vorlagen-Plan", () => {
     expect(templateNameFor("outreach_tkv", undefined, "sie", "b")).toBe("pg_outreach_tkv_v12_b_sie");
     expect(templateNameFor("outreach_tkv", "v6", "sie_ohne_name", "a", false)).toBe("pg_outreach_tkv_v6_ohnepdf_sie_ohne_name");
     // Nachfassen v5 (Ole, 18.11.2026, zur Einreichung freigegeben: Vermittler-Nennung)
-    expect(templateNameFor("followup_last", undefined, "sie", "b")).toBe("pg_followup_last_v5_b_sie");
+    // v6 (08.12.2026): Berater als Platzhalter
+    expect(templateNameFor("followup_last", undefined, "sie", "b")).toBe("pg_followup_last_v6_b_sie");
     // Unveränderte Texte behalten ihre Version (keine erneute Einreichung)
-    expect(templateNameFor("referral_thanks", undefined, "sie")).toBe("pg_referral_thanks_v3_sie");
+    expect(templateNameFor("followup_nudge", undefined, "sie")).toBe("pg_followup_nudge_v5_sie");
     expect(templateNameFor("outreach", "v3", "sie")).toBe("pg_outreach_v3_sie");
     expect(templateNameFor("outreach", "v2", "sie_ohne_name")).toBe("pg_outreach_v2_sie_ohne_name");
     // Kampagnen gibt es nur gesiezt
@@ -120,14 +121,19 @@ describe("Vorlagen-Plan", () => {
       expect(t, p).not.toContain("Allianz-Berater");
     }
     // Selbstbezeichnung nach Status ([Rolle]), nie „Versicherungsberater“ (geschützter Beruf, § 34d Abs. 2 GewO)
-    for (const p of ["campaign_cross_sell", "campaign_review", "campaign_renewal"] as const) expect(SUGGESTED_TEMPLATE_TEXT[p]).toContain("hier ist [Berater][Rolle].");
+    // ab v5 (08.12.2026) ist die Person ein Platzhalter, die Rolle bleibt fest je Kunde
+    for (const p of ["campaign_cross_sell", "campaign_review", "campaign_renewal"] as const) {
+      expect(TEMPLATE_BODY[p].sie).toContain("hier ist [Berater][Rolle].");
+      expect(SUGGESTED_TEMPLATE_TEXT[p]).toContain("hier ist {{2}}[Rolle].");
+    }
     for (const t of Object.values(SUGGESTED_TEMPLATE_TEXT)) expect(t).not.toContain("Versicherungsberater");
     expect(SUGGESTED_TEMPLATE_TEXT.followup_noshow).toBe(
-      "Hallo {{1}}, kein Problem, so etwas passiert. Hier ist der digitale KI-Assistent von [Firma]. Sollen wir einen neuen Termin mit [BeraterDat] finden?",
+      "Hallo {{1}}, kein Problem, so etwas passiert. Hier ist der digitale KI-Assistent von [Firma]. Sollen wir einen neuen Termin mit {{2}} finden?",
     );
     expect(SUGGESTED_TEMPLATE_TEXT.followup_noshow).not.toMatch(/schade/i);
     expect(SUGGESTED_TEMPLATE_TEXT.followup_last).toContain("Wenn nicht, ist das völlig in Ordnung, dann melden wir uns nicht weiter.");
-    expect(SUGGESTED_TEMPLATE_TEXT.campaign_cross_sell).toContain("Viele meiner Kunden haben beim Thema {{2}} eine Lücke, die erst im Schadenfall auffällt. Soll ich in 10 Minuten kurz prüfen, ob das bei Ihnen auch so ist?");
+    // v5 (08.12.2026) mit der Fassung der Rechtsvorprüfung (§ 5 UWG)
+    expect(SUGGESTED_TEMPLATE_TEXT.campaign_cross_sell).toContain("Beim Thema {{3}} gibt es oft Lücken, die erst im Schadenfall auffallen. Soll ich in 10 Minuten kurz prüfen, ob das bei Ihnen auch so ist?");
     // Widerspruchs-Knopf nur bei Werbung: Bestandskunden-Kampagnen, Bitte um Empfehlung und Bewertungsbitte
     for (const p of Object.keys(TEMPLATE_BUTTONS) as NoticePurpose[]) {
       if (TEMPLATE_BUTTONS[p]!.includes(OPT_OUT_BUTTON)) expect([...CAMPAIGN_PURPOSES, ...EMPFEHLUNG_PURPOSES]).toContain(p);
@@ -190,13 +196,14 @@ describe("Bewertungsbitte (Anwalts-Memo 15.11.2026): neutral, eigene Version, al
     const { rankTemplates, templateVersionFor } = await import("@/lib/whatsapp/templates");
     expect(templateNameFor("review_request", "v3", "sie")).toBe("pg_review_request_v3_sie");
     expect(templateNameFor("outreach", "v2", "sie")).toBe("pg_outreach_v2_sie");
-    expect(templateVersionFor("review_request")).toBe("v3");
+    // v4 (08.12.2026): Berater als Platzhalter; v3 darf bis zur Freigabe weiter raus (MINDEST_VERSION)
+    expect(templateVersionFor("review_request")).toBe("v4");
     const body = templateBodyFor("review_request", "Max Muster", "sie");
     expect(body).toContain("ehrliche Bewertung");
     expect(body).not.toMatch(/sterne|zufrieden waren/i);
     expect(TEMPLATE_BUTTONS.review_request).toEqual([OPT_OUT_BUTTON]);
     for (const form of ["sie", "sie_ohne_name"] as const) {
-      const req = buildTemplateRequest("review_request", "Max Muster", "v3", form);
+      const req = buildTemplateRequest("review_request", "Max Muster", undefined, form);
       const text = (req.components[0] as { text: string }).text;
       expect(metaTemplateProblems(text, exampleValuesFor("review_request", form)), text).toEqual([]);
     }
@@ -223,16 +230,13 @@ describe("Bewertungsbitte (Anwalts-Memo 15.11.2026): neutral, eigene Version, al
 });
 
 describe("Vorgemerkte nächste Fassung (Rechtsvorprüfung 16.11.2026)", () => {
-  it("Kampagne „Lücke schließen“: freigegebene v4 bleibt, v5 ist vorgemerkt, gleiche Platzhalter, ohne Gedankenstriche", () => {
-    // gesendet und eingereicht wird weiter der freigegebene Text (muss zur Meta-Freigabe passen)
-    expect(templateVersionFor("campaign_cross_sell")).toBe("v4");
-    expect(templateNameFor("campaign_cross_sell", undefined, "sie")).toBe("pg_campaign_cross_sell_v4_sie");
-    expect(TEMPLATE_BODY.campaign_cross_sell.sie).toContain("Viele meiner Kunden haben beim Thema {{2}} eine Lücke");
-    const next = NAECHSTE_FASSUNG.campaign_cross_sell!;
-    expect(next.version).toBe("v5");
-    expect(next.sie).toContain("Beim Thema {{2}} gibt es oft Lücken, die erst im Schadenfall auffallen.");
-    expect(next.sie).not.toMatch(/viele meiner Kunden/i);
-    expect(next.sie).not.toMatch(/[–—]/);
+  it("Kampagne „Lücke schließen“: v5 (08.12.2026) mit der vorgemerkten Fassung aktiv, ohne „Viele meiner Kunden“, ohne Gedankenstriche", () => {
+    expect(templateVersionFor("campaign_cross_sell")).toBe("v5");
+    expect(templateNameFor("campaign_cross_sell", undefined, "sie")).toBe("pg_campaign_cross_sell_v5_sie");
+    expect(TEMPLATE_BODY.campaign_cross_sell.sie).toContain("Beim Thema {{2}} gibt es oft Lücken, die erst im Schadenfall auffallen.");
+    expect(TEMPLATE_BODY.campaign_cross_sell.sie).not.toMatch(/viele meiner Kunden/i);
+    expect(TEMPLATE_BODY.campaign_cross_sell.sie).not.toMatch(/[–—]/);
+    expect(NAECHSTE_FASSUNG.campaign_cross_sell).toBeUndefined();
     for (const [purpose, f] of Object.entries(NAECHSTE_FASSUNG) as [NoticePurpose, NonNullable<(typeof NAECHSTE_FASSUNG)[NoticePurpose]>][]) {
       // Meta-Parameter müssen gleich bleiben ([Firma]/[Berater] füllt die App je Kunde)
       const vars = (t: string) => (t.match(/\{\{\d+\}\}/g) ?? []).sort();

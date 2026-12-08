@@ -180,7 +180,10 @@ describe("Show-up-Vorlagen: freigegeben und eingereicht (17.11.2026)", () => {
       expect(neuePlatzhalter(p, 4)).toBe(false);
       expect(neuePlatzhalter(p, 0)).toBe(false);
     }
-    expect(neuePlatzhalter("booking_confirmation", 4)).toBe(true);
+    expect(neuePlatzhalter("appt_waiting", 4)).toBe(true);
+    // Bestätigung ab v7 (08.12.2026): Berater als Platzhalter, ältere Fassungen mit ihrer Belegung
+    expect(neuePlatzhalter("booking_confirmation", 6)).toBe(false);
+    expect(neuePlatzhalter("booking_confirmation", 7)).toBe(true);
     // Vorschau der noch gesendeten v4: alte Beispielwerte
     expect(exampleRestFor("reminder", "sie", 4)).toEqual(["Mo., 14.12., 10:00 Uhr", "Telefon", "Wir rufen Sie unter Ihrer Nummer an."]);
     expect(exampleRestFor("reminder_soon", "du", 4)).toEqual(["10:00 Uhr", "Telefon", "Wir rufen dich unter deiner Nummer an."]);

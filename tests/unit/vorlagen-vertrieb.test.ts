@@ -145,12 +145,13 @@ describe("Versionen und A/B-Fassungen bei der Auswahl", () => {
   const v4 = { name: "pg_outreach_v4_sie", body: "Guten Tag {{1}}, neu ok?", headerFormat: "DOCUMENT" };
   const v5 = { name: "pg_outreach_v5_sie", body: "Hallo {{1}}, danke ok?", headerFormat: "DOCUMENT" };
   const v5ohne = { name: "pg_outreach_v5_sie_ohne_name", body: "Hallo, danke ok?", headerFormat: "DOCUMENT" };
-  const lA = { name: "pg_followup_last_v5_sie", body: "Guten Tag {{1}}, A ok?", headerFormat: null };
-  const lB = { name: "pg_followup_last_v5_b_sie", body: "Guten Tag {{1}}, B ok?", headerFormat: null };
+  const lA = { name: "pg_followup_last_v6_sie", body: "Guten Tag {{1}}, A ok?", headerFormat: null };
+  const lB = { name: "pg_followup_last_v6_b_sie", body: "Guten Tag {{1}}, B {{2}} ok?", headerFormat: null };
 
   it("Erstanschreiben v10, übrige v4, unveränderte Zwecke behalten v3", () => {
     expect(TEMPLATE_VERSION).toBe("v4");
-    expect(templateVersionFor("review_request")).toBe("v3");
+    expect(templateVersionFor("review_request")).toBe("v4");
+    expect(templateVersionFor("followup_nudge")).toBe("v5");
     expect(templateVersionFor("outreach_tkv")).toBe("v12");
     expect(isCurrentTemplateName("pg_outreach_v12_sie", "outreach")).toBe(true);
     expect(isCurrentTemplateName("pg_outreach_v12_b_sie", "outreach")).toBe(true);

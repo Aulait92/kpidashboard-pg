@@ -57,8 +57,10 @@ describe("Empfehlungen & Bewertungen – Regeln", () => {
     expect(renderText(DEFAULT_TEXTS.review, { vorname: "Julia", link: "LINK", vertreter: "X" }).startsWith("Guten Tag, passt bei Ihrem")).toBe(true);
     expect(t.indexOf("antworten Sie einfach hier")).toBeLessThan(t.indexOf("LINK"));
     expect(t).toContain("Max Muster");
+    // v4 (08.12.2026): {{2}} = Berater („hier ist …“), {{3}} = Google-Link
     const tpl = templateBodyFor("review_request", "Max Muster");
-    expect(tpl.indexOf("direkt hier")).toBeLessThan(tpl.indexOf("{{2}}"));
+    expect(tpl.indexOf("{{2}}")).toBeLessThan(tpl.indexOf("direkt hier"));
+    expect(tpl.indexOf("direkt hier")).toBeLessThan(tpl.indexOf("{{3}}"));
     // Keine Vorab-Frage nach Zufriedenheit, die über den Link entscheidet
     expect(SUGGESTED_TEMPLATE_TEXT.review_request).not.toMatch(/1 bis 5|Sterne/);
   });

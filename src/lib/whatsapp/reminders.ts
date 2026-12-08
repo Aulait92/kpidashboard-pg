@@ -121,6 +121,8 @@ export async function sendBookingConfirmation(opts: {
     params,
     legacyParams,
     text,
+    // Vorlage ab v7: Berater als Platzhalter (wie im Freitext der zuständige Berater, Ole 08.12.2026)
+    berater: who,
     leadId: opts.leadId ?? null,
     contactName: opts.name,
     anrede: kontakt,
@@ -164,6 +166,7 @@ export async function sendVorbereitungNachfrage(opts: { customerId: string; to: 
     purpose: "booking_prep_nudge",
     params: [firstNameOf(opts.name), wann],
     text,
+    berater: who,
     leadId: opts.leadId,
     contactName: opts.name,
     anrede: kontakt,
@@ -205,6 +208,7 @@ export async function sendRescheduleNotice(opts: {
       text,
       // Rückfall Bestätigungs-Vorlage: Knopf „Termin verschieben“ passt auch zum Freitext
       textButtons: purpose === "reschedule" ? undefined : [],
+      berater: who,
       leadId: opts.leadId ?? null,
       contactName: opts.name,
       anrede: who.kontakt,
