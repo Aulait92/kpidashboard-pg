@@ -17,7 +17,7 @@ import {
   linkContactCustomer,
   setReplySentiment,
   updateActivity,
-  updateContactAddress,
+  updateContactStammdaten,
   updateCustomer,
   updateLinkedIn,
 } from "@/app/admin/vertrieb/actions";
@@ -401,18 +401,31 @@ function Stammdaten({ c, a }: { c: Kontakt; a: Akte }) {
           <span>{adresse || <span className={DT}>keine Adresse</span>}</span>
           <details className="mt-0.5">
             <summary className={cn(KLEINER_LINK, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-              <Pencil className="h-3 w-3" /> Adresse und Telefon bearbeiten
+              <Pencil className="h-3 w-3" /> Stammdaten bearbeiten
             </summary>
+            {/* Alles änderbar, auch der Name (Ole, 08.12.2026) */}
             <CloseDetailsForm
-              key={`${c.street}-${c.zip}-${c.city}-${c.phone}`}
-              action={updateContactAddress}
+              key={`${c.name}-${c.salutation}-${c.firstName}-${c.lastName}-${c.leaderNames}-${c.url}-${c.street}-${c.zip}-${c.city}-${c.phone}`}
+              action={updateContactStammdaten}
               className="mt-2 grid grid-cols-1 gap-2 rounded-[var(--radius-md)] bg-[color:var(--surface-sunken)] p-3 sm:grid-cols-[90px_1fr]"
             >
               <input type="hidden" name="contactId" value={c.id} />
-              <input name="street" defaultValue={c.street ?? ""} placeholder="Straße und Hausnummer" className="input sm:col-span-2" />
-              <input name="zip" defaultValue={c.zip ?? ""} placeholder="PLZ" inputMode="numeric" className="input" />
-              <input name="city" defaultValue={c.city ?? ""} placeholder="Ort" className="input" />
-              <input name="phone" defaultValue={c.phone ?? ""} placeholder="Telefon" className="input sm:col-span-2" />
+              <input name="name" defaultValue={c.name} required placeholder="Name bzw. Firma" aria-label="Name bzw. Firma" className="input sm:col-span-2" />
+              <select name="salutation" defaultValue={c.salutation ?? ""} aria-label="Anrede" className="input">
+                <option value="">Anrede</option>
+                <option value="Herr">Herr</option>
+                <option value="Frau">Frau</option>
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <input name="firstName" defaultValue={c.firstName ?? ""} placeholder="Vorname" aria-label="Vorname" className="input" />
+                <input name="lastName" defaultValue={c.lastName ?? ""} placeholder="Nachname" aria-label="Nachname" className="input" />
+              </div>
+              <input name="leaderNames" defaultValue={c.leaderNames ?? ""} placeholder="Inhaber bzw. Geschäftsführer (kommagetrennt)" aria-label="Inhaber" className="input sm:col-span-2" />
+              <input name="url" defaultValue={c.url ?? ""} placeholder="Website" inputMode="url" aria-label="Website" className="input sm:col-span-2" />
+              <input name="street" defaultValue={c.street ?? ""} placeholder="Straße und Hausnummer" aria-label="Straße" className="input sm:col-span-2" />
+              <input name="zip" defaultValue={c.zip ?? ""} placeholder="PLZ" inputMode="numeric" aria-label="PLZ" className="input" />
+              <input name="city" defaultValue={c.city ?? ""} placeholder="Ort" aria-label="Ort" className="input" />
+              <input name="phone" defaultValue={c.phone ?? ""} placeholder="Telefon" aria-label="Telefon" className="input sm:col-span-2" />
               <div className="sm:col-span-2">
                 <button className="btn-primary">Speichern</button>
               </div>

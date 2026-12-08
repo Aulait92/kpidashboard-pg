@@ -184,6 +184,36 @@ export async function updateContactAddress(fd: FormData) {
   refresh(contactId);
 }
 
+/**
+ * Stammdaten vollständig bearbeiten (Ole, 08.12.2026: „In den Stammdaten muss ich alles ändern können, auch den
+ * Namen“): Name (Firma), Anrede, Vor- und Nachname, Inhaber, Website, Adresse und Telefon. Leeres Feld = löschen,
+ * außer beim Namen (Pflicht, bleibt sonst unverändert).
+ */
+export async function updateContactStammdaten(fd: FormData) {
+  await requireAuth();
+  const contactId = s(fd, "contactId")!;
+  const v = (k: string) => (fd.get(k) == null ? undefined : (s(fd, k) ?? null));
+  const name = s(fd, "name");
+  const anrede = v("salutation");
+  await prisma.salesContact.update({
+    where: { id: contactId },
+    data: {
+      ...(name ? { name } : {}),
+      salutation: anrede === undefined ? undefined : anrede === "Herr" || anrede === "Frau" ? anrede : null,
+      firstName: v("firstName"),
+      lastName: v("lastName"),
+      leaderNames: v("leaderNames"),
+      url: v("url"),
+      street: v("street"),
+      zip: v("zip"),
+      city: v("city"),
+      phone: v("phone"),
+    },
+  });
+  await audit("vertrieb.stammdaten_geaendert", { entity: "SalesContact", entityId: contactId });
+  refresh(contactId);
+}
+
 // ─── Aufgaben ───────────────────────────────────────────────────────────
 export async function createTask(fd: FormData) {
   await requireAuth();
