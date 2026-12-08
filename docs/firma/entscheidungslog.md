@@ -2,6 +2,14 @@
 
 Neueste oben. Je Eintrag: Datum, Beschluss, Stufe, wer, Begründung, Quelle. Freigaben von Ole wörtlich oder sinngemäß.
 
+## 08.12.2026
+- **BESCHLOSSEN (Ole, 08.12.2026: „ja bau das“): WhatsApp-Vorlagen nennen den zuständigen Berater statt fest den
+  Inhaber.** Kundenfall CL Capital Living (Vorlagen nannten „Herr Grzella“, die Leads bearbeitet Lisa). Umsetzung wie die
+  Maklervollmacht v6: Die Person ist in allen Vorlagen mit Personennennung ein Meta-Platzhalter (neue Textversion je
+  Zweck, `BERATER_PLATZHALTER_AB` in `lib/whatsapp/templates.ts`, Text sonst gleich), beim Senden der zuständige Berater
+  wie im Freitext, sonst der Inhaber. Bis zur Freigabe bei Meta gehen die bisherigen Vorlagen mit ihren alten Werten.
+  Kampagne „Lücke schließen“ zugleich mit der vorgemerkten Fassung der Rechtsvorprüfung (16.11.2026).
+
 ## 24.11.2026
 - **BESCHLOSSEN (Ole, 24.11.2026): Nachfass-Mails und -WhatsApps richten sich nach dem bisherigen Verlauf.** „Das Tool
   muss anhand des bisherigen Verlaufs erkennen, was der nächste Schritt ist und die Mail entsprechend anpassen.“ Umsetzung:

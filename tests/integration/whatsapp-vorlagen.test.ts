@@ -21,7 +21,7 @@ const ENV = { ...process.env };
 /** 360dialog nachgebildet: Vorlagen (Liste/Einreichen), Partner-API, Webhook, Senden. */
 type Remote = { name: string; language: string; status: string; category: string; rejected_reason?: string };
 let remote: Remote[] = [];
-let created: Array<{ name: string; category: string; components: Array<{ type: string; text?: string; format?: string; example?: { header_handle?: string[] }; buttons?: unknown[] }> }> = [];
+let created: Array<{ name: string; category: string; components: Array<{ type: string; text?: string; format?: string; example?: { header_handle?: string[]; body_text?: string[][] }; buttons?: unknown[] }> }> = [];
 /** Text (BODY) eines Antrags; das Erstanschreiben hat davor den Dokument-Kopf. */
 const bodyText = (c: { components: Array<{ type: string; text?: string }> }) => c.components.find((x) => x.type === "BODY")?.text ?? "";
 /** Alle geplanten Namen (v4, mit A/B-Fassungen und den Fassungen mit KI-Fußzeile für die erste Nachricht). */
@@ -143,10 +143,13 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
     // ohne Namen und ohne Tier: kein Platzhalter, also kein Beispiel
     expect(created.find((c) => c.name === "pg_outreach_pkv_v12_sie_ohne_name")!.components.find((c) => c.type === "BODY")?.example).toBeUndefined();
     expect(created.find((c) => c.name === "pg_reminder_v5")!.category).toBe("UTILITY");
-    expect(created.find((c) => c.name === "pg_reschedule_v5_sie")!.category).toBe("UTILITY");
+    // Berater als Platzhalter (Ole, 08.12.2026): Verschoben v6, Bestätigung v7, Nachfrage v3, Kategorie wie bisher
+    expect(created.find((c) => c.name === "pg_reschedule_v6_sie")!.category).toBe("UTILITY");
+    expect(bodyText(created.find((c) => c.name === "pg_reschedule_v6_sie")!)).toContain("Ihr Termin bei {{2}} musste leider verschoben werden");
+    expect(created.find((c) => c.name === "pg_reschedule_v6_sie")!.components.find((c) => c.type === "BODY")?.example?.body_text?.[0]?.[1]).toBe("Herrn Schmidt");
     expect(created.find((c) => c.name === "pg_reminder_soon_v5")!.category).toBe("UTILITY");
     // Bestätigung v5 und Nachfrage zur Vorbereitung (Ole, 26.11.2026): UTILITY mit [Ja, gern] [Lieber im Termin]
-    for (const n of ["pg_booking_confirmation_v6_sie", "pg_booking_confirmation_v6_ki_sie", "pg_booking_prep_nudge_v2_sie", "pg_booking_prep_nudge_v2_sie_ohne_name"]) {
+    for (const n of ["pg_booking_confirmation_v7_sie", "pg_booking_confirmation_v7_ki_sie", "pg_booking_prep_nudge_v3_sie", "pg_booking_prep_nudge_v3_sie_ohne_name"]) {
       const t = created.find((c) => c.name === n);
       expect(t?.category, n).toBe("UTILITY");
       expect(t?.components.find((c) => c.type === "BUTTONS"), n).toEqual({ type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "Ja, gern" }, { type: "QUICK_REPLY", text: "Lieber im Termin" }] });
@@ -176,9 +179,9 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
       ["pg_followup_nudge_v5", "pg_followup_nudge_v5_ki"],
       ["pg_followup_nudge_v5_sie", "pg_followup_nudge_v5_ki_sie"],
       ["pg_followup_nudge_v5_sie_ohne_name", "pg_followup_nudge_v5_ki_sie_ohne_name"],
-      ["pg_booking_confirmation_v6", "pg_booking_confirmation_v6_ki"],
-      ["pg_booking_confirmation_v6_sie", "pg_booking_confirmation_v6_ki_sie"],
-      ["pg_booking_confirmation_v6_sie_ohne_name", "pg_booking_confirmation_v6_ki_sie_ohne_name"],
+      ["pg_booking_confirmation_v7", "pg_booking_confirmation_v7_ki"],
+      ["pg_booking_confirmation_v7_sie", "pg_booking_confirmation_v7_ki_sie"],
+      ["pg_booking_confirmation_v7_sie_ohne_name", "pg_booking_confirmation_v7_ki_sie_ohne_name"],
     ]) {
       const a = created.find((c) => c.name === normal)!;
       const b = created.find((c) => c.name === ki)!;
@@ -216,20 +219,22 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
     // + Fassungen mit KI-Fußzeile für Terminbestätigung und Erinnerung (6, Ole 24.11.2026)
     expect(s.submitted).toHaveLength(127);
     expect(created.map((c) => c.name).sort()).toEqual(plannedNames(true).sort());
-    const camp = created.find((c) => c.name === "pg_campaign_review_v4_sie")!;
+    // Kampagnen v5 (08.12.2026): die Person als Platzhalter („hier ist {{2}}“), Rolle fest
+    const camp = created.find((c) => c.name === "pg_campaign_review_v5_sie")!;
     // Selbstbezeichnung nach Status laut Erstinformation, nie „Versicherungsberater“
     expect(camp.components[0].text).not.toContain("Versicherungsberater");
     expect(camp.components[0].text).not.toContain("[Rolle]");
-    expect(camp.components[0].text).toMatch(/^Guten Tag \{\{1\}\}, hier ist Anid Brand( von der |, Ihr Versicherungs)/);
+    expect(camp.components[0].text).toMatch(/^Guten Tag \{\{1\}\}, hier ist \{\{2\}\}( von der |, Ihr Versicherungs)/);
+    expect(camp.components[0].text).not.toContain("Anid Brand");
     expect(camp.components[0].text).not.toContain("STOPP");
     expect(camp.components[1]).toEqual({
       type: "BUTTONS",
       buttons: [{ type: "QUICK_REPLY", text: "Ja, gern" }, { type: "QUICK_REPLY", text: "Kein Bedarf" }, { type: "QUICK_REPLY", text: "Keine Nachrichten mehr" }],
     });
-    expect(created.find((c) => c.name === "pg_campaign_review_v4_sie_ohne_name")!.components[1]).toEqual(camp.components[1]);
-    expect(created.some((c) => c.name === "pg_campaign_review_v4")).toBe(false);
-    expect(bodyText(created.find((c) => c.name === "pg_campaign_cross_sell_v4_sie")!)).toContain("eine Lücke, die erst im Schadenfall auffällt");
-    expect(created.some((c) => c.name === "pg_campaign_cross_sell_v4_b_sie")).toBe(true);
+    expect(created.find((c) => c.name === "pg_campaign_review_v5_sie_ohne_name")!.components[1]).toEqual(camp.components[1]);
+    expect(created.some((c) => c.name === "pg_campaign_review_v5")).toBe(false);
+    expect(bodyText(created.find((c) => c.name === "pg_campaign_cross_sell_v5_sie")!)).toContain("gibt es oft Lücken, die erst im Schadenfall auffallen");
+    expect(created.some((c) => c.name === "pg_campaign_cross_sell_v5_b_sie")).toBe(true);
   });
 
   it("zweiter Lauf reicht nichts doppelt ein; Freigabe → approved, Ablehnung → Aufgabe + Push", async () => {

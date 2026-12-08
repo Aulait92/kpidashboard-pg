@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buchungsModus } from "@/lib/termin-formate";
 import { anredeZeile } from "@/lib/ansprache";
-import { metaTemplateProblems, exampleValuesFor, templateBodyFor, templateNamesOf } from "@/lib/whatsapp/template-plan";
+import { metaTemplateProblems, exampleValuesFor, previewBodyFor, templateBodyFor, templateNamesOf } from "@/lib/whatsapp/template-plan";
 import { vorbereitungAusText } from "@/lib/vorbereitung/fragen";
 
 describe("Getippte Antwort auf die Frage nach der Vorbereitung", () => {
@@ -20,16 +20,22 @@ describe("Getippte Antwort auf die Frage nach der Vorbereitung", () => {
 describe("Bestätigung v5 und Nachfrage: Texte nach Meta-Regeln", () => {
   const names = templateNamesOf("Allianz Anid Schwarzkopf", undefined, "Anid Schwarzkopf", "Herr");
   it("Sie: „bei Herrn Schwarzkopf“, Frage am Ende; Du: Vorname", () => {
+    // Ab v7/v3/v6 (08.12.2026) ist der Vermittler ein Platzhalter (zuständiger Berater je Nachricht), Text sonst gleich
     expect(templateBodyFor("booking_confirmation", names, "sie")).toBe(
-      "Guten Tag {{1}}, Ihr Termin bei Herrn Schwarzkopf ist bestätigt: {{2}} ({{3}}). {{4}} Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann Herr Schwarzkopf Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+      "Guten Tag {{1}}, Ihr Termin bei {{2}} ist bestätigt: {{3}} ({{4}}). {{5}} Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann {{6}} Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
     );
     expect(templateBodyFor("booking_confirmation", names, "du")).toBe(
-      "Hallo {{1}}, dein Termin bei Anid ist bestätigt: {{2}} ({{3}}). {{4}} Wenn du mir vorab ein paar kurze Fragen beantwortest, kann Anid dein Angebot schon vorbereiten und du bekommst es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+      "Hallo {{1}}, dein Termin bei {{2}} ist bestätigt: {{3}} ({{4}}). {{5}} Wenn du mir vorab ein paar kurze Fragen beantwortest, kann {{6}} dein Angebot schon vorbereiten und du bekommst es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
     );
     expect(templateBodyFor("booking_prep_nudge", names, "sie")).toBe(
-      "Guten Tag {{1}}, kurze Frage zu Ihrem Termin am {{2}}: Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann Herr Schwarzkopf Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+      "Guten Tag {{1}}, kurze Frage zu Ihrem Termin am {{2}}: Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann {{3}} Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
     );
-    expect(templateBodyFor("reschedule", names, "sie")).toContain("Ihr Termin bei Herrn Schwarzkopf musste leider verschoben werden");
+    expect(templateBodyFor("reschedule", names, "sie")).toContain("Ihr Termin bei {{2}} musste leider verschoben werden");
+    // Vorschau (und Versand ohne anderen Zuständigen): „bei Herrn Schwarzkopf“, Du: Vorname
+    expect(previewBodyFor("booking_confirmation", names, "sie")).toContain("Ihr Termin bei Herrn Schwarzkopf ist bestätigt");
+    expect(previewBodyFor("booking_confirmation", names, "sie")).toContain("kann Herr Schwarzkopf Ihr Angebot");
+    expect(previewBodyFor("booking_confirmation", names, "du")).toContain("dein Termin bei Anid ist bestätigt");
+    expect(previewBodyFor("reschedule", names, "sie")).toContain("Ihr Termin bei Herrn Schwarzkopf musste leider verschoben werden");
     for (const p of ["booking_confirmation", "booking_prep_nudge", "reschedule"] as const)
       for (const f of ["du", "sie", "sie_ohne_name"] as const) expect(metaTemplateProblems(templateBodyFor(p, names, f), exampleValuesFor(p, f)), `${p} ${f}`).toEqual([]);
   });

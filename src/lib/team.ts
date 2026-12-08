@@ -85,6 +85,18 @@ export async function teamMembers(customerId: string) {
 }
 
 /**
+ * Mitglieder, über deren Konto der verbundene Agentur-Kalender läuft (lib/calendar/agentur-kalender-recht.ts). Für sie
+ * gilt der Kalender als verbunden (lib/team-bereit.ts), auch ohne eigenen Beraterkalender (Ole, 08.12.2026, Fall CL
+ * Capital Living: Lisas Kalender ist der Agentur-Kalender, sie galt deshalb nicht als bereit und Leads blieben frei).
+ */
+export async function agenturKalenderUeber(customerId: string, members: { id: string; email: string }[]): Promise<Set<string>> {
+  const conn = await prisma.calendarConnection.findUnique({ where: { customerId }, select: { status: true, provider: true, accountEmail: true, connectedByUserId: true } });
+  if (!conn || conn.status !== "connected") return new Set();
+  const { verbundenUeber } = await import("@/lib/calendar/agentur-kalender-recht");
+  return new Set(members.filter((m) => verbundenUeber({ userId: m.id, email: m.email }, conn)).map((m) => m.id));
+}
+
+/**
  * Neuen Lead gleichmäßig zuteilen: unter allen Team-Mitgliedern, die Leads
  * bekommen, an den, der am längsten keinen bekommen hat. Nur wenn es ein
  * Team gibt (mehr als ein Login); sonst bleibt alles wie bisher. Wer gerade
@@ -95,14 +107,14 @@ export async function assignLead(leadId: string): Promise<string | null> {
   if (!lead || lead.assignedUserId) return lead?.assignedUserId ?? null;
   const members = await prisma.user.findMany({
     where: { customerId: lead.customerId, role: "BUYER" },
-    select: { id: true, teamRole: true, receivesLeads: true, lastLeadAssignedAt: true, createdAt: true, advisorCalendar: { select: { status: true } } },
+    select: { id: true, email: true, teamRole: true, receivesLeads: true, lastLeadAssignedAt: true, createdAt: true, advisorCalendar: { select: { status: true } } },
   });
   if (members.length < 2) return null;
   // Erst nach Kalender und App mit Mitteilungen (Ole, 21.11.2026, lib/team-bereit.ts)
-  const mitPush = await nutzerMitPush(members.map((m) => m.id));
+  const [mitPush, agentur] = await Promise.all([nutzerMitPush(members.map((m) => m.id)), agenturKalenderUeber(lead.customerId, members)]);
   const { bereitFuerLeads } = await import("@/lib/team-bereit");
   const bereit = (m: (typeof members)[number]) =>
-    bereitFuerLeads({ owner: m.teamRole !== "advisor", kalender: m.advisorCalendar?.status === "connected", push: mitPush.has(m.id) }).bereit;
+    bereitFuerLeads({ owner: m.teamRole !== "advisor", kalender: m.advisorCalendar?.status === "connected" || agentur.has(m.id), push: mitPush.has(m.id) }).bereit;
   // Abwesende (Urlaub, Krank …) werden übersprungen, ohne ihren Schalter zu ändern.
   const absent = await absentUserIds(lead.customerId);
   const receivers = members.filter((m) => m.receivesLeads && !absent.has(m.id) && bereit(m));

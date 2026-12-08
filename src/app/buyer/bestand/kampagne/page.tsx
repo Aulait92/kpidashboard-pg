@@ -24,7 +24,7 @@ import {
   type Segment,
 } from "@/lib/bestand/campaigns";
 import { crossSellOffenWhere } from "@/lib/cross-sell-offen";
-import { rankTemplates, renderTemplate, templateTextFor, fillNames, type NoticePurpose } from "@/lib/whatsapp/templates";
+import { beraterWerte, noticeText, rankTemplates, renderTemplate, vorlagenRest, type NoticePurpose } from "@/lib/whatsapp/templates";
 import { templateNamesOf } from "@/lib/whatsapp/template-plan";
 import { startCampaignAction } from "../actions";
 import { bestandMailQuota, bestandQuota } from "@/lib/bestand/quota";
@@ -206,10 +206,13 @@ export default async function CampaignSetup({ searchParams }: { searchParams: Pr
   const beispielThema = occasion === "renewal" ? (TOPIC_LABEL.KFZ ?? "Kfz-Versicherung") : weiteres ? (TOPIC_LABEL.Hausrat ?? "Hausrat") : "";
   const linkExample = publicUrlOr("/empfehlung/…");
   const rest = [occasion === "empfehlung" ? linkExample : vorlagenThema(occasion, topic ?? (beispielThema || null))];
-  const pick = rankTemplates(templates, purpose, "sie", { firstName: "Erika", lastName: "Muster", salutation: "Frau" });
+  const beispielKontakt = { firstName: "Erika", lastName: "Muster", salutation: "Frau" };
+  const pick = rankTemplates(templates, purpose, "sie", beispielKontakt);
+  // Ab BERATER_PLATZHALTER_AB ist der Berater ein Platzhalter der Vorlage (Ole, 08.12.2026): in der Vorschau der Inhaber
+  const vorschauNamen = templateNamesOf(c.name);
   const waPreview = pick
-    ? renderTemplate(pick.tpl.body, pick.params(rest))
-    : renderTemplate(fillNames(templateTextFor(purpose, "sie"), templateNamesOf(c.name)), ["Frau Muster", ...rest]);
+    ? renderTemplate(pick.tpl.body, pick.params(vorlagenRest(purpose, pick.tpl.name, rest, () => beraterWerte(vorschauNamen, "sie"))))
+    : noticeText(purpose, "sie", vorschauNamen, beispielKontakt, rest);
   const imprint = settings.imprint ?? imprintFromWebsiteInfo(settings.websiteInfo);
   const meinname = advisorPerson(c.name, sender?.displayName ?? null);
   const def = defaultCampaignMail(occasion, settings.ansprache);

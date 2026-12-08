@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leadMailInhalt, mailEmpfaenger, mailScope, pushEmpfaenger, pushScope } from "@/lib/lead-benachrichtigung-shared";
+import { leadMailInhalt, mailEmpfaenger, mailScope, pushEmpfaenger, pushScope, zustaendigZeile } from "@/lib/lead-benachrichtigung-shared";
 
 const u = (id: string, teamRole: "owner" | "advisor", leadMailScope: string | null = null, leadPushScope: string | null = null) => ({
   id,
@@ -51,5 +51,16 @@ describe("Benachrichtigung bei neuen Leads", () => {
     expect(du.paragraphs[0]).toBe("es gibt einen neuen Lead für dich.");
     expect(du.fuss).toContain("stellst du");
     expect(JSON.stringify([sie, du])).not.toMatch(/[–—]/);
+  });
+
+  it("Zuständig ohne Zuteilung: „noch frei“ mit Weg statt „noch niemand“ (Ole, 08.12.2026, CL Capital Living)", () => {
+    expect(zustaendigZeile({ du: true, zustaendig: "Lisa Leinweber", selbstZiehen: true })).toBe("Zuständig: Lisa Leinweber");
+    expect(zustaendigZeile({ du: true, zustaendig: null, selbstZiehen: true })).toBe("Zuständig: noch frei, dein Team kann ihn übernehmen");
+    expect(zustaendigZeile({ du: false, zustaendig: "  ", selbstZiehen: true })).toBe("Zuständig: noch frei, Ihr Team kann ihn übernehmen");
+    expect(zustaendigZeile({ du: true, zustaendig: null, selbstZiehen: false })).toBe("Zuständig: noch frei, du kannst ihn im Kontakt zuteilen");
+    expect(zustaendigZeile({ du: false, zustaendig: null, selbstZiehen: false })).toBe("Zuständig: noch frei, Sie können ihn im Kontakt zuteilen");
+    const m = leadMailInhalt({ du: true, leadName: "Mia", produkt: "Katzenkrankenversicherung", zustaendig: null, selbstZiehen: true, fuerMich: false, url: "https://a/x" });
+    expect(m.list[2]).toBe("Zuständig: noch frei, dein Team kann ihn übernehmen");
+    expect(JSON.stringify(m)).not.toMatch(/noch niemand|[–—]/);
   });
 });

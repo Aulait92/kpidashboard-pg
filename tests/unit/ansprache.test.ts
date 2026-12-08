@@ -15,6 +15,8 @@ import {
 import {
   formsFor,
   isSieTemplateName,
+  noticeBody,
+  vorlagenRest,
   nameSlotOf,
   noticeText,
   rankTemplates,
@@ -126,10 +128,11 @@ describe("Meta-Vorlagen: Fassungen, Namen, Regeln", () => {
   });
 
   it("Texte: Du „Hallo {{1}},“, Sie „Guten Tag {{1}},“, ohne Namen „Guten Tag,“ mit nachgerückten Platzhaltern", () => {
-    // Bestätigung v5 (Ole, 26.11.2026): Vermittler als Person im Dativ, Frage nach der Vorbereitung am Ende
-    expect(templateTextFor("booking_confirmation", "du")).toMatch(/^Hallo \{\{1\}\}, dein Termin bei \[BeraterDat\] ist bestätigt: \{\{2\}\} \(\{\{3\}\}\)\. \{\{4\}\}/);
-    expect(templateTextFor("booking_confirmation", "sie")).toMatch(/^Guten Tag \{\{1\}\}, Ihr Termin bei \[BeraterDat\] ist bestätigt: \{\{2\}\}/);
-    expect(templateTextFor("booking_confirmation", "sie_ohne_name")).toMatch(/^Guten Tag, Ihr Termin bei \[BeraterDat\] ist bestätigt: \{\{1\}\} \(\{\{2\}\}\)\. \{\{3\}\}/);
+    // Bestätigung v5 (Ole, 26.11.2026): Vermittler als Person im Dativ, Frage nach der Vorbereitung am Ende; ab v7
+    // (Ole, 08.12.2026) ist der Vermittler ein Platzhalter (zuständiger Berater je Nachricht), die übrigen rücken auf
+    expect(templateTextFor("booking_confirmation", "du")).toMatch(/^Hallo \{\{1\}\}, dein Termin bei \{\{2\}\} ist bestätigt: \{\{3\}\} \(\{\{4\}\}\)\. \{\{5\}\}/);
+    expect(templateTextFor("booking_confirmation", "sie")).toMatch(/^Guten Tag \{\{1\}\}, Ihr Termin bei \{\{2\}\} ist bestätigt: \{\{3\}\}/);
+    expect(templateTextFor("booking_confirmation", "sie_ohne_name")).toMatch(/^Guten Tag, Ihr Termin bei \{\{1\}\} ist bestätigt: \{\{2\}\} \(\{\{3\}\}\)\. \{\{4\}\}/);
     // Erstanschreiben v10: „Hallo“ auch gesiezt, eine Zeile, feste Frage fett; Thema fest, ohne Vermittler.
     // Tierkrankenversicherung: Tier {{2}}
     expect(templateTextFor("outreach_zahn", "sie_ohne_name")).toBe("Hallo, danke für Ihre Anfrage zur Zahnzusatzversicherung! *Was ist Ihnen am wichtigsten?*");
@@ -174,7 +177,9 @@ describe("Meta-Vorlagen: Fassungen, Namen, Regeln", () => {
     const names = templateNamesOf("Agentur Susanne Meier");
     expect(names).toMatchObject({ firm: "Agentur Susanne Meier", advisor: "Susanne Meier", kurz: "Agentur Susanne Meier" });
     // Bestätigung ab v5: der Vermittler als Person (ohne Anrede in den Anbieterangaben: Vor- und Nachname)
-    expect(templateBodyFor("booking_confirmation", names, "sie")).toContain("Ihr Termin bei Susanne Meier ist bestätigt");
+    // ab v7 als Platzhalter in der Vorlage, im Freitext eingesetzt
+    expect(templateBodyFor("booking_confirmation", names, "sie")).toContain("Ihr Termin bei {{2}} ist bestätigt");
+    expect(noticeBody("booking_confirmation", "sie", names, ["Mo.", "Telefon", "Wir rufen an."])).toContain("Ihr Termin bei Susanne Meier ist bestätigt");
     // Erinnerung v5 (Ole, 24.11.2026): „hier ist noch einmal [Firma]“, ohne „digitaler KI-Assistent“
     expect(templateBodyFor("followup_nudge", names, "du")).toBe("Hallo {{1}}, hier ist noch einmal Agentur Susanne Meier. Sollen wir mit {{2}} weitermachen? Es dauert nur ein paar Minuten.");
     expect(templateBodyFor("followup", names, "du")).toContain("digitale KI-Assistent von Agentur Susanne Meier");
@@ -182,8 +187,10 @@ describe("Meta-Vorlagen: Fassungen, Namen, Regeln", () => {
     expect(templateBodyFor("outreach", names, "du")).toBe("Hallo {{1}}, danke für deine Anfrage! *Wann passt dir ein kurzes Telefonat?*");
     expect(previewBodyFor("outreach", names, "sie")).not.toContain("Susanne Meier");
     // Ohne Status neutral, sonst nach Erstinformation (rolleText)
-    expect(templateBodyFor("campaign_review", names, "sie")).toContain("hier ist Susanne Meier, Ihr Versicherungsvermittler.");
-    expect(templateBodyFor("campaign_review", templateNamesOf("Agentur Susanne Meier", rolleText("vertreter", ["Allianz"])), "sie")).toContain("hier ist Susanne Meier von der Allianz.");
+    // Kampagnen ab v5 (08.12.2026): die Person als Platzhalter, die Rolle bleibt fest; in der Vorschau der eigene Name
+    // Vorstellung „von [Firma]“ statt Rolle des Inhabers (Ole, 08.12.2026: „Lisa Leinweber von CL …“)
+    expect(templateBodyFor("campaign_review", names, "sie")).toContain("hier ist {{2}} von Agentur Susanne Meier.");
+    expect(previewBodyFor("campaign_review", names, "sie")).toContain("hier ist Susanne Meier von Agentur Susanne Meier.");
     expect(templateBodyFor("campaign_review", names, "sie")).not.toContain("Versicherungsberater");
     expect(templateNamesOf("Allianz Anid Brand")).toMatchObject({ firm: "Anid Brand", advisor: "Anid Brand", kurz: "Anid Brand" });
     expect(personFromCustomerName("Allianz Generalvertretung Meier")).toBe("Generalvertretung Meier");
@@ -230,18 +237,19 @@ describe("Vorschau auf der Seite WhatsApp-Vorlagen", () => {
 describe("Vorlage wählen und Parameter setzen", () => {
   const v1du = { name: "pg_booking_confirmation_v1", body: "Hallo {{1}}, vielen Dank für deine Buchung bei X. Dein Termin ist bestätigt: {{2}} ({{3}}). {{4}} Wir freuen uns!" };
   const v1sie = { name: "pg_booking_confirmation_v1_sie", body: "Hallo {{1}}, vielen Dank für Ihre Buchung bei X. Ihr Termin ist bestätigt: {{2}} ({{3}}). {{4}} Wir freuen uns!" };
-  const v2du = { name: "pg_booking_confirmation_v2", body: templateBodyFor("booking_confirmation", "X", "du") };
-  const v2sie = { name: "pg_booking_confirmation_v2_sie", body: templateBodyFor("booking_confirmation", "X", "sie") };
-  const v2ohne = { name: "pg_booking_confirmation_v2_sie_ohne_name", body: templateBodyFor("booking_confirmation", "X", "sie_ohne_name") };
+  // Aktuelle Fassung (ab v7 mit dem Berater als Platzhalter, beim Senden „X“ wie der zuständige Berater)
+  const v2du = { name: "pg_booking_confirmation_v7", body: templateBodyFor("booking_confirmation", "X", "du") };
+  const v2sie = { name: "pg_booking_confirmation_v7_sie", body: templateBodyFor("booking_confirmation", "X", "sie") };
+  const v2ohne = { name: "pg_booking_confirmation_v7_sie_ohne_name", body: templateBodyFor("booking_confirmation", "X", "sie_ohne_name") };
   const rest = ["Mo., 10:00 Uhr", "Telefonat", "Wir rufen Sie an."];
   const send = (list: { name: string; body: string }[], an: Ansprache, k: Parameters<typeof rankTemplates>[3]) => {
     const r = rankTemplates(list, "booking_confirmation", an, k);
-    return r ? { name: r.tpl.name, text: renderTemplate(r.tpl.body, r.params(rest)) } : null;
+    return r ? { name: r.tpl.name, text: renderTemplate(r.tpl.body, r.params(vorlagenRest("booking_confirmation", r.tpl.name, rest, { nom: "X", dat: "X", voll: "X" }))) } : null;
   };
 
   it("Sie-Kunde mit Anrede und Nachnamen → „Guten Tag Frau Schneider“", () => {
     const r = send([v1du, v1sie, v2du, v2sie, v2ohne], "sie", FRAU)!;
-    expect(r.name).toBe("pg_booking_confirmation_v2_sie");
+    expect(r.name).toBe("pg_booking_confirmation_v7_sie");
     expect(r.text.startsWith("Guten Tag Frau Schneider, Ihr Termin bei X ist bestätigt")).toBe(true);
   });
   it("Sie-Kunde ohne Anrede → voller Name", () => {
@@ -250,7 +258,7 @@ describe("Vorlage wählen und Parameter setzen", () => {
   it("Sie-Kunde ohne Nachnamen (mit und ohne Anrede) → Fassung ohne Namen, Platzhalter rücken auf", () => {
     for (const k of [NUR_VORNAME, NUR_VORNAME_FRAU]) {
       const r = send([v2sie, v2ohne, v1sie], "sie", k)!;
-      expect(r.name).toBe("pg_booking_confirmation_v2_sie_ohne_name");
+      expect(r.name).toBe("pg_booking_confirmation_v7_sie_ohne_name");
       expect(r.text).toBe(`Guten Tag, Ihr Termin bei X ist bestätigt: ${rest[0]} (${rest[1]}). ${rest[2]} Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann X Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?`);
     }
     // Nur die Fassung mit Namen freigegeben → nie mit leerem Namen, sondern die bisherige
@@ -265,7 +273,7 @@ describe("Vorlage wählen und Parameter setzen", () => {
   it("Du-Kunde (mit/ohne Anrede, mit/ohne Nachnamen) → „Hallo Julia“", () => {
     for (const k of [FRAU, OHNE_ANREDE, NUR_VORNAME_FRAU, NUR_VORNAME]) {
       const r = send([v1du, v1sie, v2du, v2sie, v2ohne], "du", k)!;
-      expect(r.name).toBe("pg_booking_confirmation_v2");
+      expect(r.name).toBe("pg_booking_confirmation_v7");
       const vorname = k === OHNE_ANREDE ? "Andrea" : "Julia";
       expect(r.text.startsWith(`Hallo ${vorname}, dein Termin bei X ist bestätigt`)).toBe(true);
     }

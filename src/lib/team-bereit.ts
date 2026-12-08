@@ -1,7 +1,8 @@
 // Wer im Team bekommt neue Leads? (Ole, 21.11.2026: „die eingeladenen müssten ihr onboarding gemacht haben, also
 // kalender verbunden und app auf handy, damit sie die pushnotifications bekommen“). Ein Mitglied mit „bekommt Leads“
 // wird bei der Verteilung (lib/team.ts assignLead) erst berücksichtigt, wenn sein eigener Kalender verbunden ist und
-// mindestens ein Gerät Mitteilungen empfängt (PushSubscription). Der Inhaber ist immer bereit: Für ihn gilt der
+// mindestens ein Gerät Mitteilungen empfängt (PushSubscription). Als Kalender zählt auch der Agentur-Kalender, wenn er über
+// sein Konto läuft (Ole, 08.12.2026, lib/team.ts agenturKalenderUeber). Der Inhaber ist immer bereit: Für ihn gilt der
 // Agentur-Kalender, und ohne bereite Mitglieder landen Leads ohnehin bei ihm. Rein, getestet.
 
 export type BereitFehlt = "kalender" | "app";

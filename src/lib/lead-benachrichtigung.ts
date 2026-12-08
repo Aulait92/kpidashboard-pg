@@ -59,7 +59,7 @@ export async function neuerLeadMail(leadId: string): Promise<string[]> {
       assignedUserId: true,
       teamMailAt: true,
       assignedUser: { select: { displayName: true, email: true } },
-      customer: { select: { leadEmail: true, dormantSince: true } },
+      customer: { select: { leadEmail: true, dormantSince: true, leadsSelbstZiehen: true } },
     },
   });
   if (!lead || lead.teamMailAt || !lead.customer || lead.customer.dormantSince) return [];
@@ -74,9 +74,11 @@ export async function neuerLeadMail(leadId: string): Promise<string[]> {
   const [{ sendCustomerMail, getAppUrl }, { vermittlerDu }] = await Promise.all([import("@/lib/email"), import("@/lib/vermittler-ansprache-server")]);
   const du = await vermittlerDu(lead.customerId).catch(() => false);
   const zustaendig = lead.assignedUser ? lead.assignedUser.displayName?.trim() || lead.assignedUser.email : null;
+  // Ohne Zuständigen: „noch frei“ mit Weg (Berater übernehmen selbst bzw. Inhaber teilt zu), lib/lead-benachrichtigung-shared.ts
+  const selbstZiehen = lead.customer.leadsSelbstZiehen && team.some((t) => t.teamRole === "advisor");
   const gesendet: string[] = [];
   for (const u of an) {
-    const m = leadMailInhalt({ du, leadName: lead.name, produkt: lead.source, zustaendig, fuerMich: lead.assignedUserId === u.id, url: `${getAppUrl()}/buyer/leads/${lead.id}` });
+    const m = leadMailInhalt({ du, leadName: lead.name, produkt: lead.source, zustaendig, selbstZiehen, fuerMich: lead.assignedUserId === u.id, url: `${getAppUrl()}/buyer/leads/${lead.id}` });
     const res = await sendCustomerMail({
       to: u.email,
       subject: m.subject,

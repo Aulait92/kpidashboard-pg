@@ -6,7 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { anspracheOf } from "@/lib/whatsapp/reminders";
 import { displayProduct } from "@/lib/products";
-import { firstNameOf, kiKennzeichnungOffen, noticeText, pickTemplate, renderTemplate, type NoticePurpose } from "@/lib/whatsapp/templates";
+import { absenderBelegung, beraterWerte, firstNameOf, kiKennzeichnungOffen, noticeText, pickTemplate, renderTemplate, templateAnspracheOf, vorlagenRest, type NoticePurpose } from "@/lib/whatsapp/templates";
 import { anfrageMitSparte } from "@/lib/whatsapp/anfrage-sparte";
 import { ansprechpartner } from "@/lib/lead-anrede";
 import { zweiTerminvorschlaege } from "@/lib/whatsapp/termin-vorschlaege";
@@ -160,8 +160,11 @@ async function prepareFollowup(o: {
   // mit KI-Kennzeichnung wie in sendWhatsAppNotice); sonst der aktuelle Text
   const kiErst = await kiKennzeichnungOffen({ customerId: o.customerId, conversationId: o.conversationId, purpose }).catch(() => false);
   const pick = await pickTemplate(o.customerId, purpose, o.who.kontakt, { kiErst });
-  const restFor = pick && !pick.current && extra.legacyParams ? extra.legacyParams.slice(1) : rest;
-  const preview = pick ? renderTemplate(pick.tpl.body, pick.params(restFor)) : noticeText(purpose, o.an, o.who, o.who.kontakt, rest);
+  const restFor = pick && !absenderBelegung(purpose, pick.tpl.name, pick.current) && extra.legacyParams ? extra.legacyParams.slice(1) : rest;
+  // Ab BERATER_PLATZHALTER_AB setzt sendWhatsAppNotice den zuständigen Berater ein (Ole, 08.12.2026): in der Vorschau ebenso
+  const preview = pick
+    ? renderTemplate(pick.tpl.body, pick.params(vorlagenRest(purpose, pick.tpl.name, restFor, () => beraterWerte(o.who, templateAnspracheOf(pick.tpl)))))
+    : noticeText(purpose, o.an, o.who, o.who.kontakt, rest);
   return { purpose, params, ...extra, preview, approved: !!pick };
 }
 

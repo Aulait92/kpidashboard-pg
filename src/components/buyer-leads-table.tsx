@@ -17,6 +17,7 @@ import { NextStepButton } from "@/components/next-step";
 import { KeinWhatsAppBadge } from "@/components/kein-whatsapp-badge";
 import { TestLeadBadge } from "@/components/test-lead-badge";
 import { eingangKurz, frischUnberuehrt } from "@/lib/kontakt-liste";
+import { isLostStatus } from "@/lib/lead-lost";
 import { PplRueckmeldung, sichtbareRueckmeldung } from "@/components/ppl-rueckmeldung";
 
 export type { StornogrundOption };
@@ -93,6 +94,8 @@ function naechsterSchritt(l: BuyerLeadRow, termin: (d: Date) => string): { text:
   if (l.appointment) return { text: `Termin ${termin(new Date(l.appointment.startsAt))} · ${terminArtKurz(l.appointment.mode)}`, cls: "font-medium text-blue-700" };
   if (l.followUpAt) return { text: followUpText(l.followUpAt), cls: cn("font-medium", followUpOverdue(l.followUpAt) ? "text-rose-600" : "text-violet-700") };
   if (l.callback && !l.noWhatsApp) return { text: "Rückruf nötig", cls: "font-medium text-amber-700" };
+  // Verloren oder abgeschlossen (Ole, 08.12.2026): kein „Assistent schreibt“ bzw. „Noch kein Kontakt“ mehr
+  if (isLostStatus(l.status) || l.closedAt != null) return null;
   if (l.botActive && !l.noNextStep) return { text: "Assistent schreibt", cls: "text-[color:var(--muted)]" };
   // Frisch und noch unberührt: sichtbar machen statt leerer Zelle (Reaktionszeit)
   if (!l.noNextStep && frischUnberuehrt(l)) return { text: "Noch kein Kontakt", cls: "font-semibold text-rose-600" };

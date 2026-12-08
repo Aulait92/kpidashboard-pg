@@ -243,7 +243,8 @@ describe("Vorlagen und öffentliche Seiten", () => {
         expect(metaTemplateProblems(body, exampleValuesFor(p, form)), `${p} ${form}`).toEqual([]);
         expect(hatGedankenstrich(body)).toBe(false);
       }
-      expect(templateNameFor(p, undefined, "sie")).toBe(`pg_${p}_${p === "offer_send" ? "v6" : "v5"}_sie`);
+      // followup_offer_selbst v6 (08.12.2026): Berater als Platzhalter
+      expect(templateNameFor(p, undefined, "sie")).toBe(`pg_${p}_v6_sie`);
     }
     expect(categoryFor("offer_send")).toBe("UTILITY");
     expect(categoryFor("followup_offer_selbst")).toBe("MARKETING");

@@ -127,6 +127,44 @@ describe("Neue Leads: E-Mail und Push je Login", () => {
     await prisma.onboarding.delete({ where: { customerId } });
   });
 
+  // Fall CL Capital Living (Ole, 08.12.2026): „Zuständig: noch niemand“, obwohl die Beraterin alle Leads bekommt. Ihr
+  // Kalender ist der Agentur-Kalender (über ihr Konto verbunden), sie galt deshalb nicht als bereit für Leads.
+  it("processNewLead, Beraterin mit Agentur-Kalender und App: automatisch zugeteilt, Mail an den Inhaber nennt sie", async () => {
+    const { processNewLead } = await import("@/lib/lead-intake");
+    await prisma.calendarConnection.create({ data: { customerId, provider: "microsoft", status: "connected", connectedByUserId: lisa.id } });
+    await prisma.pushSubscription.create({ data: { endpoint: `https://push.test/${lisa.id}`, p256dh: "x", auth: "x", userId: lisa.id } });
+    try {
+      const lead = await neuerLead(null, { phone: "4917623458762", source: "Katzenkrankenversicherung" });
+      await processNewLead(lead.id);
+      expect((await prisma.lead.findUniqueOrThrow({ where: { id: lead.id } })).assignedUserId).toBe(lisa.id);
+      const k = mails.find((m) => an(m.to) === karsten.email)!;
+      expect(k.list).toEqual(["Name: Max Muster", "Produkt: Katzenkrankenversicherung", "Zuständig: Lisa"]);
+      expect(mails.find((m) => an(m.to) === lisa.email)?.paragraphs[0]).toContain("für Sie");
+    } finally {
+      await prisma.pushSubscription.deleteMany({ where: { userId: lisa.id } });
+      await prisma.calendarConnection.deleteMany({ where: { customerId } });
+    }
+  });
+
+  it("processNewLead ohne automatische Zuteilung: „noch frei“ mit Weg statt „noch niemand“", async () => {
+    const { processNewLead } = await import("@/lib/lead-intake");
+    const lead = await neuerLead(null, { phone: "4917623458763" });
+    await processNewLead(lead.id);
+    expect((await prisma.lead.findUniqueOrThrow({ where: { id: lead.id } })).assignedUserId).toBeNull();
+    expect(mails.map((m) => an(m.to))).toEqual([karsten.email]);
+    expect(mails[0].list?.[2]).toBe("Zuständig: noch frei, Ihr Team kann ihn übernehmen");
+    // Selbst übernehmen im Team ausgeschaltet: Inhaber teilt im Kontakt zu
+    mails.length = 0;
+    await prisma.customer.update({ where: { id: customerId }, data: { leadsSelbstZiehen: false } });
+    try {
+      const zwei = await neuerLead(null, { phone: "4917623458764" });
+      await processNewLead(zwei.id);
+      expect(mails[0].list?.[2]).toBe("Zuständig: noch frei, Sie können ihn im Kontakt zuteilen");
+    } finally {
+      await prisma.customer.update({ where: { id: customerId }, data: { leadsSelbstZiehen: true } });
+    }
+  });
+
   it("Ops-Aktion lead_benachrichtigung_setzen", async () => {
     const { AKTIONEN } = await import("@/lib/ops-aktionen");
     const run = AKTIONEN.lead_benachrichtigung_setzen.run;

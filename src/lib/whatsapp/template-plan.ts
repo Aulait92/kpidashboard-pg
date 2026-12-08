@@ -22,6 +22,7 @@
 // als erste Nachricht im Chat, sonst die normale Fassung.
 
 import {
+  beraterWerte,
   erstinfoFooterFor,
   hatKiFassung,
   TEMPLATE_BUTTONS,
@@ -230,6 +231,8 @@ const EXAMPLES: Record<string, string> = {
   "Vermittler (Nominativ)": "Herr Schmidt",
   "Vermittler (Dativ)": "Herrn Schmidt",
   "Vermittler (Akkusativ)": "Herrn Schmidt",
+  // Berater als Platzhalter (Ole, 08.12.2026, templates.ts BERATER_PARAM): [Berater] = voller Name („hier ist …“)
+  "Vermittler (voller Name)": "Thomas Schmidt",
   "Wann (z. B. morgen um 10 Uhr)": "morgen um 10 Uhr",
   "Nutzen (ein Satz, ggf. mit Verträgen)":
     "In einem kurzen Videotermin zeigt Ihnen Herr Schmidt, was Haftpflicht und Hausrat für Ihre Familie kosten und worauf Sie achten sollten. Legen Sie gern Ihre bestehenden Verträge bereit.",
@@ -291,8 +294,16 @@ export function exampleValuesFor(purpose: NoticePurpose, form: TemplateForm | An
   // Vermittler (ab v6, im Dativ): in der Vorschau des Kunden sein eigener Name nach der Nennungsregel (Sie „Herrn
   // Kannapinn“, ohne Anrede Vor- und Nachname; Du Vorname)
   const vermittler = names ? (names.person?.[f === "du" ? "du" : "sie"].dat ?? (f === "du" ? names.kurz || names.advisor : names.advisor)) : f === "du" ? "Thomas" : "Herrn Schmidt";
+  // Berater-Platzhalter (Ole, 08.12.2026): in der Vorschau des Kunden die Person aus seinen Namen; beim Einreichen (ohne
+  // names) die Beispiele „Herr Schmidt“/„Thomas“
+  const person = names ? beraterWerte(names, f === "du" ? "du" : "sie") : null;
+  const ausNamen: Record<string, string | undefined> = person
+    ? { "Vermittler (Nominativ)": person.nom, "Vermittler (Dativ)": person.dat, "Vermittler (Akkusativ)": person.dat, "Vermittler (voller Name)": person.voll }
+    : {};
   return (labels ?? paramLabelsFor(purpose, f)).map((label) =>
-    label === "Link/Hinweis" && f !== "du"
+    ausNamen[label]
+      ? ausNamen[label]
+      : label === "Link/Hinweis" && f !== "du"
       ? "Wir rufen Sie unter Ihrer Nummer an."
       : f === "du" && EXAMPLES_DU[label]
         ? EXAMPLES_DU[label]
@@ -350,7 +361,8 @@ export function buildTemplateRequest(
   const kopf = opts.kopf !== false;
   const ki = opts.ki === true;
   const text = templateBodyFor(purpose, names, form, variant);
-  const examples = exampleValuesFor(purpose, form);
+  // Platzhalter der Fassung (a/b können sich beim Berater unterscheiden, z. B. followup_last ab v6)
+  const examples = exampleValuesFor(purpose, form, null, paramLabelsFor(purpose, formOf(purpose, form), variant));
   const components: unknown[] = [];
   const header = opts.documentExample && kopf ? TEMPLATE_HEADER[purpose] : undefined;
   if (header) components.push({ type: "HEADER", format: header, example: { header_handle: [opts.documentExample] } });
@@ -399,17 +411,25 @@ export function metaTemplateProblems(text: string, examples: string[]): string[]
   const distinct = [...new Set(vars)].sort((x, y) => x - y);
   if (distinct.some((n, i) => n !== i + 1)) problems.push("Platzhalter nicht fortlaufend ab {{1}}");
   if (/^\s*\{\{\d+\}\}/.test(text)) problems.push("Platzhalter am Anfang");
-  if (/\{\{\d+\}\}\s*$/.test(text)) problems.push("Platzhalter am Ende");
+  // auch „… {{3}}.“ (nur Satzzeichen dahinter) gilt als Ende (Ole, 08.12.2026: lieber ein paar Wörter dahinter)
+  if (/\{\{\d+\}\}[\s.!?,:;)]*$/.test(text)) problems.push("Platzhalter am Ende");
   if (/\{\{\d+\}\}\s*\{\{\d+\}\}/.test(text)) problems.push("Platzhalter direkt nebeneinander");
   if (examples.length !== distinct.length) problems.push("Anzahl Beispielwerte passt nicht");
   if (examples.some((e) => !e.trim())) problems.push("leerer Beispielwert");
   if (/[–—]/.test(text)) problems.push("Gedankenstrich");
+  // Dichte (Meta: „too many variables for the length“): mindestens 3 Wörter Text je Platzhalter (freigegebene Erinnerung v5
+  // hat 13 Wörter bei 4 Platzhaltern)
+  const woerter = text.replace(/\{\{\d+\}\}/g, " ").split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
+  if (distinct.length && woerter < 3 * distinct.length) problems.push("zu viele Platzhalter für die Textlänge");
   return problems;
 }
 
 /** Vorschau mit eingesetzten Beispielwerten (Kundenansicht). */
 export function previewBodyFor(purpose: NoticePurpose, names: TemplateNames | string, form: TemplateForm | Ansprache = "du", variant: TemplateVariant = "a"): string {
-  return renderTemplate(templateBodyFor(purpose, names, form, variant), exampleValuesFor(purpose, form, typeof names === "string" ? { firm: names, advisor: names } : names));
+  return renderTemplate(
+    templateBodyFor(purpose, names, form, variant),
+    exampleValuesFor(purpose, form, typeof names === "string" ? { firm: names, advisor: names } : names, paramLabelsFor(purpose, formOf(purpose, form), variant)),
+  );
 }
 
 /** Verständliche Titel für die Kundenansicht. */

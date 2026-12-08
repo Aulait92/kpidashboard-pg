@@ -57,12 +57,26 @@ export function pushEmpfaenger<T extends Empfaenger>(team: T[], zustaendig: stri
   return team.filter((u) => u.id === zustaendig || pushScope(u) === "alle");
 }
 
+/**
+ * Zeile „Zuständig“ (Ole, 08.12.2026, Fall CL Capital Living: „Zuständig: noch niemand“ klang nach Fehler). Mit
+ * Zuständigem dessen Name; ohne (niemand bereit für Leads, lib/team.ts assignLead) „noch frei“ und der Weg: Berater
+ * übernehmen ihn selbst („Mir zuteilen“, lib/lead-ziehen.ts) oder der Inhaber teilt ihn im Kontakt zu.
+ */
+export function zustaendigZeile(o: { du: boolean; zustaendig: string | null; selbstZiehen: boolean }): string {
+  const name = o.zustaendig?.trim();
+  if (name) return `Zuständig: ${name}`;
+  if (o.selbstZiehen) return `Zuständig: noch frei, ${o.du ? "dein" : "Ihr"} Team kann ihn übernehmen`;
+  return `Zuständig: noch frei, ${o.du ? "du kannst" : "Sie können"} ihn im Kontakt zuteilen`;
+}
+
 /** Text der E-Mail (Du/Sie gegenüber dem Vermittler). Nur Name, Produkt und Zuständige, keine Antworten. */
 export function leadMailInhalt(o: {
   du: boolean;
   leadName: string | null;
   produkt: string | null;
   zustaendig: string | null;
+  /** Ohne Zuständigen: Berater können den Lead selbst übernehmen (Customer.leadsSelbstZiehen und Berater im Team). */
+  selbstZiehen?: boolean;
   fuerMich: boolean;
   url: string;
 }) {
@@ -72,7 +86,7 @@ export function leadMailInhalt(o: {
     subject: `Neuer Lead: ${name}${o.produkt ? ` (${o.produkt})` : ""}`,
     greeting: "Hallo,",
     paragraphs: [o.fuerMich ? `es gibt einen neuen Lead für ${o.du ? "dich" : "Sie"}.` : `in ${ihr}em Team gibt es einen neuen Lead.`],
-    list: [`Name: ${name}`, `Produkt: ${o.produkt?.trim() || "nicht angegeben"}`, `Zuständig: ${o.zustaendig?.trim() || "noch niemand"}`],
+    list: [`Name: ${name}`, `Produkt: ${o.produkt?.trim() || "nicht angegeben"}`, zustaendigZeile({ du: o.du, zustaendig: o.zustaendig, selbstZiehen: o.selbstZiehen ?? false })],
     button: { label: "Kontakt öffnen", url: o.url },
     fuss: o.du
       ? "Welche Leads du per E-Mail bekommst, stellst du unter Einstellungen → Erinnerungen & Aufgaben ein."

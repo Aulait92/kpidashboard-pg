@@ -42,8 +42,10 @@ describe("Termin verschoben", () => {
   it("Text: vier Platzhalter, Firma, keine Gedankenstriche", () => {
     const t = SUGGESTED_TEMPLATE_TEXT.reschedule;
     expect(t.match(/\{\{\d\}\}/g)).toHaveLength(PURPOSE_PARAMS.reschedule.length);
-    // v5 (Ole, 26.11.2026): der Vermittler als Person im Dativ („bei Herrn Schwarzkopf“) statt der Firma
-    expect(t).toContain("Termin bei [BeraterDat]");
+    // v5 (Ole, 26.11.2026): der Vermittler als Person im Dativ („bei Herrn Schwarzkopf“) statt der Firma; ab v6 (08.12.2026)
+    // als Platzhalter {{2}} (zuständiger Berater je Nachricht)
+    expect(t).toContain("Termin bei {{2}} musste");
+    expect(PURPOSE_PARAMS.reschedule).toEqual(["Vorname", "Vermittler (Dativ)", "Datum/Uhrzeit", "Art", "Link/Hinweis"]);
     expect(t).not.toMatch(/[–—]/);
   });
 });
