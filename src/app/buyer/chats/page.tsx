@@ -10,7 +10,10 @@ import { chooseFollowup, nachfassOptionen } from "@/lib/whatsapp/followup";
 import { NachfassenWahl } from "./nachfassen-wahl";
 import { SubmitButton } from "@/components/submit-button";
 import { getBuyerContext } from "@/lib/buyer-context";
-import { appointmentScope, chatListeScope, conversationScope } from "@/lib/team";
+import { appointmentScope, conversationScope, leadScope } from "@/lib/team";
+import { chatListeWhere } from "@/lib/chat-liste";
+import { ladeProduktFilter } from "@/lib/produkt-filter-server";
+import { FilterChips } from "@/components/ui/filter-chips";
 import { formatDateTime, formatPhone } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { displayProduct, statusLabel } from "@/lib/products";
@@ -53,7 +56,7 @@ import { waFormatKnoten, waOhneMarker } from "@/lib/wa-format";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Chats | performancegrowth" };
 
-type SearchParams = Promise<{ c?: string; err?: string; f?: string; q?: string; schritt?: string }>;
+type SearchParams = Promise<{ c?: string; err?: string; f?: string; q?: string; produkt?: string; schritt?: string }>;
 
 const ERRORS: Record<string, string> = {
   window:
@@ -134,31 +137,23 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
 
   const filter = sp.f === "attention" ? "attention" : "all";
   const q = (sp.q ?? "").trim();
-  const qDigits = q.replace(/\D/g, "");
-  // Links in der Liste behalten Filter + Suche.
-  const listQs = new URLSearchParams({
-    ...(filter === "attention" ? { f: "attention" } : {}),
-    ...(q ? { q } : {}),
-  }).toString();
+  // Produktfilter wie bei den Kontakten (Ole, 08.12.2026): erst ab zwei Produkten, nach dem Produkt des Leads; Chats
+  // ohne Lead fallen bei aktivem Filter weg. Wirkt auf Liste und Zähler „Wartet auf Sie“ (lib/chat-liste.ts).
+  const produktFilter = await ladeProduktFilter(leadScope(ctx), sp.produkt);
+  const produkt = produktFilter.aktiv;
+  // Links in der Liste behalten Filter, Produkt und Suche.
+  const qs = (o: { f?: string; q?: string; produkt?: string }) => {
+    const s = new URLSearchParams(Object.entries(o).filter((e): e is [string, string] => !!e[1])).toString();
+    return s ? `?${s}` : "";
+  };
+  const produktQ = produkt?.value;
+  const listQs = qs({ f: filter === "attention" ? "attention" : undefined, q, produkt: produktQ }).slice(1);
   const attentionTotal = await prisma.conversation.count({
-    where: { ...chatListeScope(ctx), needsAttention: true },
+    where: chatListeWhere(ctx, { nurWartend: true, produkt }),
   });
 
   const conversations = await prisma.conversation.findMany({
-    where: {
-      ...chatListeScope(ctx),
-      ...(filter === "attention" ? { needsAttention: true } : {}),
-      ...(q
-        ? {
-            OR: [
-              { contactName: { contains: q, mode: "insensitive" as const } },
-              { lead: { name: { contains: q, mode: "insensitive" as const } } },
-              { contactEmail: { contains: q, mode: "insensitive" as const } },
-              ...(qDigits.length >= 3 ? [{ contactPhone: { contains: qDigits } }] : []),
-            ],
-          }
-        : {}),
-    },
+    where: chatListeWhere(ctx, { nurWartend: filter === "attention", q, produkt }),
     orderBy: { lastMessageAt: "desc" },
     take: 150,
     select: {
@@ -574,7 +569,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
             <h1 className="px-1 text-[22px] font-bold tracking-tight sm:hidden">Nachrichten</h1>
             <div className="flex gap-1.5 text-sm font-semibold xl:text-[13px] 2xl:text-sm">
               <Link
-                href={`/buyer/chats${q ? `?q=${encodeURIComponent(q)}` : ""}`}
+                href={`/buyer/chats${qs({ q, produkt: produktQ })}`}
                 className={cn(
                   "flex min-h-10 flex-1 items-center justify-center rounded-[10px] px-2",
                   filter === "all" ? "bg-[color:var(--brand-soft)] text-[color:var(--brand-dark)]" : "text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)]",
@@ -583,7 +578,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                 Alle
               </Link>
               <Link
-                href={`/buyer/chats?f=attention${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+                href={`/buyer/chats${qs({ f: "attention", q, produkt: produktQ })}`}
                 className={cn(
                   "flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2",
                   filter === "attention" ? "bg-[color:var(--brand-soft)] text-[color:var(--brand-dark)]" : "text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)]",
@@ -596,17 +591,31 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                 ) : null}
               </Link>
             </div>
-            <form action="/buyer/chats" className="relative">
-              {filter === "attention" ? <input type="hidden" name="f" value="attention" /> : null}
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--muted)]" />
-              <input
-                name="q"
-                defaultValue={q}
-                placeholder="Name, Nummer oder E-Mail"
-                aria-label="Chats durchsuchen"
-                className="h-10 w-full rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white pl-9 pr-3 text-sm focus:border-[color:var(--brand)] focus:outline-none"
-              />
-            </form>
+            {/* Produkt als Chip neben der Suche (auf dem Handy eine Zeile), Baustein wie bei den Kontakten. In der schmalen
+                Liste am Desktop rutscht ein gewähltes Produkt bei Bedarf unter die Suche. */}
+            <div className="relative flex flex-wrap items-center gap-2">
+              <form action="/buyer/chats" className="relative min-w-[120px] flex-1">
+                {filter === "attention" ? <input type="hidden" name="f" value="attention" /> : null}
+                {produktQ ? <input type="hidden" name="produkt" value={produktQ} /> : null}
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--muted)]" />
+                <input
+                  name="q"
+                  defaultValue={q}
+                  placeholder={produktFilter.optionen.length > 1 ? "Suchen" : "Name, Nummer oder E-Mail"}
+                  aria-label="Chats durchsuchen"
+                  className="h-10 w-full rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white pl-9 pr-3 text-sm focus:border-[color:var(--brand)] focus:outline-none"
+                />
+              </form>
+              {produktFilter.optionen.length > 1 ? (
+                <div className="min-w-0 max-w-full" data-chats-produkt>
+                  <FilterChips
+                    noSearch
+                    kompakt
+                    fields={[{ kind: "select", key: "produkt", label: "Produkt", options: produktFilter.optionen.map((p) => ({ value: p.value, label: p.label })) }]}
+                  />
+                </div>
+              ) : null}
+            </div>
           </div>
           <div className="flex-1 overflow-y-auto pb-2">
             {conversations.length === 0 ? (
@@ -614,15 +623,22 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                 {q ? (
                   <>
                     Keine Treffer.{" "}
-                    <Link href={`/buyer/chats${filter === "attention" ? "?f=attention" : ""}`} className="font-semibold text-[color:var(--brand)] hover:underline">
+                    <Link href={`/buyer/chats${qs({ f: filter === "attention" ? "attention" : undefined, produkt: produktQ })}`} className="font-semibold text-[color:var(--brand)] hover:underline">
                       Suche zurücksetzen
                     </Link>
                   </>
                 ) : filter === "attention" ? (
                   <>
                     Niemand wartet gerade auf Sie.{" "}
-                    <Link href="/buyer/chats" className="font-semibold text-[color:var(--brand)] hover:underline">
+                    <Link href={`/buyer/chats${qs({ produkt: produktQ })}`} className="font-semibold text-[color:var(--brand)] hover:underline">
                       Alle Chats
+                    </Link>
+                  </>
+                ) : produkt ? (
+                  <>
+                    Keine Chats zu {produkt.label}.{" "}
+                    <Link href="/buyer/chats" className="font-semibold text-[color:var(--brand)] hover:underline">
+                      Alle Produkte
                     </Link>
                   </>
                 ) : (
@@ -689,7 +705,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                 </span>
                 <span className="font-medium text-[color:var(--foreground)]">Wählen Sie links ein Gespräch aus</span>
                 {attentionTotal > 0 && filter !== "attention" ? (
-                  <Link href="/buyer/chats?f=attention" className="font-semibold text-[color:var(--brand)] hover:underline">
+                  <Link href={`/buyer/chats${qs({ f: "attention", produkt: produktQ })}`} className="font-semibold text-[color:var(--brand)] hover:underline">
                     {attentionTotal === 1 ? "1 Chat wartet auf Sie" : `${attentionTotal} Chats warten auf Sie`}
                   </Link>
                 ) : null}

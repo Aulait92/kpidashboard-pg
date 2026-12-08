@@ -29,10 +29,16 @@ type Props = {
   resetKeys?: string[];
   /** Ohne Suchfeld (nur Chips), z. B. Filter einer Karte */
   noSearch?: boolean;
+  /**
+   * Schmale Leiste (z. B. neben der Suche in den Chats): aktiver Chip zeigt nur den Wert („Kfz-Versicherung ד),
+   * kürzt lange Werte und öffnet die Auswahl in voller Breite der nächsten Leiste mit `relative` (nicht am Chip),
+   * damit sie am Rand nicht abgeschnitten wird.
+   */
+  kompakt?: boolean;
   children?: React.ReactNode;
 };
 
-export function FilterChips({ fields, searchKey = "q", searchPlaceholder = "Suchen", resetKeys = ["seite"], noSearch = false, children }: Props) {
+export function FilterChips({ fields, searchKey = "q", searchPlaceholder = "Suchen", resetKeys = ["seite"], noSearch = false, kompakt = false, children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -65,7 +71,10 @@ export function FilterChips({ fields, searchKey = "q", searchPlaceholder = "Such
   }, [q]);
 
   const activeKeys = fields.flatMap((f) => (f.kind === "select" ? [f.key] : [f.monthKey, f.fromKey, f.toKey]));
-  const anyActive = activeKeys.some((k) => params.get(k)) || !!params.get(searchKey);
+  // Ohne eigenes Suchfeld gehört die Suche der Seite (z. B. Chats): nicht mitzählen und nicht mit zurücksetzen.
+  // Bei nur einem Filter ohne Suche reicht das „ד am Chip, kein zusätzliches „Alle zurücksetzen“.
+  const resetKeysAll = noSearch ? activeKeys : [...activeKeys, searchKey];
+  const anyActive = !(noSearch && fields.length === 1) && resetKeysAll.some((k) => params.get(k));
 
   return (
     <div className={cn("flex flex-wrap items-center gap-2 transition-opacity", pending && "opacity-60")}>
@@ -86,7 +95,7 @@ export function FilterChips({ fields, searchKey = "q", searchPlaceholder = "Such
       </label>
       {fields.map((f) =>
         f.kind === "select" ? (
-          <SelectChip key={f.key} field={f} value={params.get(f.key)} onChange={(v) => apply({ [f.key]: v })} />
+          <SelectChip key={f.key} field={f} kompakt={kompakt} value={params.get(f.key)} onChange={(v) => apply({ [f.key]: v })} />
         ) : (
           <PeriodChip
             key={f.monthKey}
@@ -103,7 +112,7 @@ export function FilterChips({ fields, searchKey = "q", searchPlaceholder = "Such
           type="button"
           onClick={() => {
             setQ("");
-            apply(Object.fromEntries([...activeKeys, searchKey].map((k) => [k, null])));
+            apply(Object.fromEntries(resetKeysAll.map((k) => [k, null])));
           }}
           className="h-9 px-2 text-sm font-medium text-[color:var(--muted)] hover:text-[color:var(--foreground)]"
         >
@@ -133,20 +142,43 @@ function useOutside(open: boolean, close: () => void) {
   return ref;
 }
 
-function Chip({ label, valueLabel, open, onClick, onClear }: { label: string; valueLabel: string | null; open: boolean; onClick: () => void; onClear: () => void }) {
+function Chip({
+  label,
+  valueLabel,
+  open,
+  onClick,
+  onClear,
+  kompakt = false,
+}: {
+  label: string;
+  valueLabel: string | null;
+  open: boolean;
+  onClick: () => void;
+  onClear: () => void;
+  kompakt?: boolean;
+}) {
   const active = !!valueLabel;
   return (
     <span
       className={cn(
-        "inline-flex h-10 items-center rounded-full border text-sm transition sm:h-9",
+        "inline-flex h-10 max-w-full items-center rounded-full border text-sm transition sm:h-9",
         active
           ? "border-[color:var(--brand)]/30 bg-[color:var(--brand-soft)] text-[color:var(--brand-dark,var(--brand))]"
           : "border-[color:var(--border)] bg-white text-[color:var(--foreground)] hover:border-[color:var(--border-strong)]",
         open && "ring-2 ring-[color:var(--brand)]/20",
       )}
     >
-      <button type="button" onClick={onClick} data-haptic="selection" className="inline-flex h-full max-w-[260px] items-center gap-1.5 pl-3.5 pr-2" aria-expanded={open}>
-        <span className={cn(active ? "text-[color:var(--brand-dark,var(--brand))]/70" : "text-[color:var(--muted)]")}>{label}{active ? ":" : ""}</span>
+      <button
+        type="button"
+        onClick={onClick}
+        data-haptic="selection"
+        className="inline-flex h-full min-w-0 max-w-[260px] items-center gap-1.5 pl-3.5 pr-2"
+        aria-expanded={open}
+        aria-label={kompakt && active ? `${label}: ${valueLabel}` : undefined}
+      >
+        {kompakt && active ? null : (
+          <span className={cn("shrink-0", active ? "text-[color:var(--brand-dark,var(--brand))]/70" : "text-[color:var(--muted)]")}>{label}{active ? ":" : ""}</span>
+        )}
         {active ? <span className="truncate font-medium">{valueLabel}</span> : null}
         {!active ? <ChevronDown className="h-3.5 w-3.5 text-[color:var(--muted)]" /> : null}
       </button>
@@ -159,9 +191,9 @@ function Chip({ label, valueLabel, open, onClick, onClear }: { label: string; va
   );
 }
 
-function Popover({ children }: { children: React.ReactNode }) {
+function Popover({ children, leisteBreit = false }: { children: React.ReactNode; leisteBreit?: boolean }) {
   return (
-    <div className="absolute left-0 top-full z-30 mt-1.5 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-lg,0_10px_30px_rgba(15,23,42,.12))]">
+    <div className={cn(leisteBreit ? "inset-x-0" : "left-0 w-72 max-w-[calc(100vw-2rem)]", "absolute top-full z-30 mt-1.5 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-lg,0_10px_30px_rgba(15,23,42,.12))]")}>
       {children}
     </div>
   );
@@ -203,15 +235,25 @@ function OptionList({ options, value, onPick }: { options: FilterOption[]; value
   );
 }
 
-function SelectChip({ field, value, onChange }: { field: Extract<FilterField, { kind: "select" }>; value: string | null; onChange: (v: string | null) => void }) {
+function SelectChip({
+  field,
+  value,
+  onChange,
+  kompakt = false,
+}: {
+  field: Extract<FilterField, { kind: "select" }>;
+  value: string | null;
+  onChange: (v: string | null) => void;
+  kompakt?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
   const current = field.options.find((o) => o.value === value)?.label ?? (value || null);
   return (
-    <div ref={ref} className="relative">
-      <Chip label={field.label} valueLabel={current} open={open} onClick={() => setOpen((o) => !o)} onClear={() => onChange(null)} />
+    <div ref={ref} className={cn("min-w-0 max-w-full", !kompakt && "relative")}>
+      <Chip label={field.label} valueLabel={current} open={open} kompakt={kompakt} onClick={() => setOpen((o) => !o)} onClear={() => onChange(null)} />
       {open ? (
-        <Popover>
+        <Popover leisteBreit={kompakt}>
           <OptionList
             options={field.options}
             value={value}

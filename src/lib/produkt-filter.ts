@@ -47,3 +47,11 @@ export function gewaehlteGruppe(gruppen: ProduktGruppe[], wunsch: string | null 
 export function produktWhere(gruppe: ProduktGruppe | null): { source?: { in: string[] } } {
   return gruppe ? { source: { in: gruppe.sources } } : {};
 }
+
+/**
+ * Produktfilter der Chats (Ole, 08.12.2026): Produkt des zugehörigen Leads (Conversation → Lead). Bei aktivem Filter
+ * fallen Chats ohne Lead weg (die Relationsbedingung schließt leadId = null aus), ohne Filter bleibt alles wie bisher.
+ */
+export function chatProduktWhere(gruppe: ProduktGruppe | null): { lead?: { source: { in: string[] } } } {
+  return gruppe ? { lead: { source: { in: gruppe.sources } } } : {};
+}
