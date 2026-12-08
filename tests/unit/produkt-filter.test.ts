@@ -1,6 +1,6 @@
 // Produktfilter der Kontakte (Ole, 26.11.2026): Gruppen, Reihenfolge und Auswahl (lib/produkt-filter.ts).
 import { describe, expect, it } from "vitest";
-import { gewaehlteGruppe, produktGruppen, produktWhere } from "@/lib/produkt-filter";
+import { chatProduktWhere, gewaehlteGruppe, produktGruppen, produktWhere } from "@/lib/produkt-filter";
 
 describe("produktGruppen", () => {
   it("fasst Kfz-Varianten und gleiche Anzeige zusammen, häufigste zuerst", () => {
@@ -45,5 +45,17 @@ describe("gewaehlteGruppe / produktWhere", () => {
   it("filtert auf alle Quellen der Gruppe", () => {
     expect(produktWhere(gewaehlteGruppe(g, "Kfz-Versicherung"))).toEqual({ source: { in: ["Kfz-Versicherung", "Kfz Wechsel"] } });
     expect(produktWhere(null)).toEqual({});
+  });
+});
+
+describe("chatProduktWhere (Chats, Ole 08.12.2026)", () => {
+  const g = produktGruppen([
+    { source: "Kfz-Versicherung", anzahl: 4 },
+    { source: "Kfz Wechsel", anzahl: 2 },
+    { source: "Privatschutz", anzahl: 3 },
+  ]);
+  it("filtert über den Lead des Chats, ohne Auswahl keine Bedingung", () => {
+    expect(chatProduktWhere(gewaehlteGruppe(g, "Kfz-Versicherung"))).toEqual({ lead: { source: { in: ["Kfz-Versicherung", "Kfz Wechsel"] } } });
+    expect(chatProduktWhere(null)).toEqual({});
   });
 });
