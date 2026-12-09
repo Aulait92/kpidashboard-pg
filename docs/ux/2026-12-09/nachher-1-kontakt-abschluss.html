@@ -1,0 +1,29 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><style>@font-face{font-family:Geist;src:url(Geist-Variable.woff2) format("woff2");font-weight:100 900}
+:root{--bg:#f5f8ff;--fg:#0b1220;--brand:#2563eb;--soft:#e5edff;--border:#e6ecf5;--muted:#5b6883;--sunken:#f7f9fc;--ok:#047857;--warn:#b45309;--danger:#be123c}
+*{box-sizing:border-box}body{margin:0;font-family:Geist,system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:15px;line-height:1.45}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid #d6dee9;background:#fff;color:var(--fg)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn.s{height:36px;font-size:14px;padding:0 12px;border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--soft);color:#1d4ed8}
+.muted{color:var(--muted)}.small{font-size:13px}
+.note{font-size:13px;color:#1d4ed8;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:10px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0}
+
+.wrap{padding:16px}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.row .btn{flex-direction:column;height:64px;font-size:14px;gap:2px}
+.ico{width:20px;height:20px;border-radius:6px;background:currentColor;opacity:.85}
+.res{margin-top:14px;padding:14px}.res h2{display:flex;justify-content:space-between;align-items:center}
+.k{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border);font-size:14px}
+.lab{font-size:13px;color:var(--muted)}
+</style></head><body><div class="wrap">
+<div class="muted small" style="color:var(--brand);font-weight:600">← Kontakte</div>
+<h1 style="margin-top:10px">Lisa Becker</h1>
+<div style="margin-top:8px;display:flex;gap:8px;align-items:center"><span class="chip" style="background:#e7f6ef;color:var(--ok)">● Kunde seit 22.10.</span><span class="muted small">eingegangen 12.10.</span></div>
+<div class="row"><span class="btn p"><span class="ico" style="background:#fff"></span>Anrufen</span><span class="btn"><span class="ico" style="background:var(--brand)"></span>Chat</span><span class="btn"><span class="ico" style="background:var(--brand)"></span>E-Mail</span></div>
+<div class="card res"><h2>Kunde <span class="chip" style="background:#e7f6ef;color:var(--ok)">1 Vertrag</span></h2>
+<div class="k"><span>Privatschutz/Haftpflicht</span><b>2.307,00 € im Jahr</b></div>
+<div class="k"><span class="muted">Nächster Schritt</span><span>Police erledigt?</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><span class="btn s p">Weiteren Vertrag</span><span class="btn s">Wiedervorlage</span></div>
+<div class="lab" style="margin-top:10px">Storno oder Kündigung unter „Mehr“.</div></div>
+<div class="note">Vorschlag: Bei Kunden (Phase Abschluss) kein „Abschluss“ und kein „Verloren“ im Kopf, kein „Nicht erreicht?“ im Verloren-Dialog. Drei Hauptwege, darunter eine Kundenkarte mit genau einem blauen Knopf.</div>
+</div></body></html>

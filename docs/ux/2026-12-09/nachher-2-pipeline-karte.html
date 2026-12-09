@@ -1,0 +1,25 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><style>@font-face{font-family:Geist;src:url(Geist-Variable.woff2) format("woff2");font-weight:100 900}
+:root{--bg:#f5f8ff;--fg:#0b1220;--brand:#2563eb;--soft:#e5edff;--border:#e6ecf5;--muted:#5b6883;--sunken:#f7f9fc;--ok:#047857;--warn:#b45309;--danger:#be123c}
+*{box-sizing:border-box}body{margin:0;font-family:Geist,system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:15px;line-height:1.45}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid #d6dee9;background:#fff;color:var(--fg)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn.s{height:36px;font-size:14px;padding:0 12px;border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--soft);color:#1d4ed8}
+.muted{color:var(--muted)}.small{font-size:13px}
+.note{font-size:13px;color:#1d4ed8;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:10px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0}
+
+.wrap{padding:20px;display:flex;gap:12px}.col{width:200px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:10px}
+.col h3{font-size:14px;margin:4px 4px 10px;display:flex;justify-content:space-between}.c{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.n{font-weight:600}.d{font-size:13px;color:var(--muted)}.t{margin-top:6px;display:inline-block;font-size:13px;font-weight:600;border-radius:8px;padding:2px 8px}
+.wv{background:var(--soft);color:#1d4ed8}.rf{background:#fff4e5;color:var(--warn)}.ov{background:#ffe9ee;color:var(--danger)}
+</style></head><body><div class="wrap">
+<div class="col"><h3>Nicht erreicht <span class="muted">3</span></h3>
+<div class="c"><div class="n">Philipp Günther</div><div class="d">Eingang 02.12.</div><span class="t rf">Rückruf nötig</span></div>
+<div class="c"><div class="n">Stefanie Keller</div><div class="d">Eingang 30.11.</div><span class="t rf">Rückruf nötig</span></div>
+<div class="c"><div class="n">Marcel Vogel</div><div class="d">Eingang 28.11.</div><span class="t wv">Wiedervorlage Sa., 12.12.</span></div></div>
+<div class="col"><h3>Im Gespräch <span class="muted">4</span></h3>
+<div class="c"><div class="n">Franziska Albrecht</div><div class="d">Eingang 06.12.</div><span class="t ov">Antwort wartet</span></div>
+<div class="c"><div class="n">Matthias Schuster</div><div class="d">Eingang 07.12.</div><span class="t wv">Wiedervorlage Sa., 12.12.</span></div></div>
+<div style="width:300px" class="note">Vorschlag: Pipeline nutzt dieselben Texte wie Liste und „Heute“ („Rückruf nötig“ statt „Nächster Schritt fehlt“), Datum einmal mit Wochentag und ohne doppelten Punkt, Wiedervorlage in Markenblau (#2563eb auf #e5edff) statt Violett.</div>
+</div></body></html>
