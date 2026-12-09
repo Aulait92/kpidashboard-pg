@@ -108,7 +108,7 @@ describe("Jahreswahl: Texte der Angebotsseite", () => {
     expect(t).toMatch(/Monatlich 1\.098 € netto im Monat/);
     expect(t).toMatch(/Jährlich im Voraus Empfohlen 10\.980 € netto im Jahr 2 Monate geschenkt, Sie sparen 2\.196 €/);
     expect(t).toContain("Monatlich: 1.098 € netto ab 01.01.2027, im Voraus.");
-    expect(t).toContain("Am schnellsten per Karte: sofort bestätigt, danach wird monatlich automatisch abgebucht.");
+    expect(t).toContain("Sofort bestätigt, danach wird monatlich automatisch abgebucht.");
     expect(t).toContain("mit der hier gewählten Laufzeit und Zahlweise und dem gewählten Start");
     expect(hatGedankenstrich(t)).toBe(false);
   });

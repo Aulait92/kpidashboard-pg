@@ -27,7 +27,7 @@ export async function openPortalAction() {
 }
 
 /**
- * „Zahlungsart hinterlegen“: Stripe-Seite mit der gewählten Zahlart (Lastschrift vorausgewählt).
+ * „Zahlungsart hinterlegen“: Stripe-Seite mit der gewählten Zahlart (nur Karte seit 09.12.2026).
  * Die neue Zahlart wird per Webhook Standard für Kunde und Abo (savePaymentSetup).
  */
 export async function paymentSetupAction(fd: FormData) {

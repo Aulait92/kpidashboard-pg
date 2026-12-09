@@ -142,30 +142,34 @@ beforeEach(() => {
 });
 
 describe("Zahlart-Auswahl", () => {
-  it("Karte ist Standard (Ole, 07.12.2026), Lastschrift nur ausdrücklich", () => {
+  it("nur noch Karte (Ole, 09.12.2026): auch „sepa“ aus alten Formularen wird Karte", () => {
     expect(parseZahlart(null)).toBe("card");
     expect(parseZahlart("irgendwas")).toBe("card");
-    expect(parseZahlart("sepa")).toBe("sepa");
+    expect(parseZahlart("sepa")).toBe("card");
     expect(parseZahlart("card")).toBe("card");
-    expect(allowedPaymentMethodTypes("sepa")).toEqual(["sepa_debit"]);
     expect(allowedPaymentMethodTypes("card")).toEqual(["card"]);
-    // ohne Wahl: Lastschrift zuerst, dann Karte (Apple Pay und Google Pay laufen über card)
-    expect(allowedPaymentMethodTypes(null)).toEqual(["sepa_debit", "card"]);
+    // ohne Wahl: nur Karte (Apple Pay und Google Pay laufen über card)
+    expect(allowedPaymentMethodTypes(null)).toEqual(["card"]);
   });
 
-  it("zeigt Karte zuerst und vorausgewählt, darunter den Hinweis ohne Gedankenstriche", () => {
+  it("ohne Überweisung: keine Auswahl, nur Karte als festes Feld, Hinweis ohne Gedankenstriche", () => {
     const html = renderToStaticMarkup(createElement(ZahlartAuswahl));
-    const sepa = html.indexOf('value="sepa"');
-    const card = html.indexOf('value="card"');
-    expect(card).toBeGreaterThan(-1);
-    expect(sepa).toBeGreaterThan(card);
-    expect(html).toMatch(/<input[^>]*checked=""[^>]*value="card"/);
-    expect(html).not.toMatch(/<input[^>]*checked=""[^>]*value="sepa"/);
+    expect(html).not.toContain('value="sepa"');
+    expect(html).not.toContain('type="radio"');
+    expect(html).toMatch(/<input type="hidden" name="zahlart" value="card"/);
     expect(html).toContain("Apple Pay");
     expect(html).toContain("Google Pay");
-    expect(html.indexOf(ZAHLART_HINWEIS)).toBeGreaterThan(sepa);
-    expect(ZAHLART_HINWEIS).toBe("Am schnellsten per Karte: sofort bestätigt, danach wird monatlich automatisch abgebucht.");
+    expect(html).not.toContain("Lastschrift");
+    expect(html).toContain(ZAHLART_HINWEIS);
+    expect(ZAHLART_HINWEIS).toBe("Sofort bestätigt, danach wird monatlich automatisch abgebucht.");
     expect(html.replace(/<[^>]+>/g, " ")).not.toMatch(/[–—]/);
+  });
+
+  it("mit Überweisung: Auswahl Karte (vorausgewählt) oder Überweisung, keine Lastschrift", () => {
+    const html = renderToStaticMarkup(createElement(ZahlartAuswahl, { ueberweisungTage: 14 }));
+    expect(html).not.toContain('value="sepa"');
+    expect(html).toMatch(/<input[^>]*checked=""[^>]*value="card"/);
+    expect(html).toContain('value="ueberweisung"');
   });
 });
 
@@ -188,17 +192,17 @@ describe("Checkout-Parameter", () => {
     expect(s.sessions[0].allowed_payment_method_types).toEqual(["card"]);
   });
 
-  it("ohne Wahl: Lastschrift vor Karte, sonst nichts", async () => {
+  it("ohne Wahl: nur Karte, sonst nichts", async () => {
     await createPaymentSetupUrl("c1", "https://app.test/buyer/bestellen");
     const types = s.sessions[0].allowed_payment_method_types as string[];
-    expect(types).toEqual(["sepa_debit", "card"]);
+    expect(types).toEqual(["card"]);
     for (const x of EXOTISCH) expect(types).not.toContain(x);
   });
 
-  it("Lastschrift im Konto nicht freigeschaltet: Rückfall auf Lastschrift und Karte", async () => {
+  it("Lastschrift im Konto nicht freigeschaltet: Rückfall auf Karte", async () => {
     s.rejectSepa = true;
     expect(await createPaymentSetupUrl("c1", "https://app.test/buyer/konto", { zahlart: "sepa" })).toBe("https://checkout.stripe.test/x");
-    expect(s.sessions[0].allowed_payment_method_types).toEqual(["sepa_debit", "card"]);
+    expect(s.sessions[0].allowed_payment_method_types).toEqual(["card"]);
   });
 });
 
