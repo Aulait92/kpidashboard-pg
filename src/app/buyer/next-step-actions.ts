@@ -482,16 +482,25 @@ export async function setNextStepReminderAction(on: boolean): Promise<{ ok: true
 
 /** Notiz der Wiedervorlage nach der Nummer-Mail */
 const NUMMER_MAIL_NOTE = "Antwort auf Nummer-Mail prüfen";
+/** Anfang des Verlaufseintrags nach der Nummer-Mail (daran erkennt die zweite Anfrage, dass sie schon raus ist) */
+const NUMMER_MAIL_VERLAUF = "Richtige Nummer per E-Mail erfragt";
 
 /**
  * „Falsche oder ungültige Daten“ mit E-Mail-Adresse (Ole, 17.11.2026): statt verloren kurze E-Mail mit der Bitte um die
  * richtige Nummer (lib/mail/nummer-mail.ts), Kontakt bleibt offen, Wiedervorlage in 2 Werktagen.
  */
-export async function nummerPerMailResult(leadId: string): Promise<InboxResult> {
+export async function nummerPerMailResult(leadId: string): Promise<InboxResult & { schonGesendet?: boolean }> {
   const customerId = await writableCustomerId(leadId);
   if (!customerId) return { ok: false, error: PREVIEW };
   const lead = await loadLead(leadId, customerId);
   if (!lead) return { ok: false, error: "Lead nicht gefunden." };
+  // Nur einmal je Lead (Ole, 09.12.2026, Fall Gustav: sechs gleiche Mails, weil der Kontakt dadurch nicht verloren ging):
+  // ging die Nummer-Mail schon raus, keine zweite, sondern direkt „Verloren: falsche Daten“
+  const schon = await prisma.leadHistory.findFirst({ where: { leadId: lead.id, text: { startsWith: NUMMER_MAIL_VERLAUF } }, select: { id: true } });
+  if (schon) {
+    const r = await markLeadLostResult(lead.id, { reason: "falsche_daten", override: true, note: "Richtige Nummer war schon per E-Mail erfragt" });
+    return r.ok ? { ...r, schonGesendet: true } : { ok: false, error: r.error };
+  }
   const full = await prisma.lead.findUnique({ where: { id: lead.id }, select: { email: true, phone: true, name: true, source: true, customer: { select: { leadAddress: true } } } });
   const to = full?.email?.trim();
   if (!to) return { ok: false, error: "Keine E-Mail-Adresse hinterlegt." };
@@ -515,7 +524,7 @@ export async function nummerPerMailResult(leadId: string): Promise<InboxResult> 
   if (!res.sent) return { ok: false, error: "Die E-Mail konnte nicht gesendet werden. Bitte später erneut versuchen." };
   const at = workdaysFromNow(2);
   await prisma.lead.update({ where: { id: lead.id }, data: { followUpAt: at, followUpNote: NUMMER_MAIL_NOTE, callbackSnoozedUntil: at } });
-  await logLeadHistory(lead.id, "wiedervorlage", `Richtige Nummer per E-Mail erfragt, Wiedervorlage ${fmtDayShort(at)}`, { customerId });
+  await logLeadHistory(lead.id, "wiedervorlage", `${NUMMER_MAIL_VERLAUF}, Wiedervorlage ${fmtDayShort(at)}`, { customerId });
   await recordUsage("action", "lost.falsche_daten.nummer_mail");
   refresh(lead.id);
   return { ok: true, undo };
@@ -533,7 +542,7 @@ export async function falscheNummerResult(leadId: string): Promise<LostResult & 
   await stoppeAnrufplan(lead.id);
   if (lead.email?.trim() && !(await mailFeaturesOffFor(customerId))) {
     const r = await nummerPerMailResult(lead.id);
-    if (r.ok) return { ...r, weg: "mail" };
+    if (r.ok) return { ...r, weg: r.schonGesendet ? "verloren" : "mail" };
   }
   const r = await markLeadLostResult(lead.id, { reason: "falsche_daten" });
   return r.ok ? { ...r, weg: "verloren" } : r;
