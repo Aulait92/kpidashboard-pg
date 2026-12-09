@@ -43,6 +43,8 @@ import {
 } from "@/lib/offer-pricing";
 // Ab wann und für welche Produkte die Garantien gelten (gleiche Regel wie die automatische Prüfung)
 import { GUARANTEES_FROM, angebotMitGarantien, garantieDatum, isGuaranteeProduct } from "@/lib/garantien";
+import { erinnerungsGrenzen, TAGE_VOR_START } from "@/lib/angebot-zahlungserinnerung";
+import { berlinTodayIso } from "@/lib/offer-pricing";
 import { VERTRAGS_GARANTIE_MIN_VERTRAEGE, breakEvenTageFuer, vertragTageFuer } from "@/lib/rechner";
 import { abrechnungsplan, abrechnungstagSaetze } from "@/lib/abrechnungstag";
 import { ersteBestellungen, ersteBestellungSumme, ersteWocheBetrag, ersteWocheName, ersteWocheSteuerKurz, ersteWocheZahlen, eurCent, ERSTE_WOCHE_ABBUCHUNG, NUR_LEADS_ABBUCHUNG, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
@@ -112,6 +114,8 @@ export type OfferDoc = {
   prepayAtAcceptance?: boolean;
   /** Zahlung nachträglich für den abgelaufenen Leistungsmonat (Ole, 19.11.2026; nur monatlich). */
   paymentInArrears?: boolean;
+  /** „Später zahlen erlauben“ (Kunde wählt bei der Annahme den Zahlungstag, Ole 23.11.2026). */
+  allowPayLater?: boolean;
   /** „Ihre erste Woche“ (Pay-per-Lead + Software, Ole 20.11.2026; lib/ppl/erste-woche-shared.ts). */
   pplProductKey?: string | null;
   pplLabel?: string | null;
@@ -142,6 +146,25 @@ type OfferRow = Omit<OfferDoc, "setupFee" | "monthlyFee" | "softwareFee" | "intr
 };
 
 /** Datenbank-Zeile (Decimal) → Darstellungsobjekt (number). */
+/**
+ * Zahlweg im Vertragstext (Ole, 09.12.2026): noch nicht angenommene Angebote nur „per Karte“ (keine neue Lastschrift,
+ * lib/zahlart.ts). Angenommene Angebote behalten den Text, dem der Kunde zugestimmt hat.
+ */
+export function zahlwegText(text: string, offer: { acceptedAt: Date | null }): string {
+  return offer.acceptedAt ? text : text.replaceAll("per SEPA-Lastschrift oder Karte", "per Karte");
+}
+
+/**
+ * „Später zahlen erlauben“ im Vertragstext (Ole, 09.12.2026, Fall Niehues): sonst stand dort nur „mit Vertragsschluss
+ * fällig“, obwohl die Annahmeseite einen späteren Zahlungstag anbietet. Gleiche Grenze wie dort
+ * (lib/angebot-zahlungserinnerung.ts: spätestens TAGE_VOR_START Tage vor dem Start). Nur vor der Annahme.
+ */
+export function spaeterZahlenSatz(offer: { allowPayLater?: boolean; isTest?: boolean; acceptedAt: Date | null; startDate: Date | null }, now = new Date()): string {
+  if (!offer.allowPayLater || offer.isTest || offer.acceptedAt) return "";
+  if (offer.startDate && !erinnerungsGrenzen(berlinTodayIso(now), berlinTodayIso(offer.startDate))) return "";
+  return ` Auf Wunsch wählen Sie bei der Annahme einen späteren Zahlungstag, spätestens ${TAGE_VOR_START} Tage vor dem Start der Kampagne.`;
+}
+
 export function toOfferDoc(o: OfferRow): OfferDoc {
   return {
     ...o,
@@ -810,7 +833,8 @@ export function OfferDocument({
 
         <H3>2.1 Zahlung</H3>
         <p className="text-[#374151]">
-          {add.annual
+          {zahlwegText(
+            add.annual
             ? mitAnnahme
               ? halb
                 ? "Die Setupgebühr und die Vorauszahlung für die ersten 6 Monate werden mit Vertragsschluss fällig, danach die Vergütung für jeweils 6 Monate im Voraus, per SEPA-Lastschrift oder Karte, automatisch eingezogen. Die Laufzeit beginnt mit dem Start der Kampagne. Weitere aktive Verkäufer, die während dieser 6 Monate dazukommen, werden anteilig berechnet."
@@ -830,7 +854,10 @@ export function OfferDocument({
                       ? " Bei Vorauszahlung wird die Vergütung für jeweils 6 Monate im Voraus eingezogen."
                       : " Bei Jahreszahlung wird die Vergütung jährlich im Voraus eingezogen."
                   : ""
-              }`}
+              }`,
+            offer,
+          )}
+          {spaeterZahlenSatz(offer)}
         </p>
         {/* Angebote ab GUARANTEES_UNTIL (22.11.2026) ohne Garantien; ältere behalten ihren Abschnitt */}
         {!angebotMitGarantien(garantieDatum(offer)) ? null : garantieDatum(offer) < GUARANTEES_FROM ? (
@@ -1248,9 +1275,12 @@ function PplSoftwareBody({
 
       <H3>2.1 Zahlung</H3>
       <p className="text-[#374151]">
-        {arrears
-          ? "Die monatliche Vergütung wird jeweils nachträglich für den abgelaufenen Leistungsmonat fällig, erstmals einen Monat nach dem Startdatum, und per SEPA-Lastschrift oder Karte automatisch eingezogen."
-          : "Die monatliche Vergütung wird ab dem Startdatum monatlich im Voraus per SEPA-Lastschrift oder Karte automatisch eingezogen."}{" "}
+        {zahlwegText(
+          arrears
+            ? "Die monatliche Vergütung wird jeweils nachträglich für den abgelaufenen Leistungsmonat fällig, erstmals einen Monat nach dem Startdatum, und per SEPA-Lastschrift oder Karte automatisch eingezogen."
+            : "Die monatliche Vergütung wird ab dem Startdatum monatlich im Voraus per SEPA-Lastschrift oder Karte automatisch eingezogen.",
+          offer,
+        )}{" "}
         {kk ? "Leads werden wöchentlich per Lastschrift abgerechnet, wie oben beschrieben." : "Bestellte Leads werden je Bestellung separat berechnet."}
       </p>
       {kk ? <KundenkontoBedingungen collapse={collapse} /> : null}
