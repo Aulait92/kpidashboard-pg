@@ -19,16 +19,19 @@ export type Zahlart = "sepa" | "card" | "ueberweisung";
 // Kunden ohne Angabe von Gründen blockiert, aufgefallen erst Tage später. Eine Karte wird sofort geprüft.
 export const ZAHLART_STANDARD: Zahlart = "card";
 
+// Keine Lastschrift mehr für neue Zahlungen (Ole, 09.12.2026, nach Kuhn und Spork): Stripe blockiert erste
+// Lastschriften einzeln nach Risiko, ohne Freigabeweg (Antwort Stripe-Support 09.12.2026). Neue Kunden zahlen per
+// Karte (sofort geprüft) oder, wenn am Angebot freigegeben, per Überweisung. Bestehende Mandate laufen weiter.
+
 /** Hinweis unter der Auswahl (Ole, 14.11.2026). */
-export const ZAHLART_HINWEIS = "Am schnellsten per Karte: sofort bestätigt, danach wird monatlich automatisch abgebucht.";
+export const ZAHLART_HINWEIS = "Sofort bestätigt, danach wird monatlich automatisch abgebucht.";
 /** Hinweis bei Jahreszahlung (Zahlweise im Angebot gewählt, Ole 18.11.2026). */
-export const ZAHLART_HINWEIS_JAHR = "Am schnellsten per Karte: sofort bestätigt, danach wird jährlich automatisch abgebucht.";
+export const ZAHLART_HINWEIS_JAHR = "Sofort bestätigt, danach wird jährlich automatisch abgebucht.";
 /** Hinweis bei 6 Monaten im Voraus (Laufzeit 6 Monate, Ole 18.11.2026). */
-export const ZAHLART_HINWEIS_HALBJAHR = "Am schnellsten per Karte: sofort bestätigt, danach wird alle 6 Monate automatisch abgebucht.";
+export const ZAHLART_HINWEIS_HALBJAHR = "Sofort bestätigt, danach wird alle 6 Monate automatisch abgebucht.";
 
 export const ZAHLART_OPTIONEN: { value: Zahlart; label: string; detail: string }[] = [
-  { value: "card", label: "Karte, Apple Pay oder Google Pay", detail: "Empfohlen. Sofort bestätigt, keine Wartezeit." },
-  { value: "sepa", label: "Lastschrift (SEPA)", detail: "Mit IBAN. Die erste Abbuchung dauert einige Tage." },
+  { value: "card", label: "Karte, Apple Pay oder Google Pay", detail: "Sofort bestätigt, keine Wartezeit." },
 ];
 
 /** Auswahl „Per Überweisung zahlen“ (nur, wenn am Angebot freigegeben). */
@@ -37,12 +40,11 @@ export function ueberweisungOption(tage: number): { value: Zahlart; label: strin
 }
 
 /**
- * Formularwert lesen: „sepa“ ist Lastschrift, „ueberweisung“ nur mit Freigabe am Angebot, alles andere Karte
- * (Standard seit 07.12.2026).
+ * Formularwert lesen: „ueberweisung“ nur mit Freigabe am Angebot, alles andere Karte. „sepa“ aus alten,
+ * noch offenen Formularen wird ebenfalls Karte (keine neue Lastschrift seit 09.12.2026).
  */
 export function parseZahlart(v: unknown, opts: { ueberweisung?: boolean } = {}): Zahlart {
   if (v === "card") return "card";
-  if (v === "sepa") return "sepa";
   if (v === "ueberweisung" && opts.ueberweisung) return "ueberweisung";
   return ZAHLART_STANDARD;
 }
@@ -50,11 +52,10 @@ export function parseZahlart(v: unknown, opts: { ueberweisung?: boolean } = {}):
 type CheckoutType = "sepa_debit" | "card";
 
 /**
- * Filter für Checkout (allowed_payment_method_types). Ohne Wahl: Lastschrift und Karte
- * (inkl. Apple Pay und Google Pay), nichts sonst.
+ * Filter für Checkout (allowed_payment_method_types): nur Karte (inkl. Apple Pay und Google Pay), seit 09.12.2026
+ * keine neue Lastschrift. „sepa“ bleibt nur für den Fall, dass ein alter Aufruf es ausdrücklich verlangt.
  */
 export function allowedPaymentMethodTypes(zahlart?: Zahlart | null): CheckoutType[] {
   if (zahlart === "sepa") return ["sepa_debit"];
-  if (zahlart === "card") return ["card"];
-  return ["sepa_debit", "card"];
+  return ["card"];
 }

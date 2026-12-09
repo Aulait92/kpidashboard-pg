@@ -61,7 +61,7 @@ export async function acceptOfferAction(token: string, _prev: AcceptState, formD
   const angenommen = await getOfferByToken(token);
   if (angenommen) await merkeAnnahme(angenommen.id).catch((err) => reportError(err, "angebot-direktzugang-cookie"));
   revalidatePath(`/angebot/${token}`);
-  // Direkt weiter zur Zahlung (gewählte Zahlart, Standard Lastschrift). Serverseitige
+  // Direkt weiter zur Zahlung (gewählte Zahlart, Karte). Serverseitige
   // Weiterleitung: Die Seite wechselt nach der Annahme in die Zahlungsansicht,
   // ein clientseitiger Redirect im Formular käme deshalb nicht mehr zum Zug.
   if (billingEnabled()) {

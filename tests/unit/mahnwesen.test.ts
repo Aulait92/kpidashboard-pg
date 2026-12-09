@@ -46,20 +46,20 @@ describe("Schalter", () => {
 });
 
 describe("Checkout-Arten", () => {
-  it("ohne Freigabe: Überweisung wird zur Karte (Standard seit 07.12.2026), Checkout nur Lastschrift und Karte", () => {
+  it("ohne Freigabe: Überweisung wird zur Karte (Standard seit 07.12.2026), Checkout nur Karte (keine neue Lastschrift seit 09.12.2026)", () => {
     expect(parseZahlart("ueberweisung")).toBe("card");
     expect(parseZahlart("ueberweisung", { ueberweisung: false })).toBe("card");
     expect(parseZahlart("card")).toBe("card");
-    expect(parseZahlart("sepa")).toBe("sepa");
+    expect(parseZahlart("sepa")).toBe("card");
     expect(parseZahlart(undefined)).toBe("card");
-    expect(allowedPaymentMethodTypes(null)).toEqual(["sepa_debit", "card"]);
+    expect(allowedPaymentMethodTypes(null)).toEqual(["card"]);
     expect(allowedPaymentMethodTypes("sepa")).toEqual(["sepa_debit"]);
     expect(allowedPaymentMethodTypes("card")).toEqual(["card"]);
   });
   it("mit Freigabe: zusätzlich „Per Überweisung zahlen“ (kein Checkout, Rechnung)", () => {
     expect(parseZahlart("ueberweisung", { ueberweisung: true })).toBe("ueberweisung");
     // Falls doch an Checkout gegeben: nie customer_balance, nur die üblichen Arten
-    expect(allowedPaymentMethodTypes("ueberweisung")).toEqual(["sepa_debit", "card"]);
+    expect(allowedPaymentMethodTypes("ueberweisung")).toEqual(["card"]);
   });
   it("Überweisung gewählt stoppt die Zahlungserinnerung „Zahlung einrichten“ zum Angebot", () => {
     const o = {

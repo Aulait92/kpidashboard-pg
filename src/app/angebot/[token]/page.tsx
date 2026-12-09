@@ -424,7 +424,7 @@ function PaymentBox({
           <div className="font-semibold">Zahlung eingerichtet. Vielen Dank!</div>
           <p className="mt-1 text-sm">
             Sie bekommen gleich eine E-Mail mit Ihrem Zugang und können direkt mit der Einrichtung (ca. 20 bis 30 Minuten,
-            jederzeit unterbrechbar) beginnen. Bei SEPA-Lastschrift dauert die Bestätigung der Bank ein paar Tage.
+            jederzeit unterbrechbar) beginnen.
           </p>
           {direkt ? <PasswortJetzt token={token} /> : null}
         </div>
