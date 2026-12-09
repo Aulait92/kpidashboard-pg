@@ -43,13 +43,12 @@ import {
 } from "@/lib/offer-pricing";
 // Ab wann und für welche Produkte die Garantien gelten (gleiche Regel wie die automatische Prüfung)
 import { GUARANTEES_FROM, angebotMitGarantien, garantieDatum, isGuaranteeProduct } from "@/lib/garantien";
-import { erinnerungsGrenzen, TAGE_VOR_START } from "@/lib/angebot-zahlungserinnerung";
-import { berlinTodayIso } from "@/lib/offer-pricing";
+import { spaeterZahlenMoeglich, TAGE_VOR_START } from "@/lib/angebot-zahlungserinnerung";
 import { VERTRAGS_GARANTIE_MIN_VERTRAEGE, breakEvenTageFuer, vertragTageFuer } from "@/lib/rechner";
 import { abrechnungsplan, abrechnungstagSaetze } from "@/lib/abrechnungstag";
 import { ersteBestellungen, ersteBestellungSumme, ersteWocheBetrag, ersteWocheName, ersteWocheSteuerKurz, ersteWocheZahlen, eurCent, ERSTE_WOCHE_ABBUCHUNG, NUR_LEADS_ABBUCHUNG, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
 import { bruttoJeLead } from "@/lib/ppl/steuer";
-import { addMonthsIso, fmtIso, nachtraeglichErsteIso, nachtraeglichLeistungsmonat, PPL_LEADS_SEPARAT, PPL_NACHLIEFERUNG, PPL_NUR_LEADS_REKLAMATION, PPL_NUR_LEADS_REKLAMATION_ALT, PPL_NUR_LEADS_SEPARAT, PPL_REKLAMATION, PPL_REKLAMATION_ALT, vorauszahlungFaellig, VORAUSZAHLUNG_MIT_ANNAHME } from "@/lib/vertrag-laufzeit";
+import { addMonthsIso, fmtIso, nachtraeglichErsteIso, nachtraeglichLeistungsmonat, PPL_LEADS_SEPARAT, PPL_NACHLIEFERUNG, PPL_NUR_LEADS_REKLAMATION, PPL_NUR_LEADS_REKLAMATION_ALT, PPL_NUR_LEADS_SEPARAT, PPL_REKLAMATION, PPL_REKLAMATION_ALT, vorauszahlungFaellig, VORAUSZAHLUNG_MIT_ANNAHME, VORAUSZAHLUNG_SPAETER } from "@/lib/vertrag-laufzeit";
 
 // Angebot / Auftragsbestätigung im Performancegrowth-Design (dunkles Deckblatt,
 // nummerierte Abschnitte, AGB als Bestandteil). Genutzt auf der öffentlichen
@@ -160,9 +159,13 @@ export function zahlwegText(text: string, offer: { acceptedAt: Date | null }): s
  * (lib/angebot-zahlungserinnerung.ts: spätestens TAGE_VOR_START Tage vor dem Start). Nur vor der Annahme.
  */
 export function spaeterZahlenSatz(offer: { allowPayLater?: boolean; isTest?: boolean; acceptedAt: Date | null; startDate: Date | null }, now = new Date()): string {
-  if (!offer.allowPayLater || offer.isTest || offer.acceptedAt) return "";
-  if (offer.startDate && !erinnerungsGrenzen(berlinTodayIso(now), berlinTodayIso(offer.startDate))) return "";
+  if (!spaeterZahlenMoeglich(offer, now)) return "";
   return ` Auf Wunsch wählen Sie bei der Annahme einen späteren Zahlungstag, spätestens ${TAGE_VOR_START} Tage vor dem Start der Kampagne.`;
+}
+
+/** Satz zur Fälligkeit der Vorauszahlung: „mit Annahme“ oder, wenn später zahlen möglich ist, „jetzt oder später“. */
+function vorausSatz(offer: { allowPayLater?: boolean; isTest?: boolean; acceptedAt: Date | null; startDate: Date | null }): string {
+  return spaeterZahlenMoeglich(offer) ? VORAUSZAHLUNG_SPAETER : VORAUSZAHLUNG_MIT_ANNAHME;
 }
 
 export function toOfferDoc(o: OfferRow): OfferDoc {
@@ -596,11 +599,11 @@ export function OfferDocument({
                   : arrears
                     ? `${date(offer.startDate)}. Ab diesem Tag läuft die Leistung, bezahlt wird jeweils nachträglich für den abgelaufenen Monat, erstmals ${ersteText}.`
                     : `${date(offer.startDate)}. Ab diesem Tag läuft die monatliche Vergütung.`}
-              {add.annualTotal != null && mitAnnahme ? <Note>{VORAUSZAHLUNG_MIT_ANNAHME}</Note> : null}
+              {add.annualTotal != null && mitAnnahme ? <Note>{vorausSatz(offer)}</Note> : null}
               {annualOpen && billingDiffers ? (
                 <Note>
                   {mitAnnahme
-                    ? `Bei ${vorausWort} gilt der Abrechnungstag nicht. ${VORAUSZAHLUNG_MIT_ANNAHME}`
+                    ? `Bei ${vorausWort} gilt der Abrechnungstag nicht. ${vorausSatz(offer)}`
                     : `Bei ${vorausWort} ist der volle ${halb ? "Betrag für 6 Monate" : "Jahresbetrag"} schon zum Start am ${date(offer.startDate)} fällig.`}
                 </Note>
               ) : null}
@@ -778,7 +781,7 @@ export function OfferDocument({
               {" = "}
               <b className="text-[#111827]">{eur(withVat(offer.setupFee + add.annualTotal))} brutto</b>
               <Note>
-                {VORAUSZAHLUNG_MIT_ANNAHME}
+                {vorausSatz(offer)}
                 {startIso ? ` Die nächste Vorauszahlung ist am ${fmtIso(addMonthsIso(startIso, pm))} fällig.` : ""}
                 {termOpen || startOpen ? " Setup und Start richten sich nach Ihrer Wahl bei der Annahme." : ""}
               </Note>
@@ -814,7 +817,7 @@ export function OfferDocument({
               {billingDiffers && !plan!.free ? " zuzüglich des anteiligen Betrags für die Zeit davor" : ""}.
               {annualOpen
                 ? mitAnnahme
-                  ? `${halb ? ` Bei Vorauszahlung kommt der Betrag von ${eur(v.total)} netto für 6 Monate dazu` : ` Bei Jahreszahlung kommt der Jahresbetrag von ${eur(v.total)} netto dazu`}. ${VORAUSZAHLUNG_MIT_ANNAHME}`
+                  ? `${halb ? ` Bei Vorauszahlung kommt der Betrag von ${eur(v.total)} netto für 6 Monate dazu` : ` Bei Jahreszahlung kommt der Jahresbetrag von ${eur(v.total)} netto dazu`}. ${vorausSatz(offer)}`
                   : `${halb ? ` Bei Vorauszahlung ist es der Betrag von ${eur(v.total)} netto für 6 Monate` : ` Bei Jahreszahlung ist es der Jahresbetrag von ${eur(v.total)} netto`}${billingDiffers ? `, fällig zum Start am ${date(offer.startDate!)}` : ""}.`
                 : ""}
               {termOpen || startOpen ? " Setup und Start richten sich nach Ihrer Wahl bei der Annahme." : ""}

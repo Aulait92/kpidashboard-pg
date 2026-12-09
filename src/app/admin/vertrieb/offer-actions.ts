@@ -208,6 +208,7 @@ async function angebotsMailVorbereiten(
     bonusSpaeter: offer.allowPayLater,
     // Vorauszahlung vereinbart oder zur Wahl: Fälligkeit mit der Annahme (Ole, 19.11.2026)
     vorauszahlung: (offer.annualPrepay || offer.annualChoice) && prepayPossible(offer.term),
+    vorauszahlungSpaeter: (await import("@/lib/angebot-zahlungserinnerung")).spaeterZahlenMoeglich(offer),
     // Zahlung nachträglich (Ole, 19.11.2026): Zeile zur Zahlung statt Vorauszahlung
     nachtraeglich: offer.paymentInArrears
       ? { ersteIso: offer.startDate ? nachtraeglichErsteIso(offer.startDate.toISOString().slice(0, 10)) : null, setup: Number(offer.setupFee) }
