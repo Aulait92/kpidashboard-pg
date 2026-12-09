@@ -156,6 +156,18 @@ export function erinnerungsGrenzen(todayIso: string, startIso: string | null, op
   return { min, max };
 }
 
+/**
+ * Kann der Kunde bei der Annahme „später zahlen“ wählen? Gleiche Regel wie die Annahmeseite (payLaterProps):
+ * am Angebot erlaubt, kein Test, noch nicht angenommen, Start nicht zu nah (Ole, 09.12.2026, Fall Niehues).
+ */
+export function spaeterZahlenMoeglich(
+  offer: { allowPayLater?: boolean | null; isTest?: boolean | null; acceptedAt: Date | null; startDate: Date | null },
+  now = new Date(),
+): boolean {
+  if (!offer.allowPayLater || offer.isTest || offer.acceptedAt) return false;
+  return !offer.startDate || !!erinnerungsGrenzen(berlinTodayIso(now), berlinTodayIso(offer.startDate));
+}
+
 /** Prüft ein Wunschdatum gegen {@link erinnerungsGrenzen}. */
 export function pruefeErinnerungsDatum(
   value: string,

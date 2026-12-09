@@ -25,3 +25,20 @@ describe("Vertragstext Zahlung", () => {
     expect(spaeterZahlenSatz({ allowPayLater: true, acceptedAt: null, startDate: new Date("2026-12-15T12:00:00Z") }, now)).toBe("");
   });
 });
+
+import { baueAngebotsMail, offerMailVorauszahlungSpaeter, OFFER_MAIL_VORAUSZAHLUNG } from "@/lib/email";
+
+describe("Angebotsmail Vorauszahlung", () => {
+  const basis = { greeting: "Hallo Sascha,", number: "PG-1", validUntil: new Date("2026-12-19"), offerUrl: "https://x.test/a", vorauszahlung: true };
+  it("später zahlen erlaubt: nicht „mit Annahme fällig“, Du und Sie", () => {
+    const m = baueAngebotsMail({ ...basis, du: true, vorauszahlungSpaeter: true } as never);
+    expect(m.text).toContain(offerMailVorauszahlungSpaeter(true));
+    expect(m.text).not.toContain("mit Annahme fällig");
+    expect(offerMailVorauszahlungSpaeter(false)).toBe("Zahlung im Voraus: Sie zahlen jetzt oder an einem späteren Tag Ihrer Wahl, spätestens 14 Tage vor dem Start. Die Laufzeit beginnt mit dem Start der Kampagne.");
+    expect(offerMailVorauszahlungSpaeter(true)).not.toMatch(/[–—]/);
+  });
+  it("ohne später zahlen: wie bisher mit Annahme fällig", () => {
+    const m = baueAngebotsMail({ ...basis } as never);
+    expect(m.text).toContain(OFFER_MAIL_VORAUSZAHLUNG);
+  });
+});

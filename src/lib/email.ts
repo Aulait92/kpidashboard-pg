@@ -3,6 +3,7 @@ import { MAIL_BLOCKED_TEXT, mailClient, wasBlocked } from "@/lib/mail-guard";
 import { PROVIDER } from "@/lib/legal-texts";
 import { eur } from "@/lib/offer-pricing";
 import { VORAUSZAHLUNG_MIT_ANNAHME } from "@/lib/vertrag-laufzeit";
+import { TAGE_VOR_START } from "@/lib/angebot-zahlungserinnerung";
 import { ersteBestellungMailzeile } from "@/lib/ppl/erste-woche-shared";
 import { kundenkontoMailAbsatz, type KundenkontoAngebot } from "@/lib/ppl/kundenkonto";
 import { entscheidungsCallMailText, entscheidungsCallText, type EntscheidungsCall } from "@/lib/vertrieb/entscheidungs-call";
@@ -270,6 +271,8 @@ export type AngebotsMailInhalt = {
   bonusSpaeter?: boolean;
   /** Vorauszahlung vereinbart oder zur Wahl (Ole, 19.11.2026): Satz zur Fälligkeit mit der Annahme */
   vorauszahlung?: boolean;
+  /** Kunde kann bei der Annahme später zahlen (Ole, 09.12.2026): dann nicht „mit Annahme fällig“ */
+  vorauszahlungSpaeter?: boolean;
   /** Zahlung nachträglich (Ole, 19.11.2026): erste Abbuchung (YYYY-MM-DD) und Setup netto */
   nachtraeglich?: { ersteIso: string | null; setup: number } | null;
   /** Erste Woche (Pay-per-Lead + Software, Ole 20.11.2026): Leadkosten statt nur „0 €“ */
@@ -307,7 +310,7 @@ export function baueAngebotsMail(opts: AngebotsMailInhalt): { subject: string; t
   const absatzHtml = (v: string) => escapeHtml(v).replace(/\n/g, "<br>");
   const discount = opts.discount ? offerDiscountLine(opts.discount) : null;
   const bonusText = opts.bonus ? offerBonusLine(opts.bonus, !!opts.du, !!opts.bonusSpaeter) : null;
-  const vorausText = opts.nachtraeglich ? offerMailNachtraeglich(opts.nachtraeglich) : opts.vorauszahlung ? OFFER_MAIL_VORAUSZAHLUNG : null;
+  const vorausText = opts.nachtraeglich ? offerMailNachtraeglich(opts.nachtraeglich) : opts.vorauszahlung ? (opts.vorauszahlungSpaeter ? offerMailVorauszahlungSpaeter(!!opts.du) : OFFER_MAIL_VORAUSZAHLUNG) : null;
   const wocheText = opts.kundenkonto
     ? kundenkontoMailAbsatz(opts.kundenkonto.angebot, opts.kundenkonto.softwareNetto, !!opts.du)
     : opts.ersteWoche
@@ -386,6 +389,11 @@ export async function sendOfferEmail(
 
 /** Zeile zur Vorauszahlung in der Angebotsmail (Ole, 19.11.2026; ohne Anrede, passt zu Sie und Du). */
 export const OFFER_MAIL_VORAUSZAHLUNG = `Zahlung im Voraus: ${VORAUSZAHLUNG_MIT_ANNAHME}`;
+/** „Später zahlen“ erlaubt (Ole, 09.12.2026, Fall Niehues): gleiche Grenze wie Vertrag und Annahmeseite. */
+export function offerMailVorauszahlungSpaeter(du: boolean): string {
+  const wer = du ? "Du zahlst jetzt oder an einem späteren Tag deiner Wahl" : "Sie zahlen jetzt oder an einem späteren Tag Ihrer Wahl";
+  return `Zahlung im Voraus: ${wer}, spätestens ${TAGE_VOR_START} Tage vor dem Start. Die Laufzeit beginnt mit dem Start der Kampagne.`;
+}
 
 /**
  * Zeile zur nachträglichen Zahlung in der Angebotsmail (Ole, 19.11.2026; ohne Anrede, passt zu Sie und Du, ohne
