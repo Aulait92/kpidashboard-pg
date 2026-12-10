@@ -57,7 +57,8 @@ export async function laufZeilen(subId: string): Promise<LaufZeile[]> {
   const order = await laufBestellung(subId);
   if (!order) return [];
   const leads = await prisma.lead.findMany({
-    where: { subscriptionId: subId, orderId: order.id, isTest: false, erasedAt: null },
+    // Lauf = Leads der Bestellung plus kostenlose Zusatzleads seit Beginn des Laufs (freiLeads, Ole 10.12.2026)
+    where: { subscriptionId: subId, isTest: false, erasedAt: null, OR: [{ orderId: order.id }, { freiLead: true, createdAt: { gte: order.createdAt } }] },
     orderBy: { createdAt: "asc" },
     select: { id: true, name: true, phone: true, email: true, formData: true, createdAt: true, emailedAt: true, pipedriveLieferung: { select: { status: true } } },
   });
