@@ -9,6 +9,9 @@ import { reportError } from "@/lib/monitoring";
 import { fmtWeek, weekRange } from "@/lib/ppl/periods";
 
 const AKTION = "ppl.bestellerinnerung";
+
+/** Kunden ohne Bestell-Erinnerung (Zahler-ID). Kuhn testet erst (Ole, 10.12.2026). */
+export const OHNE_BESTELL_ERINNERUNG = new Set(["cmx3c5n0913075oqsyouvfeon"]);
 const TIPP = "Tipp: Mit „Jede Woche wiederholen“ läuft Ihre Bestellung automatisch weiter, bis Sie sie ändern.";
 /** Bestellungen, die für die Woche zählen (offen = Rechnung läuft, wartet = erste Woche vor der Prüfung). */
 const BESTELLT = ["paid", "processing", "open", "wartet"];
@@ -49,6 +52,7 @@ export async function offeneBestellungen(now = new Date()): Promise<ErinnerungOf
     const haupt = s.customer.bestelltUeber;
     if (haupt?.dormantSince) continue;
     const zahler = haupt ?? s.customer;
+    if (OHNE_BESTELL_ERINNERUNG.has(zahler.id)) continue;
     const produkt = s.label ?? s.productKey;
     const g = gruppen.get(zahler.id) ?? { zahlerId: zahler.id, zahlerName: zahler.name, bezuege: [] };
     g.bezuege.push({ id: s.id, titel: haupt ? `${s.customer.name}: ${produkt}` : produkt });
