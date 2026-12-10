@@ -64,6 +64,37 @@ export async function setPolicyDoneAction(leadId: string, isDone: boolean): Prom
   return done(leadId);
 }
 
+/**
+ * Abschluss zurücknehmen (Ole, 10.12.2026, Fall Lisa/CL): versehentlich auf „Abschluss“ gesetzt. Der Lead geht auf den
+ * Status vor dem Abschluss zurück (aus dem Verlauf, sonst „In Beratung“), der automatisch angelegte erste Vertrag zählt
+ * nicht mehr (storniert ohne Grund), die Police-Aufgabe entfällt. Ein späterer Abschluss legt ihn wieder aktiv an.
+ */
+export async function abschlussZuruecknehmenAction(leadId: string): Promise<Result> {
+  const customerId = await writableCustomerId(leadId);
+  if (!customerId) return { ok: false, error: "In der Vorschau nur mit Demo-Leads möglich." };
+  const lead = await prisma.lead.findFirst({ where: { id: leadId, customerId }, select: { id: true, status: true, followUpNote: true } });
+  if (!lead) return { ok: false, error: "Lead nicht gefunden." };
+  if (lead.status !== "Abschluss") return done(leadId);
+  const { statusVorAbschluss } = await import("@/lib/abschluss-zuruecknehmen");
+  const verlauf = await prisma.leadHistory.findMany({ where: { leadId: lead.id }, orderBy: { createdAt: "asc" }, select: { kind: true, text: true } });
+  const vorher = statusVorAbschluss(verlauf);
+  const { setLeadStatusAction } = await import("@/app/buyer/actions");
+  const res = await setLeadStatusAction(lead.id, vorher);
+  if (!res.ok) return res;
+  const vertrag = await prisma.leadContract.findUnique({ where: { primaryLeadId: lead.id }, select: { id: true, status: true } });
+  if (vertrag && vertrag.status !== "storniert") {
+    const { setLeadContractStatus } = await import("@/lib/vertraege");
+    await setLeadContractStatus(vertrag.id, customerId, "storniert");
+  }
+  await prisma.lead.update({
+    where: { id: lead.id },
+    data: { policyDoneAt: null, ...(lead.followUpNote === POLICY_TODO ? { followUpAt: null, followUpNote: null } : {}) },
+  });
+  await logLeadHistory(lead.id, "status", `Abschluss zurückgenommen, wieder „${vorher}“`, { customerId });
+  await recordUsage("action", "lead.abschluss_zurueck");
+  return done(leadId);
+}
+
 async function notizAlsAnruf(leadId: string, customerId: string, note: string): Promise<NotizHinweis | undefined> {
   const { notizAnruf } = await import("@/lib/notiz-anruf");
   const art = notizAnruf(note);
