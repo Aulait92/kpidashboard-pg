@@ -7,6 +7,7 @@ import { deleteAreaAction, manualOrderAction, retryOrderAction, saveAreaAction, 
 import { TestLeadButton } from "./test-lead-button";
 import { SteuerKarte } from "./steuer-karte";
 import { PipedriveStatus } from "./pipedrive-status";
+import { LaufTabelle } from "./lauf-tabelle";
 
 // Lieferung testen, Gebiete mit Vorrang und Bestellungen eines Bezugs: gemeinsam für /admin/ppl/bezug/[id] und
 // den neuen Admin (/admin/neu/leads/ppl/bezug/[id]).
@@ -33,6 +34,7 @@ export async function BezugZusatz({ sub }: { sub: Bezug | null }) {
     <>
         {sub ? <SteuerKarte sub={sub} /> : null}
         {sub?.delivery === "pipedrive" ? <PipedriveStatus customerId={sub.customerId} /> : null}
+        {sub && sub.period === "week" ? <LaufTabelle subId={sub.id} delivery={sub.delivery} /> : null}
         {sub && testTargets.length ? (
           <TestLeadButton
             subscriptionId={sub.id}

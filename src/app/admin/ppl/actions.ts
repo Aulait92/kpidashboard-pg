@@ -376,6 +376,16 @@ export async function pipedriveTestAdminAction(fd: FormData): Promise<void> {
   revalidatePath("/admin/neu/leads/ppl", "layout");
 }
 
+/** Nicht zugestellte Leads des Laufs über den jetzigen Lieferweg (E-Mail) nachsenden (Ole, 10.12.2026, Fall Rutsch). */
+export async function laufNachsendenAction(fd: FormData): Promise<void> {
+  const s = await requireAdmin();
+  const subId = String(fd.get("subscriptionId") ?? "");
+  const { nachsenden } = await import("@/lib/ppl/lauf-export");
+  const r = await nachsenden(subId);
+  await audit("ppl.lauf.nachsenden", { entity: "LeadSubscription", entityId: subId, actor: { id: s.userId, email: s.email, role: s.role }, details: r });
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+}
+
 /** Fehlgeschlagene Pipedrive-Lieferungen eines Käufers sofort erneut senden (Admin). */
 export async function pipedriveErneutAction(fd: FormData): Promise<void> {
   const s = await requireAdmin();
