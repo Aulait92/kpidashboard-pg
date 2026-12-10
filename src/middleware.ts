@@ -65,6 +65,7 @@ const PUBLIC_PREFIXES = [
   "/api/leads/eingang", // Lead-Webhook (Zapier o. ä., per LEAD_WEBHOOK_TOKEN)
   "/api/leads/pool", // Pay-per-Lead-Eingang (Perspective/Funnels, per LEAD_WEBHOOK_TOKEN)
   "/api/ppl/pipedrive", // Pipedrive-Webhook des PPL-Käufers (geheimer Schlüssel im Pfad, Deal wird per API nachgelesen)
+  "/api/ppl/lauf", // Lauf eines Bezugs als CSV für Google Sheets IMPORTDATA (HMAC-Token im Pfad, lib/ppl/lauf-export.ts)
   "/f", // Eigene Funnels (PKV-Tarifoptimierung, lib/funnel), auch unter beitrag.pkv-tarife.com
   "/api/funnel", // Messung je Schritt und Absenden der eigenen Funnels (Rate-Limit, Bot-Schutz)
   "/marken", // Logo, Icons und Bilder der Funnel-Marken (public/marken, lib/funnel/marken.ts)

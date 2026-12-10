@@ -339,6 +339,8 @@ export async function wiederholePipedrive(now = new Date()): Promise<{ versucht:
         { status: "offen", createdAt: { lt: new Date(now.getTime() - 60_000) } },
         { status: "laeuft", laeuftSeit: { lt: new Date(now.getTime() - SPERRE_MS) } },
       ],
+      // Bezug auf einen anderen Lieferweg umgestellt (Ole, 10.12.2026): nicht mehr an Pipedrive wiederholen
+      lead: { subscription: { delivery: "pipedrive" } },
     },
     orderBy: { createdAt: "asc" },
     select: { leadId: true },
