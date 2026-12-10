@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import { BellRing, CheckCircle2, UserCheck, UserPen, FileCheck2, FileText, Loader2, Mail, Phone, RefreshCw, StickyNote, Trash2, Trophy } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
-import { addLeadNoteAction, deleteLeadNoteAction, setPolicyDoneAction } from "@/app/buyer/lead-history-actions";
+import { addLeadNoteAction, deleteLeadNoteAction, setPolicyDoneAction, abschlussZuruecknehmenAction } from "@/app/buyer/lead-history-actions";
 import { falscheNummerResult } from "@/app/buyer/next-step-actions";
 import { useRouter } from "next/navigation";
 import type { LeadHistoryEntry, LeadHistoryKind } from "@/lib/lead-history";
@@ -220,6 +220,16 @@ export function AbschlussCard({
   const [doneAt, setDoneAt] = useState(policyDoneAt);
   const [vorschlag, setVorschlag] = useState(false);
   const [pending, start] = useTransition();
+  // Versehentlich abgeschlossen (Ole, 10.12.2026): zurück auf den Status davor
+  const zuruecknehmen = () => {
+    if (!window.confirm("Abschluss zurücknehmen? Der Kontakt ist danach wieder aktiv, der Vertrag zählt nicht mehr.")) return;
+    start(async () => {
+      const res = await abschlussZuruecknehmenAction(leadId);
+      if (!res.ok) return toast.show({ message: res.error, tone: "error" });
+      toast.show({ message: "Abschluss zurückgenommen, Kontakt wieder aktiv" });
+      window.location.reload();
+    });
+  };
   const toggle = (next: boolean) =>
     start(async () => {
       const res = await setPolicyDoneAction(leadId, next);
@@ -280,6 +290,13 @@ export function AbschlussCard({
           </>
         )}
       </div>
+      {!readOnly ? (
+        <div className="border-t border-[color:var(--border)] px-5 py-2 text-right">
+          <button type="button" disabled={pending} onClick={zuruecknehmen} className="text-xs text-[color:var(--muted)] underline" data-abschluss-zuruecknehmen>
+            Abschluss zurücknehmen
+          </button>
+        </div>
+      ) : null}
     </Card>
   );
 }
