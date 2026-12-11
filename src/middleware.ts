@@ -43,6 +43,7 @@ const PUBLIC_PREFIXES = [
   "/vollmacht", // Maklervollmacht digital für Kunden des Maklers (geheimer Link je Vollmacht, 14 Tage)
   "/email-bestaetigen", // Bestätigung einer neuen Login-E-Mail (Token aus der Mail, lib/email-aendern.ts)
   "/erstinformation", // Erstinformation des Vermittlers (§ 15 VersVermV), Link in der ersten WhatsApp-Nachricht (Token)
+  "/partner", // Öffentliche Partnerliste je Produkt (Einwilligung in Instant Forms, lib/funnel/partner.ts)
   "/datenschutz", // Datenschutzhinweis zu Unterlagen per WhatsApp (Langfassung der Einwilligung, Token der Erstinformation)
   "/demo", // Live-Demo der Beratungspräsentation (feste Beispieldaten, keine Datenbank)
   "/termin", // Vertriebs-Buchungsseite (eingebettet auf performancegrowth.de/termin), verwalten per Token

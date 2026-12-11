@@ -73,6 +73,11 @@ export function partnerAus(rows: PartnerRoh[]): { partner: Partner[]; stand: Dat
 /** Partnerliste eines Funnels aus der Datenbank (Produkt wie beim Absenden, PKV_FUNNEL_PRODUKT geht vor). */
 export async function ladePartner(f: FunnelDef): Promise<{ partner: Partner[]; stand: Date | null }> {
   const { productKey } = await resolvePplProduct(process.env.PKV_FUNNEL_PRODUKT?.trim() || f.produkt);
+  return ladePartnerProdukt(productKey);
+}
+
+/** Partnerliste eines Pay-per-Lead-Produkts (z. B. Instant Forms, Ole 11.12.2026: /partner/privatschutz). */
+export async function ladePartnerProdukt(productKey: string): Promise<{ partner: Partner[]; stand: Date | null }> {
   const subs = await prisma.leadSubscription.findMany({
     where: { productKey, active: true },
     select: {
