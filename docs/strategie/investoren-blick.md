@@ -99,3 +99,45 @@ Anteil der vergangenen Termine mit eingetragenem Ergebnis (heute 0 von 12 im Tes
 - G: KI-Kosten je Kunde und Monat im Admin, mit Bruttomarge je Kunde und Hinweis ab 30 % des Monatsbeitrags.
 - H: Stripe-Banküberweisung mit automatischer Zuordnung aktivieren, Kennzahl Zahlungsausfall im Admin.
 - I: Plan für den Umzug der Airtable-Leadquellen auf direkte Meta-Anbindung, mit Liste der Quellen und Aufwand.
+
+## KW 50 (11.12.2026)
+
+**Datenlage:** Frische Kennzahlen aus Produktion über die Diagnose „investoren“ und „kette“, Stand 11.12., 11:24 Uhr, innerhalb einer Minute nach der Anfrage geliefert. Die App rechnet weiter nur Monat bzw. 30 Tage, keine echte Kalenderwoche. Nicht geliefert: Abdeckung der Lead-Kette und KI-Kosten Dezember (noch nicht verbucht). Die Lead-Zahl ist mit KW 49 nur bedingt vergleichbar, weil sie jetzt die gelieferten Pay-per-Lead-Leads ganz enthält.
+
+| Kennzahl | Wert KW 50 | KW 49 |
+|---|---|---|
+| MRR (Abo) | 2.089 € (ARR 25.070 €) | 1.690 € |
+| Pay-per-Lead-Umsatz November | ca. 11.300 € von 7 Kunden, 97 % des Umsatzes, Marge 51 % | ca. 11.440 € |
+| Aktive Software-Kunden | 2, Kündigungen keine erfasst | 2 |
+| Leads 30 Tage | 526 (davon 337 Pay-per-Lead geliefert) | 354 |
+| Erstkontakt | 48 % | nicht gemessen |
+| Terminquote | 7,8 % (41 Termine) | ca. 9 % |
+| Abschlussquote | 1,1 % (6 Abschlüsse) | ca. 0,8 % (3) |
+| Termine mit Ergebnis | 12,5 % (4 von 32), Ziel war 50 % | 0 von 12 im Test |
+| Erscheinensquote | nicht belastbar (3 erschienen, 0 nicht erschienen erfasst, 28 vergangene Termine ohne Ergebnis) | nicht messbar |
+| Kosten je Lead / Termin / Abschluss | ca. 11 bis 12 € / ca. 140 € / ca. 960 € (geschätzt) | ca. 15,60 € je Lead |
+| CAC Software | 383 € (mit Gründerzeit 8.183 €) | unverändert |
+| Bruttomarge Abo November | minus 116 %, KI-Kosten 756 € | unverändert |
+| Kundentreue | noch nicht messbar, Kohorten zu jung | nicht messbar |
+
+### Stärken der Woche
+1. **Zahlen zum zweiten Mal in Folge auf Abruf, mit Bewegung in die richtige Richtung:** MRR plus 24 % zur Vorwoche, doppelt so viele erfasste Abschlüsse, Kosten je Lead rund ein Viertel niedriger. Für einen Käufer zählt, dass die Zahlen ohne Vorbereitung kommen.
+2. **Zahlungsweg vereinfacht:** Karte zuerst und vorausgewählt, keine neuen Lastschriften mehr, „später zahlen“ im Vertragstext, mehrere Lead-Produkte in einer Bestellung. Das senkt Ausfälle und erhöht den Warenkorb (Teil von H).
+3. **Lieferung hält auch bei Problemen im System des Käufers:** Lauf als Tabelle, nicht zugestellte Leads per Mail nachsenden, „Abschluss zurücknehmen“ für saubere Daten, WhatsApp-Vorlagen mit dem zuständigen Berater statt dem Inhaber. Das macht das Produkt für Teams, Vertriebe und Maklerpools anschlussfähig.
+
+### Hätte ich gern (nach Hebel, nur neuer Stand)
+1. **Einwilligungen im Pay-per-Lead, die einer Prüfung standhalten:** Pay-per-Lead ist 97 % des Umsatzes. Die Rechtsprüfung vom 07.12. (H1) fand ein Formular, dessen Einwilligung weder Empfänger noch Kanal nennt. Die Aufträge vom 30.11. und 07.12. sind noch nicht an PG Software gegangen. Ein Versicherer oder Vergleichsportal kauft Lead-Umsatz nur mit belegbarer Einwilligung je Lead. Wirkung: ohne Nachweis Garantie, Einbehalt oder Abzug auf genau den Umsatzteil, der heute das Unternehmen trägt.
+2. **Umsatzmix und Konzentration offenlegen:** 97 % Pay-per-Lead bei 51 % Marge, 7 Kunden, 2 Abo-Kunden. Ein Käufer fragt als Erstes nach dem Anteil der größten Kunden und danach, ob der Abo-Anteil wächst. MRR 2.089 € ist ein Fortschritt, bewertet wird aber noch wie eine Agentur. Wirkung: Multiple auf Umsatz statt auf ARR.
+3. **Termin-Ergebnisse (F weiter offen):** Ziel 50 % verfehlt, erreicht 12,5 %. Damit sind Erscheinensquote, Kosten je Abschluss (ca. 960 €) und der Mehrumsatz der Vermittler nicht belegt, B (Ausgangslage beim Onboarding) ist seit KW 47 offen. Wirkung: ohne diesen Beleg kein Argument gegenüber Versicherern und Pools, die für Abschlüsse zahlen.
+4. **Bruttomarge im Abo (G weiter offen):** Weiter minus 116 % für November, die KI-Kosten für Dezember sind noch nicht verbucht, dazu eine unkategorisierte Bankausgabe und ein Widerspruch bei der Amortisation. Wirkung: Software-Bewertung erst bei positiver, sauber gebuchter Marge.
+5. **Zuverlässigkeit der Lieferkette als Kennzahl:** Diese Woche hat das CRM eines Käufers Leads wegen zu vieler Anfragen abgewiesen, gelöst von Hand per Tabelle und Mail. Laut UX-Test vom 09.12. lief ein ungültiger 360dialog-Schlüssel 28 Mal auf, eine Kundennummer war wegen offener Zahlung gesperrt, der Assistent blieb 8 Mal stumm. Airtable-Anteil (I) unverändert ohne Plan. Wirkung: Plattform- und Betriebsrisiko, das ein Käufer ohne Zustellquote als Abschlag einpreist.
+
+### Kennzahl für nächste Woche
+Anteil der Pay-per-Lead-Leads der letzten 30 Tage aus Formularen, deren Einwilligung Empfänger und Kanal nennt (Ziel 100 %, heute unbekannt).
+
+### Vorschläge an PG Software (nur mit JA)
+- Stand: B offen. F offen (Feld „Anwesenheit“ gibt es, die Abfrage am Folgetag fehlt). G offen. H teilweise (keine neuen Lastschriften, Karte zuerst; automatische Zuordnung der Überweisung und Kennzahl Zahlungsausfall fehlen). I offen.
+- J: Diagnose „einwilligung“: alle aktiven Pay-per-Lead-Formulare und Funnels mit Version des Einwilligungstexts, genannten Empfängern und Kanälen, dazu Anteil der Leads und des Umsatzes je Status, nur zusammengefasst.
+- K: In der Diagnose „investoren“ Umsatzmix (Abo, Einrichtung, Pay-per-Lead) und Kundenkonzentration (Anteil größter Kunde, größte 3) ohne Namen ergänzen, außerdem Zeitraum 7 Tage, Abdeckung der Lead-Kette und KI-Kosten des laufenden Monats.
+- L: Zustellquote je Lieferweg (App, Mail, Webhook, Pipedrive) im ersten Versuch und Zustand je WhatsApp-Kanal (Schlüssel ungültig, Nummer gesperrt) im Admin, mit Alarm und Nachsenden ohne Handarbeit.
+- M: Buchhaltung bereinigen: offene Bankausgabe zuordnen, Amortisation in Auswertung und Übersicht angleichen, KI-Kosten Dezember verbuchen, damit Marge und CAC belastbar sind.
