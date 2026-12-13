@@ -2,7 +2,7 @@
   "gesellschaft": "die Bayerische",
   "sparte": "hund-kranken",
   "produkt": "Hundekrankenversicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "keine",
   "inAllenTarifen": [
     "Freie Tierarzt- und Klinikwahl",
     "Keine Wartezeit bei Unfällen",
@@ -10,118 +10,71 @@
   ],
   "tarife": [
     {
-      "name": "Tierkrankenversicherung Basis",
-      "kurz": "Basis",
+      "name": "Tierkrankenversicherung Premium",
+      "kurz": "Premium",
       "stufe": 1,
       "empfohlen": false,
       "werte": {
-        "erstattung": "100 %, SB wählbar",
-        "got": "3-fach, Notfall 4-fach",
-        "jhl": "OP unbegrenzt",
-        "ohneOp": "bis 400 €",
-        "vorsorge": "nein",
-        "zahn": "nein",
-        "kastration": "nur bei Diagnose",
+        "erstattung": "bis 100 %",
+        "got": "bis 4-fach",
+        "jhl": "OP 2.500/5.000 €/unbegr.",
+        "ohneOp": "600 € bis unbegrenzt",
+        "vorsorge": "Care Plus: 150 € im Jahr",
+        "zahn": "optional (Zahnbaustein)",
+        "kastration": "bei Indikation",
+        "physio": "bis 300 € im Jahr",
         "nachbehandlung": "bis 30 Tage",
-        "physio": "bis 10 Behandlungen",
-        "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage",
-        "ausland": "12 Monate weltweit"
+        "sb": "0, 250 o. 500 € im Jahr",
+        "wartezeit": "30 Tage, bes. 12 Mon.",
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
-        "sb0": "optional"
+        "sb0": "optional",
+        "vorsorge": "optional",
+        "zahn": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-      "stand": "2026-12-06"
-    },
-    {
-      "name": "Tierkrankenversicherung Top",
-      "kurz": "Top",
-      "stufe": 2,
-      "empfohlen": false,
-      "werte": {
-        "erstattung": "100 %, SB wählbar",
-        "got": "3-fach, Notfall 4-fach",
-        "jhl": "OP unbegrenzt",
-        "ohneOp": "bis 800 €",
-        "vorsorge": "70 € im Jahr",
-        "zahn": "bis 150 €",
-        "kastration": "nur bei Diagnose",
-        "nachbehandlung": "bis 30 Tage",
-        "physio": "bis 10 Behandlungen",
-        "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage",
-        "ausland": "12 Monate weltweit"
-      },
-      "bausteine": {
-        "sb0": "optional"
-      },
-      "quelle": "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-      "stand": "2026-12-06"
-    },
-    {
-      "name": "Tierkrankenversicherung Premium",
-      "kurz": "Premium",
-      "stufe": 3,
-      "empfohlen": true,
-      "werte": {
-        "erstattung": "100 %, SB wählbar",
-        "got": "3-fach, Notfall 4-fach",
-        "jhl": "OP unbegrenzt",
-        "ohneOp": "1.200 € o. unbegrenzt",
-        "vorsorge": "100 € im Jahr",
-        "zahn": "bis 500 €",
-        "kastration": "nur bei Diagnose",
-        "nachbehandlung": "bis 30 Tage",
-        "physio": "bis 10 Behandlungen",
-        "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage",
-        "ausland": "12 Monate weltweit"
-      },
-      "bausteine": {
-        "sb0": "optional"
-      },
-      "quelle": "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Tierkrankenversicherung Premium Plus",
       "kurz": "Premium Plus",
-      "stufe": 4,
+      "stufe": 2,
       "empfohlen": false,
       "werte": {
-        "erstattung": "100 %, SB wählbar",
-        "got": "3-fach, Notfall 4-fach",
-        "jhl": "OP unbegrenzt",
-        "ohneOp": "1.200 € o. unbegrenzt",
-        "vorsorge": "100 € im Jahr",
-        "zahn": "bis 500 €",
-        "kastration": "Zuschuss 150 €",
+        "erstattung": "bis 100 %",
+        "got": "bis 4-fach",
+        "jhl": "OP 2.500/5.000 €/unbegr.",
+        "ohneOp": "600 € bis unbegrenzt",
+        "vorsorge": "Care Plus: 150 € im Jahr",
+        "zahn": "optional (Zahnbaustein)",
+        "kastration": "bei Indikation",
+        "physio": "bis 600 € im Jahr",
         "nachbehandlung": "bis 120 Tage",
-        "physio": "bis 10 Behandlungen",
-        "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage",
-        "ausland": "12 Monate weltweit"
+        "sb": "0, 250 o. 500 € im Jahr",
+        "wartezeit": "30 Tage, bes. 6 Mon.",
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
-        "sb0": "optional"
+        "sb0": "optional",
+        "vorsorge": "optional",
+        "zahn": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
     "https://www.diebayerische.de/tierversicherungen/hundekrankenversicherung/",
-    "https://media.barmenia.de/media/global_media/dokumente/dokumentencenter/ba/verkaufshilfen/WS1282.pdf"
+    "https://www.diebayerische.de/dam/jcr:d60f188d-d81e-49aa-b606-dccd1b3e5e4b/B%20344033_Hunde-OP-Krankenversicherung_Leistungs%C3%BCbersicht.pdf"
   ],
   "offen": [
-    "Angebot der Bayerischen mit dem Partner Barmenia (Risikoträger Barmenia Allgemeine, Marke BarmeniaGothaer); gleiche Tarife wie im Ordner barmenia-gothaer, Stufen und Tabelle auf diebayerische.de geprüft (Abruf 17.11.2026). Die Bayerische markiert keine Stufe.",
-    "Selbstbeteiligung wählbar: 20 %, höchstens 250 € je Einreichung; sonst 100 % Erstattung.",
-    "Besondere Operationen (z. B. HD, ED, Patellaluxation): Wartezeit 18 Monate, im Premium Plus 6 Monate.",
-    "Operationen in allen Stufen ohne Jahreshöchstgrenze; Heilbehandlungen ohne OP jährlich 400 €, 800 €, bei Premium und Premium Plus 1.200 € oder unbegrenzt.",
-    "Akut-Varianten (Top, Premium, Premium Plus) ohne Vorsorge und Zahnbehandlung; Zahnextraktion und Wurzelbehandlung bleiben als OP versichert.",
-    "Tiere ab 2 Monate bis einschließlich 5 Jahre versicherbar.",
-    "Physiotherapie: bis zu 10 Behandlungen je 30 Minuten (Leistungsübersicht WS1282 des Risikoträgers Barmenia). Die „7 Behandlungen je 1,5 Stunden“ der Tabelle auf diebayerische.de gehören zur Verhaltenstherapie (korrigiert am 18.11.2026).",
-    "Geprüft am 29.11.2026 an Produktseite, Highlightblatt bzw. Leistungsübersicht des Risikoträgers."
+    "Angebot der Bayerischen mit dem Partner BarmeniaGothaer (Risikoträger Barmenia Allgemeine Versicherungs-AG, Abschluss über ADCURI GmbH). Neue Tarifgeneration laut Produktseite und Leistungsübersicht B 344033 (11.26), Abruf 13.12.2026: OP-Versicherung Premium oder Premium Plus plus Baustein Heilbehandlungen (= Krankenversicherung), dazu wählbar Zahnbehandlungen, Care Plus und Optionsrecht. Die bisherigen Stufen Basis und Top bzw. die Leistungsübersicht WS128x (01/2026) des Risikoträgers gelten nicht mehr. Die Bayerische markiert keine Stufe.",
+    "Jahreshöchstentschädigung Operationen wählbar 2.500 €, 5.000 € oder unbegrenzt; Behandlungen ohne OP 600 €, 1.200 €, 2.500 € oder unbegrenzt. Zahnbehandlungen nur mit Zahnbaustein, angerechnet auf die OP-Höchstentschädigung.",
+    "Selbstbeteiligung je Abrechnungsjahr 0, 250 oder 500 € für den ganzen Vertrag; ab 6 Jahren bei Abschluss nur 250 oder 500 €. Erstattungssatz 100 % bis zum 4-fachen GOT-Satz inkl. Notdienst.",
+    "Care Plus (nur mit Heilbehandlungen, ohne Wartezeit und ohne SB): Vorsorge bis 150 € im Jahr, Kastration ohne medizinischen Grund einmalig bis 150 €, Bestattung bis 300 €, Reiserücktritt nach Unfall-OP bis 1.500 €, Rücktransport aus dem Ausland bis 500 €, Tierbetreuung 25 € je Tag bis 30 Tage.",
+    "Besondere Wartezeit (u. a. HD, ED, Patellaluxation, Kastration bei Indikation, Prothesen, Goldakupunktur) Premium 12, Premium Plus 6 Monate; allgemeine Wartezeit 30 Tage, bei Unfall keine. Prothesen Premium bis 500 € je Versicherungsfall, Premium Plus enthalten; Goldakupunktur Premium 500 € einmalig. Verhaltenstherapie 300 € im Jahr in beiden Stufen.",
+    "Abschluss ab 2 Monaten bis einschließlich 9 Jahre; Optionsrecht bei Abschluss vor dem 2. Geburtstag. Ausland weltweit bei vorübergehendem Aufenthalt, ohne Frist genannt.",
+    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht der Bayerischen."
   ]
 }

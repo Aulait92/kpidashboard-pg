@@ -4,7 +4,7 @@
   "produkt": "Krankenhauszusatzversicherung KlinikFlex",
   "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
-    "Nur für TK-Versicherte",
+    "Für GKV-Versicherte",
     "Rooming-in für Kinder",
     "Komfortleistungen (TV, Telefon)"
   ],
@@ -24,7 +24,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.envivas.de/tarife/krankenhauszusatzversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "KlinikFlex.M",
@@ -41,7 +41,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.envivas.de/tarife/krankenhauszusatzversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "KlinikFlex.MAX",
@@ -58,19 +58,20 @@
       },
       "bausteine": {},
       "quelle": "https://www.envivas.de/tarife/krankenhauszusatzversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
     "https://www.envivas.de/tarife/krankenhauszusatzversicherung",
-    "https://www.envivas.de/resource/blob/21228/8b0a2366fc198c34d68b42d8c005e3fe/barrierefreie-tarifinformation-klinikflex-10-25-data.pdf"
+    "https://www.envivas.de/resource/blob/31334/1fb850f3912168b8e34cb373f627421a/barrierefreie-tarifinformation-klinikflex-12-26-data.pdf"
   ],
   "offen": [
-    "Nur für TK-Versicherte. Empfehlung: envivas markiert KlinikFlex.MAX als „Unser Bestseller“.",
+    "Vertragsunterlagen 12/2026: versicherungsfähig sind alle Mitglieder und Familienversicherten der GKV (bisher nur TK-Versicherte).",
+    "Empfehlung: envivas markiert KlinikFlex.MAX als „Unser Bestseller“.",
     "S und M: Einbettzimmer wird zu 50 % erstattet. Über GOÄ-Höchstsatz nur in MAX, mit Honorarvereinbarung vor Behandlungsbeginn.",
     "Nur MAX: Privatklinik ohne GKV-Vertrag und Ausland (Mehrkosten), Wunschverlegung, Familienzimmer, gesetzliche Zuzahlungen (Krankenhaus 10 € je Tag bis 28 Tage, Transport, Kur bis 42 Tage).",
     "Wartezeit 3 Monate, Entbindung und stationäre Psychotherapie 8 Monate, bei Unfall keine. Wechselrecht bis 49 Jahre alle 3 Jahre.",
     "Krankenhaustagegeld als eigener Tarif KHT Plus (bis 60 € je Tag), nicht als Stufe aufgenommen.",
-    "Geprüft am 29.11.2026 an Produktseite (Tarifvergleich) und Tarifinformation bzw. Vertragsunterlagen."
+    "Geprüft am 13.12.2026 an Produktseite (Tarifvergleich) und Tarifinformation bzw. Vertragsunterlagen."
   ]
 }

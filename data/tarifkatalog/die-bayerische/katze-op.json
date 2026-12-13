@@ -2,7 +2,7 @@
   "gesellschaft": "die Bayerische",
   "sparte": "katze-op",
   "produkt": "Katzen-OP-Versicherung",
-  "empfehlung": "keine",
+  "empfehlung": "mittlere Stufe",
   "inAllenTarifen": [
     "Freie Tierarzt- und Klinikwahl",
     "Keine Wartezeit bei Unfällen",
@@ -10,64 +10,88 @@
   ],
   "tarife": [
     {
+      "name": "Katzen-OP-Versicherung Tarif Unfall",
+      "kurz": "Unfall",
+      "stufe": 1,
+      "empfohlen": false,
+      "werte": {
+        "erstattung": "100 %, nur Unfall-OPs",
+        "got": "bis 4-fach",
+        "jhl": "unbegrenzt",
+        "nachbehandlung": "bis 30 Tage",
+        "vorsorge": "nein",
+        "kastration": "nein",
+        "physio": "bis 300 € im Jahr",
+        "sb": "keine",
+        "wartezeit": "keine",
+        "ausland": "weltweit, vorübergehend"
+      },
+      "bausteine": {
+        "sb0": "nein"
+      },
+      "quelle": "https://www.diebayerische.de/tierversicherungen/katzen-op-versicherung/",
+      "stand": "2026-12-13"
+    },
+    {
       "name": "OP-Schutz Premium",
       "kurz": "Premium",
-      "stufe": 1,
+      "stufe": 2,
+      "empfohlen": true,
       "werte": {
         "erstattung": "100 %, SB wählbar",
-        "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage",
-        "kastration": "nur bei Diagnose",
+        "got": "bis 4-fach",
+        "jhl": "2.500/5.000 €/unbegr.",
         "nachbehandlung": "bis 30 Tage",
-        "ausland": "12 Monate weltweit",
-        "got": "3-fach, Notfall 4-fach",
-        "jhl": "unbegrenzt",
         "vorsorge": "nein",
-        "zahn": "Extraktion, Wurzelbeh.",
-        "physio": "bis 10 Behandlungen"
+        "zahn": "optional (Zahnbaustein)",
+        "kastration": "bei Indikation",
+        "physio": "bis 300 € im Jahr",
+        "sb": "0, 250 o. 500 € im Jahr",
+        "wartezeit": "30 Tage, bes. 12 Mon.",
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/katzen-op-versicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "OP-Schutz Premium Plus",
       "kurz": "Premium Plus",
-      "stufe": 2,
+      "stufe": 3,
+      "empfohlen": false,
       "werte": {
         "erstattung": "100 %, SB wählbar",
-        "sb": "0 oder 20 %, max. 250 €",
-        "wartezeit": "30 Tage",
-        "kastration": "Zuschuss 150 €",
+        "got": "bis 4-fach",
+        "jhl": "2.500/5.000 €/unbegr.",
         "nachbehandlung": "bis 120 Tage",
-        "ausland": "weltweit, unbegrenzt",
-        "got": "3-fach, Notfall 4-fach",
-        "jhl": "unbegrenzt",
         "vorsorge": "nein",
-        "zahn": "Extraktion, Wurzelbeh.",
-        "physio": "bis 10 Behandlungen"
+        "zahn": "optional (Zahnbaustein)",
+        "kastration": "bei Indikation",
+        "physio": "bis 600 € im Jahr",
+        "sb": "0, 250 o. 500 € im Jahr",
+        "wartezeit": "30 Tage, bes. 6 Mon.",
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/katzen-op-versicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
     "https://www.diebayerische.de/tierversicherungen/katzen-op-versicherung/",
-    "https://media.barmenia.de/media/global_media/dokumente/dokumentencenter/ba/verkaufshilfen/WS1281.pdf"
+    "https://www.diebayerische.de/dam/jcr:5a31dfd2-1e05-42b3-bfde-fcddfc72bbd5/B%20344035_Katzen-OP-Krankenversicherung_Leistungs%C3%BCbersicht.pdf"
   ],
   "offen": [
-    "Angebot der Bayerischen mit dem Partner Barmenia (Risikoträger Barmenia Allgemeine, Marke BarmeniaGothaer); gleiche Tarife wie im Ordner barmenia-gothaer, Stufen und Tabelle auf diebayerische.de geprüft (Abruf 17.11.2026). Die Bayerische markiert keine Stufe.",
-    "Selbstbeteiligung wählbar: 20 %, höchstens 250 € je Einreichung; sonst 100 % Erstattung.",
-    "Besondere Operationen (z. B. HD, ED, Patellaluxation): Wartezeit 18 Monate, im Premium Plus 6 Monate.",
-    "Physiotherapie in der Nachbehandlung einer OP: bis zu 10 Behandlungen je 30 Minuten.",
-    "Prothesen 500 € (Premium), unbegrenzt (Premium Plus); Goldakupunktur nur Premium Plus.",
-    "Tiere ab 2 Monate bis einschließlich 9 Jahre versicherbar.",
-    "Ausland Premium Plus laut Produktseite ohne zeitliche Begrenzung.",
-    "Geprüft am 29.11.2026 an Produktseite, Highlightblatt bzw. Leistungsübersicht des Risikoträgers."
+    "Angebot der Bayerischen mit dem Partner BarmeniaGothaer (Risikoträger Barmenia Allgemeine Versicherungs-AG, Abschluss über ADCURI GmbH). Neue Tarifgeneration laut Produktseite und Leistungsübersicht B 344035 (11.26), Abruf 13.12.2026: OP-Versicherung Premium oder Premium Plus sowie Tarif Unfall (nur Operationen nach Unfällen, ohne Wartezeit, ohne Selbstbeteiligung, ohne Altersgrenze). Die bisherigen Stufen Basis und Top bzw. die Leistungsübersicht WS128x (01/2026) des Risikoträgers gelten nicht mehr. Die Bayerische markiert keine Stufe.",
+    "Jahreshöchstentschädigung Premium und Premium Plus wählbar 2.500 €, 5.000 € oder unbegrenzt, Tarif Unfall unbegrenzt. Erstattung bis zum 4-fachen GOT-Satz inkl. Notdienst in allen drei Tarifen.",
+    "Selbstbeteiligung je Abrechnungsjahr 0, 250 oder 500 €; ab 6 Jahren bei Abschluss nur 250 oder 500 €. Zahnbehandlungen nur mit Zahnbaustein (nur Premium und Premium Plus); für den Tarif Unfall nennt die Seite keine Zahnleistung.",
+    "Besondere Wartezeit (u. a. HD, ED, Patellaluxation, Kastration bei Indikation, Kaiserschnitt, Prothesen) Premium 12, Premium Plus 6 Monate. Prothesen Premium bis 500 € je Versicherungsfall, Premium Plus und Unfall enthalten; Goldakupunktur Premium 500 € einmalig.",
+    "Kastration ohne medizinischen Grund nur über Care Plus (bis 150 €), das es nur zur Krankenversicherung gibt.",
+    "Premium und Premium Plus ab 2 Monaten bis einschließlich 9 Jahre, Tarif Unfall ohne Altersgrenze. Ausland weltweit bei vorübergehendem Aufenthalt.",
+    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht der Bayerischen."
   ]
 }

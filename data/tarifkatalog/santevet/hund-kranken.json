@@ -32,7 +32,7 @@
         "vorsorge": "optional"
       },
       "quelle": "https://www.santevet.de/hundekrankenversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "SantéVet Komfort",
@@ -57,7 +57,7 @@
         "vorsorge": "optional"
       },
       "quelle": "https://www.santevet.de/hundekrankenversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "SantéVet Premium",
@@ -82,7 +82,7 @@
         "vorsorge": "inklusive"
       },
       "quelle": "https://www.santevet.de/hundekrankenversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
@@ -103,6 +103,6 @@
     "Kein reiner OP-Tarif. Versicherer ist die Allianz IARD (Frankreich), Vermittler VetAssur unter der Marke SantéVet.",
     "Ausland: Reisen unter 90 aufeinanderfolgenden Tagen.",
     "Neuabschluss je nach Rasse vor dem 5. bzw. 7. Geburtstag.",
-    "Geprüft am 29.11.2026 an Produktseite, AVB und IPID (Stand 01.10.2026) und Kundenflyer."
+    "Geprüft am 13.12.2026 an Produktseite, AVB und IPID (Stand 01.10.2026) und Kundenflyer."
   ]
 }

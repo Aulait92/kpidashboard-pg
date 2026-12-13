@@ -27,7 +27,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.wuerttembergische.de/existenz/private-haftpflichtversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Privat-Haftpflicht Komfort",
@@ -47,7 +47,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.wuerttembergische.de/existenz/private-haftpflichtversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Privat-Haftpflicht Premium",
@@ -69,7 +69,7 @@
         "oeltank": "inklusive"
       },
       "quelle": "https://www.wuerttembergische.de/existenz/private-haftpflichtversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
@@ -84,6 +84,6 @@
     "Neuwert in Premium nur für Sachen bis 2 Jahre alt. Baustein PremiumPlus (nur zu Premium): 100 Mio. €, Neuwert eigener Sachen, gemietete E-Scooter; nicht im Schema.",
     "Heizöltanks laut Tarifvergleich nur in Premium enthalten (als Baustein Öltank geführt).",
     "Selbstbeteiligung wählbar (Beitragsbeispiel mit 250 € SB), Beträge je Stufe nicht veröffentlicht. Mallorca, Rabattretter, Ehrenamt, Nebenberuf nicht im Tarifvergleich.",
-    "Geprüft am 17.11.2026 am Tarifvergleich der Produktseite auf wuerttembergische.de."
+    "Geprüft am 13.12.2026 am Tarifvergleich der Produktseite auf wuerttembergische.de."
   ]
 }

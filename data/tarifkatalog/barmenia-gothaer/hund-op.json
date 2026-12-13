@@ -30,7 +30,7 @@
         "sb0": "nein"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "OP-Schutz Premium",
@@ -54,7 +54,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "OP-Schutz Premium Plus",
@@ -78,7 +78,7 @@
         "sb0": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/hunde-op-versicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
@@ -96,6 +96,6 @@
     "Ausland: AVB weltweit bei vorübergehendem Aufenthalt ohne Frist; eine ältere FAQ auf der Seite nennt noch 12 Monate bzw. unbegrenzt nur im Premium Plus.",
     "Abschluss ab der 8. Lebenswoche; beim Unfall-OP-Schutz kein Höchstalter.",
     "Die frühere Quelle Leistungsübersicht 01/2026 (media.barmenia.de, WS1281) liefert am 06.12.2026 Fehler 500 und wurde durch die AVB 11/2026 ersetzt.",
-    "Geprüft am 06.12.2026 an Produkttabelle, Produktseite und AVB auf barmeniagothaer.de."
+    "Geprüft am 13.12.2026 an Produkttabelle, Produktseite und AVB auf barmeniagothaer.de."
   ]
 }

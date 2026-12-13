@@ -1,4 +1,4 @@
-# Tarifkatalog (Stand 06.12.2026)
+# Tarifkatalog (Stand 13.12.2026)
 
 Tarifdaten für die Terminvorbereitung (Entwurf: `docs/ux/2026-11-15-aufraeumen-und-terminvorbereitung.md`, Teil 2 bis 4).
 Je Sparte bis zu 3 Tarife einer Gesellschaft auf der Vergleichsfolie, höchstens 5 Merkmale und 2 Bausteine.
@@ -86,7 +86,7 @@ erkennt „Barmenia“, „Gothaer“ und „BarmeniaGothaer“; früher gespeic
   (IPID), Leistungsvergleich. Vergleichsportale höchstens als Hinweis, nie als einzige Quelle.
 - Jeder Tarif hat `quelle` (exakte URL) und `stand` (Datum des Abrufs, hier 15.11.2026). Stand der Dokumente steht unten.
 - Nichts erfunden: Was nicht belegbar ist, fehlt und steht in `offen`. Lieber weniger, aber richtig.
-- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 06.12.2026 (Abschnitt „Änderungen 06.12.2026“).
+- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 13.12.2026 (Abschnitt „Änderungen 13.12.2026“).
 
 ## Stand je Datei
 
@@ -488,7 +488,7 @@ Folien-Test misst jetzt jede Sparte jeder Gesellschaft.
 
 | Gesellschaft | Sparten (Stufen) |
 |---|---|
-| vkb | basisrente 3, bu 1, grundfaehigkeit 1, haftpflicht 2, hausrat 2, kfz 3, kinderinvaliditaet 1, rechtsschutz 1, reiseruecktritt 2, rente 4, risikoleben 3, sterbegeld 1, tierhalter-hund 2, tierhalter-pferd 2, unfall 3, wohngebaeude 2 |
+| vkb | basisrente 4, bu 1, grundfaehigkeit 1, haftpflicht 2, hausrat 2, kfz 3, kinderinvaliditaet 1, rechtsschutz 1, reiseruecktritt 2, rente 4, risikoleben 3, sterbegeld 1, tierhalter-hund 2, tierhalter-pferd 2, unfall 3, wohngebaeude 2 |
 | sv | basisrente 2, bu 2, haftpflicht 3, hausrat 3, kfz 3, rechtsschutz 2, reiseruecktritt 2, rente 3, risikoleben 1, sterbegeld 1, tierhalter-hund 3, tierhalter-pferd 3, unfall 3, wohngebaeude 3 |
 | vgh | ambulant 3, basisrente 3, bu 2, grundfaehigkeit 3, haftpflicht 3, hausrat 3, kfz 3, krankenhauszusatz 3, krankentagegeld 3, pflegezusatz 3, pkv 2, rechtsschutz 3, reise-kranken 2, rente 3, risikoleben 2, sterbegeld 1, tierhalter-hund 1, tierhalter-pferd 1, unfall 3, wohngebaeude 3, zahnzusatz 3 |
 | s-direkt | haftpflicht 3, hausrat 3, hund-kranken 3, hund-op 3, katze-kranken 1, katze-op 1, kfz 3, pferd-kranken 1, pferd-op 3, rechtsschutz 2, reiseruecktritt 3, tierhalter-hund 3, wohngebaeude 3, zahnzusatz 2 |
@@ -626,3 +626,48 @@ NÜRNBERGER-Tariftabellen (per Abruf nicht lesbar), Condor-Produktseite (nur Skr
 Allianz Tierhalter-Merkblatt MMS--2108Z0 (404, von allianz.de noch verlinkt), Volkswohl-Bund-Bedingungen Risikoleben und
 Pflege (404). curl-Sperren bei devk.de, ukv.de, vkb.de, wuerttembergische.de, Domcura und nuernberger.de: dort per
 WebFetch gelesen.
+
+## Änderungen 13.12.2026
+
+Wöchentliche Quellprüfung: alle 82 Gesellschaften, 1032 Dateien, rund 2.100 Quellen neu gelesen. `stand` steht auf
+2026-12-13, außer wo die Quelle nicht lesbar war: ERGO (alle 23 Dateien, ergo.de weiter „Wartungsarbeiten“, HTTP 503),
+ERV (2, ergo-reiseversicherung.de 403, PDF-Server 503), VKB (8 Sachdateien, Tarifvergleichstabellen per Abruf nicht
+lesbar), Zurich `buendel.json` (Bot-Schutz). NÜRNBERGER-Tabellen „Tarife im Detail“ waren wieder lesbar (9 Dateien
+nachgeholt, ohne Abweichung). Zahlen und Tarifnamen überall gegen die Quelle abgeglichen, ja/nein-Werte in Stichproben.
+
+- **die Bayerische:** Tier-Tarife auf die neue BarmeniaGothaer-Generation 11/2026 umgestellt (Quellen jetzt
+  Leistungsübersichten B 344033 Hund, B 344035 Katze, B 344031 Pferd statt WS1281/WS1282): Hunde- und Katzenkranken
+  Premium und Premium Plus (statt 4 Stufen), Jahres-SB 0/250/500 €, Physio 300/600 €; Katzen-OP mit Unfall-OP-Tarif;
+  Pferde-OP Premium und Premium Plus. Offen: Pferde-OP Wartezeit Premium Plus (12 oder 6 Monate) und Physio Premium
+  (300 oder 600 €), Produktseite und Leistungsübersicht widersprechen sich.
+- **Envivas:** Abschluss laut Vertragsunterlagen 12/2026 für alle GKV-Versicherten (statt nur TK-Versicherte), alle
+  6 Dateien angepasst; PDF-Links auf die neuen Dokumente 12-26 umgestellt (alte 404). Werte und Stufen gleich.
+- **Generali:** Grundfähigkeit nur noch ein Paket „Grundfähigkeits-Versicherung“ (13 Grundfähigkeiten), die Stufe
+  „Police pro“ steht nicht mehr auf der Seite und ist entfernt (bitte bei der DVAG bestätigen); BU Stufe 2 heißt
+  „Berufsunfähigkeits-Versicherung plus extra“.
+- **VKB:** Basis- und Privatrente heißen „BasisRente/PrivatRente WachstumGarant (Basic)“ (Tarifnamen übernommen).
+- **LV 1871:** Sterbegeld Eintrittsalter 40 bis 95 Jahre (statt 90), Beitragszahlung bis 90 oder lebenslang (statt 85);
+  Unterseite nennt noch 85 (in `offen`).
+- **S-Direkt:** Kfz Empfehlung der Gesellschaft AutoPlusProtect; Rabattschutz (optional) und GAP (Basis nein,
+  PlusProtect und Premium ja) neu belegt. Katzen-OP Nachbehandlung 12 oder 14 Tage widersprüchlich (in `offen`).
+- **WWK:** Produktübersichten auf vertrieb.wwk.de wieder abrufbar: Haftpflicht fast alle Merkmale ergänzt, Summe
+  „15 oder 50 Mio. €“; Hunde- und Pferdehalter ergänzt (zwei wählbare Summen, Widerspruch geklärt).
+- **Provinzial:** PKV Selbstbehalt 400/800/1.600 € und Sehhilfen, Zahn KFO bis 5.000 € (unter 19) aus den verlinkten
+  UKV-Bedingungen belegt (Lücken geschlossen).
+- **Janitos, LVM:** Krankenhauszusatz Wartezeit 3 Monate (entfällt bei Unfall; Entbindung, Psychotherapie 8 Monate)
+  belegt (Lücken geschlossen).
+- **Stuttgarter:** Zahn ZahnPremium KFO „90 %, bis 4.000 €“ (Formatkorrektur).
+- **NÜRNBERGER:** Tierhalter-Übersicht entfernt (Weiterleitung), Hundehalter bleibt ein Tarif wie auf der Produktseite.
+- **BarmeniaGothaer:** Rechtsschutz-Aktion nicht mehr auf der Seite (nur `offen`).
+- **Neue Widersprüche in `offen` (bitte am Bildschirm prüfen):** Ammerländer Hausrat (Außenversicherung, Phishing:
+  Seite gegen Leistungsübersicht 03.2026), Helvetia Wohngebäude (Überspannung, Aufräumkosten: Seite gegen
+  Leistungsübersicht 10.26), Helvetia Unfall (Silber „empfohlener Basisschutz“, nicht als Empfehlung gewertet), VGH
+  Ambulant (Kasten „Unsere Empfehlung“), SDK Krankentagegeld (bis 6 Monate oder unbegrenzt), VKB Unfall (Paketnamen).
+- **Hinweis:** EUROPA nennt auf der Pferdehaftpflicht-Seite 5 % Bündelnachlass; `europa/buendel.json` gibt es noch nicht.
+- Ohne Wertänderung: alle übrigen Gesellschaften.
+
+Nicht erreichbar bzw. gesperrt (nicht umgangen): ergo.de komplett (Wartung, zweite Woche), ERV-Seiten und -PDFs,
+Zurich-Produktseiten (Bot-Schutz; jetzt auch Wohngebäude-PDF per curl, per WebFetch lesbar), VKB-Tariftabellen,
+Swiss-Life-Produktseiten (403; über die Bedingungen geprüft), Condor-Seite Einkommensabsicherung (nur Skript), Allianz
+Tierhalter-Merkblatt MMS--2108Z0 (404), Volkswohl-Bund-Bedingungen Risikoleben und Pflege (404). curl-Sperren bei
+allianz.de (PDFs), helvetia.de, devk.de, ukv.de, vkb.de, Domcura und wuerttembergische.de: dort per WebFetch gelesen.

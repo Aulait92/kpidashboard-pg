@@ -26,7 +26,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.provinzial.de/west/versicherung/gesundheit/zahnzusatzversicherung.html",
-      "stand": "2026-12-06",
+      "stand": "2026-12-13",
       "ungeprueft": true
     },
     {
@@ -46,7 +46,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.provinzial.de/west/versicherung/gesundheit/zahnzusatzversicherung.html",
-      "stand": "2026-12-06",
+      "stand": "2026-12-13",
       "ungeprueft": true
     },
     {
@@ -66,19 +66,20 @@
       },
       "bausteine": {},
       "quelle": "https://www.provinzial.de/west/versicherung/gesundheit/zahnzusatzversicherung.html",
-      "stand": "2026-12-06",
+      "stand": "2026-12-13",
       "ungeprueft": true
     }
   ],
   "quellen": [
     "https://www.provinzial.de/west/versicherung/gesundheit/zahnzusatzversicherung.html",
-    "https://www.ukv.de/v/krankenversicherung/krankenzusatzversicherung/zahnzusatzversicherung.html"
+    "https://www.ukv.de/v/krankenversicherung/krankenzusatzversicherung/zahnzusatzversicherung.html",
+    "https://mein-premiumservice.vkb.de/service2/rest/api/material-service/public/v1/material/348124"
   ],
   "offen": [
     "Region West. Produktgeber ist die Union Krankenversicherung AG (UKV); Tarife und Werte wie im Ordner ukv, auf provinzial.de mit eigener Produktseite angeboten (Abruf 29.11.2026). Provinzial markiert keinen Tarif; ZahnPRIVAT 90 als mittlere Stufe.",
     "Werte aus den Tarifbedingungen ZahnPRIVAT (Stand 01.08.2024) und der Produktseite. Prozentsätze beziehen sich auf den Rechnungsbetrag einschließlich der GKV-Vorleistung; Regelversorgung in ZahnPRIVAT 90 und 75 zu 100 % abzüglich GKV.",
     "Begrenzung erste Jahre: Zahnbehandlung, Zahnersatz, schmerzstillende Maßnahmen und Kieferorthopädie zusammen im 1., in den ersten 2 und 3 Kalenderjahren; entfällt bei Unfall nach Versicherungsbeginn.",
     "Kieferorthopädie: Beginn vor dem 19. Lebensjahr nur in ZahnPRIVAT 90 und 100 (bis 5.000 € Tariflaufzeit); ab 19 bei Unfall oder Krankheit mit GKV-Leistung in allen Tarifen bis 5.000 €. Bleaching nur in 90 und 100 (bis 180 bzw. 200 € in zwei Jahren).",
-    "Die UKV-Produktseite (ukv.de) war am 29.11.2026 für automatische Abrufe gesperrt (HTTP 403); geprüft an der Provinzial-Produktseite."
+    "UKV-Produktseite (ukv.de) für curl gesperrt (HTTP 403), am 13.12.2026 per WebFetch gelesen; Kieferorthopädie und Erstattungsgrenzen zusätzlich durch die von provinzial.de verlinkten Tarifbedingungen ZahnPRIVAT (Stand 01.08.2024) belegt."
   ]
 }

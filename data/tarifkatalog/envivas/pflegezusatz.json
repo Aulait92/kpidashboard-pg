@@ -4,7 +4,7 @@
   "produkt": "Pflegezusatzversicherung (Pflegetagegeld)",
   "empfehlung": "mittlere Stufe",
   "inAllenTarifen": [
-    "Nur für TK-Versicherte",
+    "Für GKV-Versicherte",
     "Pflegegeld ohne Kostennachweis",
     "Leistung auch im Krankenhaus"
   ],
@@ -23,7 +23,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.envivas.de/tarife/pflegezusatzversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "PflegePlus Pflege2+3",
@@ -39,7 +39,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.envivas.de/tarife/pflegezusatzversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "PflegeAktiv (gefördert)",
@@ -54,19 +54,20 @@
       },
       "bausteine": {},
       "quelle": "https://www.envivas.de/tarife/pflegezusatzversicherung",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
     "https://www.envivas.de/tarife/pflegezusatzversicherung",
-    "https://www.envivas.de/resource/blob/1162/f6e5fd66d570fd28dd3d331348d9848d/wichtige-vertragsunterlagen-pflegeplus-04-25-data.pdf"
+    "https://www.envivas.de/resource/blob/31726/e1de8bf1cd22cc0ccbfbaca5e10ea735/wichtige-vertragsunterlagen-pflegeplus-12-26-data.pdf"
   ],
   "offen": [
-    "Nur für TK-Versicherte. Keine Markierung durch envivas; Pflege2+3 als mittlere Stufe. Stufen sind Varianten, Tagegeld frei wählbar.",
+    "Vertragsunterlagen 12/2026: versicherungsfähig sind alle Mitglieder und Familienversicherten der GKV (bisher nur TK-Versicherte).",
+    "Keine Markierung durch envivas; Pflege2+3 als mittlere Stufe. Stufen sind Varianten, Tagegeld frei wählbar.",
     "Leistung in % des vereinbarten Tagegelds: Pflege2+3 PG 3 60 %, PG 4 80 %, PG 5 100 %; Pflege3 PG 4 60 %, PG 5 100 %; PflegeAktiv PG 1 10 %, PG 2 20 %, PG 3 30 %, PG 4 60 %, PG 5 100 %.",
     "PflegeAktiv: staatlich gefördert (5 € im Monat), ohne Gesundheitsprüfung. Höherstufung Pflege3 in Pflege2+3 ohne Prüfung bis 55 Jahre.",
     "Ambulant wie stationär: laut Seite unabhängig von der Art der Pflege (PflegePlus); bei PflegeAktiv nicht ausdrücklich genannt.",
     "Einmalleistung und Beitragsbefreiung im Pflegefall nicht belegt. Ergänzungsbaustein PflegeXtra (Pflege-Soforthilfe, Vermittlung von Diensten) nicht im Schema.",
-    "Geprüft am 29.11.2026 an Produktseite (Tarifvergleich) und Tarifinformation bzw. Vertragsunterlagen."
+    "Geprüft am 13.12.2026 an Produktseite (Tarifvergleich) und Tarifinformation bzw. Vertragsunterlagen."
   ]
 }

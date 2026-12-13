@@ -14,20 +14,29 @@
       "stufe": 1,
       "empfohlen": true,
       "werte": {
-        "vs": "bis 50 Mio. €",
-        "miete": "ja"
+        "vs": "15 oder 50 Mio. €",
+        "miete": "ja",
+        "fremdhueter": "ja",
+        "welpen": "bis 1 Jahr",
+        "forderungsausfall": "ja, mit Rechtsschutz",
+        "geliehen": "bis 50.000 €",
+        "tiergefahr": "bis 500 €",
+        "ausland": "Europa unbegrenzt"
       },
       "bausteine": {},
       "quelle": "https://www.wwk.de/versicherungen/auto-wohnen-haftpflicht/haftpflicht/tierhalterhaftpflicht/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
-    "https://www.wwk.de/versicherungen/auto-wohnen-haftpflicht/haftpflicht/tierhalterhaftpflicht/"
+    "https://www.wwk.de/versicherungen/auto-wohnen-haftpflicht/haftpflicht/tierhalterhaftpflicht/",
+    "https://www.wwk.de/vertriebsoffice/verkaufsunterlagen-komposit/haftpflicht/produktuebersicht-wwk-tierhalterhaftpflichtversicherung.pdf"
   ],
   "offen": [
-    "Ein Tarif. Selbstbeteiligung, fremde Hüter, Welpen nicht auf der Produktseite; Produktübersicht dort nur verlinkt. Die verlinkten Flugblätter und Bedingungen (vertrieb.wwk.de) waren beim Abruf nicht erreichbar; Werte nur von der Produktseite.",
-    "Versicherungssumme bis 50 Mio. € laut Produktübersicht und FAQ der Seite; die Angabe „bis zu 15 Mio. EUR“ steht nur in einem Beispieltext.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Ein Tarif. Werte aus der Produktübersicht Private Tierhalterhaftpflicht (Stand 01.12.2026, AVB 2026), auf der Produktseite verlinkt und seit 13.12.2026 abrufbar. Selbstbeteiligung und Neuwert dort nicht genannt.",
+    "Versicherungssumme wählbar 15 Mio. € oder 50 Mio. € (Personenschäden höchstens 15 Mio. € je Person); der Beispieltext „bis zu 15 Mio. EUR“ entspricht der Variante 1.",
+    "Jungtiere ab Geburt bis Ende des ersten Lebensjahres mitversichert. Gemietete oder geliehene bewegliche Sachen (z. B. Anhänger, Reitutensilien, Fuhrwerke) bis 50.000 €. Mithaftung bis 500 € Schaden wird nicht angerechnet.",
+    "Ausland: Europa unbegrenzt, außerhalb Europas bis 5 Jahre. Forderungsausfall mit Spezial-Schadenersatz-Rechtsschutz. Bissschäden im fremden Pkw bis 50.000 € je Jahr.",
+    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

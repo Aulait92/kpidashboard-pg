@@ -30,7 +30,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Wohngebäude Plus",
@@ -53,7 +53,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Wohngebäude Premium",
@@ -76,7 +76,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
@@ -86,7 +86,7 @@
   "offen": [
     "Produkte der Marke BarmeniaGothaer (barmenia.de und gothaer.de leiten auf barmeniagothaer.de um); Versicherer laut Bedingungen: Gothaer Allgemeine Versicherung AG.",
     "Quelle: Tabelle „Leistungen der Gothaer Wohngebäudeversicherung im Überblick“ in den Bedingungen (Stand 06/2026).",
-    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Premium mit dem Hinweis „Empfehlung“ (Abruf 06.12.2026; bis 29.11.2026 war Plus als mittlere Stufe gesetzt).",
+    "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Premium mit dem Hinweis „Empfehlung“ (Abruf 13.12.2026; bis 29.11.2026 war Plus als mittlere Stufe gesetzt).",
     "Die Tabelle nutzt für „versichert“ und „versicherbar“ zwei Punktsymbole, die im Text nicht unterscheidbar sind. Elementar, Ableitungsrohre (Klauseln 7049, 7051, 7071) und Photovoltaik (Klauseln 7043, 7044) sind laut Bedingungen über Klauseln bzw. Besondere Bedingungen geregelt und deshalb als versicherbar erfasst; am Antrag gegenprüfen.",
     "Kosten nach Schaden: Aufräum- und Abbruchkosten; Hotelkosten Basis 100 €/Tag (100 Tage), Plus 200 €/Tag (150 Tage), Premium 200 €/Tag (200 Tage).",
     "Tiere = Tierbiss an elektrischen Anlagen und Leitungen; Premium zusätzlich Haarwild bis 1 % der VS.",

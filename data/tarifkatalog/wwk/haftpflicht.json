@@ -4,7 +4,7 @@
   "produkt": "Privathaftpflichtversicherung",
   "empfehlung": "keine",
   "inAllenTarifen": [
-    "Summe bis 50 Mio. €",
+    "Summe 15 oder 50 Mio. €",
     "Gefälligkeitsschäden",
     "Erneuerbare-Energie-Anlagen"
   ],
@@ -15,14 +15,25 @@
       "stufe": 1,
       "empfohlen": false,
       "werte": {
-        "vs": "bis 50 Mio. €",
-        "gefaelligkeit": "ja"
+        "vs": "15 oder 50 Mio. €",
+        "forderungsausfall": "ja",
+        "schluessel": "bis 50.000 €",
+        "delikt": "bis 5.000 €",
+        "geliehen": "bis 5.000 €",
+        "miete": "bis 5 Mio. €",
+        "gefaelligkeit": "ja",
+        "neuwert": "nein",
+        "mallorca": "ja",
+        "rabattretter": "nein",
+        "drohne": "nein",
+        "nebenberuf": "nein",
+        "ehrenamt": "ja"
       },
       "bausteine": {
         "dienst": "optional"
       },
       "quelle": "https://www.wwk.de/versicherungen/auto-wohnen-haftpflicht/haftpflicht/privathaftpflicht/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Privathaftpflicht plus",
@@ -30,27 +41,37 @@
       "stufe": 2,
       "empfohlen": false,
       "werte": {
-        "vs": "bis 50 Mio. €",
-        "forderungsausfall": "ja (Opferschutz)",
+        "vs": "15 oder 50 Mio. €",
+        "forderungsausfall": "ja, mit Rechtsschutz",
         "schluessel": "ja, mit Folgeschäden",
+        "delikt": "bis 100.000 €",
+        "geliehen": "bis 100.000 €",
         "miete": "ja",
-        "gefaelligkeit": "ja"
+        "gefaelligkeit": "ja",
+        "neuwert": "bis 2.500 €",
+        "mallorca": "ja",
+        "rabattretter": "bis 2.000 €",
+        "drohne": "bis 500 g",
+        "nebenberuf": "bis 15.000 € Umsatz",
+        "ehrenamt": "ja"
       },
       "bausteine": {
         "dienst": "optional"
       },
       "quelle": "https://www.wwk.de/versicherungen/auto-wohnen-haftpflicht/haftpflicht/privathaftpflicht/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
-    "https://www.wwk.de/versicherungen/auto-wohnen-haftpflicht/haftpflicht/privathaftpflicht/"
+    "https://www.wwk.de/versicherungen/auto-wohnen-haftpflicht/haftpflicht/privathaftpflicht/",
+    "https://www.wwk.de/vertriebsoffice/verkaufsunterlagen-komposit/haftpflicht/produktuebersicht-wwk-privathaftpflichtversicherung.pdf"
   ],
   "offen": [
-    "Werte nur aus den Kurzbeschreibungen der beiden Varianten auf der Produktseite; die Produktübersicht ist dort nur verlinkt. Die verlinkten Flugblätter und Bedingungen (vertrieb.wwk.de) waren beim Abruf nicht erreichbar; Werte nur von der Produktseite.",
-    "Deliktunfähige Kinder, geliehene Sachen, Neuwert, Mallorca, Drohnen und Selbstbeteiligung nicht belegt.",
-    "Forderungsausfall, Schlüsselverlust und Mietsachschäden nennt die Seite nur bei „plus“; ob die Basis sie ausschließt, ist nicht belegt.",
+    "Werte aus der Produktübersicht Privathaftpflicht (Stand 01.01.2026, AVB PHV 2026), auf der Produktseite verlinkt und seit 13.12.2026 abrufbar; Bedingungen nicht ausgewertet.",
+    "Versicherungssumme in beiden Varianten wählbar: 15 Mio. € oder 50 Mio. € (Personenschäden höchstens 15 Mio. € je Person).",
+    "Basis: Schlüssel bis 50.000 € ohne Folgeschäden; Mietsachschäden an Wohnräumen bis 5 Mio. €; Neuwert, Drohnen mit Motor, Nebentätigkeit, SF-Rückstufung bei geliehenem Kfz nicht versichert. plus: Neuwert bis 2.500 € (ohne Elektronik und Brillen), Drohnen bis 500 g, Nebentätigkeit bis 15.000 € Jahresumsatz, SF-Rückstufung bis 2.000 € je Fall.",
+    "Forderungsausfall in beiden Varianten; Spezial-Schadenersatz-Rechtsschutz (bis 250.000 €) und Opferschutz (bis 50.000 €) nur plus. Selbstbeteiligung nicht in der Produktübersicht genannt.",
     "Zusatzbaustein Amtshaftpflicht für den öffentlichen Dienst. Keine Markierung der Gesellschaft.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

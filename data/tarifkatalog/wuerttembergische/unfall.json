@@ -30,7 +30,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Unfallversicherung Komfort",
@@ -53,7 +53,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Unfallversicherung Premium",
@@ -76,7 +76,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
@@ -91,6 +91,6 @@
     "Unfallrente in allen Stufen wählbar, ab 50 % Invalidität; Komfort und Premium mit Verdoppelung ab 70 % Invalidität.",
     "Krankenhaustagegeld in allen Stufen wählbar (Höhe frei); Unfalltagegeld, Hilfeleistungen und Familien-Management ab Komfort. Kosmetische OP inklusive Tattoos.",
     "Todesfallleistung, Zeckenstich und Sofortleistung in Euro nicht beziffert. Baustein PremiumPlus (nur Premium): Mitwirkungsverzicht, Impfschäden, Helmbonus.",
-    "Geprüft am 17.11.2026 am Tarifvergleich der Produktseite auf wuerttembergische.de."
+    "Geprüft am 13.12.2026 am Tarifvergleich der Produktseite auf wuerttembergische.de."
   ]
 }

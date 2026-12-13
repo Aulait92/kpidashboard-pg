@@ -2,7 +2,7 @@
   "gesellschaft": "die Bayerische",
   "sparte": "pferd-op",
   "produkt": "Pferde-OP-Versicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "keine",
   "inAllenTarifen": [
     "Alle Operationen versichert",
     "Freie Tierarztwahl weltweit",
@@ -10,81 +10,68 @@
   ],
   "tarife": [
     {
-      "name": "Pferde-OP-Versicherung Basis",
-      "kurz": "Basis",
+      "name": "Pferde-OP-Versicherung Premium",
+      "kurz": "Premium",
       "stufe": 1,
       "empfohlen": false,
       "werte": {
-        "jhl": "2.500 € je OP",
-        "got": "2-fach, Notfall 4-fach",
-        "chips": "nein",
-        "nachbehandlung": "bis 7 Tage",
-        "sb": "0 bis 1.000 € je Fall",
+        "erstattung": "100 %",
+        "got": "2-fach",
+        "jhl": "15.000 € bis unbegrenzt",
+        "nachbehandlung": "bis 30 Tage",
+        "chips": "bis 1.500 € (OP-Tag)",
+        "kolik": "5 Tage (Kolik-OP)",
+        "zahn": "optional (Baustein)",
+        "kastration": "Care Plus: 300 €",
+        "physio": "300 € im Jahr",
+        "sb": "0 bis 2.000 € im Jahr",
         "wartezeit": "3 Monate",
-        "ausland": "12 Monate weltweit",
-        "erstattung": "100 %"
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/pferde-op-versicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
-      "name": "Pferde-OP-Versicherung Top",
-      "kurz": "Top",
+      "name": "Pferde-OP-Versicherung Premium Plus",
+      "kurz": "Premium Plus",
       "stufe": 2,
-      "empfohlen": true,
-      "werte": {
-        "jhl": "unbegrenzt",
-        "got": "2-fach, Notfall 4-fach",
-        "chips": "bis 1.500 € je OP",
-        "nachbehandlung": "bis 7 Tage",
-        "sb": "0 bis 1.000 € je Fall",
-        "wartezeit": "3 Monate",
-        "ausland": "12 Monate weltweit",
-        "erstattung": "100 %"
-      },
-      "bausteine": {
-        "sb0": "optional"
-      },
-      "quelle": "https://www.diebayerische.de/tierversicherungen/pferde-op-versicherung/",
-      "stand": "2026-12-06"
-    },
-    {
-      "name": "Pferde-OP-Versicherung Premium",
-      "kurz": "Premium",
-      "stufe": 3,
       "empfohlen": false,
       "werte": {
-        "jhl": "unbegrenzt",
+        "erstattung": "100 %",
         "got": "2-fach, Notfall 4-fach",
+        "jhl": "15.000 € bis unbegrenzt",
+        "nachbehandlung": "bis 120 Tage",
         "chips": "ja",
-        "nachbehandlung": "bis 10 Tage",
-        "sb": "0 bis 1.000 € je Fall",
+        "kolik": "5 Tage (Kolik-OP)",
+        "zahn": "optional (Baustein)",
+        "kastration": "Care Plus: 300 €",
+        "physio": "600 € im Jahr",
+        "sb": "0 bis 2.000 € im Jahr",
         "wartezeit": "3 Monate",
-        "ausland": "12 Monate weltweit",
-        "erstattung": "100 %"
+        "ausland": "weltweit, vorübergehend"
       },
       "bausteine": {
         "sb0": "optional"
       },
       "quelle": "https://www.diebayerische.de/tierversicherungen/pferde-op-versicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
-    "https://www.diebayerische.de/tierversicherungen/pferde-op-versicherung/"
+    "https://www.diebayerische.de/tierversicherungen/pferde-op-versicherung/",
+    "https://www.diebayerische.de/dam/jcr:7d0d4167-0994-4171-a50e-67612d735e4e/B%20344031_Tier-Kranken_Pferde-OP_Leistungs%C3%BCbersicht.pdf"
   ],
   "offen": [
-    "Angebot der Bayerischen mit dem Partner Barmenia (Risikoträger Barmenia Allgemeine, Marke BarmeniaGothaer); gleiche Tarife wie im Ordner barmenia-gothaer, Stufen und Tabelle auf diebayerische.de geprüft (Abruf 17.11.2026). Die Bayerische markiert keine Stufe.",
-    "Erstattung laut Seite der Bayerischen 100 % zum 2-fachen GOT-Satz; Basis laut Barmenia-Übersicht bis 2.500 € je OP.",
-    "Selbstbeteiligung wählbar 0, 250, 500 oder 1.000 € je Versicherungsfall.",
-    "Gelenk-Chip-OPs: besondere Wartezeit 12 Monate.",
-    "Unterbringung: Basis 15 € am Tag (7 Tage), Top 30 € am Tag (10 Tage), Premium bis 14 Tage.",
-    "Vorsorge, Physiotherapie, Kastration und Kolik ohne OP auf der Produktseite nicht genannt.",
+    "Angebot der Bayerischen mit dem Partner BarmeniaGothaer (Risikoträger Barmenia Allgemeine Versicherungs-AG). Neue Tarifgeneration laut Produktseite und Leistungsübersicht B 344031 (11.26), Abruf 13.12.2026: OP Premium und OP Premium Plus statt Basis, Top, Premium. Die Bayerische markiert keine Stufe.",
+    "Jahreshöchstentschädigung wählbar 15.000 €, 30.000 €, 60.000 € oder unbegrenzt; Selbstbeteiligung je Abrechnungsjahr 0, 500, 1.000, 1.500 oder 2.000 €. Kein Höchstalter, ab 16 Jahren nur mit Selbstbeteiligung, ab 20 Jahren mit 2.000 € SB und 30.000 € Höchstentschädigung.",
+    "Wartezeit allgemein 3 Monate, Kolik-OP 5 Tage, Unfall keine. Besondere Wartezeit (Gelenkchips, Kastration bei Indikation, Kaiserschnitt, Prothesen) laut Produktseite 12 Monate, laut Leistungsübersicht Premium Plus 6 Monate.",
+    "Nachbehandlung 30 bzw. 120 Tage und Unterbringung 30 bzw. 50 € je Tag laut Leistungsübersicht; Prothesen Premium bis 500 €, Premium Plus enthalten; regenerative Therapien nur Premium Plus bis 1.000 €.",
+    "Physiotherapie Premium: Produktseite 300 €, Leistungsübersicht zeigt 300 € und 600 € in der Premium-Spalte (übernommen: 300 €).",
+    "Care Plus (Baustein): Erstattung bis 3-fach GOT, Unterbringung unbegrenzt, Kastration ohne medizinischen Grund bis 300 €, Goldakupunktur bis 1.000 €, Ersatz-Transportmittel bis 500 €, Einschläferung bis 500 €. Vorsorge auf der Produktseite nicht genannt.",
     "Pferdekranken-Vollversicherung bietet die Bayerische nicht an (nur OP).",
-    "Nachbehandlung, Notdienst und Unterbringung laut Seite der Bayerischen (Basis und Top 7 Tage, Premium 10 Tage, Notdienst bis 4-fach GOT); die Barmenia-Übersicht weicht teils ab. Übernommen sind die Werte der Bayerischen.",
-    "Geprüft am 29.11.2026 an Produktseite, Highlightblatt bzw. Leistungsübersicht des Risikoträgers."
+    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht der Bayerischen."
   ]
 }

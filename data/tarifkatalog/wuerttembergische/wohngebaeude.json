@@ -35,7 +35,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/wohnen/wohngebaeudeversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Wohngebäude Komfort",
@@ -63,7 +63,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/wohnen/wohngebaeudeversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     },
     {
       "name": "Wohngebäude Premium",
@@ -91,7 +91,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/wohnen/wohngebaeudeversicherung/",
-      "stand": "2026-12-06"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
@@ -106,6 +106,6 @@
     "Photovoltaik nur versichert, wenn im Versicherungsschein benannt (Baustein PhotovoltaikPlus); Wärmepumpen sind mitversichert, Diebstahl ab Komfort (10.000 € bzw. 50.000 €).",
     "Kosten nach Schaden: Hotelkosten laut Bedingungen (Kompakt 150 €/Tag bis 6 Monate, Komfort 250 €/Tag bis 12 Monate, Premium 250 €/Tag bis 2 Jahre). Aufräumkosten nicht beziffert.",
     "Gleitender Neuwert, Mietausfall und Selbstbeteiligung je Stufe nicht ausgewertet. Bausteine: Elementar, PremiumPlus, HaustechnikPlus, PhotovoltaikPlus, Wohngebäude Schutzbrief, Glas.",
-    "Geprüft am 17.11.2026 am Tarifvergleich der Produktseite und den Besonderen Bedingungen auf wuerttembergische.de."
+    "Geprüft am 13.12.2026 am Tarifvergleich der Produktseite und den Besonderen Bedingungen auf wuerttembergische.de."
   ]
 }

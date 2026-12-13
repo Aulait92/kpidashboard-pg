@@ -27,7 +27,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/private-krankenversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-13"
     },
     {
       "name": "Komforttarife TOP3/TOP6",
@@ -48,7 +48,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/private-krankenversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-13"
     },
     {
       "name": "Premiumtarif MAX6+",
@@ -69,7 +69,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/private-krankenversicherung/",
-      "stand": "2026-11-29"
+      "stand": "2026-12-13"
     }
   ],
   "quellen": [
