@@ -501,8 +501,10 @@ export async function LeadDetailBody({
     else if (premiums.length > 1) beitrag = `${formatEUR(premiums.reduce((n, x) => n + x.v! * (x.monthly ? 12 : 1), 0))} im Jahr (${premiums.length} Verträge)`;
     const first = sum.reduce((s, p) => s + p.firstYear, 0);
     const trail = sum.filter((p) => p.trailFromYear2).reduce((s, p) => s + p.trailPerYear, 0);
-    const missing = active.some((c) => c.premium == null && c.provisionValue == null && c.beitragssumme == null);
-    if (active.length) provision = `≈ ${formatEUR(first)}${trail > 0 ? `, ab dem 2. Jahr ≈ ${formatEUR(trail)} Bestand pro Jahr` : ""}${missing ? " (Standardbeitrag)" : ""}`;
+    const missing = active.some((c) => c.premium == null && c.provisionValue == null && c.beitragssumme == null && c.provisionManuell == null);
+    // Provision laut Abrechnung eingetragen (alle Verträge): ohne „≈“ (Ole, 14.12.2026)
+    const ca = sum.length && sum.every((p) => p.manuell) ? "" : "≈ ";
+    if (active.length) provision = `${ca}${formatEUR(first)}${trail > 0 ? `, ab dem 2. Jahr ${ca}${formatEUR(trail)} Bestand pro Jahr` : ""}${missing ? " (Standardbeitrag)" : ""}`;
   }
   const label = WHATSAPP_STATUS_LABELS[lead.status ?? ""] ?? lead.status ?? "Neuer Lead";
   // Kein WhatsApp (lib/whatsapp/kein-whatsapp.ts), solange der Lead nicht selbst geschrieben hat

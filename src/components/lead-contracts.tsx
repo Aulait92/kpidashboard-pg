@@ -57,6 +57,9 @@ type Draft = {
   customerAge: string;
   endAge: string;
   beitragssumme: string;
+  /** Provision laut Abrechnung (€), optional (Ole, 14.12.2026) */
+  provisionManuell: string;
+  bestandManuell: string;
 } & ProduktEingabe;
 
 const leerProdukt: ProduktEingabe = { productName: "", rateAbschluss: "", rateBestand: "", art: "sach" };
@@ -72,7 +75,7 @@ export function LeadContracts({ leadId, contracts, readOnly = false }: { leadId:
   const openNew = () =>
     setEdit({
       id: null,
-      draft: { sparte: "", premium: "", signedAt: new Date().toISOString().slice(0, 10), insurer: "", contractNo: "", fileId: null, fileName: null, termYears: "", customerAge: "", endAge: "", beitragssumme: "", ...leerProdukt },
+      draft: { sparte: "", premium: "", signedAt: new Date().toISOString().slice(0, 10), insurer: "", contractNo: "", fileId: null, fileName: null, termYears: "", customerAge: "", endAge: "", beitragssumme: "", provisionManuell: "", bestandManuell: "", ...leerProdukt },
     });
   const openEdit = (c: LeadContractView) =>
     setEdit({
@@ -90,6 +93,8 @@ export function LeadContracts({ leadId, contracts, readOnly = false }: { leadId:
         customerAge: c.customerAge != null ? String(c.customerAge) : "",
         endAge: c.endAge != null ? String(c.endAge) : "",
         beitragssumme: fmtNum(c.beitragssumme),
+        provisionManuell: fmtNum(c.provisionManuell),
+        bestandManuell: fmtNum(c.bestandManuell),
         productName: c.productName ?? "",
         art: artAusSparte(c.sparte),
         rateAbschluss: abschlussAnzeige(artAusSparte(c.sparte), c.rateAbschluss),
@@ -322,14 +327,17 @@ function ContractSheet({ leadId, id, initial, onClose }: { leadId: string; id: s
         customerAge: parseNum(d.customerAge),
         endAge: parseNum(d.endAge),
         beitragssumme: parseNum(d.beitragssumme),
+        provisionManuell: parseNum(d.provisionManuell),
+        bestandManuell: parseNum(d.bestandManuell),
         ...(eigen ? { productName: d.productName, rateAbschluss: abschlussWert(d), rateBestand: anteil(d.rateBestand) } : {}),
       },
       rates,
     );
     const parts: string[] = [];
     if (p.basis === "beitragssumme" && p.termYears && p.beitragssumme) parts.push(`${p.termYears} Jahre, ${eur(p.beitragssumme)} Beitragssumme`);
-    if (p.abschluss > 0) parts.push(`≈ ${eur(p.abschluss)} ${p.honorar ? "Honorar (vom Kunden)" : "Abschlussprovision"}`);
-    if (p.trailPerYear > 0) parts.push(`≈ ${eur(p.trailPerYear)} Bestand pro Jahr${p.trailFromYear2 ? " ab dem 2. Jahr" : ""}`);
+    const ca = p.manuell ? "" : "≈ ";
+    if (p.abschluss > 0) parts.push(`${ca}${eur(p.abschluss)} ${p.honorar ? "Honorar (vom Kunden)" : "Abschlussprovision"}`);
+    if (p.trailPerYear > 0) parts.push(`${ca}${eur(p.trailPerYear)} Bestand pro Jahr${p.trailFromYear2 ? " ab dem 2. Jahr" : ""}`);
     return parts.length ? parts.join(", ") : null;
   }, [d, rates, eigen, wirk]);
 
@@ -364,6 +372,8 @@ function ContractSheet({ leadId, id, initial, onClose }: { leadId: string; id: s
         customerAge: d.customerAge,
         endAge: d.endAge,
         beitragssumme: d.beitragssumme,
+        provisionManuell: d.provisionManuell,
+        bestandManuell: d.bestandManuell,
         productName: d.productName,
         rateAbschluss: d.rateAbschluss,
         rateBestand: d.rateBestand,
@@ -450,6 +460,26 @@ function ContractSheet({ leadId, id, initial, onClose }: { leadId: string; id: s
             {preview}
           </p>
         ) : null}
+        <details className="rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2" open={!!(d.provisionManuell || d.bestandManuell)} data-provision-manuell>
+          <summary className="cursor-pointer text-sm font-medium">Provision laut Abrechnung (optional)</summary>
+          <p className="mt-1 text-xs text-[color:var(--muted)]">Eingetragene Werte gelten statt der Schätzung.</p>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-sm text-[color:var(--muted)]">Abschlussprovision</span>
+              <span className="mt-1 flex items-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 focus-within:border-[color:var(--brand)]">
+                <input inputMode="decimal" value={d.provisionManuell} onChange={(e) => setD({ ...d, provisionManuell: e.target.value })} className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none" />
+                <span className="text-sm text-[color:var(--muted)]">€</span>
+              </span>
+            </label>
+            <label className="block">
+              <span className="text-sm text-[color:var(--muted)]">Bestandsprovision pro Jahr</span>
+              <span className="mt-1 flex items-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 focus-within:border-[color:var(--brand)]">
+                <input inputMode="decimal" value={d.bestandManuell} onChange={(e) => setD({ ...d, bestandManuell: e.target.value })} className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none" />
+                <span className="text-sm text-[color:var(--muted)]">€</span>
+              </span>
+            </label>
+          </div>
+        </details>
         <label className="block">
           <span className="text-sm text-[color:var(--muted)]">Abschlussdatum</span>
           <input type="date" required value={d.signedAt} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setD({ ...d, signedAt: e.target.value })} className={inputCls} />

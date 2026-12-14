@@ -55,3 +55,19 @@ describe("Überschriften bei mehreren Lieferwochen", () => {
     expect(z).not.toMatch(/[–—]/);
   });
 });
+
+import { contractProvision } from "@/lib/provision";
+
+describe("Provision laut Abrechnung (Ole, 14.12.2026)", () => {
+  it("von Hand eingetragen geht vor der Schätzung, ohne Bestand bleibt die Schätzung", () => {
+    const geschaetzt = contractProvision({ sparte: "haftpflicht", premium: 480 });
+    const p = contractProvision({ sparte: "haftpflicht", premium: 480, provisionManuell: 250 });
+    expect(p.manuell).toBe(true);
+    expect(p.abschluss).toBe(250);
+    expect(p.trailPerYear).toBe(geschaetzt.trailPerYear);
+    const b = contractProvision({ sparte: "haftpflicht", premium: 480, provisionManuell: 250, bestandManuell: 40 });
+    expect(b.trailPerYear).toBe(40);
+    expect(contractProvision({ sparte: "haftpflicht", premium: 480, provisionManuell: 250, status: "storniert" }).abschluss).toBe(0);
+    expect(geschaetzt.manuell).toBeUndefined();
+  });
+});

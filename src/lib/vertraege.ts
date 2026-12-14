@@ -60,6 +60,9 @@ export type ContractInput = {
   productName?: string | null;
   rateAbschluss?: number | null;
   rateBestand?: number | null;
+  /** Provision laut Abrechnung (€), von Hand; null = schätzen */
+  provisionManuell?: number | null;
+  bestandManuell?: number | null;
 };
 
 const text = (v: unknown, max: number) => {
@@ -117,6 +120,9 @@ export function parseContractInput(raw: Record<string, unknown>, now = new Date(
     rateAbschluss = a;
     rateBestand = b;
   }
+  const provisionManuell = parseAmount(raw.provisionManuell);
+  const bestandManuell = parseAmount(raw.bestandManuell);
+  if (provisionManuell === "invalid" || bestandManuell === "invalid") return { ok: false, error: "Bitte eine gültige Provision in Euro eintragen." };
   let signedAt = now;
   if (raw.signedAt != null && String(raw.signedAt).trim() !== "") {
     const s = String(raw.signedAt).trim();
@@ -142,6 +148,8 @@ export function parseContractInput(raw: Record<string, unknown>, now = new Date(
       productName,
       rateAbschluss,
       rateBestand,
+      ...(provisionManuell != null ? { provisionManuell } : {}),
+      ...(bestandManuell != null ? { bestandManuell } : {}),
     },
   };
 }
@@ -157,6 +165,9 @@ function basisData(input: ContractInput) {
     productName: input.productName ?? null,
     rateAbschluss: input.productName ? (input.rateAbschluss ?? null) : null,
     rateBestand: input.productName ? (input.rateBestand ?? null) : null,
+    // Provision laut Abrechnung (Ole, 14.12.2026)
+    provisionManuell: input.provisionManuell ?? null,
+    bestandManuell: input.bestandManuell ?? null,
   };
 }
 
@@ -204,8 +215,9 @@ export function contractSummary(c: SummaryInput, rates?: ProvisionOverrides): st
   } else if (premium != null) {
     parts.push(`Beitrag ${ca}${formatEUR(premium)}${sparteKind(c.sparte) === "monthly" ? "/Monat" : ""}`);
   }
-  if (p.abschluss > 0) parts.push(`${p.honorar ? "Honorar (vom Kunden)" : "Provision"} ≈ ${formatEUR(p.abschluss)}`);
-  if (p.trailPerYear > 0) parts.push(`Bestand ≈ ${formatEUR(p.trailPerYear)}/Jahr${p.trailFromYear2 ? " ab dem 2. Jahr" : ""}`);
+  const ungefaehr = p.manuell ? "" : "≈ ";
+  if (p.abschluss > 0) parts.push(`${p.honorar ? "Honorar (vom Kunden)" : "Provision"} ${ungefaehr}${formatEUR(p.abschluss)}`);
+  if (p.trailPerYear > 0) parts.push(`Bestand ${ungefaehr}${formatEUR(p.trailPerYear)}/Jahr${p.trailFromYear2 ? " ab dem 2. Jahr" : ""}`);
   return parts.join(" · ");
 }
 
@@ -323,6 +335,8 @@ export type CustomerContract = {
   sparte: SparteKey;
   premium: number | null;
   provisionValue: number | null;
+  provisionManuell?: number | null;
+  bestandManuell?: number | null;
   /** Leben/BU: Rechengrundlage (optional, wie ContractLike). */
   termYears?: number | null;
   customerAge?: number | null;
@@ -421,6 +435,8 @@ export async function loadCustomerContracts(customerId: string, opts: { leadWher
           sparte: true,
           premium: true,
           provisionValue: true,
+          provisionManuell: true,
+          bestandManuell: true,
           signedAt: true,
           status: true,
           cancelledAt: true,
@@ -469,6 +485,8 @@ export async function loadCustomerContracts(customerId: string, opts: { leadWher
         sparte: asSparte(c.sparte),
         premium: num(c.premium),
         provisionValue: num(c.provisionValue),
+        provisionManuell: num(c.provisionManuell),
+        bestandManuell: num(c.bestandManuell),
         termYears: c.termYears,
         customerAge: c.customerAge,
         endAge: c.endAge,
@@ -507,6 +525,8 @@ export type LeadContractView = {
   /** Gespeicherter Beitrag (Leben/BU: Jahresbeitrag); Eingabe = premium / premiumFactor. */
   premium: number | null;
   provisionValue: number | null;
+  provisionManuell: number | null;
+  bestandManuell: number | null;
   termYears: number | null;
   customerAge: number | null;
   endAge: number | null;
@@ -541,6 +561,8 @@ export async function listLeadContracts(leadId: string, rates?: ProvisionOverrid
       premium: true,
       premiumSource: true,
       provisionValue: true,
+      provisionManuell: true,
+      bestandManuell: true,
       signedAt: true,
       insurer: true,
       contractNo: true,
@@ -576,6 +598,8 @@ export async function listLeadContracts(leadId: string, rates?: ProvisionOverrid
     sparteLabel: contractLabel(r),
     premium: num(r.premium),
     provisionValue: num(r.provisionValue),
+    provisionManuell: num(r.provisionManuell),
+    bestandManuell: num(r.bestandManuell),
     termYears: r.termYears,
     customerAge: r.customerAge,
     endAge: r.endAge,

@@ -155,7 +155,7 @@ export async function ladeAbschlussStand(leadId: string, customerId: string, now
   const rates = (await loadCustomerProvision(customerId)).rates;
   const c = await prisma.leadContract.findUnique({
     where: { primaryLeadId: leadId },
-    select: { sparte: true, premium: true, premiumSource: true, productName: true, rateAbschluss: true, rateBestand: true, provisionValue: true },
+    select: { sparte: true, premium: true, premiumSource: true, productName: true, rateAbschluss: true, rateBestand: true, provisionValue: true, provisionManuell: true, bestandManuell: true },
   });
   const num = (v: unknown) => (v == null ? null : Number(v));
   const v = c
