@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { canEditProvision, saveCustomerProvision, saveStornoQuote } from "@/lib/provision-server";
 
@@ -10,7 +10,7 @@ export type ProvisionFormState = { ok?: boolean; error?: string; at?: number };
 
 /** „Meine Provisionen“ speichern (nur Inhaber, nicht in der Admin-Vorschau). */
 export async function saveProvisionAction(_prev: ProvisionFormState, fd: FormData): Promise<ProvisionFormState> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) return { error: "Bitte neu anmelden." };
   if (ctx.preview) return { error: "In der Vorschau nicht möglich." };
   if (!canEditProvision(ctx)) return { error: "Nur der Inhaber kann die Provisionen ändern." };
@@ -34,7 +34,7 @@ export async function saveProvisionAction(_prev: ProvisionFormState, fd: FormDat
 
 /** „Ihre tatsächliche Quote übernehmen“: Stornoquote pro Jahr setzen (nur Inhaber). */
 export async function saveStornoAction(value: number | null): Promise<{ ok: true } | { ok: false; error: string }> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) return { ok: false, error: "Bitte neu anmelden." };
   if (ctx.preview) return { ok: false, error: "In der Vorschau nicht möglich." };
   if (!canEditProvision(ctx)) return { ok: false, error: "Nur der Inhaber kann das ändern." };
@@ -47,7 +47,7 @@ export async function saveStornoAction(value: number | null): Promise<{ ok: true
 
 /** Aufgabe „Police da und erste Zahlung erfolgt?“ 2 Wochen nach dem Abschluss an/aus (nur Inhaber). */
 export async function setPoliceReminderAction(on: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) return { ok: false, error: "Bitte neu anmelden." };
   if (ctx.preview) return { ok: false, error: "In der Vorschau nicht möglich." };
   if (!canEditProvision(ctx)) return { ok: false, error: "Nur der Inhaber kann das ändern." };
@@ -59,7 +59,7 @@ export async function setPoliceReminderAction(on: boolean): Promise<{ ok: true }
 
 /** Erinnerung „Weiteres Produkt anbieten?“ 6 Wochen nach dem Abschluss an/aus (nur Inhaber). */
 export async function setCrossSellReminderAction(on: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) return { ok: false, error: "Bitte neu anmelden." };
   if (ctx.preview) return { ok: false, error: "In der Vorschau nicht möglich." };
   if (!canEditProvision(ctx)) return { ok: false, error: "Nur der Inhaber kann das ändern." };
@@ -77,7 +77,7 @@ export async function setCrossSellReminderAction(on: boolean): Promise<{ ok: tru
 export async function saveEigeneProdukteAction(
   list: { name: string; art?: string; rateAbschluss: string; rateBestand: string }[],
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) return { ok: false, error: "Bitte neu anmelden." };
   if (ctx.preview) return { ok: false, error: "In der Vorschau nicht möglich." };
   if (!canEditProvision(ctx)) return { ok: false, error: "Nur der Inhaber kann die Provisionen ändern." };

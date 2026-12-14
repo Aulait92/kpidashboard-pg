@@ -29,6 +29,8 @@ export type BuyerContext = {
    * ohne Login. Immer zusammen mit preview = true; im Unterschied zur Admin-Vorschau ist hier gar nichts beschreibbar.
    */
   demo?: boolean;
+  /** Admin in „Als Kunde ansehen“ (nicht die App-Demo): darf alle Einstellungen schreiben (einstellungenKontext). */
+  adminVorschau?: boolean;
 };
 
 /** Demo-Sicht: nur beim Rendern einer /app-demo-Seite (signiertes Kennzeichen der Middleware), nie in einer Server Action. */
@@ -72,7 +74,7 @@ export async function getBuyerContext(): Promise<BuyerContext | null> {
       where: { id },
       select: { id: true },
     });
-    if (customer) return { customerId: customer.id, email: session.email, preview: true, userId: null, teamRole: "owner" };
+    if (customer) return { customerId: customer.id, email: session.email, preview: true, userId: null, teamRole: "owner", adminVorschau: true };
   }
   return null;
 }
@@ -92,4 +94,22 @@ export async function getDormantContext(): Promise<DormantContext | null> {
   });
   if (!u || u.customerId !== session.customerId || !u.customer?.dormantSince || u.customer.dataDeletedAt) return null;
   return { customerId: session.customerId, email: session.email, userId: session.userId, teamRole: u.teamRole === "advisor" ? "advisor" : "owner", dormantSince: u.customer.dormantSince };
+}
+
+/**
+ * Einstellungen schreiben (Ole, 14.12.2026: „als Admin muss ich sämtliche Einstellungen auch für den Kunden vornehmen
+ * können“): in der Admin-Vorschau wie der Inhaber, mit dessen Login-ID (Inhaber-spezifische Einstellungen). Leads,
+ * Nachrichten, Zahlungen und Verbindungen per Anmeldung (Google, Outlook, WhatsApp) bleiben in der Vorschau gesperrt;
+ * dafür gilt weiter getBuyerContext. Das Protokoll (audit) vermerkt die Sitzung des Admins.
+ */
+export async function einstellungenKontext(): Promise<BuyerContext | null> {
+  const ctx = await getBuyerContext();
+  if (!ctx || !ctx.preview || !ctx.adminVorschau || ctx.demo) return ctx;
+  const inhaber = await prisma.user.findFirst({ where: { customerId: ctx.customerId, role: "BUYER", teamRole: "owner" }, orderBy: { createdAt: "asc" }, select: { id: true } });
+  return { ...ctx, preview: false, teamRole: "owner", userId: inhaber?.id ?? null };
+}
+
+/** Darf diese Sicht Einstellungen schreiben? (Kunde selbst oder Admin in der Vorschau, nie die App-Demo) */
+export function einstellungenSchreibbar(ctx: Pick<BuyerContext, "preview" | "adminVorschau" | "demo">): boolean {
+  return !ctx.preview || (!!ctx.adminVorschau && !ctx.demo);
 }

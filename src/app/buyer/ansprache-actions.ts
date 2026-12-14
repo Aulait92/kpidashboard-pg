@@ -5,7 +5,7 @@
 
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { asAnsprache } from "@/lib/ansprache";
@@ -14,7 +14,7 @@ import { vorlagenAufAnsprache } from "@/lib/mail/vorlagen";
 export type AnspracheState = { ok?: boolean; error?: string; message?: string };
 
 export async function setAnspracheAction(_prev: AnspracheState, fd: FormData): Promise<AnspracheState> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview) return { error: "In der Vorschau nicht möglich." };
   if (ctx.teamRole !== "owner") return { error: "Nur der Inhaber kann die Ansprache ändern." };
   const neu = asAnsprache(String(fd.get("ansprache") ?? ""));

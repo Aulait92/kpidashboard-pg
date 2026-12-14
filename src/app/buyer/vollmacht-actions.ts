@@ -4,13 +4,13 @@
 // Schreiben an einen Versicherer als gesendet abhaken.
 
 import { revalidatePath } from "next/cache";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { recordUsage } from "@/lib/usage";
 
 export type VollmachtActionResult = { ok: true; link?: string; message?: string; id?: string } | { ok: false; error: string };
 
 async function ctx() {
-  const c = await getBuyerContext();
+  const c = await einstellungenKontext();
   if (!c || c.preview) return null;
   return c;
 }
@@ -62,7 +62,7 @@ export async function uebertragungAction(
   const { writableCustomerId } = await import("@/lib/buyer-write");
   const customerId = await writableCustomerId(String(leadId));
   if (!customerId) return { ok: false, error: "In der Vorschau nicht möglich." };
-  const c = await getBuyerContext();
+  const c = await einstellungenKontext();
   const z = "contractId" in ziel ? { contractId: String(ziel.contractId) } : { versicherer: String(ziel.versicherer) };
   const raw = String(monatsbeitrag ?? "").trim();
   const n = raw ? Number(raw.replace(/[€\s]/g, "").replace(/\./g, "").replace(",", ".")) : null;

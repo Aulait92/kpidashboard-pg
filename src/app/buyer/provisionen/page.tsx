@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/buyer-shell";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { canEditProvision, customerProductKeys, loadCustomerProvision } from "@/lib/provision-server";
 import { ProvisionForm } from "./provision-form";
@@ -15,7 +15,7 @@ export const metadata = { title: "Meine Provisionen | performancegrowth" };
 // jedem Abschluss die Provision (Zahlen, Pipeline, Team). Inhaber ändern,
 // Berater sehen schreibgeschützt.
 export default async function ProvisionenPage() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   const [provision, booked, ob, used, contracts] = await Promise.all([
     loadCustomerProvision(ctx.customerId),

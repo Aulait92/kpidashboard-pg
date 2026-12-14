@@ -46,14 +46,10 @@ export async function adminVorschauCustomerId(leadId: string): Promise<string | 
   return lead ? ctx.customerId : null;
 }
 
-/**
- * Admin in „Als Kunde ansehen“ darf die Kalender-Einrichtung des Kunden schreiben (Ole, 14.12.2026, Fall Barg: Konzern-
- * Kalender lässt sich nicht verbinden, App-Kalender, Beratungszeiten, Blockzeiten und Video-Link für ihn einrichten).
- * Nur diese Einstellungen; Google/Outlook-Verbindungen und alles andere bleiben in der Vorschau gesperrt.
- */
+/** Admin in „Als Kunde ansehen“ darf Einstellungen schreiben (lib/buyer-context.ts einstellungenKontext). */
 export async function adminVorschauKalender(): Promise<boolean> {
   const session = await getCurrentSession();
   if (session?.role !== "ADMIN") return false;
   const ctx = await getBuyerContext();
-  return !!ctx?.preview && !ctx.demo;
+  return !!ctx?.preview && !!ctx.adminVorschau && !ctx.demo;
 }

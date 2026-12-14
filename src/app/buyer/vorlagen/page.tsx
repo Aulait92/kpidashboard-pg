@@ -3,7 +3,7 @@ import { erstinfoName, type ErstinfoWeb } from "@/lib/erstinformation-shared";
 import { CheckCircle2, ChevronRight, Clock, FileText, Info, MessageCircle, TriangleAlert } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { HilfeChatButton } from "@/components/hilfe-chat";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { CUSTOMER_TITLES, exampleRestFor, exampleValuesFor, formOf, previewBodyFor, purposesFor, templateNameFor, templateNamesOf, TEMPLATE_VERSION, isTemplateRevisionOf } from "@/lib/whatsapp/template-plan";
 import { AnspracheForm } from "@/components/ansprache-form";
@@ -29,7 +29,7 @@ function badgeFor(status: string | null, connected: boolean): Badge {
 // Kundenansicht: welche WhatsApp-Vorlagen der Assistent nutzt und ob Meta sie
 // freigegeben hat. Nur lesen – Änderungswünsche laufen über uns.
 export default async function VorlagenPage() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   const customer = await prisma.customer.findUnique({
     where: { id: ctx.customerId },

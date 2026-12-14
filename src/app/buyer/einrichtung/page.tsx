@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/buyer-shell";
 import { MicrosoftAdminConsent } from "@/components/microsoft-admin-consent";
 import { microsoftAdminConsentUrl } from "@/lib/microsoft-admin-consent";
 import { buttonClass, Card } from "@/components/ui";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { customerSetupProgress, EINLADUNG_TEST_KEY, loadOnboarding, onboardingChecklist, stepSkipOf, vonUnsAbgehakt } from "@/lib/onboarding";
 import { einladungAbsender } from "@/lib/calendar/app-kalender";
 import { TestEinladung } from "./test-einladung";
@@ -87,7 +87,7 @@ const dateFmt = (d: Date) =>
   new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(d);
 
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ gcal?: string; wa?: string; schritt?: string; weg?: string; produkt?: string }> }) {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   if (ctx.teamRole === "advisor") redirect("/buyer");
   const ob = await loadOnboarding({ customerId: ctx.customerId });
@@ -110,7 +110,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const video = (k: SetupStepKey) => settings.videos[k] ?? null;
   const readOnly = ctx.preview;
   // Kalender-Schritt: Admin in der Vorschau darf schreiben (Ole, 14.12.2026, lib/buyer-write.ts adminVorschauKalender)
-  const kalenderRo = readOnly && !(await import("@/lib/buyer-write").then((m) => m.adminVorschauKalender()));
+  const kalenderRo = readOnly;
   // Kranken, BU und Leben freigeschaltet (AVV-Ergänzung, lib/policen/regeln.ts)
   const gesundheitAn = gesundheitFreigegeben(ob.customer);
   const newUi = await isNewUi(ctx.customerId);

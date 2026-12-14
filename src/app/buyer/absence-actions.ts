@@ -4,7 +4,7 @@
 // jeder für sich, der Inhaber fürs Team, die Admin-Vorschau nur lesend.
 
 import { revalidatePath } from "next/cache";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import {
   AbsenceError,
   absenceOverview,
@@ -25,7 +25,7 @@ import { reportError } from "@/lib/monitoring";
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
 async function actor(): Promise<AbsenceActor> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) throw new AbsenceError("Bitte neu anmelden.");
   return { customerId: ctx.customerId, userId: ctx.userId, teamRole: ctx.teamRole, preview: ctx.preview };
 }

@@ -2,7 +2,7 @@
 
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { getBuyerContext, einstellungenKontext } from "@/lib/buyer-context";
 import { hashPassword, issuePasswordResetToken } from "@/lib/auth";
 import { buildResetUrl, sendCustomerMail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
@@ -23,7 +23,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export type TeamFormState = { ok?: boolean; error?: string; message?: string };
 
 async function requireOwner() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview || !ctx.userId) throw new Error("In der Vorschau nicht möglich.");
   if (ctx.teamRole !== "owner") throw new Error("Nur der Inhaber kann das Team verwalten.");
   return { ...ctx, userId: ctx.userId };

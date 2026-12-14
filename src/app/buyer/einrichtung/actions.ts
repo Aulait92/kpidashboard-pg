@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { sendToAdmins } from "@/lib/push";
 import { logOfferActivity } from "@/lib/offer-links";
@@ -18,7 +18,7 @@ import { vorlagenAufAnsprache } from "@/lib/mail/vorlagen";
 export type SetupState = { ok?: boolean; error?: string };
 
 async function requireCustomer() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview) throw new Error("In der Vorschau nicht möglich.");
   if (ctx.teamRole === "advisor") throw new Error("Nur der Inhaber kann das ändern.");
   const ob = await prisma.onboarding.findUnique({ where: { customerId: ctx.customerId }, include: { customer: { select: { name: true } } } });
@@ -333,7 +333,7 @@ export async function checkWhatsAppConnectionAction(_prev: WaCheckState, _fd: Fo
 
 /** Inhaber: halb fertige WhatsApp-Verbindung (Einladung bzw. Einrichtung) verwerfen und neu beginnen. */
 export async function resetWhatsAppAction(): Promise<WaCheckState> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview) return { error: "In der Vorschau nicht möglich." };
   if (ctx.teamRole !== "owner") return { error: "Nur der Inhaber kann das ändern." };
   const { resetUnfinishedConnection } = await import("@/lib/whatsapp/dialog360-match");
@@ -352,7 +352,7 @@ export type WaInviteState = { ok?: boolean; error?: string; email?: string; vorh
  * Adresse für die Anmeldung. Das alte, nie benutzte Konto bleibt bei 360dialog ungenutzt liegen.
  */
 export async function inviteOtherEmailAction(_prev: WaInviteState, fd: FormData): Promise<WaInviteState> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview) return { error: "In der Vorschau nicht möglich." };
   if (ctx.teamRole !== "owner") return { error: "Nur der Inhaber kann das ändern." };
   const email = str(fd, "email", 200).toLowerCase();
@@ -409,7 +409,7 @@ export async function testleadSelbstAction(_prev: TestleadSelbstState, fd: FormD
 export async function gesellschaftenEinrichtungAction(keys: string[]): Promise<SetupState> {
   // Auch in der Admin-Vorschau (Ole, 26.11.2026: Versicherer im Onboarding gemeinsam mit dem Kunden eintragen); nie in
   // der öffentlichen App-Demo
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.demo) return { error: "In der Vorschau nicht möglich." };
   if (!ctx.preview && ctx.teamRole === "advisor") return { error: "Nur der Inhaber kann das ändern." };
   const { gesellschaftenSpeichern } = await import("@/lib/tarifauswahl-server");

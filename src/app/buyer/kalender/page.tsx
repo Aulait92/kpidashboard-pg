@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Ban, CalendarDays, CheckCircle2, Clock, Users } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { buttonClass, Card, CardHeader } from "@/components/ui";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { getOrCreateBookingSlug, PROVIDER_LABELS } from "@/lib/calendar";
 import { BookingLinkCard } from "@/components/booking-link-card";
 import { MicrosoftAdminConsent } from "@/components/microsoft-admin-consent";
@@ -41,11 +41,11 @@ export const metadata = { title: "Mein Kalender | performancegrowth" };
 // jeder Berater seinen eigenen. Die Agentur ist frei, wenn mindestens eine
 // Person frei ist; Termine werden reihum verteilt (lib/calendar bookingKeys).
 export default async function OwnCalendarPage({ searchParams }: { searchParams: Promise<{ gcal?: string }> }) {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   const { gcal } = await searchParams;
   // Admin in der Vorschau darf die Kalender-Einrichtung schreiben (Ole, 14.12.2026)
-  const ro = ctx.preview && !(await import("@/lib/buyer-write").then((m) => m.adminVorschauKalender()));
+  const ro = ctx.preview;
   const owner = ctx.teamRole === "owner" || !ctx.userId;
   const [own, customer, team, personen, agenturConn] = await Promise.all([
     ctx.userId
