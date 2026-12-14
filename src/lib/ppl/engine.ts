@@ -118,6 +118,13 @@ export async function quotaFor(sub: SubRow, now = new Date()): Promise<(Candidat
     const plan = planNachlieferung(stand, ersatzFuer);
     const current = stand.find((o) => o.periodStart.getTime() === start.getTime());
     if (!plan.offen && !current && !freiOffen) return null;
+    // Gleichmäßig über die Woche (Ole, 14.12.2026, lib/ppl/verteilung.ts): heute höchstens Tagesziel bezahlter Leads
+    if (plan.offen > 0) {
+      const { berlinWochentag, tagesZiel } = await import("@/lib/ppl/verteilung");
+      const heute = await prisma.lead.count({ where: { subscriptionId: sub.id, isTest: false, ersatzFuerId: null, freiLead: false, deliveredAt: { gte: berlinDayStart(now) } } });
+      const ziel = tagesZiel(plan.offen + heute, berlinWochentag(now));
+      if (ziel != null && heute >= ziel && !ersatzFuer.length) return null;
+    }
     // quota − delivered = alles Offene; delivered = Geliefertes der laufenden Woche (für die Verteilung nach d'Hondt)
     const delivered = current?.delivered ?? 0;
     if (!plan.offen && freiOffen) return { id: sub.id, quota: delivered + freiOffen, delivered, orderId: null, ersatzFuerId: null, frei: true, test: await testInfo() };

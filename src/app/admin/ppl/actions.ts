@@ -222,6 +222,17 @@ export async function manualOrderAction(fd: FormData): Promise<void> {
   revalidatePath("/admin/neu", "layout");
 }
 
+/** Bestellung aufteilen: Menge jetzt, Rest als bezahlte Bestellung ab einer späteren Woche (Ole, 14.12.2026). */
+export async function splitOrderAction(fd: FormData): Promise<void> {
+  const s = await requireAdmin();
+  const ab = String(fd.get("ab") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ab)) return;
+  const { bestellungAufteilen } = await import("@/lib/ppl/bestellung-aufteilen");
+  await bestellungAufteilen(String(fd.get("orderId") ?? ""), Number(fd.get("jetzt")), new Date(`${ab}T12:00:00Z`), { id: s.userId, email: s.email, role: s.role });
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+  revalidatePath("/admin/neu", "layout");
+}
+
 /**
  * Fehlgeschlagene Wochenbestellung erneut abbuchen (Ole, 04.12.2026, Fall Kuhn): z. B. nachdem der Kunde eine neue
  * Zahlungsart hinterlegt hat. Nur laufende oder nächste Woche; gleiche Menge und Wiederholung, Abbuchung über Stripe.
