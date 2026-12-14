@@ -91,7 +91,7 @@ const leadSelect = {
       primaryLeadId: true,
       sparte: true,
       premium: true,
-      provisionValue: true,
+      provisionValue: true, provisionManuell: true, bestandManuell: true,
       insurer: true,
       contractNo: true,
       fileId: true,

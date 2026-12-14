@@ -650,6 +650,10 @@ export type ContractLike = {
   premium: unknown;
   /** Fester Provisionswert (Altbestand ohne Beitrag); gilt nur ohne Beitrag. */
   provisionValue?: unknown;
+  /** Provision laut Abrechnung, von Hand (geht vor jeder Schätzung, Ole 14.12.2026) */
+  provisionManuell?: unknown;
+  /** Bestandsprovision pro Jahr laut Abrechnung, von Hand */
+  bestandManuell?: unknown;
   /** aktiv | storniert (storniert = 0). */
   status?: string | null;
   /** Leben/BU: Laufzeit in Jahren (geht vor Endalter). */
@@ -681,6 +685,8 @@ export function contractLabel(c: { sparte: string; productName?: string | null }
 export type ContractBasis = "beitrag" | "beitragssumme" | "monatsbeitraege" | "honorar" | "fest";
 
 export type ContractProvision = {
+  /** Provision laut Abrechnung von Hand eingetragen (keine Schätzung) */
+  manuell?: boolean;
   sparte: SparteKey;
   rateKey: ProductKey;
   /** Beitrag, mit dem gerechnet wurde (eingetragen oder Standard), null bei festem Wert. */
@@ -729,7 +735,21 @@ export function resolveTermYears(c: Pick<ContractLike, "termYears" | "endAge" | 
  * Geschätzte Provision eines Vertrags mit dem Satz seiner Sparte. Bestandsübertragung: nur der Bestand (pro Jahr ab
  * sofort), Abschluss 0; Sparten ohne Bestandssatz (fester Betrag, Honorar) bringen bei einer Übertragung nichts.
  */
+/**
+ * Provision eines Vertrags: von Hand eingetragene Werte laut Abrechnung gehen vor (manuell = true, ohne „≈“),
+ * sonst die Schätzung aus Beitrag und Sätzen.
+ */
 export function contractProvision(c: ContractLike, rates?: ProvisionOverrides): ContractProvision {
+  const p = contractProvisionGeschaetzt(c, rates);
+  const ab = asNumber(c.provisionManuell);
+  const be = asNumber(c.bestandManuell);
+  if (c.status === "storniert" || (ab == null && be == null)) return p;
+  const abschluss = ab != null ? r2(ab) : p.abschluss;
+  const trailPerYear = be != null ? r2(be) : p.trailPerYear;
+  return { ...p, abschluss, trailPerYear, firstYear: r2(abschluss + (p.trailFromYear2 ? 0 : trailPerYear)), manuell: true };
+}
+
+function contractProvisionGeschaetzt(c: ContractLike, rates?: ProvisionOverrides): ContractProvision {
   const p = neuabschlussProvision(c, rates);
   if (!c.uebertragung) return p;
   const fest = p.basis === "fest" || p.basis === "honorar";

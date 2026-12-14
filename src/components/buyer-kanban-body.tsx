@@ -68,7 +68,7 @@ export async function BuyerKanbanBody({
       closedAt: true,
       erasedAt: true,
       stornoState: true,
-      contracts: { where: { status: "aktiv" }, select: { sparte: true, premium: true, provisionValue: true, termYears: true, customerAge: true, endAge: true, beitragssumme: true } },
+      contracts: { where: { status: "aktiv" }, select: { sparte: true, premium: true, provisionValue: true, provisionManuell: true, bestandManuell: true, termYears: true, customerAge: true, endAge: true, beitragssumme: true } },
       appointments: {
         where: { status: "booked", startsAt: { gt: new Date() } },
         orderBy: { startsAt: "asc" },

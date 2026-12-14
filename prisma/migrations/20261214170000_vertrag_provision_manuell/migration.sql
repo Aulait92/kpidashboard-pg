@@ -1,0 +1,2 @@
+ALTER TABLE "LeadContract" ADD COLUMN IF NOT EXISTS "provisionManuell" DECIMAL(12,2);
+ALTER TABLE "LeadContract" ADD COLUMN IF NOT EXISTS "bestandManuell" DECIMAL(12,2);
