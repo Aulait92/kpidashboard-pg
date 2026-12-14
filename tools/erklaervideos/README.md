@@ -6,7 +6,7 @@ Werkzeuge für die drei Erklärvideos im Kundenbereich:
 |---|---|---|---|
 | Kurzversion (ca. 1 Min.) | `einfuehrung-kurz.mp4` | `KURZ` in `scenes_oa.py` | `rec_ev.js kurz` |
 | Ausführlich (ca. 3:40 Min.) | `einfuehrung-ausfuehrlich.mp4` | `LANG` in `scenes_oa.py` | `rec_ev.js lang` |
-| WhatsApp verbinden (ca. 3:40 Min.) | `whatsapp-verbinden.mp4` | `wa_scenes.py` | `wa_rec.js` (App-Teile echt, 360dialog/Meta aus `cards/wa_mock.html`) |
+| WhatsApp verbinden (ca. 3:30 Min.) | `whatsapp-verbinden.mp4` | `wa_scenes.py` | `wa_rec.js` (App-Teile echt, 360dialog/Meta aus `cards/wa_mock.html`) |
 
 Arbeitsverzeichnis für Ton, Rohvideo und Logs: `EV_DIR` (Standard `/var/tmp/ev`).
 
@@ -64,7 +64,7 @@ Arbeitsverzeichnis für Ton, Rohvideo und Logs: `EV_DIR` (Standard `/var/tmp/ev`
 
 ## 2. Prüfen, ob sich etwas Grundlegendes geändert hat
 
-Letzte Prüfung 29.11.2026: alle drei Videos neu („Heute fällig“ oben auf Heute, Leo statt Funkel-Symbol an der Hilfe, WhatsApp-Schritt ohne „Vorher kurz prüfen“).
+Letzte Prüfung 13.12.2026: „WhatsApp verbinden“ neu („unser WhatsApp-Partner“ statt 360dialog in Sprechertext, Untertiteln und Vorbereitungskarte; Kopfzeile der Partner-Schritte „Unser WhatsApp-Partner“). Davor 29.11.2026: alle drei Videos neu („Heute fällig“ oben auf Heute, Leo statt Funkel-Symbol an der Hilfe, WhatsApp-Schritt ohne „Vorher kurz prüfen“).
 Knappe Ressourcen (29.11.2026): `next dev --webpack` wurde beim Aufnehmen vom Kernel beendet (Speicher), die Platte lief mit dem Webpack-Cache voll.
 Stabiler: einmal `next build` (Turbopack; bei verlinktem `node_modules` lokal `turbopack: { root: "/" }` in next.config.ts, nicht committen), `.next/cache` löschen, dann `next start -p 3123`.
 
