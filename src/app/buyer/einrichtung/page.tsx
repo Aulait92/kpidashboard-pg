@@ -109,6 +109,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const businessId = settings.businessId;
   const video = (k: SetupStepKey) => settings.videos[k] ?? null;
   const readOnly = ctx.preview;
+  // Kalender-Schritt: Admin in der Vorschau darf schreiben (Ole, 14.12.2026, lib/buyer-write.ts adminVorschauKalender)
+  const kalenderRo = readOnly && !(await import("@/lib/buyer-write").then((m) => m.adminVorschauKalender()));
   // Kranken, BU und Leben freigeschaltet (AVV-Ergänzung, lib/policen/regeln.ts)
   const gesundheitAn = gesundheitFreigegeben(ob.customer);
   const newUi = await isNewUi(ctx.customerId);
@@ -391,17 +393,17 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                   <AllianzVerbunden
                     allianz={calendar.status.allianz}
                     disconnectAction={disconnectAllianzAction}
-                    readOnly={readOnly}
+                    readOnly={kalenderRo}
                     appKalender={!!calendar.status.native.app}
                   />
                 ) : (
-                  <AllianzForm action={connectAllianzAction} readOnly={readOnly} />
+                  <AllianzForm action={connectAllianzAction} readOnly={kalenderRo} />
                 )}
               </div>
             ) : (
               <SourcePicker
                 status={calendar.status}
-                readOnly={readOnly}
+                readOnly={kalenderRo}
                 connectLinks={{ google: "/api/google/connect", microsoft: "/api/microsoft/connect" }}
                 icsAction={saveIcsAction}
                 removeIcsAction={removeIcsAction}
@@ -433,11 +435,11 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                     </span>
                   </summary>
                   <div className="mt-3">
-                    <VideoRaumForm action={saveVideoRaumAction} readOnly={readOnly} initial={calendar.videoRoomUrl} weg={videoWegEinr} teamsLinkFehlt={calendar.teamsLinkFehlt} />
+                    <VideoRaumForm action={saveVideoRaumAction} readOnly={kalenderRo} initial={calendar.videoRoomUrl} weg={videoWegEinr} teamsLinkFehlt={calendar.teamsLinkFehlt} />
                   </div>
                 </details>
               ) : (
-                <VideoRaumForm action={saveVideoRaumAction} readOnly={readOnly} initial={calendar.videoRoomUrl} weg={videoWegEinr} teamsLinkFehlt={calendar.teamsLinkFehlt} />
+                <VideoRaumForm action={saveVideoRaumAction} readOnly={kalenderRo} initial={calendar.videoRoomUrl} weg={videoWegEinr} teamsLinkFehlt={calendar.teamsLinkFehlt} />
               )}
             </div>
             <div id="beratungszeiten" className="mt-6 scroll-mt-20 border-t border-[color:var(--border)] pt-5">
@@ -449,7 +451,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 </Link>
                 .
               </p>
-              <LeadTimesForm initial={calendar.leadTimes} action={saveLeadTimesAction} readOnly={readOnly} source={calendar.source} zweitrangig={zeitenZweitrangig} />
+              <LeadTimesForm initial={calendar.leadTimes} action={saveLeadTimesAction} readOnly={kalenderRo} source={calendar.source} zweitrangig={zeitenZweitrangig} />
             </div>
             {allianzWeg ? (
               // Selten gebraucht: Google, Outlook oder Kalender-Link nur eingeklappt
@@ -464,7 +466,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 <div className="border-t border-[color:var(--border)] p-4">
                   <SourcePicker
                     status={calendar.status}
-                    readOnly={readOnly}
+                    readOnly={kalenderRo}
                     connectLinks={{ google: "/api/google/connect", microsoft: "/api/microsoft/connect" }}
                     icsAction={saveIcsAction}
                     removeIcsAction={removeIcsAction}
@@ -482,7 +484,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             {!done("calendar") ? (
               <StepExits
                 laterHref={laterHref("calendar")}
-                readOnly={readOnly}
+                readOnly={kalenderRo}
                 // Allianz: die Vertreternummer klappt immer, „erlaubt das nicht“ wäre eine Sackgasse. Makler (W3, Ole
                 // 22.11.2026): kein Versicherer, der den Kalender verbieten könnte. Schon übersprungen, aber der Video-Link
                 // fehlt: nur der Link hilft weiter (lib/einrichtung-auswege.ts).

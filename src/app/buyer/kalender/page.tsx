@@ -44,7 +44,8 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
   const ctx = await getBuyerContext();
   if (!ctx) redirect("/login");
   const { gcal } = await searchParams;
-  const ro = ctx.preview;
+  // Admin in der Vorschau darf die Kalender-Einrichtung schreiben (Ole, 14.12.2026)
+  const ro = ctx.preview && !(await import("@/lib/buyer-write").then((m) => m.adminVorschauKalender()));
   const owner = ctx.teamRole === "owner" || !ctx.userId;
   const [own, customer, team, personen, agenturConn] = await Promise.all([
     ctx.userId
