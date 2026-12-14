@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { Card, CardHeader } from "@/components/ui";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { agenturKalenderUeber, memberName, nutzerMitPush, teamMembers } from "@/lib/team";
 import { berlinYmd, teamAbsences } from "@/lib/absence";
@@ -25,7 +25,7 @@ export const metadata = { title: "Team | performancegrowth" };
 
 
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   if (ctx.teamRole !== "owner") redirect("/buyer");
   const readOnly = ctx.preview;

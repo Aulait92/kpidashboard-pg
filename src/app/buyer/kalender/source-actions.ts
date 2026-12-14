@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { userCalendarKey } from "@/lib/calendar/tokens";
 import { prisma } from "@/lib/prisma";
 import { sendToAdmins } from "@/lib/push";
@@ -28,7 +28,8 @@ import {
 
 /** ownerOnly: nur Inhaber; agenturBerater: zusätzlich der Berater, der die Agentur-Zeiten pflegt. */
 async function ctxOrError(ownerOnly: boolean, agenturBerater = false) {
-  const ctx = await getBuyerContext();
+  // Admin in der Vorschau: wie der Inhaber (Ole, 14.12.2026, lib/buyer-context.ts einstellungenKontext)
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview) return { error: "In der Vorschau nicht möglich." } as const;
   // Inhaber → Agentur-Kalender
   if (ctx.teamRole === "owner") return { ctx, key: ctx.customerId } as const;

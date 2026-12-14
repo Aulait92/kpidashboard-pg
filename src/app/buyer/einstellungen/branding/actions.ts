@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { getBuyerContext, einstellungenKontext } from "@/lib/buyer-context";
 import { canEditProvision } from "@/lib/provision-server";
 import { logoBestaetigen, logoEntfernen, logoHochladen, logoHolen, markthinweisSpeichern } from "@/lib/branding-logo-server";
 
@@ -14,7 +14,7 @@ type Res = { ok: true } | { ok: false; error: string };
 type Ctx = NonNullable<Awaited<ReturnType<typeof getBuyerContext>>>;
 
 async function owner(): Promise<{ ctx: Ctx } | { error: string }> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) return { error: "Bitte neu anmelden." };
   if (ctx.preview) return { error: "In der Vorschau nicht möglich." };
   if (!canEditProvision(ctx)) return { error: "Nur der Inhaber kann das ändern." };

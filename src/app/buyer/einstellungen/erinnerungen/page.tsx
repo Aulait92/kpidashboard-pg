@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/buyer-shell";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { NextStepReminderToggle } from "@/components/next-step-reminder-toggle";
 import { TeamWocheToggle } from "./team-woche-toggle";
@@ -15,7 +15,7 @@ export const metadata = { title: "Erinnerungen & Aufgaben | performancegrowth" }
 
 // Erinnerungen & Aufgaben (Ole, 15.11.2026): eigene Seite statt loser Schalter unten in den Einstellungen.
 export default async function ErinnerungenPage() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   const [aufgaben, me, logins] = await Promise.all([
     prisma.customer

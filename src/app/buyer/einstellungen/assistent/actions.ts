@@ -4,7 +4,7 @@
 // Stufe je Vorlage, BCC-Kopie, Signaturangaben, Live-Vorschau. Nur der Inhaber ändert, nie in der Vorschau.
 
 import { revalidatePath } from "next/cache";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { ohneGedankenstriche } from "@/lib/gedankenstriche";
 import { ABLAUF_VORLAGEN, istMailAdresse, leseMailAblauf, mailAblaufJson, mitStufe, voreinstellungen, type MailStufe } from "@/lib/mail/ablauf";
@@ -14,7 +14,7 @@ import type { VorlageKey } from "@/lib/mail/vorlagen";
 type Ergebnis = { ok: true } | { ok: false; error: string };
 
 async function inhaber() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview || !ctx.userId) throw new Error("In der Vorschau nicht möglich.");
   if (ctx.teamRole !== "owner") throw new Error("Nur der Inhaber kann das ändern.");
   return ctx;
@@ -113,7 +113,7 @@ export async function signaturAngabenAction(angaben: Partial<SignaturAngaben>): 
 
 /** Live-Vorschau mit den eingetippten Angaben (aus denselben Funktionen wie der Versand). */
 export async function serviceMailVorschauAction(angaben: Partial<SignaturAngaben>): Promise<{ ok: true; vorschau: ServiceMailVorschau } | { ok: false; error: string }> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) return { ok: false, error: "Bitte neu anmelden." };
   const a = { name: feld(angaben.name, 160), firma: feld(angaben.firma, 160), telefon: feld(angaben.telefon, 60), anschrift: String(angaben.anschrift ?? "").slice(0, 300) };
   return { ok: true, vorschau: await serviceMailVorschau(ctx.customerId, { userId: ctx.userId, angaben: a }) };

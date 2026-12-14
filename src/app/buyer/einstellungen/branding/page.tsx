@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/buyer-shell";
 import { Card, CardHeader } from "@/components/ui";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { canEditProvision } from "@/lib/provision-server";
 import { loadLogoStand, loadMarkthinweis } from "@/lib/branding-logo-server";
 import { LogoForm } from "./logo-form";
@@ -15,7 +15,7 @@ export const metadata = { title: "Präsentation | performancegrowth" };
 // Logo für die Beratungspräsentation (Ole, 15.11.2026): von der eigenen Webseite oder hochgeladen, mit Bestätigung.
 // Makler zusätzlich: Hinweis auf die Marktauswahl (§ 60 Abs. 1, 2 VVG, Rechtsvorprüfung 16.11.2026).
 export default async function BrandingPage() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   const [s, mh, kunde] = await Promise.all([
     loadLogoStand(ctx.customerId),

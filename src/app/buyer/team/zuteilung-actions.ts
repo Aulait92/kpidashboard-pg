@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { TAGE_AUSWAHL, istTageAuswahl, uhrzeitZuMin } from "@/lib/zuteilung-uhrzeit";
@@ -12,7 +12,7 @@ import { TAGE_AUSWAHL, istTageAuswahl, uhrzeitZuMin } from "@/lib/zuteilung-uhrz
 export type ZuteilungState = { ok?: boolean; error?: string };
 
 async function requireOwner() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview || !ctx.userId) throw new Error("In der Vorschau nicht möglich.");
   if (ctx.teamRole !== "owner") throw new Error("Nur der Inhaber kann das Team verwalten.");
   return ctx;

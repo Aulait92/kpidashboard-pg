@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 
 // Terminart: früher Schalter „Nur Videotermine“ hier, seit 18.11.2026 Einstellungen → Assistent → Termine
@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 
 /** Persönlichen Kalender (Berater bzw. alter Inhaber-Eintrag) trennen. Termine gehen dann in den Kalender des Inhabers. */
 export async function disconnectOwnCalendarAction(): Promise<void> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview || !ctx.userId) return;
   await prisma.advisorCalendar.deleteMany({ where: { userId: ctx.userId } });
   revalidatePath("/buyer/kalender");
@@ -18,7 +18,7 @@ export async function disconnectOwnCalendarAction(): Promise<void> {
 
 /** Kurzname der Buchungsseite ändern (Ole, 17.11.2026). Nur Inhaber; der alte Link leitet weiter. */
 export async function setBookingSlugAction(eingabe: string): Promise<{ ok: boolean; slug?: string; url?: string; error?: string }> {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx || ctx.preview) return { ok: false, error: "In der Vorschau nicht möglich." };
   if (ctx.teamRole !== "owner") return { ok: false, error: "Nur der Inhaber kann den Link ändern." };
   const { setzeBuchungsSlug } = await import("@/lib/calendar/buchungslink");

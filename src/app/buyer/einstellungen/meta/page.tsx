@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { CheckCircle2, ChevronDown, Circle } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { Badge, Card, CardHeader } from "@/components/ui";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { loadCapiOverview, type CapiWindow } from "@/lib/capi/server";
 import { explainCapiError, GOAL_STAGES, STAGE_EVENT_NAME } from "@/lib/capi/shared";
 import { canEditProvision } from "@/lib/provision-server";
@@ -20,7 +20,7 @@ const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", curren
 // Rückmeldung an Meta (Conversions API für CRM, Ole 15.11.2026): Schalter, was gesendet wird, Status und
 // je Zeitraum die Anteile der Stufen mit Empfehlung für das Optimierungsziel. Nur der Inhaber schaltet.
 export default async function MetaRueckmeldungPage() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   const o = await loadCapiOverview(ctx.customerId);
   if (!o) redirect("/buyer/einstellungen");

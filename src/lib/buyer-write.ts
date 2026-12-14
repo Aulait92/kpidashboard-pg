@@ -45,3 +45,11 @@ export async function adminVorschauCustomerId(leadId: string): Promise<string | 
   const lead = await prisma.lead.count({ where: { id: leadId, customerId: ctx.customerId } });
   return lead ? ctx.customerId : null;
 }
+
+/** Admin in „Als Kunde ansehen“ darf Einstellungen schreiben (lib/buyer-context.ts einstellungenKontext). */
+export async function adminVorschauKalender(): Promise<boolean> {
+  const session = await getCurrentSession();
+  if (session?.role !== "ADMIN") return false;
+  const ctx = await getBuyerContext();
+  return !!ctx?.preview && !!ctx.adminVorschau && !ctx.demo;
+}

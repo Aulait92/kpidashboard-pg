@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, MessageSquareText, Route } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
-import { getBuyerContext } from "@/lib/buyer-context";
+import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
 import { serviceMailsDaten } from "@/lib/mail/service-mails-daten";
 import { ServiceMails } from "./service-mails";
@@ -20,7 +20,7 @@ export const metadata = { title: "Assistent | performancegrowth" };
 // Ganz oben der Ablauf (Paket P6, Einstellungen → Assistent → Ablauf: Zeitleiste der Standard-Abfolge; P8 „So arbeitet
 // Ihr Assistent“ als Abschnitt dort). Die E-Mails (M7): Stufe je Vorlage, Kopie, Antwortweg (lib/mail/service-mails-daten.ts).
 export default async function AssistentPage() {
-  const ctx = await getBuyerContext();
+  const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   const [c, mails, formate] = await Promise.all([
     prisma.customer.findUnique({ where: { id: ctx.customerId }, select: { plan: true, vermittlerTyp: true, vollmachtVersand: true } }),
