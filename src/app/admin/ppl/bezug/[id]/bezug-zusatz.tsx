@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseAddresses } from "@/lib/ppl/lead-mail";
 import { fmtWeek, weekRange } from "@/lib/ppl/periods";
 import { areaQuotas } from "@/lib/ppl/engine";
-import { deleteAreaAction, manualOrderAction, retryOrderAction, saveAreaAction, ueberweisungEingegangenAction } from "../../actions";
+import { deleteAreaAction, manualOrderAction, retryOrderAction, saveAreaAction, splitOrderAction, ueberweisungEingegangenAction } from "../../actions";
 import { TestLeadButton } from "./test-lead-button";
 import { SteuerKarte } from "./steuer-karte";
 import { PipedriveStatus } from "./pipedrive-status";
@@ -142,6 +142,23 @@ export async function BezugZusatz({ sub }: { sub: Bezug | null }) {
                           Erneut abbuchen
                         </button>
                       </form>
+                    ) : null}
+                    {["paid", "processing"].includes(o.status) && o.quantity > 1 ? (
+                      <details className="mt-1 text-right" data-bestellung-aufteilen>
+                        <summary className="cursor-pointer text-xs font-medium text-[color:var(--brand)]">Aufteilen</summary>
+                        <form action={splitOrderAction} className="mt-1 flex flex-wrap items-end justify-end gap-2 text-xs">
+                          <input type="hidden" name="orderId" value={o.id} />
+                          <label className="text-[color:var(--muted)]">
+                            Jetzt
+                            <input name="jetzt" type="number" min={1} max={o.quantity - 1} defaultValue={Math.ceil(o.quantity / 3)} className={`${field} w-20`} />
+                          </label>
+                          <label className="text-[color:var(--muted)]">
+                            Rest ab Woche vom
+                            <input name="ab" type="date" defaultValue={nextWeek.toISOString().slice(0, 10)} className={field} />
+                          </label>
+                          <button className="h-9 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 font-medium hover:bg-[color:var(--surface-2,#f3f4f6)]">Aufteilen</button>
+                        </form>
+                      </details>
                     ) : null}
                   </span>
                 </li>

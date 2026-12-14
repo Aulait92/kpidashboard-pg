@@ -1,0 +1,28 @@
+// Gleichmäßig über die Woche liefern und Bestellung aufteilen (Ole, 14.12.2026).
+import { describe, expect, it } from "vitest";
+import { berlinWochentag, tagesZiel } from "@/lib/ppl/verteilung";
+import { betragTeilen } from "@/lib/ppl/bestellung-aufteilen";
+
+describe("Tagesziel", () => {
+  it("10 offen am Montag: 2 je Tag; Donnerstag 3 offen: 2; ab Freitag kein Deckel", () => {
+    expect(tagesZiel(10, 1)).toBe(2);
+    expect(tagesZiel(9, 2)).toBe(3);
+    expect(tagesZiel(3, 4)).toBe(2);
+    expect(tagesZiel(4, 5)).toBeNull();
+    expect(tagesZiel(4, 6)).toBeNull();
+    expect(tagesZiel(0, 1)).toBeNull();
+  });
+  it("Wochentag in Berlin", () => {
+    expect(berlinWochentag(new Date("2026-12-14T10:00:00Z"))).toBe(1);
+    expect(berlinWochentag(new Date("2026-12-13T23:30:00Z"))).toBe(1); // Sonntag 23:30 UTC = Montag 0:30 Berlin
+    expect(berlinWochentag(new Date("2026-12-18T12:00:00Z"))).toBe(5);
+  });
+});
+
+describe("Betrag teilen", () => {
+  it("anteilig, Summe bleibt gleich", () => {
+    expect(betragTeilen(1050, 30, 10)).toEqual([350, 700]);
+    const [a, b] = betragTeilen(100, 3, 1);
+    expect(a + b).toBeCloseTo(100, 2);
+  });
+});
