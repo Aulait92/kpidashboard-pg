@@ -11,15 +11,15 @@ export const ERSTE_WOCHE_STANDARD = 20;
 /** Lead-Produkte zur Auswahl im Angebot (wie Bezüge; freie Eingabe bleibt möglich). */
 export const ERSTE_WOCHE_PRODUKTE = ["PKV-Tarifoptimierung", "TKV-Katze", "TKV-Hund", "TKV-Pferd", "Privatschutz", "Sterbegeld", "Kindersparplan"] as const;
 
-export type ErsteWoche = { productKey: string; label: string | null; price: number; quantity: number };
+export type ErsteWoche = { productKey: string; label: string | null; price: number; quantity: number; /** geliefert über so viele Wochen (Ole, 14.12.2026) */ wochen?: number | null };
 
 /** Erste Woche aus einem Angebot (null = ohne). */
-export function ersteWocheAus(o: { package?: string | null; pplProductKey?: string | null; pplLabel?: string | null; pplPrice?: unknown; pplQuantity?: number | null }): ErsteWoche | null {
+export function ersteWocheAus(o: { package?: string | null; pplProductKey?: string | null; pplLabel?: string | null; pplPrice?: unknown; pplQuantity?: number | null; pplWochen?: number | null }): ErsteWoche | null {
   // Pay-per-Lead + Software und „Nur Leads“ (dort heißt sie „Erste Bestellung“)
   if ((o.package !== "ppl_software" && o.package !== "ppl") || !o.pplProductKey?.trim() || o.pplPrice == null) return null;
   const price = Number(o.pplPrice);
   if (!Number.isFinite(price) || price <= 0) return null;
-  return { productKey: o.pplProductKey.trim(), label: o.pplLabel?.trim() || null, price, quantity: o.pplQuantity ?? ERSTE_WOCHE_STANDARD };
+  return { productKey: o.pplProductKey.trim(), label: o.pplLabel?.trim() || null, price, quantity: o.pplQuantity ?? ERSTE_WOCHE_STANDARD, ...(o.pplWochen && o.pplWochen > 1 ? { wochen: o.pplWochen } : {}) };
 }
 
 export const ersteWocheName = (w: Pick<ErsteWoche, "productKey" | "label">) => w.label || w.productKey;
@@ -44,7 +44,7 @@ export function ersteWocheMenge(raw: unknown): number | null {
 // (lib/ppl/erste-woche.ts wartendeFreigeben). Keine Gedankenstriche.
 
 /** Erste Woche mit der Wahl des Kunden (Anzahl, jede Woche wiederholen). */
-export type ErsteWocheWahl = Pick<ErsteWoche, "productKey" | "price" | "quantity"> & { name: string; autoRenew: boolean };
+export type ErsteWocheWahl = Pick<ErsteWoche, "productKey" | "price" | "quantity" | "wochen"> & { name: string; autoRenew: boolean };
 
 /** „510,00 €“ (immer mit Cent, wie im Kundenbereich). */
 export const eurCent = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -78,21 +78,32 @@ export function ersteWocheZahlen(w: Pick<ErsteWocheWahl, "productKey" | "price" 
  * Danach jede Woche dieselbe Menge, in der App jederzeit änderbar.“
  */
 /** Überschrift der ersten Bestellung: „Erste Woche“ (Pay-per-Lead + Software) bzw. „Erste Bestellung“ („Nur Leads“). */
-export const ersteBestellungTitel = (nurLeads: boolean) => (nurLeads ? "Erste Bestellung" : "Erste Woche");
+export const ersteBestellungTitel = (nurLeads: boolean, wochen?: number | null) =>
+  wochen && wochen > 1 ? `Leads für ${wochen} Wochen` : nurLeads ? "Erste Bestellung" : "Erste Woche";
+/** Gleiche Überschrift mit „Ihre“ (Angebot, Annahme). */
+export const ihreErsteBestellung = (nurLeads: boolean, wochen?: number | null) =>
+  wochen && wochen > 1 ? `Ihre Leads für ${wochen} Wochen` : nurLeads ? "Ihre erste Bestellung" : "Ihre erste Woche";
+/** „Geliefert über 4 Wochen, je etwa 14 Leads, gleichmäßig verteilt.“ (leer bei einer Woche) */
+export function lieferWochenText(wochen: number | null | undefined, menge: number): string {
+  if (!wochen || wochen < 2 || menge < wochen) return "";
+  return `Geliefert über ${wochen} Wochen, je etwa ${Math.round(menge / wochen)} Leads, gleichmäßig verteilt.`;
+}
 
 export function ersteWocheVertragszeile(w: ErsteWocheWahl, nurLeads = false): string {
   const z = ersteWocheZahlen(w);
-  const danach = w.autoRenew ? "Danach jede Woche dieselbe Menge, in der App jederzeit änderbar." : "Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.";
-  return `${ersteBestellungTitel(nurLeads)}: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}, eigene Rechnung, ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}. ${danach}`;
+  const danach = w.wochen && w.wochen > 1
+    ? `${lieferWochenText(w.wochen, w.quantity)} Ohne automatische Wiederholung, weitere Leads bestellen Sie in der App.`
+    : w.autoRenew ? "Danach jede Woche dieselbe Menge, in der App jederzeit änderbar." : "Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.";
+  return `${ersteBestellungTitel(nurLeads, w.wochen)}: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}, eigene Rechnung, ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}. ${danach}`;
 }
 
 /**
  * Zeile über dem Annahmeknopf statt „Jetzt fällig: 0 €“: Betrag fett, Rest als Zusatz.
  * „Erste Woche: 510,00 € (30 Leads, umsatzsteuerfrei), Abbuchung zum Start, nach Prüfung Ihrer Registernummer“
  */
-export function ersteWocheFaellig(w: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity">, nurLeads = false): { label: string; betrag: string; zusatz: string } {
+export function ersteWocheFaellig(w: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity" | "wochen">, nurLeads = false): { label: string; betrag: string; zusatz: string } {
   const z = ersteWocheZahlen(w);
-  return { label: `${ersteBestellungTitel(nurLeads)}: `, betrag: eurCent(z.summe), zusatz: ` (${w.quantity} Leads, ${ersteWocheSteuerKurz(z.steuer)}), ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}` };
+  return { label: `${ersteBestellungTitel(nurLeads, w.wochen)}: `, betrag: eurCent(z.summe), zusatz: ` (${w.quantity} Leads, ${ersteWocheSteuerKurz(z.steuer)}), ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}` };
 }
 
 /**
@@ -105,7 +116,8 @@ export function ersteWocheMailzeile(w: Omit<ErsteWocheWahl, "autoRenew">, du: bo
   const wahl = du
     ? "Die Anzahl wählst du bei der Annahme, abgebucht wird zum Start, nach Prüfung deiner Registernummer."
     : "Die Anzahl wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.";
-  return `Erste Woche: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}. ${wahl}`;
+  const geliefert = lieferWochenText(w.wochen, w.quantity);
+  return `${ersteBestellungTitel(false, w.wochen)}: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}. ${geliefert ? `${geliefert} ` : ""}${wahl}`;
 }
 
 // ─── Mehrere Produkte in der ersten Bestellung (Ole, 04.12.2026) ──────────────────────────────────────────────────
@@ -142,7 +154,7 @@ export function weitereErsteBestellungenAus(raw: unknown): ErsteWoche[] {
 /** Alle Produkte der ersten Bestellung (erstes + weitere); leer = ohne erste Bestellung. */
 export function ersteBestellungen(o: Parameters<typeof ersteWocheAus>[0] & { pplWeitere?: unknown }): ErsteWoche[] {
   const erste = ersteWocheAus(o);
-  return erste ? [erste, ...weitereErsteBestellungenAus(o.pplWeitere)] : [];
+  return erste ? [erste, ...weitereErsteBestellungenAus(o.pplWeitere).map((w) => (erste.wochen ? { ...w, wochen: erste.wochen } : w))] : [];
 }
 
 /** Prüft Anzahl der Produkte und doppelte Kombinationen Produkt + Bezeichnung (null = in Ordnung). */
@@ -185,15 +197,15 @@ export function ersteBestellungVertragszeile(list: ErsteWocheWahl[], nurLeads = 
   if (list.length <= 1) return ersteWocheVertragszeile(list[0], nurLeads);
   const s = ersteBestellungSumme(list);
   const danach = list[0].autoRenew ? "Danach jede Woche dieselben Mengen, in der App jederzeit änderbar." : "Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.";
-  return `${ersteBestellungTitel(nurLeads)}: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}, je Produkt eine eigene Rechnung, ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}. ${danach}`;
+  return `${ersteBestellungTitel(nurLeads, list[0].wochen)}: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}, je Produkt eine eigene Rechnung, ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}. ${danach}`;
 }
 
 /** Zeile über dem Annahmeknopf für alle Produkte (ein Produkt: wie {@link ersteWocheFaellig}). */
-export function ersteBestellungFaellig(list: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity">[], nurLeads = false): { label: string; betrag: string; zusatz: string } {
+export function ersteBestellungFaellig(list: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity" | "wochen">[], nurLeads = false): { label: string; betrag: string; zusatz: string } {
   if (list.length <= 1) return ersteWocheFaellig(list[0], nurLeads);
   const s = ersteBestellungSumme(list);
   return {
-    label: `${ersteBestellungTitel(nurLeads)}: `,
+    label: `${ersteBestellungTitel(nurLeads, list[0]?.wochen)}: `,
     betrag: eurCent(s.summe),
     zusatz: ` (${s.leads} Leads, ${list.length} Produkte${s.steuer ? `, ${ersteWocheSteuerKurz(s.steuer)}` : ""}), ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}`,
   };

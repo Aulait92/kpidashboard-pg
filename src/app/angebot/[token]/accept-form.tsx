@@ -115,7 +115,7 @@ export function AcceptForm({
   const [wocheQtys, setWocheQtys] = useState<number[]>(() => (ersteWoche?.produkte ?? []).map((p) => Math.max(ERSTE_WOCHE_MIN, p.quantity)));
   // „Nur Leads“: einmalige Bestellung als Standard (wiederholen nur auf Wunsch)
   const [wocheRenew, setWocheRenew] = useState(!ersteWoche?.nurLeads);
-  const wocheWahlen = (ersteWoche?.produkte ?? []).map((p, i) => ({ productKey: p.productKey, name: p.name, price: p.price, quantity: Math.max(ERSTE_WOCHE_MIN, wocheQtys[i] ?? ERSTE_WOCHE_MIN), autoRenew: wocheRenew }));
+  const wocheWahlen = (ersteWoche?.produkte ?? []).map((p, i) => ({ productKey: p.productKey, name: p.name, price: p.price, quantity: Math.max(ERSTE_WOCHE_MIN, wocheQtys[i] ?? ERSTE_WOCHE_MIN), autoRenew: wocheRenew, wochen: p.wochen }));
   const wocheWahl = wocheWahlen[0] ?? null;
   // Produktwahl: Monatsgebühr nach Staffel (null = individuell, dann keine Online-Annahme)
   const waehltProdukte = !!choice?.choosesProducts && produkte.length > 0;
