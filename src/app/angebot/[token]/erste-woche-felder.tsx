@@ -5,7 +5,7 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { Minus, Plus } from "lucide-react";
-import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_MAX, ersteBestellungSumme, ersteWocheBetrag } from "@/lib/ppl/erste-woche-shared";
+import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_MAX, ersteBestellungSumme, ersteWocheBetrag, ihreErsteBestellung } from "@/lib/ppl/erste-woche-shared";
 import { bruttoJeLead } from "@/lib/ppl/steuer";
 
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
@@ -13,7 +13,7 @@ const field =
   "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 
 /** Ein Produkt der ersten Bestellung (Name, Produkt, Preis je Lead netto, vorausgewählte Anzahl). */
-export type ErsteWocheProdukt = { name: string; productKey: string; price: number; quantity: number };
+export type ErsteWocheProdukt = { name: string; productKey: string; price: number; quantity: number; wochen?: number | null };
 
 export type ErsteWocheProps = {
   /** Produkte der ersten Bestellung (Ole, 04.12.2026: mehrere möglich; Anzahl wählt der Kunde je Produkt) */
@@ -64,7 +64,7 @@ export function ErsteWocheFelder({ qtys, setQtys, autoRenew, setAutoRenew, ...p 
   });
   const frei = zeilen.some((z) => z.betrag.steuer === "steuerfrei_4_11");
   const summe = ersteBestellungSumme(zeilen.map((z) => ({ productKey: z.w.productKey, price: z.w.price, quantity: z.qty }))).summe;
-  const titel = p.nurLeads ? "Ihre erste Bestellung" : "Ihre erste Woche";
+  const titel = ihreErsteBestellung(!!p.nurLeads, p.produkte[0]?.wochen);
   const zuWenig = zeilen.some((z) => z.qty < ERSTE_WOCHE_MIN);
   const software = p.nurLeads ? null : (
     <div className="text-[color:var(--muted)] sm:ml-auto sm:text-right">

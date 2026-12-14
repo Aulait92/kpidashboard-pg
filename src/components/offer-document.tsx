@@ -46,7 +46,7 @@ import { GUARANTEES_FROM, angebotMitGarantien, garantieDatum, isGuaranteeProduct
 import { spaeterZahlenMoeglich, TAGE_VOR_START } from "@/lib/angebot-zahlungserinnerung";
 import { VERTRAGS_GARANTIE_MIN_VERTRAEGE, breakEvenTageFuer, vertragTageFuer } from "@/lib/rechner";
 import { abrechnungsplan, abrechnungstagSaetze } from "@/lib/abrechnungstag";
-import { ersteBestellungen, ersteBestellungSumme, ersteWocheBetrag, ersteWocheName, ersteWocheSteuerKurz, ersteWocheZahlen, eurCent, ERSTE_WOCHE_ABBUCHUNG, NUR_LEADS_ABBUCHUNG, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
+import { ersteBestellungen, ersteBestellungTitel, ihreErsteBestellung, lieferWochenText, ersteBestellungSumme, ersteWocheBetrag, ersteWocheName, ersteWocheSteuerKurz, ersteWocheZahlen, eurCent, ERSTE_WOCHE_ABBUCHUNG, NUR_LEADS_ABBUCHUNG, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
 import { bruttoJeLead } from "@/lib/ppl/steuer";
 import { addMonthsIso, fmtIso, nachtraeglichErsteIso, nachtraeglichLeistungsmonat, PPL_LEADS_SEPARAT, PPL_NACHLIEFERUNG, PPL_NUR_LEADS_REKLAMATION, PPL_NUR_LEADS_REKLAMATION_ALT, PPL_NUR_LEADS_SEPARAT, PPL_REKLAMATION, PPL_REKLAMATION_ALT, vorauszahlungFaellig, VORAUSZAHLUNG_MIT_ANNAHME, VORAUSZAHLUNG_SPAETER } from "@/lib/vertrag-laufzeit";
 
@@ -430,7 +430,7 @@ export function OfferDocument({
               <Stat k="Startpaket" v={eurCent(kk.startUmsatz)} sub={`${startMengeText(kk.produkte)}, inkl. USt. · abgerechnet nach Lieferung`} />
             ) : ppl && offer.setupFee === 0 && woche ? (
               // Faire Anzeige (Ole, 20.11.2026): Leadkosten der ersten Woche statt „0 € Einrichtung“
-              <Stat k={nurLeads ? "Erste Bestellung" : "Erste Woche"} v={eurCent(woche.summe)} sub={wocheSub} />
+              <Stat k={ersteBestellungTitel(nurLeads, ersteListe[0]?.wochen)} v={eurCent(woche.summe)} sub={wocheSub} />
             ) : ppl && offer.setupFee === 0 ? (
               <Stat k="Einrichtung" v={eur(0)} sub="keine Einrichtungsgebühr" />
             ) : (
@@ -1016,7 +1016,7 @@ function ErsteWocheNote({ offer, nurLeads = false }: { offer: OfferDoc; nurLeads
   return (
     <Note>
       <span data-offer-erste-woche>
-        {nurLeads ? "Ihre erste Bestellung" : "Ihre erste Woche"}: {w.quantity} Leads {ersteWocheName(w)} à {eur(bruttoJeLead(w.price, b.steuer))}, zusammen {eur(b.brutto)}
+        {ihreErsteBestellung(nurLeads, w.wochen)}: {w.quantity} Leads {ersteWocheName(w)} à {eur(bruttoJeLead(w.price, b.steuer))}, zusammen {eur(b.brutto)}
         {frei ? ", umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler" : " inkl. 19 % USt."}.
         {offer.acceptedAt ? "" : " Die Anzahl wählen Sie bei der Annahme."} Leads stehen auf einer eigenen Rechnung.
         {lieferWochenSatz(offer, w.quantity)}
@@ -1031,7 +1031,7 @@ function ErsteBestellungenNote({ offer, liste, nurLeads }: { offer: OfferDoc; li
   return (
     <Note>
       <span data-offer-erste-woche>
-        {nurLeads ? "Ihre erste Bestellung" : "Ihre erste Woche"}:
+        {ihreErsteBestellung(nurLeads, liste[0]?.wochen)}:
         <span className="mt-1 block">
           {liste.map((w) => {
             const z = ersteWocheZahlen(w);
@@ -1064,15 +1064,14 @@ function ersteBestellungKurz(liste: ErsteWoche[]): string {
 /** Satz unter „Bei Annahme fällig“: Leads der ersten Woche (eigene Rechnung, Abbuchung nach der Registerprüfung). */
 /** „Geliefert über 4 Wochen, je etwa 14 Leads.“ (Ole, 14.12.2026); leer bei einer Woche. */
 export function lieferWochenSatz(offer: { pplWochen?: number | null }, menge: number): string {
-  const n = offer.pplWochen ?? 0;
-  if (n < 2 || menge < n) return "";
-  return ` Geliefert über ${n} Wochen, je etwa ${Math.round(menge / n)} Leads, gleichmäßig verteilt.`;
+  const t = lieferWochenText(offer.pplWochen, menge);
+  return t ? ` ${t}` : "";
 }
 
 function ErsteWocheFaelligSatz({ offer }: { offer: OfferDoc }) {
   const liste = ersteBestellungen(offer);
   if (!liste.length) return null;
-  return <span data-offer-erste-woche-faellig>{` Leads der ersten Woche: ${ersteBestellungKurz(liste)}, ${ERSTE_WOCHE_ABBUCHUNG}.`}</span>;
+  return <span data-offer-erste-woche-faellig>{` ${liste[0]?.wochen && liste[0].wochen > 1 ? `Leads für ${liste[0].wochen} Wochen` : "Leads der ersten Woche"}: ${ersteBestellungKurz(liste)}, ${ERSTE_WOCHE_ABBUCHUNG}.`}</span>;
 }
 
 /**

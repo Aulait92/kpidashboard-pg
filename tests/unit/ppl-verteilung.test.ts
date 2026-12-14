@@ -41,3 +41,17 @@ describe("Lieferung über mehrere Wochen (Ole, 14.12.2026)", () => {
     expect(lieferWochenSatz({ pplWochen: 4 }, 57)).not.toMatch(/[–—]/);
   });
 });
+
+import { ersteBestellungTitel, ihreErsteBestellung, ersteWocheVertragszeile } from "@/lib/ppl/erste-woche-shared";
+
+describe("Überschriften bei mehreren Lieferwochen", () => {
+  it("„Leads für 4 Wochen“ statt „Erste Woche“", () => {
+    expect(ersteBestellungTitel(false, 4)).toBe("Leads für 4 Wochen");
+    expect(ersteBestellungTitel(true, null)).toBe("Erste Bestellung");
+    expect(ihreErsteBestellung(false, 4)).toBe("Ihre Leads für 4 Wochen");
+    const z = ersteWocheVertragszeile({ productKey: "Privatschutz", price: 35, quantity: 57, wochen: 4, name: "Privatschutz", autoRenew: false }, true);
+    expect(z).toMatch(/^Leads für 4 Wochen: 57 Leads/);
+    expect(z).toContain("Geliefert über 4 Wochen");
+    expect(z).not.toMatch(/[–—]/);
+  });
+});

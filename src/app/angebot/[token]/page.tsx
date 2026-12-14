@@ -105,7 +105,7 @@ export default async function OfferPage({
   const wochen = canAccept ? ersteBestellungen(offer) : [];
   const ersteWoche = wochen.length
     ? {
-        produkte: wochen.map((w) => ({ name: ersteWocheName(w), productKey: w.productKey, price: w.price, quantity: w.quantity })),
+        produkte: wochen.map((w) => ({ name: ersteWocheName(w), productKey: w.productKey, price: w.price, quantity: w.quantity, wochen: w.wochen })),
         softwareMonatlich: offerAddOns(offerAddOnsOf(offer)).monthlyTotal,
         registerVorschlag: await registerVorschlag(offer.salesContactId).catch(() => null),
         nurLeads: offer.package === "ppl",
