@@ -26,3 +26,18 @@ describe("Betrag teilen", () => {
     expect(a + b).toBeCloseTo(100, 2);
   });
 });
+
+import { mengenJeWoche } from "@/lib/ppl/bestellung-aufteilen";
+import { lieferWochenSatz } from "@/components/offer-document";
+
+describe("Lieferung über mehrere Wochen (Ole, 14.12.2026)", () => {
+  it("57 über 4 Wochen: 15, 14, 14, 14", () => {
+    expect(mengenJeWoche(57, 4)).toEqual([15, 14, 14, 14]);
+    expect(mengenJeWoche(3, 4)).toEqual([1, 1, 1]);
+  });
+  it("Satz im Angebot ohne Gedankenstriche, leer bei einer Woche", () => {
+    expect(lieferWochenSatz({ pplWochen: 4 }, 57)).toBe(" Geliefert über 4 Wochen, je etwa 14 Leads, gleichmäßig verteilt.");
+    expect(lieferWochenSatz({ pplWochen: null }, 57)).toBe("");
+    expect(lieferWochenSatz({ pplWochen: 4 }, 57)).not.toMatch(/[–—]/);
+  });
+});
