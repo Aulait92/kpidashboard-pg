@@ -1989,6 +1989,8 @@ model Offer {
   // Stripe-Banküberweisung (virtuelle IBAN je Kunde). Geht beim Onboarding an den Kunden über.
   // Lastschrift (SEPA) am Angebot wieder anbieten und empfehlen (Ole, 14.12.2026, kleine Beträge wie Fall Obholz).
   // Standard aus: neue Kunden zahlen per Karte (Stripe blockiert erste Lastschriften einzeln, lib/zahlart.ts).
+  // Erste Bestellung über mehrere Wochen liefern (Ole, 14.12.2026, Fall Berger: 57 Leads über einen Monat), null = eine Woche
+  pplWochen               Int?
   allowSepa               Boolean       @default(false)
   allowBankTransfer       Boolean       @default(false)
   bankTransferDays        Int           @default(14)
@@ -3007,6 +3009,8 @@ model LeadOrder {
   zahlungHinweisAt DateTime?
   // Angewandte Umsatzsteuer bei der Bestellung: steuerfrei_4_11 | steuerpflichtig (null = vor 20.11.2026, 19 %)
   steuer          String?
+  // Lieferung über so viele Wochen verteilen (aus dem Angebot): nach der Zahlung in Wochenbestellungen aufgeteilt
+  lieferWochen    Int?
   createdById     String?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt

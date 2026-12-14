@@ -117,6 +117,8 @@ export type OfferDoc = {
   allowPayLater?: boolean;
   /** Lastschrift am Angebot freigegeben (Ole, 14.12.2026). */
   allowSepa?: boolean;
+  /** Erste Bestellung über so viele Wochen geliefert (Ole, 14.12.2026). */
+  pplWochen?: number | null;
   /** „Ihre erste Woche“ (Pay-per-Lead + Software, Ole 20.11.2026; lib/ppl/erste-woche-shared.ts). */
   pplProductKey?: string | null;
   pplLabel?: string | null;
@@ -1017,6 +1019,7 @@ function ErsteWocheNote({ offer, nurLeads = false }: { offer: OfferDoc; nurLeads
         {nurLeads ? "Ihre erste Bestellung" : "Ihre erste Woche"}: {w.quantity} Leads {ersteWocheName(w)} à {eur(bruttoJeLead(w.price, b.steuer))}, zusammen {eur(b.brutto)}
         {frei ? ", umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler" : " inkl. 19 % USt."}.
         {offer.acceptedAt ? "" : " Die Anzahl wählen Sie bei der Annahme."} Leads stehen auf einer eigenen Rechnung.
+        {lieferWochenSatz(offer, w.quantity)}
       </span>
     </Note>
   );
@@ -1059,6 +1062,13 @@ function ersteBestellungKurz(liste: ErsteWoche[]): string {
 }
 
 /** Satz unter „Bei Annahme fällig“: Leads der ersten Woche (eigene Rechnung, Abbuchung nach der Registerprüfung). */
+/** „Geliefert über 4 Wochen, je etwa 14 Leads.“ (Ole, 14.12.2026); leer bei einer Woche. */
+export function lieferWochenSatz(offer: { pplWochen?: number | null }, menge: number): string {
+  const n = offer.pplWochen ?? 0;
+  if (n < 2 || menge < n) return "";
+  return ` Geliefert über ${n} Wochen, je etwa ${Math.round(menge / n)} Leads, gleichmäßig verteilt.`;
+}
+
 function ErsteWocheFaelligSatz({ offer }: { offer: OfferDoc }) {
   const liste = ersteBestellungen(offer);
   if (!liste.length) return null;
@@ -1336,7 +1346,7 @@ function NurLeadsBody({ offer, collapse }: { offer: OfferDoc; collapse: boolean 
           <b className="text-[#111827]">{eur(0)}</b>, Sie hinterlegen nur Ihre Zahlungsart
           {liste.length ? (
             <Note>
-              <span data-offer-erste-woche-faellig>{`Erste Bestellung: ${ersteBestellungKurz(liste)}, ${NUR_LEADS_ABBUCHUNG}.`}</span>
+              <span data-offer-erste-woche-faellig>{`Erste Bestellung: ${ersteBestellungKurz(liste)}, ${NUR_LEADS_ABBUCHUNG}.${lieferWochenSatz(offer, liste[0]?.quantity ?? 0)}`}</span>
             </Note>
           ) : null}
         </Tr>

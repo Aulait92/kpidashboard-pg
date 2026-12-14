@@ -72,6 +72,8 @@ export type OfferFormWerte = {
   wochePreis: string;
   wocheBrutto: boolean;
   wocheMenge: string;
+  /** Lieferung über so viele Wochen (leer = eine Woche) */
+  wocheWochen: string;
   /** Weitere Produkte der ersten Bestellung (Ole, 04.12.2026), gleich aufgebaut wie die erste Zeile; erst nach Klick. */
   wocheWeitere: WocheZeile[];
   /** Variante von Pay-per-Lead + Software (Ole, 20.11.2026): „pool“ (Standard, bisher) oder „kundenkonto“. */
@@ -150,6 +152,7 @@ export function standardFormWerte(initial: OfferFormInitial, referralDiscount: {
     wochePreis: "",
     wocheBrutto: false,
     wocheMenge: String(ERSTE_WOCHE_STANDARD),
+    wocheWochen: "",
     wocheWeitere: [],
     pplModell: "pool",
     kkProdukte: [kkStandardZeile()],
@@ -196,6 +199,7 @@ export type OfferEntwurf = {
   pplLabel: string | null;
   pplPrice: unknown;
   pplQuantity: number | null;
+  pplWochen?: number | null;
   pplWeitere?: unknown;
   pplModell?: string | null;
   pplProdukte?: unknown;
@@ -290,6 +294,7 @@ export function entwurfZuFormWerte(o: OfferEntwurf, referralDiscount: { amount: 
     wochePreis: o.pplPrice == null ? "" : text(Number(o.pplPrice)),
     wocheBrutto: false,
     wocheMenge: String(o.pplQuantity ?? ERSTE_WOCHE_STANDARD),
+    wocheWochen: o.pplWochen ? String(o.pplWochen) : "",
     wocheWeitere: weitereErsteBestellungenAus(o.pplWeitere).map((w) => ({ produkt: w.productKey, label: w.label ?? "", preis: text(w.price), brutto: false, menge: String(w.quantity) })),
     pplModell: ppl ? normalizePplModell(o.pplModell) : "pool",
     kkProdukte: (() => {
@@ -373,6 +378,7 @@ export function formWerteZuInput(w: OfferFormWerte, opts: { referral: boolean; u
     pplModell: ppl ? w.pplModell : null,
     kundenkontoProdukte: ppl && w.pplModell === "kundenkonto" ? w.kkProdukte : null,
     ersteWoche: ppl && w.pplModell !== "kundenkonto" && w.wocheProdukt.trim() ? { productKey: w.wocheProdukt, label: w.wocheLabel || null, price: wocheNettoAus(w), quantity: num(w.wocheMenge) } : null,
+    pplWochen: ppl && w.pplModell !== "kundenkonto" && w.wocheProdukt.trim() ? (num(w.wocheWochen) ?? null) : null,
     weitereErsteBestellungen:
       ppl && w.pplModell !== "kundenkonto" && w.wocheProdukt.trim()
         ? w.wocheWeitere
