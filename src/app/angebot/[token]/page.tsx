@@ -143,6 +143,7 @@ export default async function OfferPage({
             payLater={payLaterProps(offer)}
             bonus={bonus}
             ueberweisungTage={ueberweisungMoeglich(offer) ? offer.bankTransferDays : null}
+            sepa={offer.allowSepa && !offer.isTest}
             ueberweisung={offer.zahlweise === "ueberweisung" ? { iban: offer.ueberweisungIban, tage: offer.bankTransferDays } : null}
             rechnung={vorausJetzt || Number(offer.setupFee) - Number(offer.abschlussBonusGewaehrt ?? 0) >= STRIPE_MIN_EUR}
             vorausJetzt={vorausJetzt}
@@ -182,6 +183,7 @@ export default async function OfferPage({
                     payment={billingEnabled() && !offer.isTest && !offer.allowPayLater}
                     payLater={billingEnabled() && !!payLaterProps(offer)}
                     ueberweisungTage={ueberweisungMoeglich(offer) ? offer.bankTransferDays : null}
+                    sepa={offer.allowSepa && !offer.isTest}
                     ersteWoche={ersteWoche}
                     kundenkontoFaellig={(() => {
                       const kk = kundenkontoAus(offer);
@@ -346,6 +348,7 @@ function PaymentBox({
   bonus,
   rechnung,
   ueberweisungTage = null,
+  sepa = false,
   ueberweisung = null,
   vorausJetzt = false,
   nachtraeglichAb = null,
@@ -361,6 +364,8 @@ function PaymentBox({
   rechnung: boolean;
   /** Überweisung am Angebot freigegeben: Zahlungsziel in Tagen (dritte Zahlart) */
   ueberweisungTage?: number | null;
+  /** Lastschrift am Angebot freigegeben (Ole, 14.12.2026) */
+  sepa?: boolean;
   /** Kunde hat „Per Überweisung zahlen“ gewählt: virtuelle IBAN und Zahlungsziel */
   ueberweisung?: { iban: string | null; tage: number } | null;
   /** Vorauszahlung mit der Annahme fällig: Setup und Vorauszahlung auf einer Rechnung */
@@ -463,7 +468,7 @@ function PaymentBox({
             : "Richten Sie jetzt die Zahlung ein. Fällig ist jetzt nur das Setup; die laufende Vergütung (monatlich bzw. bei Jahreszahlung jährlich) wird ab dem Startdatum automatisch eingezogen. Die Zahlung läuft sicher über Stripe."}
       </p>
       {bonus ? <BonusHinweis bonus={bonus} zahlung /> : null}
-      <PayButton token={token} ueberweisungTage={ueberweisungTage} />
+      <PayButton token={token} ueberweisungTage={ueberweisungTage} sepa={sepa} />
       {payLater ? <PayLater token={token} {...payLater} /> : null}
     </div>
   );

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Copy, CopyPlus, ExternalLink, FileDown, FileText, Mail, Pencil, Plus, Send } from "lucide-react";
 import { Badge, Button, ButtonLink, Card, CardHeader } from "@/components/ui";
-import { deleteOfferAction, markOfferSentAction, sendOfferEmailAction, setAbschlussBonusAction, setBankTransferAction, setPaymentReminderAction } from "@/app/admin/vertrieb/offer-actions";
+import { deleteOfferAction, markOfferSentAction, sendOfferEmailAction, setAbschlussBonusAction, setBankTransferAction, setPaymentReminderAction, setSepaAction } from "@/app/admin/vertrieb/offer-actions";
 import { ABSTAENDE_MIT_DATUM, ABSTAENDE_OHNE_DATUM, fmtTag } from "@/lib/angebot-zahlungserinnerung";
 import { abrechnungsplan, abrechnungstagKurz, VORAUSZAHLUNG_OHNE_ABRECHNUNGSTAG } from "@/lib/abrechnungstag";
 import { AngebotMehr } from "@/components/vertrieb/angebot-ablehnen";
@@ -50,6 +50,7 @@ export type DealOfferRow = {
   allowPayLater: boolean;
   /** Überweisung nur auf Anfrage (lib/ueberweisung.ts): erlaubt, Zahlungsziel, gewählte Zahlweise, Funktion freigeschaltet */
   allowBankTransfer: boolean;
+  allowSepa: boolean;
   bankTransferDays: number;
   zahlweise: string | null;
   ueberweisungVerfuegbar: boolean;
@@ -252,6 +253,7 @@ export function DealOffersCard({
       ) : null}
       {audience !== "ppl" ? <p className="text-xs text-[color:var(--muted)]">Der Rechner öffnet sich mit Budget aus dem Angebot und der gewählten Zielgruppe.</p> : null}
       {!current.isTest ? <PayLaterToggle offer={current} onDone={(m) => { flash(m); router.refresh(); }} /> : null}
+      {!current.isTest ? <SepaToggle offer={current} onDone={(m) => { flash(m); router.refresh(); }} /> : null}
       {!current.isTest ? <BankTransferToggle offer={current} onDone={(m) => { flash(m); router.refresh(); }} /> : null}
     </div>
   ) : null;
@@ -530,6 +532,31 @@ function BankTransferToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (m
   );
 }
 
+/** „Lastschrift anbieten“ (Ole, 14.12.2026): Lastschrift zuerst und empfohlen auf der Angebotsseite, z. B. bei kleinen Beträgen. */
+function SepaToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: string) => void }) {
+  const [pending, start] = useTransition();
+  if (offer.zahlweise === "ueberweisung") return null;
+  return (
+    <label className="flex items-center gap-2 border-t border-[color:var(--border)] pt-2" data-lastschrift-toggle>
+      <input
+        type="checkbox"
+        className="h-4 w-4"
+        disabled={pending || offer.paymentSetUp}
+        checked={offer.allowSepa}
+        onChange={(e) => {
+          const allow = e.target.checked;
+          start(async () => {
+            const res = await setSepaAction(offer.id, allow);
+            if (!res.ok) alert(res.error);
+            else onDone(allow ? "Lastschrift wird angeboten und empfohlen" : "Nur noch Karte");
+          });
+        }}
+      />
+      Lastschrift anbieten und empfehlen
+    </label>
+  );
+}
+
 /** Angenommen, Zahlung offen: „Zahlung erinnern am“, Anrede der Erinnerung, Stand des Plans (Ole, 16.11.2026). */
 function PaymentReminder({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: string) => void }) {
   const [date, setDate] = useState(offer.paymentReminderAt ?? "");
@@ -592,6 +619,7 @@ function PaymentReminder({ offer, onDone }: { offer: DealOfferRow; onDone: (msg:
         </div>
       </div>
       <PayLaterToggle offer={offer} onDone={onDone} />
+      <SepaToggle offer={offer} onDone={onDone} />
       <BankTransferToggle offer={offer} onDone={onDone} />
     </div>
   );

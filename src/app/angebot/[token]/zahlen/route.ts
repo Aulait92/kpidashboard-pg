@@ -27,7 +27,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
     return Response.redirect(page, 303);
   }
   // Überweisung freigegeben: Angebotsseite mit Auswahl (Lastschrift, Karte, Überweisung) statt direkt Stripe
-  if (ueberweisungMoeglich(offer)) return Response.redirect(`${page}#zahlung`, 303);
+  // Lastschrift freigegeben (Ole, 14.12.2026): ebenfalls die Auswahl zeigen (Lastschrift empfohlen, Karte)
+  if (ueberweisungMoeglich(offer) || (offer.allowSepa && !offer.isTest)) return Response.redirect(`${page}#zahlung`, 303);
   const res = await createCheckoutForOffer(offer.id);
   return Response.redirect("url" in res ? res.url : page, 303);
 }

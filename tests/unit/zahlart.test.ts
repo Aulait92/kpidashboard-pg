@@ -276,3 +276,21 @@ describe("Rechnungsfuß mit USt-IdNr.", () => {
 function charge0() {
   return chargeNow({ stripeCustomerId: "cus_x", lines: [{ description: "Paket", amountEur: 49 }], description: "Paket", idempotencyKey: "p-1", metadata: {} });
 }
+
+describe("Lastschrift am Angebot freigegeben (Ole, 14.12.2026)", () => {
+  it("Lastschrift zuerst und vorausgewählt, Karte als zweite Wahl, Hinweis ohne „Sofort bestätigt“", () => {
+    const html = renderToStaticMarkup(createElement(ZahlartAuswahl, { sepa: true }));
+    const sepa = html.indexOf('value="sepa"');
+    const card = html.indexOf('value="card"');
+    expect(sepa).toBeGreaterThan(-1);
+    expect(card).toBeGreaterThan(sepa);
+    expect(html).toMatch(/<input[^>]*checked=""[^>]*value="sepa"/);
+    expect(html).toContain("Empfohlen");
+    expect(html).toContain("Danach wird monatlich automatisch abgebucht.");
+    expect(html.replace(/<[^>]+>/g, " ")).not.toMatch(/[–—]/);
+  });
+  it("parseZahlart nimmt „sepa“ nur mit Freigabe", () => {
+    expect(parseZahlart("sepa", { sepa: true })).toBe("sepa");
+    expect(parseZahlart("sepa")).toBe("card");
+  });
+});

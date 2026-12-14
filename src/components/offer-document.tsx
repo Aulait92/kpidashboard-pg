@@ -115,6 +115,8 @@ export type OfferDoc = {
   paymentInArrears?: boolean;
   /** „Später zahlen erlauben“ (Kunde wählt bei der Annahme den Zahlungstag, Ole 23.11.2026). */
   allowPayLater?: boolean;
+  /** Lastschrift am Angebot freigegeben (Ole, 14.12.2026). */
+  allowSepa?: boolean;
   /** „Ihre erste Woche“ (Pay-per-Lead + Software, Ole 20.11.2026; lib/ppl/erste-woche-shared.ts). */
   pplProductKey?: string | null;
   pplLabel?: string | null;
@@ -149,8 +151,9 @@ type OfferRow = Omit<OfferDoc, "setupFee" | "monthlyFee" | "softwareFee" | "intr
  * Zahlweg im Vertragstext (Ole, 09.12.2026): noch nicht angenommene Angebote nur „per Karte“ (keine neue Lastschrift,
  * lib/zahlart.ts). Angenommene Angebote behalten den Text, dem der Kunde zugestimmt hat.
  */
-export function zahlwegText(text: string, offer: { acceptedAt: Date | null }): string {
-  return offer.acceptedAt ? text : text.replaceAll("per SEPA-Lastschrift oder Karte", "per Karte");
+export function zahlwegText(text: string, offer: { acceptedAt: Date | null; allowSepa?: boolean }): string {
+  // Lastschrift am Angebot freigegeben (Ole, 14.12.2026): Text bleibt „per SEPA-Lastschrift oder Karte“
+  return offer.acceptedAt || offer.allowSepa ? text : text.replaceAll("per SEPA-Lastschrift oder Karte", "per Karte");
 }
 
 /**

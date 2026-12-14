@@ -1,4 +1,4 @@
-import { ueberweisungOption, ZAHLART_HINWEIS, ZAHLART_OPTIONEN, ZAHLART_STANDARD, type Zahlart } from "@/lib/zahlart";
+import { ueberweisungOption, ZAHLART_HINWEIS, ZAHLART_OPTIONEN, ZAHLART_OPTIONEN_MIT_SEPA, ZAHLART_STANDARD, zahlartHinweis, type Zahlart } from "@/lib/zahlart";
 
 /**
  * Auswahl der Zahlart vor dem Weiterleiten zu Stripe: Karte (mit Apple Pay und Google Pay), dazu Überweisung,
@@ -10,7 +10,10 @@ export function ZahlartAuswahl({
   value,
   onChange,
   ueberweisungTage = null,
+  sepa = false,
 }: {
+  /** Lastschrift am Angebot freigegeben: zuerst und vorausgewählt (Ole, 14.12.2026) */
+  sepa?: boolean;
   hint?: string;
   /** Überweisung am Angebot freigegeben (nur auf Anfrage): dritte Option mit Zahlungsziel in Tagen */
   ueberweisungTage?: number | null;
@@ -18,7 +21,10 @@ export function ZahlartAuswahl({
   value?: Zahlart;
   onChange?: (z: Zahlart) => void;
 }) {
-  const optionen = ueberweisungTage ? [...ZAHLART_OPTIONEN, ueberweisungOption(ueberweisungTage)] : ZAHLART_OPTIONEN;
+  const basis = sepa ? ZAHLART_OPTIONEN_MIT_SEPA : ZAHLART_OPTIONEN;
+  const optionen = ueberweisungTage ? [...basis, ueberweisungOption(ueberweisungTage)] : basis;
+  const standard: Zahlart = sepa ? "sepa" : ZAHLART_STANDARD;
+  hint = zahlartHinweis(hint, sepa);
   // Nur eine Zahlart (Karte, Ole 09.12.2026): keine Auswahl zeigen, nur kurz sagen, wie bezahlt wird.
   if (optionen.length === 1) {
     const o = optionen[0];
@@ -46,7 +52,7 @@ export function ZahlartAuswahl({
             value={o.value}
             {...(value !== undefined
               ? { checked: value === o.value, onChange: () => onChange?.(o.value) }
-              : { defaultChecked: o.value === ZAHLART_STANDARD })}
+              : { defaultChecked: o.value === standard })}
             className="mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--brand)]"
           />
           <span className="min-w-0">
