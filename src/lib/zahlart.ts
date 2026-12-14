@@ -34,6 +34,17 @@ export const ZAHLART_OPTIONEN: { value: Zahlart; label: string; detail: string }
   { value: "card", label: "Karte, Apple Pay oder Google Pay", detail: "Sofort bestätigt, keine Wartezeit." },
 ];
 
+/** Lastschrift am Angebot freigegeben (Ole, 14.12.2026): Lastschrift zuerst und empfohlen, Karte als zweite Wahl. */
+export const ZAHLART_OPTIONEN_MIT_SEPA: { value: Zahlart; label: string; detail: string }[] = [
+  { value: "sepa", label: "Lastschrift (SEPA)", detail: "Empfohlen. Mit IBAN, wird automatisch abgebucht." },
+  { value: "card", label: "Karte, Apple Pay oder Google Pay", detail: "Sofort bestätigt, keine Wartezeit." },
+];
+
+/** Hinweis unter der Auswahl: „Sofort bestätigt“ gilt nur für die Karte. */
+export function zahlartHinweis(hint: string, sepa: boolean): string {
+  return sepa ? hint.replace(/^Sofort bestätigt, danach/, "Danach") : hint;
+}
+
 /** Auswahl „Per Überweisung zahlen“ (nur, wenn am Angebot freigegeben). */
 export function ueberweisungOption(tage: number): { value: Zahlart; label: string; detail: string } {
   return { value: "ueberweisung", label: "Per Überweisung zahlen", detail: `Rechnung per E-Mail, zahlbar innerhalb von ${tage} Tagen.` };
@@ -43,8 +54,9 @@ export function ueberweisungOption(tage: number): { value: Zahlart; label: strin
  * Formularwert lesen: „ueberweisung“ nur mit Freigabe am Angebot, alles andere Karte. „sepa“ aus alten,
  * noch offenen Formularen wird ebenfalls Karte (keine neue Lastschrift seit 09.12.2026).
  */
-export function parseZahlart(v: unknown, opts: { ueberweisung?: boolean } = {}): Zahlart {
+export function parseZahlart(v: unknown, opts: { ueberweisung?: boolean; sepa?: boolean } = {}): Zahlart {
   if (v === "card") return "card";
+  if (v === "sepa" && opts.sepa) return "sepa";
   if (v === "ueberweisung" && opts.ueberweisung) return "ueberweisung";
   return ZAHLART_STANDARD;
 }

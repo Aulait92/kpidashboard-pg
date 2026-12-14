@@ -77,6 +77,7 @@ export function AcceptForm({
   payment = false,
   payLater = false,
   ueberweisungTage = null,
+  sepa = false,
   ersteWoche = null,
   kundenkontoFaellig = null,
 }: {
@@ -94,6 +95,8 @@ export function AcceptForm({
   payLater?: boolean;
   /** Überweisung am Angebot freigegeben (nur auf Anfrage): Zahlungsziel in Tagen */
   ueberweisungTage?: number | null;
+  /** Lastschrift am Angebot freigegeben (Ole, 14.12.2026) */
+  sepa?: boolean;
   /** „Ihre erste Woche“ (Pay-per-Lead + Software mit Lead-Produkt): Anzahl, Wiederholung, Registernummer */
   ersteWoche?: ErsteWocheProps | null;
   /** Kampagnen im eigenen Werbekonto: Startpaket statt „Jetzt fällig: 0 €“ (lib/ppl/kundenkonto.ts kundenkontoFaellig) */
@@ -248,7 +251,7 @@ export function AcceptForm({
       </label>
       {payment ? (
         <div className="max-w-md">
-          <ZahlartAuswahl ueberweisungTage={ueberweisungTage} hint={annual ? (effTerm === "6m" ? ZAHLART_HINWEIS_HALBJAHR : ZAHLART_HINWEIS_JAHR) : ZAHLART_HINWEIS} />
+          <ZahlartAuswahl ueberweisungTage={ueberweisungTage} sepa={sepa} hint={annual ? (effTerm === "6m" ? ZAHLART_HINWEIS_HALBJAHR : ZAHLART_HINWEIS_JAHR) : ZAHLART_HINWEIS} />
         </div>
       ) : payLater ? (
         <p className="flex items-start gap-2 text-sm text-[color:var(--muted)]" data-pay-later-hinweis>

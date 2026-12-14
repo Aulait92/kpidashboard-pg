@@ -93,6 +93,7 @@ export function toOfferRow(o: Offer): DealOfferRow {
     term: o.term,
     allowPayLater: o.allowPayLater,
     allowBankTransfer: o.allowBankTransfer,
+    allowSepa: o.allowSepa,
     bankTransferDays: o.bankTransferDays,
     zahlweise: o.zahlweise,
     ueberweisungVerfuegbar: ueberweisungAktiv(),

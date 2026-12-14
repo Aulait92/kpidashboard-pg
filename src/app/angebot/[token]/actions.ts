@@ -69,7 +69,7 @@ export async function acceptOfferAction(token: string, _prev: AcceptState, formD
     // Testangebot: keine Zahlung, das Onboarding startet schon mit der Annahme.
     // „Später zahlen erlaubt“: nicht direkt weiterleiten, die Seite zeigt „Zahlung einrichten“ und „Ich zahle später“.
     if (offer && !offer.isTest && !offer.allowPayLater) {
-      const zahlart = parseZahlart(formData.get("zahlart"), { ueberweisung: ueberweisungMoeglich(offer) });
+      const zahlart = parseZahlart(formData.get("zahlart"), { ueberweisung: ueberweisungMoeglich(offer), sepa: offer.allowSepa && !offer.isTest });
       // Überweisung (nur auf Anfrage freigegeben): Rechnung statt Bezahlseite, die Seite zeigt danach die Bankdaten
       if (zahlart === "ueberweisung") {
         const res = await richteUeberweisungEin(offer.id);
@@ -113,7 +113,7 @@ export async function startPaymentAction(token: string, zahlart?: string): Promi
   if (!checkLimit("offerAccept", clientIp(await headers())).ok) return { error: RATE_LIMIT_MESSAGE };
   const offer = await getOfferByToken(token);
   if (!offer) return { error: "Angebot nicht gefunden." };
-  const gewaehlt = parseZahlart(zahlart, { ueberweisung: ueberweisungMoeglich(offer) });
+  const gewaehlt = parseZahlart(zahlart, { ueberweisung: ueberweisungMoeglich(offer), sepa: offer.allowSepa && !offer.isTest });
   if (gewaehlt === "ueberweisung") {
     const r = await richteUeberweisungEin(offer.id);
     revalidatePath(`/angebot/${token}`);

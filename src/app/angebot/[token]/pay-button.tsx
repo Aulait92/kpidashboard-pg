@@ -7,15 +7,15 @@ import { startPaymentAction } from "./actions";
 import { ZahlartAuswahl } from "@/components/zahlart-auswahl";
 import { ZAHLART_STANDARD, type Zahlart } from "@/lib/zahlart";
 
-export function PayButton({ token, ueberweisungTage = null }: { token: string; ueberweisungTage?: number | null }) {
+export function PayButton({ token, ueberweisungTage = null, sepa = false }: { token: string; ueberweisungTage?: number | null; sepa?: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [zahlart, setZahlart] = useState<Zahlart>(ZAHLART_STANDARD);
+  const [zahlart, setZahlart] = useState<Zahlart>(sepa ? "sepa" : ZAHLART_STANDARD);
   const router = useRouter();
   return (
     <div className="space-y-4">
       <div className="max-w-md">
-        <ZahlartAuswahl value={zahlart} onChange={setZahlart} ueberweisungTage={ueberweisungTage} />
+        <ZahlartAuswahl value={zahlart} onChange={setZahlart} ueberweisungTage={ueberweisungTage} sepa={sepa} />
       </div>
       <button
         type="button"

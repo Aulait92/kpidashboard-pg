@@ -1987,6 +1987,9 @@ model Offer {
   // Überweisung nur auf Anfrage (Ole, 17.11.2026, lib/ueberweisung.ts): Ole schaltet sie je Angebot frei
   // (Standard aus). Dann zusätzlich „Per Überweisung zahlen“: Rechnung mit Zahlungsziel über die
   // Stripe-Banküberweisung (virtuelle IBAN je Kunde). Geht beim Onboarding an den Kunden über.
+  // Lastschrift (SEPA) am Angebot wieder anbieten und empfehlen (Ole, 14.12.2026, kleine Beträge wie Fall Obholz).
+  // Standard aus: neue Kunden zahlen per Karte (Stripe blockiert erste Lastschriften einzeln, lib/zahlart.ts).
+  allowSepa               Boolean       @default(false)
   allowBankTransfer       Boolean       @default(false)
   bankTransferDays        Int           @default(14)
   // Gewählte Zahlweise bei der Einrichtung: null (Stripe Checkout) | "ueberweisung"

@@ -431,6 +431,24 @@ async function revalidateOffer(offerId: string) {
   revalidatePath("/admin/neu", "layout"); // neuer Admin (Kontaktakte, Angebote, Termine)
 }
 
+/** Lastschrift am Angebot anbieten und empfehlen (Ole, 14.12.2026, kleine Beträge wie Fall Obholz). */
+export async function setSepaAction(offerId: string, allow: boolean): Promise<OfferActionResult> {
+  const session = await requireAdmin();
+  const offer = await prisma.offer.findUnique({ where: { id: offerId } });
+  if (!offer) return { ok: false, error: "Angebot nicht gefunden." };
+  if (offer.isTest) return { ok: false, error: "Testangebote laufen ohne Zahlung." };
+  if (offer.zahlweise || offer.paymentStatus === "paid" || offer.paymentStatus === "processing" || offer.stripeScheduleId) {
+    return { ok: false, error: "Die Zahlung ist bereits eingerichtet." };
+  }
+  if (offer.allowSepa === allow) return { ok: true };
+  await prisma.offer.update({ where: { id: offer.id }, data: { allowSepa: allow } });
+  await logOfferActivity(offer, allow ? `Lastschrift angeboten und empfohlen (${offer.number})` : `Lastschrift nicht mehr angeboten (${offer.number})`, undefined, session.userId);
+  revalidatePath(offerAdminHref(offer));
+  revalidatePath(`/angebot/${offer.token}`);
+  revalidatePath("/admin/neu", "layout");
+  return { ok: true };
+}
+
 /** Überweisung am Angebot erlauben bzw. Zahlungsziel ändern (nur auf Anfrage des Kunden, Ole 17.11.2026). */
 export async function setBankTransferAction(offerId: string, input: { allow: boolean; days?: string | number | null }): Promise<OfferActionResult> {
   const session = await requireAdmin();
