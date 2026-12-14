@@ -1,4 +1,4 @@
-# Entwurf: Klausel für anonymisierte Branchenstatistiken und Creative-KI (Stand 30.11.2026)
+# Entwurf: Klausel für anonymisierte Branchenstatistiken und Creative-KI (Stand 14.12.2026)
 
 Status: Entwurf zur anwaltlichen Prüfung. Nicht verwenden, bevor ein Anwalt freigegeben hat. Rechtliche Vorprüfung, keine Rechtsberatung. Recherche über Legal Data Hunter (Queue Nr. 11).
 
@@ -178,6 +178,28 @@ Neu: „Wir bilden aus den Ergebnissen aller Kunden anonymisierte Durchschnittsw
 - **[NEU]** EDSA-Leitlinien 07/2020 zu Verantwortlichem und Auftragsverarbeiter (Abschnitt zu eigenen Zwecken des Auftragsverarbeiters) über das Tool suchen. Stand 30.11.: gefunden ([edpb.europa.eu](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-072020-concepts-controller-and-processor-gdpr_en) [LDH]), Text im Tool unlesbar; lesbare Fassung beim nächsten Lauf (Queue Nr. 22).
 - Änderung bestehender Verträge: aktive Zustimmung im Konto oder Änderungsmitteilung mit Widerspruchsrecht; Opt-out für Creative-KI ab Tag 1.
 
+## Stand 14.12.2026 (Rechtsprüfung KW 51)
+
+Nicht an PG gesendet, keine Kunden kontaktiert. Belege aus Legal Data Hunter, Lauf 14.12. [LDH]; Bewertung ohne Fundstelle, wo nicht anders vermerkt.
+
+**Neu belegt**
+- **§ 2 GeschGehG vollständig** ([gesetze-im-internet.de, GeschGehG](https://www.gesetze-im-internet.de/geschgehg/)): Geschäftsgeheimnis ist eine Information, die (a) nicht allgemein bekannt oder ohne Weiteres zugänglich und daher von wirtschaftlichem Wert ist, (b) Gegenstand angemessener Geheimhaltungsmaßnahmen durch den rechtmäßigen Inhaber ist und (c) an deren Geheimhaltung ein berechtigtes Interesse besteht; Rechtsverletzer ist, wer entgegen § 4 erlangt, nutzt oder offenlegt (Nr. 3). Folge: Ausgespielte Anzeigen sind öffentlich und kein Geheimnis. Geheimnisse können aber die **Kennzahlen je Anzeige** (Leadpreis, Abschlussquote) und nicht ausgespielte Entwürfe eines Kunden sein, sofern der Kunde sie schützt; ein NDA (Deibel) ist eine solche Maßnahme. Lit. b fehlt meist bei Kunden ohne NDA, weil sie performancegrowth die Daten ohne Vertraulichkeitsabrede überlassen; die AVV und die AGB enthalten aber Vertraulichkeitspflichten (ohne Fundstelle, nicht gegengelesen). Ergebnis unverändert: Kennzahlen fremder Kunden nie anzeigen, nur als Rangfolge nutzen (Baustein F, T4).
+- **§ 72 UrhG** ([gesetze-im-internet.de, UrhG](https://www.gesetze-im-internet.de/urhg/)): Lichtbilder werden wie Lichtbildwerke geschützt, das Recht steht dem Lichtbildner zu, Schutzdauer 50 Jahre. Folge: Jedes Foto in einer Kundenanzeige ist geschützt, auch ein einfaches Handyfoto des Vermittlers; Rechteinhaber ist der Fotograf, nicht zwingend der Kunde. Fotos fremder Kunden dürfen deshalb nie in Anzeigen anderer Kunden landen, auch nicht verändert (§ 23 UrhG [LDH, 30.11.]). Die Bildidee darf nur feste Kategorien übernehmen (heute so: `lib/kampagnen/bildidee.ts`).
+- **§ 22 KUG** erneut ([gesetze-im-internet.de, KUG § 22](https://www.gesetze-im-internet.de/kunsturhg/__22.html)): Bildnisse nur mit Einwilligung des Abgebildeten verbreiten. Gilt zusätzlich zu § 72 UrhG für Fotos mit Personen.
+- **§ 305c BGB** ([gesetze-im-internet.de, BGB](https://www.gesetze-im-internet.de/bgb/)): Abs. 1 überraschende Klauseln werden nicht Vertragsbestandteil; Abs. 2 Zweifel gehen zu Lasten des Verwenders. Folge für Baustein F: Eine Klausel, die die Nutzung der eigenen Anzeigen für andere Kunden erlaubt, ist in einem Software- und Leadvertrag eher ungewöhnlich; sie muss sichtbar hervorgehoben sein (eigene Überschrift, Banner mit Widerspruch) und eindeutig formuliert, sonst wird sie nicht Vertragsbestandteil oder kundenfreundlich ausgelegt. Das stützt die Banner-Lösung A12 und die Zustimmung im Konto.
+- **§ 307 BGB** wie 24.11. [LDH] ([§ 307](https://www.gesetze-im-internet.de/bgb/__307.html)).
+- **EDSA-Leitlinien 07/2020** und **05/2020**: beide in Quelle EU/EDPB gefunden ([07/2020](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-072020-concepts-controller-and-processor-gdpr_en), [05/2020](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en)), Text im Tool ohne Buchstaben; Fehler an LDH gemeldet (report_id 4844eba9-0248-4779-ad66-183c8f8589f6). Inhalt weiter ohne Fundstelle.
+
+**Code-Prüfung 14.12. (Live 58a110e6)**
+- Läuft das Creative-Lernen nur auf Oles Konten und Testkunden? **Nein.** `vorlagenVon` (`src/lib/kampagnen/context.ts`, `pruefeVorlagenQuelle`, `ladeFremdMuster`) nimmt jeden Kunden mit Werbekonto als Quelle; geprüft wird nur ein Widerspruch (`src/lib/anzeigenlernen.ts`, `vomLernenAusgenommen`). Keine Liste erlaubter Quellen, kein Test-Flag, keine 14-Tage-Frist nach dem Banner. Dateien seit 04.12. unverändert.
+- „Mit KI füllen“ (`anzeige-ki-server.ts`) lernt nur aus dem eigenen Werbekonto: in Ordnung.
+- Gute Leitplanken bestehen: bereinigte Muster ohne Namen, Kennzahlen und Bildadresse; Bild nur über feste Kategorien.
+- Neu dazu (I9 der Rechtsprüfung): Der Kampagnen-Prompt beschreibt Makler als „unabhängig“ (`agents.ts:79`); keine Benchmark-Frage, aber derselbe Agent. Auftrag A23.
+
+**Ampel:** Klausel GELB (unverändert). Ist-Zustand des gemeinsamen Lernens ROT, bis A13 umgesetzt ist (Quelle nur Ole- und Testkonten oder informierte Kunden nach 14 Tagen, Deibel nur mit Zustimmung). Ole kann das sofort ohne Code entschärfen, indem `vorlagenVon` nur mit Oles eigenen Konten oder Testkunden aufgerufen wird.
+
+**Offen für die Anwältin:** Weisungsmodell oder eigene Verantwortlichkeit für den Anonymisierungsschritt; Reichweite von § 305c Abs. 1 BGB bei Bannerlösung für Bestandskunden; Vertraulichkeitsklausel als Geheimhaltungsmaßnahme im Sinne von § 2 Nr. 1 lit. b GeschGehG.
+
 ## Fundstellen
 [LDH] Legal Data Hunter, Lauf 18.11.2026 Abend:
 - [Verordnung (EU) 2016/679, Art. 4 Nr. 1, Art. 5 Abs. 1 lit. b, Art. 6 Abs. 4, Art. 28, ErwG 26 und 50](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679)
@@ -193,4 +215,11 @@ Neu: „Wir bilden aus den Ergebnissen aller Kunden anonymisierte Durchschnittsw
 - [KUG § 22](https://www.gesetze-im-internet.de/kunsturhg/__22.html)
 - [EDSA-Leitlinien 07/2020](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-072020-concepts-controller-and-processor-gdpr_en) (gefunden, Text im Tool unlesbar)
 
-Ohne Fundstelle: §§ 2, 72 UrhG, Inhalt EDSA-Leitlinien 07/2020 (Limit am 30.11., resets_at 2026-12-01T05:46:00+00:00).
+[LDH] Legal Data Hunter, Lauf 14.12.2026:
+- [GeschGehG § 2 vollständig](https://www.gesetze-im-internet.de/geschgehg/)
+- [UrhG § 72](https://www.gesetze-im-internet.de/urhg/)
+- [BGB § 305c](https://www.gesetze-im-internet.de/bgb/)
+- [KUG § 22](https://www.gesetze-im-internet.de/kunsturhg/__22.html)
+- [EDSA-Leitlinien 07/2020](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-072020-concepts-controller-and-processor-gdpr_en) und [05/2020](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en) (gefunden, Text im Tool unlesbar, gemeldet)
+
+Ohne Fundstelle: § 2 UrhG, Inhalt EDSA-Leitlinien 07/2020.

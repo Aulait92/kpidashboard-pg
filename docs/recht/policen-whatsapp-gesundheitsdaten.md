@@ -567,3 +567,30 @@ Neue Berührungspunkte:
 - **P2 Unterlagen ohne 2FA:** führen jetzt zur Einrichtung der 2FA statt zu einem toten Text (a224be19). Stärkt die Zugriffskontrolle, kein Befund.
 
 Details: `docs/recht/rechtspruefung-2026-12-07.md`.
+
+## Prüfung Live-Code 14.12.
+
+Live `origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 58a110e6 vom 11.12.2026. Vorprüfung, keine Rechtsberatung.
+
+**Ampel: unverändert GELB, Restrisiko gering bis mittel. A1 bis A9 im Code erfüllt.** `src/lib/policen`, `src/lib/gesundheitsdaten.ts`, `src/lib/vorbereitung`, `src/lib/whatsapp/termin-strecke.ts` sind seit 04.12. unverändert.
+
+| Auflage | Stand 14.12. |
+|---|---|
+| A1 Mindestinhalt | erfüllt. Geprüft am Wortlaut `einwilligungText` (`src/lib/policen/bitte.ts:81` ff.): Vermittler mit Vor- und Nachname, Firma in Klammern, wenn sie etwas anderes sagt; Zweck (Speichern zur Terminvorbereitung, automatisches Auslesen, KI-Dienst in der EU); Gesundheitsangaben nur, wenn für den Vermittler freigegeben; WhatsApp (Meta, Zugriff aus den USA möglich); performancegrowth; Widerruf mit „Widerruf“; Infos-Link |
+| A2 Tor | erfüllt (Code unverändert) |
+| A3 Nachweis | erfüllt |
+| A4 Widerruf | erfüllt |
+| A5 Freischaltung | erfüllt im Code. Neu zu beachten: Seit 08.12. nennen Vorlagen den zuständigen Berater statt des Inhabers; im Einwilligungstext steht der Vermittler, Verantwortlicher bleibt das Unternehmen (Firma in Klammern). Offen wie bisher: Anlage 2 bei allen Kunden; Team-Übernahme fremder Leads (B1) |
+| A6 Speicher | erfüllt |
+| A7 Logs | erfüllt |
+| A8 Erinnerungen | erfüllt. Die geänderten Vorlagen `booking_confirmation` v7 und `booking_prep_nudge` v3 setzen nur den Berater als Platzhalter, ohne werblichen Zusatz und ohne Policen-Bitte. BGH VI ZR 225/17 [LDH, 14.12.] stützt die Regel, Service-Nachrichten ohne Werbung zu halten |
+| A9 ohne KI | erfüllt (`ohneKiSatz`, Stichwort „ohne KI“) |
+
+**Neue Belege [LDH, 14.12.]**
+- BGH, Urteil vom 10.2.2010, VIII ZR 53/09, per resolve_reference exakt bestätigt ([rechtsprechung-im-internet.de](https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE302852010&psml=bsjrsprod.psml)): Leitsatz 1 selbständiger Versicherungsvertreter ist Geheimnisträger nach § 203 Abs. 1 StGB (damals Nr. 6); Leitsatz 2 bei privater Personenversicherung ist schon der Umstand der Vorsorge geschützt. Folge wie bisher: Policen aus Kranken, BU, Leben, Unfall sind auch ohne Gesundheitsangaben Geheimnisse; Zugriff nur für Beteiligte (A5, B1).
+- BGH, Urteil vom 10.7.2018, VI ZR 225/17 ([rechtsprechung-im-internet.de](https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE309042018&psml=bsjrsprod.psml)): Leitsatz 2 eine Zufriedenheitsbefragung ist auch in einer Service-Mail (Rechnung) Werbung; Leitsatz 3 ohne Einwilligung bzw. Widerspruchsmöglichkeit nach § 7 Abs. 3 UWG grundsätzlich rechtswidrig. Für die Policen-Strecke: Erinnerungen und Terminbestätigungen frei von Werbung halten (heute erfüllt); Bewertungsbitten laufen getrennt und nur mit Einwilligung (Rechtsprüfung 14.12., I7).
+- EDSA-Leitlinien 05/2020 zur Einwilligung: in Quelle EU/EDPB gefunden ([edpb.europa.eu](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en)), Text im Tool unlesbar (nur Ziffern und Gliederung), an LDH gemeldet. Inhalt (Granularität, gesonderte Einwilligung) weiter über EuGH C-252/21 Rn. 150, 151 [LDH, 18.11.] belegt.
+- Messenger-Rechtsprechung: zwei Suchen (DE, case_law, „Versicherungsschein per WhatsApp Messenger Gesundheitsdaten …“ und „WhatsApp Nutzung Datenschutz Weitergabe Kontaktdaten …“) ohne einschlägigen Treffer; gefunden nur Familiengerichte zur Smartphone-Nutzung von Kindern und BGH VI ZR 62/23 (Auskunft gegen eine PKV, [testphase.rechtsinformationen.bund.de](https://testphase.rechtsinformationen.bund.de/suche/KORE616332024)). Bewertung zu WhatsApp (Art. 32, Drittland, Rolle Meta) bleibt ohne Rechtsprechung, gestützt auf Normtext und Einwilligung.
+
+**Offen:** Anlage 2 bei allen Kunden, Pilotliste v2 (Auftrag A19), ZDR-Nachweis (Kranken, BU, Leben werden nicht ausgelesen), Team-Übernahme fremder Leads (B1).
+

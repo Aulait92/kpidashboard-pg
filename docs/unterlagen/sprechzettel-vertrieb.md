@@ -1,4 +1,4 @@
-# Sprechzettel Vertriebspräsentation (Stand 17.11.2026)
+# Sprechzettel Vertriebspräsentation (Stand 14.12.2026)
 
 Gilt für die Vertreter-Fassung (24 Folien). Makler-Fassung (25 Folien): nach Folie 21 kommt „Mit Tarifvergleich: alles zurück nach 7 Monaten“ (Notiz unten), danach verschiebt sich alles um eins.
 Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeanteil unter der Hälfte.
@@ -98,12 +98,14 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 ## Nur Makler: Mit Tarifvergleich alles zurück nach 7 Monaten
 - „Unsere 12 % erzielen Vertreter mit einem Versicherer. Mit Tarifvergleich finden Sie für mehr Kunden den passenden Tarif.“
 - Ehrlich sagen: 20 % ist eine Annahme, im Rechner mit der eigenen Quote nachrechnen.
+- Makler nie „unabhängig“ oder „neutral“ nennen, auch nicht in Anzeigenideen (OLG Dresden 14 U 1740/24, Rechtsprüfung 14.12.2026, I9). Richtig: „Sie vergleichen Angebote mehrerer Versicherer.“ Bei Vertretern „prüfen lassen“ statt „vergleichen“.
 
 ## 22. Ihr Paket: Leads + Software
 - Setup je Laufzeit, Empfehlung 12 Monate mit 990 €.
 - Monatlich nach Werbebudget. Werbebudget zahlt er direkt an Meta.
 - Weitere Produkte 350 € monatlich, ohne Setup. Bestandskunden-Modul: Preis auf Anfrage (Paketfrage offen, Stand 18.11.).
 - Frage: „Welches Budget pro Tag können Sie sich für den Start vorstellen?“
+- Zahlung (seit 09.12.2026): per Karte, Apple Pay oder Google Pay, Überweisung nur auf Anfrage. Nicht „Lastschrift“ anbieten, neue Lastschriften gibt es nicht mehr. Wenn im Angebot „Später zahlen“ freigegeben ist: „Sie können jetzt oder an einem späteren Tag zahlen, spätestens kurz vor dem Start.“ Nichts zusagen, was nicht im Angebot steht.
 
 ## 23. Und wenn es schlecht läuft? Ihr Risiko ist klar begrenzt.
 - Keine Garantie zusagen, Garantien stehen seit 26.11.2026 nicht mehr im Angebot (Rechtsprüfung 07.12.2026, § 5 UWG). Stattdessen: „Was gilt, steht schwarz auf weiß im Angebot: Laufzeit, Kündigung und bei Leadbestellungen kostenloser Ersatz für jede anerkannte Reklamation.“
@@ -114,3 +116,8 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 - Abschlussfrage: „Spricht etwas dagegen, dass wir mit der Katzenversicherung starten?“
 - Bei Einwand: eingrenzen („Ist das der einzige Punkt?“), dann gezielt beantworten.
 - Folgetermin direkt im Kalender festmachen, wenn er Bedenkzeit möchte.
+
+## Wortwahl im Gespräch (Rechtsprüfung 14.12.2026)
+- Leads aus Pay-per-Lead: Der Lead hat eingewilligt, dass ein Vermittler aus unserer Partnerliste ihn anruft. Hinweis an Käufer: Direkt nach dem ersten Anruf die eigene Erstinformation schicken (§ 16 Abs. 4 VersVermV).
+- Lead-Tabelle (Google Sheet): Link nur für den Käufer, nicht weitergeben; er zeigt alle Kontaktdaten.
+- Keine Garantien, keine Ersparnis- oder Erfolgszusagen; Zahlen immer als Beispiel mit Quelle.
