@@ -71,7 +71,7 @@ export const poolProdukt = (key: string) => POOL_PRODUKT[key.trim().toLowerCase(
 
 /** Ein Produkt der ersten Bestellung: Bezug finden bzw. anlegen und die wartende Bestellung anlegen. */
 async function bezugUndBestellung(
-  offer: { number: string; startDate: Date | null; pplAutoRenew: boolean },
+  offer: { number: string; startDate: Date | null; pplAutoRenew: boolean; pplWochen?: number | null },
   w: ErsteWoche,
   customerId: string,
   nr: string | null,
@@ -102,7 +102,17 @@ async function bezugUndBestellung(
   const { start, end } = weekRange(startAb, berlinWochenende(startAb) ? 1 : 0);
   const betrag = bestellBetrag({ price: w.price, quantity: w.quantity, credit: 0, steuer: bezugSteuer(sub) });
   const order = await prisma.leadOrder.create({
-    data: { subscriptionId: sub.id, periodStart: start, periodEnd: end, quantity: w.quantity, amount: betrag.netto, autoRenew: offer.pplAutoRenew, status: "wartet" },
+    data: {
+      subscriptionId: sub.id,
+      periodStart: start,
+      periodEnd: end,
+      quantity: w.quantity,
+      amount: betrag.netto,
+      // Über mehrere Wochen geliefert (Ole, 14.12.2026): keine automatische Verlängerung, aufgeteilt nach der Zahlung
+      autoRenew: offer.pplWochen && offer.pplWochen > 1 ? false : offer.pplAutoRenew,
+      status: "wartet",
+      lieferWochen: offer.pplWochen && offer.pplWochen > 1 ? offer.pplWochen : null,
+    },
   });
   await audit("ppl.erste_woche", { entity: "LeadSubscription", entityId: sub.id, customerId, actor: { role: "system" }, details: { offer: offer.number, quantity: w.quantity, price: w.price, autoRenew: offer.pplAutoRenew, registerNr: nr } });
   return { subscriptionId: sub.id, orderId: order.id, created: true };
@@ -171,7 +181,14 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
     }
     const weekOffset: 0 | 1 = o.periodStart.getTime() > target.start.getTime() ? 1 : offset;
     const r = await placeOrder({ subscriptionId: o.subscriptionId, weekOffset, quantity: o.quantity, autoRenew: o.autoRenew, actor, now, freigabe: true });
-    if (r.ok) released++;
+    if (r.ok) {
+      released++;
+      // Lieferung über mehrere Wochen (Angebot): nach der Zahlung in Wochenbestellungen aufteilen
+      if (o.lieferWochen && o.lieferWochen > 1) {
+        const { inWochenVerteilen } = await import("@/lib/ppl/bestellung-aufteilen");
+        await inWochenVerteilen(r.orderId ?? o.id, actor).catch((err) => reportError(err, "ppl-in-wochen"));
+      }
+    }
     else {
       failed++;
       reportError(new Error(r.error), "ppl-erste-woche-freigabe", { order: o.id });

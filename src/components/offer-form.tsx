@@ -123,6 +123,7 @@ export function OfferForm({
   const [wochePreis, setWochePreis] = useState(w0.wochePreis);
   const [wocheBrutto, setWocheBrutto] = useState(w0.wocheBrutto);
   const [wocheMenge, setWocheMenge] = useState(w0.wocheMenge);
+  const [wocheWochen, setWocheWochen] = useState(w0.wocheWochen);
   // Weitere Produkte der ersten Bestellung (Ole, 04.12.2026): erst nach Klick auf „+ Weiteres Produkt“
   const [wocheWeitere, setWocheWeitere] = useState<WocheZeile[]>(w0.wocheWeitere);
   // Variante (Ole, 20.11.2026): Leads aus unserem Pool (Standard, bisher) oder Kampagnen im eigenen Werbekonto
@@ -132,7 +133,7 @@ export function OfferForm({
     contactName, company, email, street, zip, city, products, pkg, term, setupOverride, discount, monthlyOverride, introFee, introMonths,
     specialTerms, startDate, billingDay, billingFree, validDays, seats, annual, bestand, empfehlung, vermittler, customerChoice,
     customerProducts, allowPayLater, arrears, allowBankTransfer, bankTransferDays, bonusVorhanden, bonusAn, bonusBetrag, bonusBis, test,
-    wocheProdukt, wocheLabel, wochePreis, wocheBrutto, wocheMenge, wocheWeitere, pplModell, kkProdukte,
+    wocheProdukt, wocheLabel, wochePreis, wocheBrutto, wocheMenge, wocheWochen, wocheWeitere, pplModell, kkProdukte,
   };
 
   const parsedProducts = products.map((p) => ({ name: p.name, dailyBudget: num(p.daily) ?? 0 }));
@@ -412,6 +413,9 @@ export function OfferForm({
               </Field>
               <Field l={`Anzahl vorausgewählt (ab ${ERSTE_WOCHE_MIN})`}>
                 <input className={input} inputMode="numeric" value={wocheMenge} onChange={(e) => setWocheMenge(e.target.value)} />
+              </Field>
+              <Field l="Geliefert über (Wochen, optional)">
+                <input className={input} inputMode="numeric" value={wocheWochen} onChange={(e) => setWocheWochen(e.target.value)} placeholder="z. B. 4 für einen Monat" />
               </Field>
               {wocheProdukt.trim() ? (
                 <div className="space-y-2 text-xs text-[color:var(--muted)] sm:col-span-2" data-erste-woche-steuer={wocheSteuer}>

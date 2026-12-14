@@ -188,6 +188,11 @@ export async function orderInvoiceEvent(orderId: string, paid: boolean, invoiceI
   if (paid) {
     if (order.status === "paid") return;
     await prisma.leadOrder.update({ where: { id: order.id }, data: { status: "paid" } });
+    // Lieferung über mehrere Wochen (Angebot, Ole 14.12.2026): jetzt in Wochenbestellungen aufteilen
+    if (order.lieferWochen && order.lieferWochen > 1) {
+      const { inWochenVerteilen } = await import("@/lib/ppl/bestellung-aufteilen");
+      await inWochenVerteilen(order.id).catch((err) => reportError(err, "ppl-in-wochen"));
+    }
     if (["failed", "ueberweisung"].includes(order.status)) {
       const { gutschriftenNachZahlung } = await import("@/lib/ppl/zahlung-alternativ");
       await gutschriftenNachZahlung(order, Number(order.subscription.price)).catch((err) => reportError(err, "ppl-order-gutschrift"));

@@ -285,6 +285,11 @@ export async function ueberweisungEingegangen(orderId: string, actor?: AuditActo
   const claimed = await prisma.leadOrder.updateMany({ where: { id: order.id, status: { in: [...ZAHLUNG_OFFEN] } }, data: { status: "paid" } });
   if (claimed.count === 1) {
     await gutschriftenNachZahlung(order, Number(order.subscription.price), now).catch((err) => reportError(err, "ppl-ueberweisung-gutschrift"));
+    // Lieferung über mehrere Wochen (Angebot, Ole 14.12.2026)
+    if (order.lieferWochen && order.lieferWochen > 1) {
+      const { inWochenVerteilen } = await import("@/lib/ppl/bestellung-aufteilen");
+      await inWochenVerteilen(order.id).catch((err) => reportError(err, "ppl-in-wochen"));
+    }
     await audit("ppl.order.ueberweisung_eingang", { entity: "LeadOrder", entityId: order.id, customerId: order.subscription.customerId, actor, details: { rechnung: order.invoiceNumber, betrag: Number(order.invoiceTotal ?? 0) } });
     if (order.periodStart <= now) {
       const { redistributeParked } = await import("@/lib/ppl/engine");

@@ -128,6 +128,8 @@ export type OfferFormInput = {
    * Bezug, Bezeichnung (optional), Preis je Lead netto und vorausgewählte Anzahl (Standard 20, ab 5). Leer = ohne.
    */
   ersteWoche?: { productKey: string; label?: string | null; price: number | null; quantity?: number | null } | null;
+  /** Erste Bestellung über mehrere Wochen liefern (2 bis 8, Ole 14.12.2026) */
+  pplWochen?: number | null;
   /**
    * Weitere Produkte der ersten Bestellung (Ole, 04.12.2026), gleich aufgebaut wie ersteWoche; nur mit ersteWoche.
    * Zusammen höchstens 5 Produkte, jede Kombination Produkt + Bezeichnung nur einmal. Leere Zeilen fallen weg.
@@ -389,6 +391,7 @@ async function angebotsDaten(owner: OfferOwner, input: OfferFormInput) {
     pplLabel: ersteWoche?.label ?? null,
     pplPrice: ersteWoche?.price ?? null,
     pplQuantity: ersteWoche?.quantity ?? null,
+    pplWochen: ersteWoche && Number.isInteger(input.pplWochen) && input.pplWochen! >= 2 && input.pplWochen! <= 8 ? input.pplWochen! : null,
     pplWeitere: weitere.length ? weitere : Prisma.DbNull,
     pplAutoRenew: true,
     // Variante gespeichert, damit die spätere wöchentliche Abrechnung sie findet (null = bisher)
