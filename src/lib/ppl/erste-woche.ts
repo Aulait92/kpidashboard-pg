@@ -58,6 +58,17 @@ export async function ersteWocheAnlegen(offerId: string, customerId: string, now
   return { ...alle[0], alle };
 }
 
+/**
+ * Angebotsprodukt → Topf der Lead-Verteilung (Ole, 14.12.2026, Fall Spork): „TKV-Katze“ aus dem Angebot hing an einem
+ * eigenen, leeren Topf; die Katzenleads laufen unter „Katzenkrankenversicherung“ (wie Rutsch und Capital Living).
+ */
+export const POOL_PRODUKT: Record<string, string> = {
+  "tkv-katze": "Katzenkrankenversicherung",
+  "tkv-hund": "Hundekrankenversicherung",
+  "tkv-pferd": "Pferdekrankenversicherung",
+};
+export const poolProdukt = (key: string) => POOL_PRODUKT[key.trim().toLowerCase()] ?? key.trim();
+
 /** Ein Produkt der ersten Bestellung: Bezug finden bzw. anlegen und die wartende Bestellung anlegen. */
 async function bezugUndBestellung(
   offer: { number: string; startDate: Date | null; pplAutoRenew: boolean },
@@ -67,7 +78,8 @@ async function bezugUndBestellung(
   now: Date,
 ): Promise<ErsteWocheAnlage> {
   const marker = `Angebot ${offer.number}`;
-  const existing = await prisma.leadSubscription.findFirst({ where: { customerId, productKey: w.productKey, label: w.label ?? marker }, include: { orders: { take: 1, orderBy: { createdAt: "asc" } } } });
+  const productKey = poolProdukt(w.productKey);
+  const existing = await prisma.leadSubscription.findFirst({ where: { customerId, productKey, label: w.label ?? marker }, include: { orders: { take: 1, orderBy: { createdAt: "asc" } } } });
   if (existing?.orders[0]) return { subscriptionId: existing.id, orderId: existing.orders[0].id, created: false };
 
   const sub =
@@ -75,7 +87,7 @@ async function bezugUndBestellung(
     (await prisma.leadSubscription.create({
       data: {
         customerId,
-        productKey: w.productKey,
+        productKey,
         // Bezeichnung aus dem Angebot; ohne eigene Bezeichnung die Angebotsnummer (macht die Anlage idempotent)
         label: w.label ?? marker,
         period: "week",
