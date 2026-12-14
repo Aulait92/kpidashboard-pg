@@ -64,6 +64,8 @@ export const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   "f",
   // Download-Link Belegpaket fürs Steuerbüro (app/belege/paket, nur auf der App-Adresse)
   "belege",
+  // Öffentliche Partnerliste je Produkt (Einwilligung in Instant Forms, nur auf der App-Adresse)
+  "partner",
 ]);
 
 const SLUG_RE = /^[A-Za-z0-9_-]{1,80}$/;
