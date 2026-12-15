@@ -112,13 +112,13 @@ export function ersteWocheFaellig(w: Pick<ErsteWocheWahl, "productKey" | "price"
  * zusammen 340,00 €, umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler (sonst zzgl. 19 % USt.).
  * Die Anzahl wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.“
  */
-export function ersteWocheMailzeile(w: Omit<ErsteWocheWahl, "autoRenew">, du: boolean): string {
+export function ersteWocheMailzeile(w: Omit<ErsteWocheWahl, "autoRenew">, du: boolean, nurLeads = false): string {
   const z = ersteWocheZahlen(w);
   const wahl = du
     ? "Die Anzahl wählst du bei der Annahme, abgebucht wird zum Start, nach Prüfung deiner Registernummer."
     : "Die Anzahl wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.";
   const geliefert = lieferWochenText(w.wochen, w.quantity);
-  return `${ersteBestellungTitel(false, w.wochen)}: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}. ${geliefert ? `${geliefert} ` : ""}${wahl}`;
+  return `${ersteBestellungTitel(nurLeads, w.wochen)}: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}. ${geliefert ? `${geliefert} ` : ""}${wahl}`;
 }
 
 // ─── Mehrere Produkte in der ersten Bestellung (Ole, 04.12.2026) ──────────────────────────────────────────────────
@@ -213,11 +213,12 @@ export function ersteBestellungFaellig(list: Pick<ErsteWocheWahl, "productKey" |
 }
 
 /** Zeile in der Angebotsmail für alle Produkte (ein Produkt: wie {@link ersteWocheMailzeile}). */
-export function ersteBestellungMailzeile(list: Omit<ErsteWocheWahl, "autoRenew">[], du: boolean): string {
-  if (list.length <= 1) return ersteWocheMailzeile(list[0], du);
+export function ersteBestellungMailzeile(list: Omit<ErsteWocheWahl, "autoRenew">[], du: boolean, nurLeads = false): string {
+  if (list.length <= 1) return ersteWocheMailzeile(list[0], du, nurLeads);
   const s = ersteBestellungSumme(list);
   const wahl = du
     ? "Die Anzahl je Produkt wählst du bei der Annahme, abgebucht wird zum Start, nach Prüfung deiner Registernummer."
     : "Die Anzahl je Produkt wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.";
-  return `Erste Woche: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}. ${wahl}`;
+  const geliefert = lieferWochenText(list[0].wochen, s.leads);
+  return `${ersteBestellungTitel(nurLeads, list[0].wochen)}: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}. ${geliefert ? `${geliefert} ` : ""}${wahl}`;
 }

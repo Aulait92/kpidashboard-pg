@@ -276,9 +276,11 @@ export type AngebotsMailInhalt = {
   /** Zahlung nachträglich (Ole, 19.11.2026): erste Abbuchung (YYYY-MM-DD) und Setup netto */
   nachtraeglich?: { ersteIso: string | null; setup: number } | null;
   /** Erste Woche (Pay-per-Lead + Software, Ole 20.11.2026): Leadkosten statt nur „0 €“ */
-  ersteWoche?: { productKey: string; name: string; price: number; quantity: number } | null;
+  ersteWoche?: { productKey: string; name: string; price: number; quantity: number; wochen?: number | null } | null;
   /** Weitere Produkte der ersten Bestellung (Ole, 04.12.2026), nur zusammen mit ersteWoche. */
-  ersteWocheWeitere?: { productKey: string; name: string; price: number; quantity: number }[];
+  ersteWocheWeitere?: { productKey: string; name: string; price: number; quantity: number; wochen?: number | null }[];
+  /** „Nur Leads“: Überschrift „Erste Bestellung“ statt „Erste Woche“ */
+  nurLeads?: boolean;
   /** Kampagnen im eigenen Werbekonto (Ole, 20.11.2026): kurzer Absatz zur Variante, Software-Listenpreis netto */
   kundenkonto?: { angebot: KundenkontoAngebot; softwareNetto: number } | null;
   /**
@@ -314,7 +316,7 @@ export function baueAngebotsMail(opts: AngebotsMailInhalt): { subject: string; t
   const wocheText = opts.kundenkonto
     ? kundenkontoMailAbsatz(opts.kundenkonto.angebot, opts.kundenkonto.softwareNetto, !!opts.du)
     : opts.ersteWoche
-      ? ersteBestellungMailzeile([opts.ersteWoche, ...(opts.ersteWocheWeitere ?? [])], !!opts.du)
+      ? ersteBestellungMailzeile([opts.ersteWoche, ...(opts.ersteWocheWeitere ?? [])], !!opts.du, !!opts.nurLeads)
       : null;
   const schritte = opts.naechsteSchritte ? naechsteSchritteAngebot(!!opts.du) : null;
   const text = [

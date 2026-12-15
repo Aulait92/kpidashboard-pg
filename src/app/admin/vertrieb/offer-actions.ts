@@ -216,8 +216,9 @@ async function angebotsMailVorbereiten(
     // Erste Woche (Pay-per-Lead + Software): Menge, Preis je Lead, Summe, Steuer
     // Mehrere Produkte (Ole, 04.12.2026): erstes wie bisher, weitere dahinter in derselben Zeile
     ...(() => {
-      const [w, ...weitere] = ersteBestellungen(offer).map((x) => ({ productKey: x.productKey, name: ersteWocheName(x), price: x.price, quantity: x.quantity }));
-      return { ersteWoche: w ?? null, ersteWocheWeitere: weitere };
+      // Wochen mitgeben (Ole, 15.12.2026: 4-Wochen-Angebot stand in der Mail als „Erste Woche“)
+      const [w, ...weitere] = ersteBestellungen(offer).map((x) => ({ productKey: x.productKey, name: ersteWocheName(x), price: x.price, quantity: x.quantity, wochen: x.wochen ?? null }));
+      return { ersteWoche: w ?? null, ersteWocheWeitere: weitere, nurLeads: offer.package === "ppl" };
     })(),
     // Kampagnen im eigenen Werbekonto (Ole, 20.11.2026): Absatz zur Variante, Software zum Listenpreis
     kundenkonto: (() => {
