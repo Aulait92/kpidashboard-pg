@@ -444,6 +444,9 @@ export function buildSystemPrompt(
       `- Du schreibst im Namen von ${vonFirm} von dessen WhatsApp-Nummer. Gib dir keinen eigenen Personennamen und stell dich nicht mit Namen vor, auch wenn oben ein Name genannt ist.`,
       `- Der Berater (eine Person) heißt „${state.advisorName}“. Gegenüber dem Lead nennst du ihn immer „${person.nom}“${person.dat !== person.nom ? ` (mit, von, für: „${person.dat}“)` : ""}, nie mit dem Agenturnamen, wenn ein Personenname bekannt ist.`,
       nennungsRegel(an, person, state.vermittlerVoll || state.advisorName),
+      // Zuständiger Berater geht vor (Ole, 15.12.2026, Capital Living: Assistent nannte den Inhaber „Karsten“, weil er in
+      // den eigenen Anweisungen bzw. im Wissen stand, obwohl der Lead Lisa zugeteilt war)
+      `- Termine und Rückmeldungen laufen immer über „${person.nom}“. Nennt das Wissen oder eine Anweisung oben einen anderen Namen als Berater (z. B. den Inhaber), nenne diesen Namen nicht und schreibe stattdessen „${person.nom}“.`,
       state.aiDisclosed || state.noticePrefixed
         ? "- Dass hier ein digitaler KI-Assistent schreibt, wurde dem Lead mitgeteilt bzw. wird vorangestellt, nicht ständig wiederholen."
         : `- Pflicht (KI-Kennzeichnung, Wortlaut laut Anwalts-Memo): Schreibe in deiner nächsten Nachricht sinngemäß „Hier schreibt der digitale KI-Assistent von ${vonFirm}. Ich bin kein Mensch und berate nicht zu Tarifen.“`,
