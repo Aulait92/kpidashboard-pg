@@ -193,6 +193,17 @@ Vorprüfung, keine Rechtsberatung. Dies ist das **eine aktuelle Auftragsdokument
 - **Tests:** `pruefeText("Ihr unabhängiger Makler")` lehnt ab; „Ihr Makler vergleicht für Sie“ geht durch; Prompt-Snapshot ohne „unabhängig“.
 - **Deploy:** ab 20 Uhr. Laufende Anzeigen bleiben unberührt (B3).
 
+### Nachtrag 15.12. zu A17: Wochen-Mail, Hinweis auf den Betriebsrat (Text)
+- **Was:** Der Schaltertext aus A17 bekommt einen Satz zum Betriebsrat. Sonst unverändert.
+- **Wo:** Schalter zu `src/lib/team-woche.ts` (Einstellungen, Erinnerungen und Aufgaben), wie A17.
+- **Norm:** BAG 16.7.2024, Headset-System als technische Einrichtung zur Überwachung nach § 87 Abs. 1 Nr. 6 BetrVG [LDH, 15.12.] ([rechtsprechung-im-internet.de](https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KARE600069331&psml=bsjrsprod.psml)); EuGH 30.3.2023, C-34/21: nationale Beschäftigtendatenschutz-Regeln nur, wenn Art. 88 Abs. 2 DSGVO erfüllt ist [LDH, 15.12.] ([eur-lex.europa.eu](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62021CJ0034)). Rechtsgrundlage beim Kunden daher Art. 6 Abs. 1 DSGVO, nicht § 26 BDSG; in Texten von performancegrowth § 26 BDSG nicht nennen (im Code nicht gefunden, nur zur Vorsicht).
+- **Risiko:** gering (die meisten Agenturen haben keinen Betriebsrat; wer einen hat, braucht dessen Zustimmung vor dem Einschalten).
+- **Texte:**
+  - Minimal: „Die Mail zeigt die Zahlen je Person. Bitte informieren Sie Ihr Team vorher. Gibt es einen Betriebsrat, stimmen Sie die Mail vorher mit ihm ab.“
+  - Conversion [GEWÄHLT]: „Hält Ihr Team jede Woche auf dem Laufenden. Die Mail zeigt die Zahlen je Person. Bitte informieren Sie Ihr Team vor dem Einschalten darüber; gibt es bei Ihnen einen Betriebsrat, stimmen Sie sie vorher mit ihm ab.“
+  - Pflichtinhalte geprüft: Zahlen je Person benannt, Information der Beschäftigten (Art. 13 DSGVO), Hinweis auf Mitbestimmung: erfüllt.
+- **Tests:** Snapshot des Schaltertexts. **Deploy:** ab 20 Uhr, zusammen mit A17.
+
 ---
 
 ## Teil B: braucht Oles Entscheidung (mit fertigem Vorschlag)
@@ -222,6 +233,18 @@ Unverändert aus 30.11. (E1, E2). Die Frist zur Unterlassung (11.12.) ist abgela
 ### B7 AGB Kundenkonto: „per SEPA-Lastschrift“ an die neue Zahlungspraxis anpassen (I2)
 - **Was:** `src/lib/legal-texts.ts:325` „Der Anbieter rechnet wöchentlich ab und zieht den Betrag per SEPA-Lastschrift ein“; `:332` bis `:336` Titel „Ausfälle, Pausen und Lastschrift“, „Wird eine Lastschrift zurückgegeben, darf der Anbieter die Kampagnen pausieren“. Neue Kunden können seit 09.12. keine Lastschrift mehr einrichten.
 - **Vorschlag:** „… und belastet die hinterlegte Zahlungsart (Karte oder, bei Bestandskunden, SEPA-Lastschrift)“ und „Scheitert eine Zahlung oder wird eine Lastschrift zurückgegeben, darf der Anbieter die Kampagnen pausieren, bis der offene Betrag gezahlt ist.“ Neue AGB-Fassung mit Datum, nur für neue Verträge; Bestandsverträge unverändert. Norm § 305c Abs. 2, § 307 Abs. 1 S. 2 BGB [LDH]. Ole, weil AGB-Text (die Pause bei gescheiterter Kartenzahlung ist eine neue Folge für Kartenkunden).
+
+### Nachtrag 15.12. zu B5: Reichweite der Unterlassungserklärung, Klagerecht von Mitbewerbern
+- **Neu belegt [LDH, 15.12.]:** LG Hagen 25.10.2013, 2 O 278/13: eine auf einzelne E-Mail-Adressen beschränkte Unterlassungserklärung beseitigt die Wiederholungsgefahr nicht ([nrwe.justiz.nrw.de](https://nrwe.justiz.nrw.de/lgs/hagen/lg_hagen/j2013/2_O_278_13_Urteil_20131025.html)). BGH 13.11.2013, I ZR 77/12: Hamburger Brauch zulässig, aber keine Pflicht; überhöhte vorformulierte feste Vertragsstrafe unwirksam ([rechtsprechung-im-internet.de](https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE315632014&psml=bsjrsprod.psml)). BGH 27.10.2022, I ZR 141/21: Verjährung der Vertragsstrafe beim Hamburger Brauch erst ab Festlegung der Höhe ([rechtsprechung-im-internet.de](https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE302392022&psml=bsjrsprod.psml)). BGH 7.3.2024, I ZR 83/23: Rechtsmissbrauch kann auch der Vertragsstrafe entgegenstehen ([rechtsprechung-im-internet.de](https://www.rechtsprechung-im-internet.de/jportal/?quelle=jlink&docid=KORE300492024&psml=bsjrsprod.psml)).
+- **Änderung gegenüber E1 vom 30.11.:** Die Empfehlung „eng auf die konkrete Adresse“ reicht nach LG Hagen nicht. **Vorschlag:** Erklärung auf den Abmahner beziehen (Person bzw. seine Firma: „an den Abmahner ohne Einwilligung keine Werbe-E-Mails zu senden“), Vertragsstrafe nach Hamburger Brauch, keine feste Summe, kein Kostenanerkenntnis; dafür die Sperre in `src/lib/vertrieb/sperrliste.ts` auf **alle** bekannten Adressen der Person und, bei eigener Agentur-Domain, auf die Domain ausweiten (heute ausdrücklich ohne Domain, `sperrliste.ts:19`). Technische Sperre und Erklärung müssen deckungsgleich sein. Ole entscheidet, weil es die bereits abgegebenen Erklärungen (Az. ABCNX, H79MA, 6L4S8, LSD5Y) betrifft; bei bereits abgegebenen weiten Erklärungen nur die Sperre ausweiten.
+- **Hinweis § 13a UWG:** Die Grenzen aus § 13a Abs. 2 und 3 UWG (keine Vertragsstrafe bei erster Mitbewerber-Abmahnung, höchstens 1.000 €) gelten nur für Abmahnungen nach UWG. Mahnt der Empfänger selbst aus dem Gewerbebetrieb ab (BGH 14.3.2017 [LDH, 24.11.]), greifen sie nach meiner Einschätzung nicht (ohne Fundstelle).
+- **Neu: Mitbewerber dürfen DSGVO-Verstöße abmahnen.** EuGH 4.10.2024, C-21/23 (Große Kammer), Tenor 1 [LDH, 15.12.] ([eur-lex.europa.eu](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023CJ0021)). Damit wird der Verzicht auf den Datenschutzhinweis in Kalt-Mails (Entscheidung Ole 19.11., Art. 14 DSGVO) auch für andere Lead-Agenturen angreifbar, nicht nur für Behörden. Vorschlag: Ole überdenkt die Fußzeile (ein Satz mit Link genügt).
+
+### B8 Gesundheitsfilter: Zahn-Begriffe ergänzen (neu 15.12., Queue Nr. 1)
+- **Was:** `src/lib/gesundheitsdaten.ts` erkennt Gesundheitsangaben an der Frage (`LABEL_RE`) und an eindeutigen Antworten (`VALUE_RE`). „Zähne“, „Zahnlücke“, „Zahnstatus“, „Parodont“, „Kieferorthop“ sind drin, **„Zahnersatz“, „Implantat“, „Prothese“, „Krone“, „Brücke“, „Wurzelbehandlung“ fehlen**. Eine Frage „Ist Zahnersatz geplant?“ mit Antwort „Ja“ oder eine Antwort „Implantat“ geht heute an die KI und in WhatsApp-Texte.
+- **Norm:** EuGH 4.10.2024, C-21/23, Rn. 83 und 90 [LDH, 15.12.] ([eur-lex.europa.eu](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023CJ0021)): Gesundheitsdatum ist schon, was durch Kombination oder Ableitung mit Wahrscheinlichkeit auf den Gesundheitszustand schließen lässt; Art. 9 Abs. 1 DSGVO; Zusage im AVV (Gesundheitsangaben nicht an KI und WhatsApp).
+- **Vorschlag:** `LABEL_RE` um `zahnersatz|implantat|prothese|zahnkrone|\bkrone\b|brücke|wurzelbehandl|kieferchirurg` ergänzen, `VALUE_RE` um `zahnersatz|implantat|prothese|wurzelbehandl`. „Prophylaxe“ und „Zahnreinigung“ als bloßer Leistungswunsch bleiben sichtbar (kein Schluss auf den Gesundheitszustand), als Frage nach einer geplanten Behandlung („behandl“) sind sie schon erfasst. Tests in `tests/unit` mit „Ist Zahnersatz geplant?“ / „Ja“ und Antwort „Implantat“.
+- **Warum Ole:** Technische Änderung am Datenfluss, kein Text; kann Zusammenfassungen und Vorlagen für Zahn-Leads knapper machen. Empfehlung: umsetzen, Risiko ohne Änderung mittel (Zusage im AVV, seit C-21/23 auch durch Mitbewerber angreifbar).
 
 ---
 
