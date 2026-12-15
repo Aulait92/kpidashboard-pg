@@ -131,6 +131,7 @@ export async function BuyerLeadsBody({
       outreachStatus: true,
       waUnavailableAt: true,
       followUpAt: true,
+      followUpNote: true,
       reached: true,
       closedAt: true,
       erasedAt: true,
@@ -209,6 +210,8 @@ export async function BuyerLeadsBody({
     followUpAt: l.followUpAt ? l.followUpAt.toISOString() : null,
     ...(noWhatsApp.has(l.id) ? { phone: l.phone, noWhatsApp: true } : {}),
     ...(l.isTest ? { isTest: true } : {}),
+    // Falsche Nummer (Ole/Lisa, 15.12.2026): rot markieren, solange die Nummer-Mail läuft oder der Grund „falsche Daten“ ist
+    ...(l.followUpNote === "Antwort auf Nummer-Mail prüfen" || l.lostReason === "falsche_daten" ? { falscheNummer: true } : {}),
     // Pay-per-Lead: Rückmeldung mit einem Tipp (components/ppl-rueckmeldung.tsx), nicht nach Storno, Abschluss, Löschung
     ...(l.subscriptionId && !l.stornoState && !l.closedAt && !l.erasedAt ? { ppl: true } : {}),
     ...(waiting.has(l.id) ? { waiting: true } : {}),

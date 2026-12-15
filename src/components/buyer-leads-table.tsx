@@ -47,6 +47,8 @@ export type BuyerLeadRow = {
   phone?: string | null;
   /** Nicht per WhatsApp erreichbar, frühe Phase (lib/kein-whatsapp-kennzeichen.ts). */
   noWhatsApp?: boolean;
+  /** „Falsche Nummer“ gewählt: Zeile rot, Hinweis „Falsche Nr.“ (Ole/Lisa, 15.12.2026) */
+  falscheNummer?: boolean;
   /** Testlead (lib/testlead.ts): Abzeichen „Test“. */
   isTest?: boolean;
   /** Lead hat im Chat geschrieben und wartet auf eine Antwort. */
@@ -169,7 +171,7 @@ export function BuyerLeadsTable({
             // Pay-per-Lead in früher Phase: Rückmeldung statt „Nächsten Schritt festlegen“ (eine Aktion je Zeile)
             const rueckmeldung = !!l.ppl && !cancelled && !!sichtbareRueckmeldung(l.status);
             return (
-              <li key={l.id}>
+              <li key={l.id} className={l.falscheNummer ? "bg-rose-50" : undefined} data-falsche-nummer={l.falscheNummer ? "" : undefined}>
                 <button
                   type="button"
                   onClick={() => router.push(`${detailBase}${l.id}${detailSuffix}`)}
@@ -179,6 +181,7 @@ export function BuyerLeadsTable({
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="truncate font-medium">{l.name ?? "Ohne Namen"}</span>
                       {l.isTest ? <TestLeadBadge /> : null}
+                      {l.falscheNummer ? <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">Falsche Nr.</span> : null}
                     </div>
                     <div className="mt-0.5 text-[13px] text-[color:var(--muted)]">
                       <Eingang l={l} />
@@ -232,7 +235,11 @@ export function BuyerLeadsTable({
                       if (target.closest("button, form, a, input")) return;
                       router.push(href);
                     }}
-                    className="cursor-pointer border-b border-[color:var(--border)] transition hover:bg-[color:var(--brand-soft)]/40 last:border-b-0"
+                    className={cn(
+                      "cursor-pointer border-b border-[color:var(--border)] transition last:border-b-0",
+                      l.falscheNummer ? "bg-rose-50 hover:bg-rose-100" : "hover:bg-[color:var(--brand-soft)]/40",
+                    )}
+                    data-falsche-nummer={l.falscheNummer ? "" : undefined}
                   >
                     <td className="whitespace-nowrap px-3 py-2.5 text-[color:var(--foreground)]" title={formatDate(l.createdAt)}>
                       <Eingang l={l} />
@@ -243,6 +250,9 @@ export function BuyerLeadsTable({
                       )}
                       {l.isTest ? <TestLeadBadge className="ml-2 align-middle" /> : null}
                       {l.noWhatsApp && l.phone ? <KeinWhatsAppBadge phone={l.phone} className="ml-2 align-middle" /> : null}
+                      {l.falscheNummer ? (
+                        <span className="ml-2 inline-flex rounded-full bg-rose-100 px-2 py-0.5 align-middle text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">Falsche Nr.</span>
+                      ) : null}
                     </td>
                     {singleProduct ? null : (
                       <td className="px-3 py-2.5 text-[color:var(--foreground)]">

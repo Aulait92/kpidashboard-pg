@@ -234,7 +234,7 @@ export function LostSheet({
     startBusy(async () => {
       const res = await nummerPerMailResult(leadId);
       if (!res.ok) return toast.show({ message: res.error, tone: "error" });
-      onDone(res, `${name}: Nummer per E-Mail erfragt`);
+      onDone(res, res.schonGesendet ? `${name}: Nummer-Mail ging schon raus, jetzt verloren` : `${name}: Nummer per E-Mail erfragt`);
       onClose();
     });
 
