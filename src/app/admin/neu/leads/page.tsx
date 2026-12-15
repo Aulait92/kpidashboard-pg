@@ -227,6 +227,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                   }
                 />
               </div>
+              <label className="flex items-center gap-2 text-sm md:col-span-2" data-funktion="actions-assignformaction--beim-zuordnen-lead-preis-ppl-und-airtable-bezug">
+                <input type="checkbox" name="pplPool" className="h-4 w-4" />
+                Direkt in den Pay-per-Lead-Pool (Leads gehen an alle Bezüge des Produkts, auch die wartenden)
+              </label>
               <div className="flex flex-wrap items-center gap-3 md:col-span-2">
                 <SubmitButton pendingLabel="Wird zugeordnet …" className="h-10 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-sm font-semibold text-white">
                   Zuordnen
