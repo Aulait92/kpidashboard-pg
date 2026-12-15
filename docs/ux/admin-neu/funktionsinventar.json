@@ -2928,6 +2928,18 @@
   "ort_neu": "src/app/admin/neu/leads/page.tsx"
  },
  {
+  "heute": "/admin/neu/leads",
+  "funktion": "Leads des Formulars bei Meta nachladen (letzte 14 Tage)",
+  "quelle": "app/admin/lead-eingang/actions.ts:nachladenAction",
+  "neu": "Lead-Eingang › Zuordnungen › Nachladen",
+  "status": "abgedeckt",
+  "demo_view": "leads",
+  "id": "actions-nachladenaction--leads-des-formulars-bei-meta-nachladen",
+  "bereich": "liefern",
+  "status_neu": "vorhanden",
+  "ort_neu": "src/app/admin/neu/leads/page.tsx"
+ },
+ {
   "heute": "/admin/lead-eingang",
   "funktion": "Zuordnung an/aus schalten",
   "quelle": "app/admin/lead-eingang/actions.ts:toggleSourceAction",

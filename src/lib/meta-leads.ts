@@ -97,6 +97,27 @@ export async function fetchFormLegal(formId: string, pageId?: string | null): Pr
 
 export type MetaPage = { id: string; name: string; tasks?: string[] };
 
+/**
+ * Alle Leads eines Formulars (Meta hält sie 90 Tage), z. B. Leads, die vor der Zuordnung bzw. dem Abo der Seite kamen
+ * (Ole, 15.12.2026, Fall Barg). Mit Seiten-Token, wenn die Seite bekannt ist. Seitenweise, höchstens `max`.
+ */
+export async function fetchFormLeads(formId: string, pageId?: string | null, max = 500): Promise<MetaLead[]> {
+  const t = pageId ? await pageToken(pageId).catch(() => undefined) : undefined;
+  const out: MetaLead[] = [];
+  let after: string | undefined;
+  for (let i = 0; i < 20 && out.length < max; i++) {
+    const res = await graphGet<{ data: MetaLead[]; paging?: { cursors?: { after?: string }; next?: string } }>(
+      `${formId}/leads`,
+      { fields: `id,created_time,${AD_FIELDS_META},is_organic,field_data,custom_disclaimer_responses`, limit: "100", ...(after ? { after } : {}) },
+      t ?? token(),
+    );
+    out.push(...res.data);
+    if (!res.paging?.next || !res.paging.cursors?.after) break;
+    after = res.paging.cursors.after;
+  }
+  return out.slice(0, max);
+}
+
 /** Seiten, auf die der System-User Zugriff hat. */
 export async function listPages(): Promise<MetaPage[]> {
   const res = await graphGet<{ data: MetaPage[] }>("me/accounts", { fields: "id,name,tasks", limit: "100" });

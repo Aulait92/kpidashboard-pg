@@ -6,7 +6,7 @@ import { Seite } from "@/components/admin-neu/ui/seite";
 import { Meldung } from "@/components/admin-neu/leads/ansichten";
 import { ZielWahl } from "@/components/admin-neu/leads/ziel-wahl";
 import { ladeProduktNamen } from "@/components/admin-neu/leads/produkt-namen";
-import { assignFormAction, dismissUnassignedAction, togglePplPoolAction, toggleSourceAction, toggleVertriebFormAction } from "@/app/admin/lead-eingang/actions";
+import { assignFormAction, dismissUnassignedAction, nachladenAction, togglePplPoolAction, toggleSourceAction, toggleVertriebFormAction } from "@/app/admin/lead-eingang/actions";
 import { VERTRIEB_ZIEL, loadLeadEingang } from "@/app/admin/lead-eingang/daten";
 
 export const metadata = { title: "Formulare | performancegrowth Admin" };
@@ -128,6 +128,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
                         {s.lastConsentState === "ohne" ? <Badge tone="warning">ohne Einwilligungs-Häkchen</Badge> : null}
                       </div>
                     </div>
+                    <form action={nachladenAction} data-funktion="actions-nachladenaction--leads-des-formulars-bei-meta-nachladen">
+                      <input type="hidden" name="id" value={s.id} />
+                      <SubmitButton pendingLabel="…" className="h-10 px-2 text-xs font-medium text-[color:var(--muted)] hover:underline sm:h-8">
+                        Nachladen
+                      </SubmitButton>
+                    </form>
                     <form action={togglePplPoolAction} data-funktion="actions-togglepplpoolaction--formular-in-pay-per-lead-pool">
                       <input type="hidden" name="id" value={s.id} />
                       <SubmitButton pendingLabel="…" className="h-10 px-2 text-xs font-medium text-[color:var(--muted)] hover:underline sm:h-8">
