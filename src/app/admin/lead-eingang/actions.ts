@@ -33,6 +33,8 @@ export async function assignFormAction(fd: FormData) {
   // sonst bleibt der gespeicherte Wert (Stornogründe nach Airtable, solange der Abgleich läuft).
   const bezugFeld = fd.has("bezugAirtableId") ? { bezugAirtableId: String(fd.get("bezugAirtableId") ?? "").trim() || null } : {};
   const pageId = String(fd.get("pageId") ?? "").trim() || null;
+  // Direkt in den Pay-per-Lead-Pool (Ole, 16.12.2026): wartende Leads gehen gleich an die Bezüge des Produkts
+  const pplPool = fd.get("pplPool") === "on";
   if (!/^\d{5,}$/.test(formId)) back("Bitte eine gültige Formular-ID angeben.", false, basis);
   if (customerId === VERTRIEB_ZIEL) return assignToVertrieb(formId, pageId, basis);
   if (!customerId || !productKey) back("Bitte Kunde und Produkt wählen.", false, basis);
@@ -52,8 +54,8 @@ export async function assignFormAction(fd: FormData) {
 
   await prisma.leadSource.upsert({
     where: { formId },
-    create: { formId, pageId, formName, customerId, productKey, leadPrice, ...bezugFeld, questionLabels: questionLabels ?? undefined },
-    update: { pageId: pageId ?? undefined, formName: formName ?? undefined, customerId, productKey, leadPrice, ...bezugFeld, active: true, ...(questionLabels ? { questionLabels } : {}) },
+    create: { formId, pageId, formName, customerId, productKey, leadPrice, pplPool, ...bezugFeld, questionLabels: questionLabels ?? undefined },
+    update: { pageId: pageId ?? undefined, formName: formName ?? undefined, customerId, productKey, leadPrice, ...(pplPool ? { pplPool: true } : {}), ...bezugFeld, active: true, ...(questionLabels ? { questionLabels } : {}) },
   });
   // Von Hand angelegtes Formular mit Einwilligung per Knopf: Nachweis übernehmen (lib/einwilligung-knopf-server.ts)
   await (await import("@/lib/einwilligung-knopf-server")).knopfEinwilligungNachtragen(formId);
