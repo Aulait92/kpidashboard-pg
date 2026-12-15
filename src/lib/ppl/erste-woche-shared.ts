@@ -50,9 +50,10 @@ export type ErsteWocheWahl = Pick<ErsteWoche, "productKey" | "price" | "quantity
 export const eurCent = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Abbuchungszeitpunkt der ersten Woche. */
-export const ERSTE_WOCHE_ABBUCHUNG = "Abbuchung zum Start, nach Prüfung Ihrer Registernummer";
+// Abbuchung gleich nach der Registerprüfung, auch bei späterem Start (Ole, 15.12.2026: „wir prüfen schnell, fällig bei Annahme“)
+export const ERSTE_WOCHE_ABBUCHUNG = "abgebucht nach Prüfung Ihrer Registernummer";
 /** „Nur Leads“: abgebucht wird zum Lieferstart, frühestens nach der Prüfung (Lieferstart wählbar seit 24.11.2026). */
-export const NUR_LEADS_ABBUCHUNG = "Abbuchung zum Lieferstart, frühestens nach Prüfung Ihrer Registernummer";
+export const NUR_LEADS_ABBUCHUNG = "abgebucht nach Prüfung Ihrer Registernummer";
 
 /** Steuerhinweis zum Betrag der ersten Woche (ausführlich, mit Bedingung). */
 export function ersteWocheSteuerText(steuer: Steuer): string {

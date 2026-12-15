@@ -272,7 +272,7 @@ describe("Mehrere Produkte in der ersten Bestellung", () => {
     expect(offerSummaryInput(acc).ersteWocheWeitere).toBeUndefined();
     const punkt = nb(contractSummaryLines(offerSummaryInput(acc)).find((l) => l.startsWith("Erste Woche"))!);
     expect(punkt).toBe(
-      `Erste Woche: 30 Leads ${katze} zu je 17,00 €, zusammen 510,00 €, umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler (sonst zzgl. 19 % USt.), eigene Rechnung, Abbuchung zum Start, nach Prüfung Ihrer Registernummer. Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.`,
+      `Erste Woche: 30 Leads ${katze} zu je 17,00 €, zusammen 510,00 €, umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler (sonst zzgl. 19 % USt.), eigene Rechnung, abgebucht nach Prüfung Ihrer Registernummer. Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.`,
     );
   });
 });

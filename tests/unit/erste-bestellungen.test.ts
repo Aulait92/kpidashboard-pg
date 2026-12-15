@@ -82,11 +82,11 @@ describe("Texte mit mehreren Produkten", () => {
   });
   it("Vertragszeile: je Produkt Menge, Preis, Summe und Steuer; Summe zusammen; je Produkt eigene Rechnung", () => {
     expect(nb(ersteBestellungVertragszeile([katze, spar]))).toBe(
-      "Erste Woche: 30 Leads TKV-Katze zu je 17,00 €, zusammen 510,00 €, umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler (sonst zzgl. 19 % USt.); 20 Leads Kindersparplan zu je 23,80 €, zusammen 476,00 € inkl. 19 % USt. Zusammen 986,00 €, je Produkt eine eigene Rechnung, Abbuchung zum Start, nach Prüfung Ihrer Registernummer. Danach jede Woche dieselben Mengen, in der App jederzeit änderbar.",
+      "Erste Woche: 30 Leads TKV-Katze zu je 17,00 €, zusammen 510,00 €, umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler (sonst zzgl. 19 % USt.); 20 Leads Kindersparplan zu je 23,80 €, zusammen 476,00 € inkl. 19 % USt. Zusammen 986,00 €, je Produkt eine eigene Rechnung, abgebucht nach Prüfung Ihrer Registernummer. Danach jede Woche dieselben Mengen, in der App jederzeit änderbar.",
     );
     const einmal = ersteBestellungVertragszeile([{ ...katze, autoRenew: false }, { ...spar, autoRenew: false }], true);
     expect(einmal).toMatch(/^Erste Bestellung: /);
-    expect(einmal).toContain("Abbuchung zum Lieferstart");
+    expect(einmal).toContain("abgebucht nach Prüfung");
     expect(einmal).toContain("Einmalig, ohne automatische Wiederholung.");
     expect(hatGedankenstrich(einmal)).toBe(false);
   });
@@ -96,7 +96,7 @@ describe("Texte mit mehreren Produkten", () => {
   });
   it("Zeile am Annahmeknopf und Angebotsmail (Sie/Du)", () => {
     const f = ersteBestellungFaellig([katze, spar]);
-    expect(nb(`${f.label}${f.betrag}${f.zusatz}`)).toBe("Erste Woche: 986,00 € (50 Leads, 2 Produkte), Abbuchung zum Start, nach Prüfung Ihrer Registernummer");
+    expect(nb(`${f.label}${f.betrag}${f.zusatz}`)).toBe("Erste Woche: 986,00 € (50 Leads, 2 Produkte), abgebucht nach Prüfung Ihrer Registernummer");
     const sie = nb(ersteBestellungMailzeile([katze, spar], false));
     expect(sie).toContain("; 20 Leads Kindersparplan zu je 23,80 €");
     expect(sie).toContain("Zusammen 986,00 €. Die Anzahl je Produkt wählen Sie bei der Annahme");
@@ -167,7 +167,7 @@ describe("Zusammenfassung und Angebotsdokument", () => {
     expect(t).toMatch(/Erste Woche 986,00 € 30 Leads TKV-Katze, 20 Leads Kindersparplan · Anzahl je Produkt wählen Sie bei der Annahme/);
     expect(t).toContain("30 Leads TKV-Katze à 17,00 €, zusammen 510,00 € umsatzsteuerfrei");
     expect(t).toContain("20 Leads Kindersparplan à 23,80 €, zusammen 476,00 € inkl. 19 % USt.");
-    expect(t).toMatch(/Leads der ersten Woche: 986,00 € \(50 Leads, 2 Produkte\), je Produkt eine eigene Rechnung, Abbuchung zum Start/);
+    expect(t).toMatch(/Leads der ersten Woche: 986,00 € \(50 Leads, 2 Produkte\), je Produkt eine eigene Rechnung, abgebucht nach Prüfung/);
     expect(hatGedankenstrich(t)).toBe(false);
   });
 });

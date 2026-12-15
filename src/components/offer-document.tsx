@@ -1273,6 +1273,9 @@ function PplSoftwareBody({
             <>
               <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto zzgl. 19 % USt. {eur(vatOf(offer.setupFee))} = <b className="text-[#111827]">{eur(withVat(offer.setupFee))} brutto</b>
             </>
+          ) : ersteBestellungen(offer).length ? (
+            // Leads der ersten Woche mit der Annahme fällig (Ole, 15.12.2026)
+            <b className="text-[#111827]">{eurCent(ersteBestellungSumme(ersteBestellungen(offer)).summe)}</b>
           ) : (
             <>
               <b className="text-[#111827]">{eur(0)}</b>, Sie hinterlegen nur Ihre Zahlungsart{kk ? " (auch für die wöchentliche Lastschrift)" : ""}
@@ -1342,10 +1345,11 @@ function NurLeadsBody({ offer, collapse }: { offer: OfferDoc; collapse: boolean 
           <Tr k="Lieferung ab">{date(offer.startDate)}, frühestens nach Prüfung Ihrer Registernummer</Tr>
         ) : null}
         <Tr k="Bei Annahme fällig">
-          <b className="text-[#111827]">{eur(0)}</b>, Sie hinterlegen nur Ihre Zahlungsart
+          {/* Leads der ersten Bestellung sind mit der Annahme fällig (Ole, 15.12.2026) */}
+          {liste.length ? <b className="text-[#111827]">{eurCent(ersteBestellungSumme(liste).summe)}</b> : <><b className="text-[#111827]">{eur(0)}</b>, Sie hinterlegen nur Ihre Zahlungsart</>}
           {liste.length ? (
             <Note>
-              <span data-offer-erste-woche-faellig>{`Erste Bestellung: ${ersteBestellungKurz(liste)}, ${NUR_LEADS_ABBUCHUNG}.${lieferWochenSatz(offer, liste[0]?.quantity ?? 0)}`}</span>
+              <span data-offer-erste-woche-faellig>{`${ersteBestellungTitel(true, liste[0]?.wochen)}: ${ersteBestellungKurz(liste)}, eigene Rechnung, ${NUR_LEADS_ABBUCHUNG}.${lieferWochenSatz(offer, liste[0]?.quantity ?? 0)}`}</span>
             </Note>
           ) : null}
         </Tr>

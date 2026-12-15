@@ -165,11 +165,9 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
   let failed = 0;
   let spaeter = 0;
   for (const o of orders) {
-    // Bestellung für eine spätere Startwoche: erst in dieser Woche abbuchen (Ole, 23.11.2026)
-    if (o.periodStart.getTime() > now.getTime() && o.periodStart.getTime() > target.start.getTime()) {
-      spaeter++;
-      continue;
-    }
+    // Spätere Startwoche: trotzdem gleich nach der Prüfung abbuchen (Ole, 15.12.2026, „fällig bei Annahme“), geliefert
+    // wird ab der Startwoche (Bestellung bleibt in ihrer Woche)
+    const spaetereWoche = o.periodStart.getTime() > target.start.getTime();
     if (o.periodStart.getTime() < target.start.getTime()) {
       const clash = await prisma.leadOrder.findUnique({ where: { subscriptionId_periodStart: { subscriptionId: o.subscriptionId, periodStart: target.start } } });
       if (clash && clash.id !== o.id) {
@@ -179,7 +177,7 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
       }
       await prisma.leadOrder.update({ where: { id: o.id }, data: { periodStart: target.start, periodEnd: target.end } });
     }
-    const weekOffset: 0 | 1 = o.periodStart.getTime() > target.start.getTime() ? 1 : offset;
+    const weekOffset = spaetereWoche ? offset + Math.round((o.periodStart.getTime() - target.start.getTime()) / (7 * 86_400_000)) : offset;
     const r = await placeOrder({ subscriptionId: o.subscriptionId, weekOffset, quantity: o.quantity, autoRenew: o.autoRenew, actor, now, freigabe: true });
     if (r.ok) {
       released++;
