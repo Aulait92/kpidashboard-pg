@@ -404,6 +404,32 @@ export async function alsFalscheDatenVerloren(leadId: string, customerId: string
   await (await import("@/lib/lead-history")).logLeadHistory(leadId, "status", `Verloren: ${reason.label} · ${note}`, { customerId });
 }
 
+/**
+ * Leads eines Formulars direkt bei Meta nachladen (Ole, 15.12.2026): fehlende werden übernommen, schon vorhandene
+ * erkennt ingestLead an der Lead-ID (Dublette). Für Leads, die vor der Zuordnung bzw. dem Abo der Seite kamen.
+ */
+export async function formularNachladen(formId: string, pageId: string | null, now = new Date()): Promise<{ gefunden: number; neu: number; fehler: number }> {
+  // Nur Kunden-Formulare: Pool- und Vertriebsformulare nicht (verfallene bzw. gelöschte Leads kämen sonst zurück)
+  const source = await prisma.leadSource.findFirst({ where: { formId, active: true }, select: { pplPool: true } });
+  if (!source || source.pplPool) return { gefunden: 0, neu: 0, fehler: 0 };
+  const { fetchFormLeads } = await import("@/lib/meta-leads");
+  // Nur die letzten 14 Tage: ältere Leads waren schon da oder wurden bewusst gelöscht
+  const seit = now.getTime() - 14 * 86_400_000;
+  const leads = (await fetchFormLeads(formId, pageId)).filter((l) => new Date(l.created_time).getTime() >= seit);
+  let neu = 0;
+  let fehler = 0;
+  for (const l of leads.sort((a, b) => a.created_time.localeCompare(b.created_time))) {
+    try {
+      if (!l.form_id) l.form_id = formId;
+      const res = await ingestLead(fromMetaLead(l, pageId), "meta");
+      if (res.status !== "duplicate") neu++;
+    } catch {
+      fehler++;
+    }
+  }
+  return { gefunden: leads.length, neu, fehler };
+}
+
 /** Formular zuordnen und alle wartenden Leads dieses Formulars übernehmen. */
 export async function assignPendingLeads(formId: string): Promise<number> {
   const pending = await prisma.unassignedLead.findMany({ where: { formId, resolvedAt: null }, orderBy: { createdAt: "asc" } });

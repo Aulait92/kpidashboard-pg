@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { fetchFormInfo, subscribePage } from "@/lib/meta-leads";
-import { assignPendingLeads } from "@/lib/lead-intake";
+import { assignPendingLeads, formularNachladen } from "@/lib/lead-intake";
 import { reportError } from "@/lib/monitoring";
 import { audit } from "@/lib/audit";
 import { VERTRIEB_ZIEL } from "@/app/admin/lead-eingang/daten";
@@ -63,8 +63,13 @@ export async function assignFormAction(fd: FormData) {
 
   const note = await abonniereSeite(pageId);
   const taken = await assignPendingLeads(formId);
+  // Leads, die vor dem Abo der Seite kamen, direkt bei Meta nachladen (Ole, 15.12.2026)
+  const nach = await formularNachladen(formId, pageId).catch((err) => {
+    reportError(err, "lead-source-nachladen", { formId });
+    return null;
+  });
   aktualisieren();
-  back(`Formular zugeordnet.${note}${taken ? ` ${taken} wartende Leads übernommen.` : ""}`, true, basis);
+  back(`Formular zugeordnet.${note}${taken ? ` ${taken} wartende Leads übernommen.` : ""}${nach?.neu ? ` ${nach.neu} frühere Leads nachgeladen.` : ""}`, true, basis);
 }
 
 function aktualisieren() {
@@ -158,4 +163,18 @@ export async function dismissUnassignedAction(fd: FormData) {
   revalidatePath("/admin/neu/leads");
   revalidatePath("/admin/neu", "layout");
   revalidatePath("/admin/neu/kunden", "layout");
+}
+
+/** Leads eines zugeordneten Formulars bei Meta nachladen (letzte 90 Tage, fehlende übernehmen; Ole 15.12.2026). */
+export async function nachladenAction(fd: FormData) {
+  await requireAdmin();
+  const s = await prisma.leadSource.findUnique({ where: { id: String(fd.get("id") ?? "") }, select: { formId: true, pageId: true, customerId: true } });
+  if (!s) return;
+  const r = await formularNachladen(s.formId, s.pageId).catch((err) => {
+    reportError(err, "lead-source-nachladen", { formId: s.formId });
+    return null;
+  });
+  await audit("leadsource.nachladen", { entity: "LeadSource", entityId: s.formId, customerId: s.customerId, details: r ?? { fehler: true } });
+  aktualisieren();
+  back(r ? `Nachgeladen: ${r.gefunden} Leads der letzten 14 Tage bei Meta, davon ${r.neu} neu übernommen.` : "Nachladen hat nicht geklappt (Zugriff auf Seite oder Formular?).", !!r, "/admin/neu/leads");
 }
