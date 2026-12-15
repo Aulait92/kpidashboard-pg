@@ -20,7 +20,7 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 - Kurz, nur als Beleg. Nicht länger als 20 Sekunden.
 
 ## 5. Leadgenerierung im großen Stil
-- 200.000 Leads im Versicherungsbereich für die Allianz. Nur so sagen, wie es belegt ist (Rechtsprüfung 07.12.2026, § 5 UWG).
+- 200.000 Leads im Versicherungsbereich für Vertreter der Allianz. „Für die Allianz“ nur sagen, wenn ein Vertrag mit der Allianz selbst bestand (OLG Köln 6 U 7/97, BGH I ZR 236/16, Rechtsprüfung 15.12.2026, § 5 UWG).
 - „Wir kennen die Produkte, die Zielgruppen und die Fragen, die Ihre Kunden stellen.“
 
 ## 6. Mirko Thurm
