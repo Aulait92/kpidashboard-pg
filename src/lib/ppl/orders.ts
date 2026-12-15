@@ -21,7 +21,8 @@ export type OrderResult = { ok: true; orderId: string; status: string; message: 
 
 export async function placeOrder(opts: {
   subscriptionId: string;
-  weekOffset: 0 | 1;
+  /** Woche ab heute (0 = laufende); erste Bestellung kann auch eine spätere Startwoche sein */
+  weekOffset: number;
   quantity: number;
   autoRenew: boolean;
   actor?: AuditActor;
