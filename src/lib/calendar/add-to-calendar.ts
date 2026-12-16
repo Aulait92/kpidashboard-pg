@@ -5,7 +5,7 @@
 // Link zum Verschieben/Absagen — keine internen Daten.
 
 import { advisorPerson } from "@/lib/advisor-name";
-import { anredeZeile, asAnsprache } from "@/lib/ansprache";
+import { anredeZeileMail as anredeZeile, asAnsprache } from "@/lib/ansprache";
 import { kontaktFromLead } from "@/lib/lead-anrede";
 import { prisma } from "@/lib/prisma";
 import { manageUrlFor } from "@/lib/public-url";

@@ -112,8 +112,10 @@ describe("Texte", () => {
         expect(v!.text, art).not.toMatch(/garantie/i);
         expect(v!.text, art).toContain(PROVIDER.manager);
         // Rechtstexte nur in Sie-Form
-        const sieForm = !du || ["auskunft", "loeschung", "widerspruch"].includes(art);
-        expect(v!.text.startsWith(sieForm ? "Guten Tag Herr Muster," : "Hallo Max,"), art).toBe(true);
+        const recht = ["auskunft", "loeschung", "widerspruch"].includes(art);
+        const sieForm = !du || recht;
+        // Mails „Hallo Herr …“, Rechtstexte förmlich „Guten Tag Herr …“ (Ole, 16.12.2026)
+        expect(v!.text.startsWith(recht ? "Guten Tag Herr Muster," : sieForm ? "Hallo Herr Muster," : "Hallo Max,"), art).toBe(true);
         if (!sieForm) expect(v!.text, art).not.toMatch(/\b(Sie|Ihnen|Ihre[mnrs]?)\b/);
         else expect(v!.text, art).not.toMatch(DU_WORTE);
       }

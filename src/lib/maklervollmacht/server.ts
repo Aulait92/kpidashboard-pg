@@ -402,7 +402,7 @@ export async function linkPerMail(id: string, customerId: string, userId: string
   if (!to) return { ok: false, error: "Beim Kontakt ist keine E-Mail-Adresse hinterlegt." };
   const { leadVersandKontext, sendeLeadMail } = await import("@/lib/mail/lead-versand");
   const { linkMail } = await import("@/lib/maklervollmacht/texte");
-  const { anredeZeile } = await import("@/lib/ansprache");
+  const { anredeZeileMail: anredeZeile } = await import("@/lib/ansprache");
   const { ansprechpartner } = await import("@/lib/lead-anrede");
   const an = asAnsprache(v.ansprache);
   const who = await ansprechpartner({ customerId, leadId: v.leadId });

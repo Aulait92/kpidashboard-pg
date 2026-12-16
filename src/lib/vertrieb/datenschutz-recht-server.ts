@@ -456,7 +456,8 @@ export async function rechtsVorlageEntwurf(contactId: string, vorlage: VorlagenA
   const c = await prisma.salesContact.findUnique({ where: { id: contactId }, select: { salutation: true, firstName: true, lastName: true, art17GeloeschtAt: true } });
   if (!c) return { ok: false, fehler: "Kontakt nicht gefunden." };
   const { greetingFor } = await import("@/lib/vertrieb/followup");
-  const anrede = c.art17GeloeschtAt ? "Guten Tag," : greetingFor(c);
+  // Rechtliche Antworten bleiben förmlich („Guten Tag Herr …“), alle anderen Mails „Hallo Herr …“ (Ole, 16.12.2026)
+  const anrede = c.art17GeloeschtAt ? "Guten Tag," : greetingFor(c).replace(/^Hallo /, "Guten Tag ");
   const sendbar = !!process.env.INSTANTLY_API_KEY && !!(await antwortZiel(contactId, null));
   if (vorlage === "antwort") return { ...(await antwortEntwurf(contactId, { anrede, geloeschtAm: c.art17GeloeschtAt, anfrage: opts.anfrage })), sendbar };
   if (vorlage === "widerspruch") return { ok: true, ...vorlageWiderspruch(anrede), hinweis: null, sendbar };

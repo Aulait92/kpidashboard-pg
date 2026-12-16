@@ -7,7 +7,7 @@
 import { prisma } from "@/lib/prisma";
 import { sendCustomerMail } from "@/lib/email";
 import { reportError } from "@/lib/monitoring";
-import { anredeZeile } from "@/lib/ansprache";
+import { anredeZeileMail as anredeZeile } from "@/lib/ansprache";
 import { vermittlerDuAus } from "@/lib/vermittler-ansprache";
 import { sendeVorlageAnKontakt, vorlagenAnrede, vorlagenParams } from "@/lib/angebot-zahlungserinnerung-server";
 import { whatsappHindernis } from "@/lib/vertrieb/geplante-nachrichten";

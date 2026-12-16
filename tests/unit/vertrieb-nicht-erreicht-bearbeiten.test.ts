@@ -84,7 +84,7 @@ describe("Vorschau mit Du/Sie", () => {
     if ("stopp" in v) throw new Error(v.stopp);
     expect(v.duStandard).toBe(false);
     expect(v.mail?.sie.betreff).toBe("Ich habe Sie gerade nicht erreicht");
-    expect(v.mail?.sie.text.startsWith("Guten Tag Herr Mustermann,\n\n")).toBe(true);
+    expect(v.mail?.sie.text.startsWith("Hallo Herr Mustermann,\n\n")).toBe(true);
     expect(v.mail?.du.betreff).toBe("Ich habe dich gerade nicht erreicht");
     expect(v.mail?.du.text.startsWith("Hallo Max,\n\n")).toBe(true);
     expect(v.mail?.knopf).toBe("Termin aussuchen");

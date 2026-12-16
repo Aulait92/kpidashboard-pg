@@ -11,7 +11,7 @@
 // Vertriebstexte hier. Sie- oder Du-Form wie in der Anfrage, ohne Gedankenstriche, unterschrieben von Ole.
 
 import { PROVIDER } from "@/lib/legal-texts";
-import { anredeZeile, type AnredeKontakt } from "@/lib/ansprache";
+import { anredeZeileMail as anredeZeile, type AnredeKontakt } from "@/lib/ansprache";
 import { dsgvoAusAntwort, datumDe } from "@/lib/vertrieb/nie-kontaktieren";
 import { eigenerText } from "@/lib/vertrieb/spaeter";
 import {
@@ -148,7 +148,8 @@ export function antwortVorschlag(e: Einordnung, ctx: VorschlagKontext): Vorschla
   // Rechtstexte (Auskunft, Löschung, Widerspruch) gibt es nur in Sie-Form (datenschutz-recht.ts), Anrede passend dazu
   const recht = e.art === "auskunft" || e.art === "loeschung" || e.art === "widerspruch";
   const an = ctx.du && !recht ? "du" : "sie";
-  const anrede = anredeZeile(an, ctx.kontakt);
+  // Mails „Hallo Herr …“ (Ole, 16.12.2026), Rechtstexte bleiben förmlich „Guten Tag Herr …“
+  const anrede = recht ? anredeZeile(an, ctx.kontakt).replace(/^Hallo /, "Guten Tag ") : anredeZeile(an, ctx.kontakt);
   const t = (sie: string, du: string) => (ctx.du ? du : sie);
   const link = ctx.buchungslink;
   switch (e.art) {

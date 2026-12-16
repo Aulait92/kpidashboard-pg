@@ -7,7 +7,7 @@
 // volle Name.
 
 import { vermittlerBeruf } from "@/lib/vermittler-nennung";
-import { a, anredeZeile, asAnsprache, type Ansprache, type AnredeKontakt } from "@/lib/ansprache";
+import { a, anredeZeileMail as anredeZeile, asAnsprache, type Ansprache, type AnredeKontakt } from "@/lib/ansprache";
 import { ansprechpartner } from "@/lib/lead-anrede";
 import { leseMailAblauf } from "@/lib/mail/ablauf";
 import type { MailArt } from "@/lib/mail/kontakt-mail";

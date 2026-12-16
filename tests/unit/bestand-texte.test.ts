@@ -86,7 +86,7 @@ describe("Kampagnentexte mit Terminlink (Paket 2)", () => {
     expect(fill("review", "du", { anzahl: 1 }).body).toContain("du hast einen Vertrag bei mir.");
     const ohne = fill("review", "sie", { anzahl: null }).body;
     expect(ohne).not.toMatch(/Verträge bei mir/);
-    expect(ohne.startsWith("Guten Tag Frau Muster,\n\nEinmal im Jahr")).toBe(true);
+    expect(ohne.startsWith("Hallo Frau Muster,\n\nEinmal im Jahr")).toBe(true);
     expect(fill("review", "sie").subject).toBe("Ihr Jahrescheck: 15 Minuten");
     expect(fill("review", "du").subject).toBe("Dein Jahrescheck: 15 Minuten");
     expect(campaignText("review", KONTAKT, null, "sie", { anzahl: 4 })).toContain("Sie haben 4 Verträge bei mir. Einmal im Jahr");

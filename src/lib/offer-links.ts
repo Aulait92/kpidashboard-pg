@@ -138,5 +138,5 @@ export async function customerGreeting(o: { salesContactId: string | null; conta
     }
   }
   // Ohne Anrede (Herr/Frau) im Kontakt: neutral statt „Hallo Vorname Nachname“ (Ole, 24.11.2026, Kuhn)
-  return o.contactName?.trim() ? `Guten Tag ${o.contactName.trim()},` : "Guten Tag,";
+  return o.contactName?.trim() ? `Hallo ${o.contactName.trim()},` : "Guten Tag,";
 }
