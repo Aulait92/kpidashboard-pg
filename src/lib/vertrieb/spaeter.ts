@@ -169,9 +169,11 @@ const ZITAT =
 // Grußformel bzw. Signatur: danach folgen Name, Adresse, Bilder, Rechtstexte
 const GRUSS =
   /(^|\s)(mfg\b|vg\b|lg\b|(mit )?((freundlich|herzlich|best|lieb|viel|sonnig|schön)\w* )?(grüß|grüss)e?n?\b|gruß\b|gruss\b|\[cid:)/i;
-// Signatur ohne Grußformel („nein Danke Max Muster Bezirksdirektion … Telefon: …“): ab Funktion oder Kontaktzeile
+// Signatur ohne Grußformel („nein Danke Max Muster Bezirksdirektion … Telefon: …“): ab Funktion oder Kontaktzeile.
+// Telefon, Mobil, Fax nur mit Doppelpunkt bzw. Nummer (Ole, 16.12.2026: „Das gilt für E-Mail, Telefon, SMS …“ im
+// Widerspruch von Herrn Luh schnitt sonst Auskunft und Löschung ab)
 const SIGNATUR =
-  /(^|\s)(bezirksdirektion|generalvertretung|hauptvertretung|generalagentur|agentur der|vertretung der|geschäftsstelle|tel\.|telefon:?|mobil:?|fax:?|e-?mail:|www\.|sitz der|registergericht|handelsregister|amtsgericht|geschäftsführer|ust-?id)/i;
+  /(^|\s)(bezirksdirektion|generalvertretung|hauptvertretung|generalagentur|agentur der|vertretung der|geschäftsstelle|tel\.|telefon(\s*:|\s+\+?\(?\d)|mobil(\s*:|\s+\+?\(?\d)|fax(\s*:|\s+\+?\(?\d)|e-?mail:|www\.|sitz der|registergericht|handelsregister|amtsgericht|geschäftsführer|ust-?id)/i;
 
 /**
  * Nur die eigenen Zeilen der Antwort (Ole, 18.11.2026): ohne zitierte Cold-Mail und ohne Signatur. Sonst machen
