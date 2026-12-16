@@ -1,0 +1,25 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><style>@font-face{font-family:Geist;src:url(Geist-Variable.woff2) format("woff2");font-weight:100 900}
+:root{--bg:#f5f8ff;--fg:#0b1220;--brand:#2563eb;--soft:#e5edff;--border:#e6ecf5;--muted:#5b6883;--ok:#047857;--warn:#b45309;--danger:#be123c}
+*{box-sizing:border-box}body{margin:0;font-family:Geist,system-ui,sans-serif;background:var(--bg);color:var(--fg);font-size:15px;line-height:1.45}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.12);margin:0 16px 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 14px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid #d6dee9;background:#fff;color:var(--fg)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn.s{height:36px;font-size:14px;padding:0 12px;border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--soft);color:#1d4ed8}
+.muted{color:var(--muted)}.small{font-size:13px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pad{padding:14px 16px}.bt{border-top:1px solid var(--border)}
+.note{font-size:13px;color:#1d4ed8;background:var(--soft);border-radius:10px;padding:8px 10px;margin:4px 16px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid var(--border)}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--brand)}
+</style></head><body>
+<div class="top"><div class="logo"></div><div class="row"><span class="btn s" style="background:var(--soft);border:0;color:#1d4ed8">Hilfe</span><span class="chip">MB</span></div></div>
+<div style="padding:16px"><h1>Guten Abend, Max Berger</h1></div>
+<div class="card"><div class="pad row"><h2>Heute fällig <span class="muted" style="font-weight:500">8</span></h2><span class="btn s">Anrufliste starten</span></div>
+<div class="pad bt"><b>Markus Hartmann</b><div class="small"><span style="color:var(--danger)">Überfällig seit 2 Tagen</span> · Angebot nachfassen</div><div style="margin-top:8px;display:flex;gap:8px"><span class="btn s">Erledigt</span><span class="btn s">Morgen</span></div></div>
+<div class="pad bt"><b>Laura Fuchs</b><div class="small"><span style="color:var(--danger)">Überfällig seit 2 Tagen</span> · Angebot nachfassen</div><div style="margin-top:8px;display:flex;gap:8px"><span class="btn s">Erledigt</span><span class="btn s">Morgen</span></div></div>
+<div class="pad bt" style="text-align:center;color:var(--brand);font-weight:600">Alle 8 anzeigen</div></div>
+<div class="card"><div class="pad row"><h2>Wartet auf Sie <span class="muted" style="font-weight:500">1</span></h2></div>
+<div class="pad bt row"><span><b>Franziska Albrecht</b><br><span class="small muted">Fragt nach dem Monatsbeitrag</span></span><span class="btn s">Antworten</span></div></div>
+<div class="card"><div class="pad row"><span><b>Team</b> <span class="small muted">5 Leads warten auf Anruf</span></span><span class="muted">›</span></div></div>
+<div class="card" style="background:var(--soft);border-color:#cddcff"><div class="pad row small"><span><b>Neu:</b> KI-Funktionen über AWS Frankfurt.</span><span style="color:var(--brand);font-weight:600">Mehr</span></div></div>
+<div class="note">Vorschlag: „Heute fällig“ steht ganz oben. Team als einzeilige Zusammenfassung darunter, Datennutzungs-Hinweis einzeilig ohne zweiten blauen Knopf. Beim Seitenwechsel ein Gerüst (loading.tsx) statt der alten Seite.</div>
+</body></html>
