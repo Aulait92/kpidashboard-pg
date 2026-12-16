@@ -51,6 +51,7 @@ import { loadCustomerProvision } from "@/lib/provision-server";
 import { provisionSetupHint } from "@/lib/provision";
 import { META_LERNT } from "@/lib/zahlen-tipps";
 import Link from "next/link";
+import { MONATSBERICHTE_AKTIV } from "@/lib/monatsbericht/aktiv";
 import { selfConnectEnabled } from "@/lib/whatsapp/dialog360-partner";
 import { ERROR_HELP, FIRMENGERAET, parseConnectPath } from "@/lib/whatsapp/connect-guide";
 import { WhatsAppGuide } from "@/components/whatsapp-guide";
@@ -937,6 +938,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               unter <b>Wachstum → Leads bestellen</b>.
             </p>
           )}
+{MONATSBERICHTE_AKTIV ? (
           <p className="mt-2 text-sm text-[color:var(--muted)]" data-start-monatsbericht>
             Anfang jedes Monats bekommen Sie Ihren Monatsbericht per E-Mail: Leads, Termine, Abschlüsse und Gewinn im Vergleich zum Vormonat. Alle Berichte finden
             Sie unter{" "}
@@ -945,6 +947,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             </Link>
             .
           </p>
+          ) : null}
         </Step>
       </div>
       {/* Einführungsvideo unter den Schritten, damit am Handy der nächste Schritt auf den ersten Bildschirm passt (UX-Runde 19.11.2026) */}

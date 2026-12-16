@@ -682,7 +682,8 @@ export async function loadAdminHeute(now = new Date(), userId?: string) {
     prisma.optimizationMeasure.findMany({ where: { status: "geplant", NOT: { customer: { isTest: true } } }, select: { accountId: true, plannedAt: true }, orderBy: { plannedAt: "asc" } }),
     prisma.salesFollowup.findMany({ where: { status: "FREIGABE" }, select: { createdAt: true }, orderBy: { createdAt: "asc" } }),
   ]);
-  if (reportDrafts.length) {
+  // Monatsberichte vorerst aus (Ole, 16.12.2026, lib/monatsbericht/aktiv.ts)
+  if (reportDrafts.length && (await import("@/lib/monatsbericht/aktiv")).MONATSBERICHTE_AKTIV) {
     const month = reportDrafts.map((r) => r.month).sort().at(-1)!;
     const weak = reportDrafts.filter((r) => r.month === month && r.rating === "schwach").length;
     items.push({
