@@ -526,7 +526,8 @@ async function handle(req: Request): Promise<Response> {
     const berlin = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", day: "numeric", hour: "numeric", hourCycle: "h23" }).formatToParts(now);
     const day = Number(berlin.find((p) => p.type === "day")?.value);
     const hour = Number(berlin.find((p) => p.type === "hour")?.value);
-    if (day >= 2 && day <= 5 && hour >= 7 && process.env.ANTHROPIC_API_KEY) {
+    const { MONATSBERICHTE_AKTIV } = await import("@/lib/monatsbericht/aktiv");
+    if (MONATSBERICHTE_AKTIV && day >= 2 && day <= 5 && hour >= 7 && process.env.ANTHROPIC_API_KEY) {
       after(() => import("@/lib/monatsbericht/server").then((m) => m.runMonthlyReports(now, { limit: 3 })).catch((e: unknown) => reportError(e, "cron-monatsbericht")));
     }
   }
