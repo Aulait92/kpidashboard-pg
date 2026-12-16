@@ -447,6 +447,13 @@ async function handle(req: Request): Promise<Response> {
   after(() =>
     enrichPendingContacts(Number(process.env.ADDRESS_ENRICH_PER_RUN ?? 20)).catch((e: unknown) => reportError(e, "cron-addresses")),
   );
+  // Vertrieb: gesendete Mails aus den verbundenen Postfächern der Admins in den Verlauf (lib/vertrieb/postfach-abgleich.ts),
+  // nach der Antwort, damit der Cron nicht auf Outlook wartet
+  after(() =>
+    import("@/lib/vertrieb/postfach-abgleich")
+      .then((m) => m.postfaecherAbgleichen(now))
+      .catch((e: unknown) => reportError(e, "cron-postfach-abgleich")),
+  );
   // Vertrieb: eigene Buchungsseite /termin, Erinnerungen 24 h und 1 h vorher (E-Mail und WhatsApp)
   const vertriebErinnerungen = await import("@/lib/vertrieb/buchung")
     .then((m) => m.runSalesBookingReminders(now))

@@ -2325,6 +2325,8 @@ model SalesCampaignLead {
 model SalesEmail {
   id              String            @id @default(cuid())
   instantlyId     String?           @unique
+  /// Kennung der Mail im verbundenen Postfach des Admins (Microsoft Graph), lib/vertrieb/postfach-abgleich.ts
+  postfachId      String?           @unique
   contactId       String
   contact         SalesContact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
   campaign        String?

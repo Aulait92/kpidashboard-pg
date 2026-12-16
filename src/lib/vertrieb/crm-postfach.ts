@@ -24,6 +24,12 @@ export const CRM_ANBIETER_LABEL: Record<CrmAnbieter, string> = { microsoft: "Mic
 export const crmPurpose = (userId: string) => `crm:${userId}`;
 export const crmAnbieterVerfuegbar = (): CrmAnbieter[] => [...(microsoftMailAvailable() ? (["microsoft"] as const) : []), ...(googleMailAvailable() ? (["google"] as const) : [])];
 const GRAPH = "https://graph.microsoft.com/v1.0";
+/** CRM-Postfach Microsoft: zusätzlich Mail.Read, damit gesendete Mails in den Verlauf kommen (Ole, 16.12.2026). */
+export const CRM_MICROSOFT_SCOPE = `${MICROSOFT_MAIL_SCOPE} Mail.Read`;
+/** Darf die App den Gesendet-Ordner lesen? (Microsoft nennt die Rechte ggf. mit „https://graph.microsoft.com/“ davor) */
+export function lesenErlaubt(scope: string | null | undefined): boolean {
+  return (scope ?? "").split(/\s+/).some((s) => (s.split("/").pop() ?? "").toLowerCase() === "mail.read");
+}
 
 // ─── state: an den Admin-Login gebunden und signiert ────────────────────
 
@@ -62,7 +68,7 @@ export function crmAuthUrl(anbieter: CrmAnbieter, userId: string, loginHint?: st
     redirect_uri: m.redirectUri,
     response_type: "code",
     response_mode: "query",
-    scope: MICROSOFT_MAIL_SCOPE,
+    scope: CRM_MICROSOFT_SCOPE,
     prompt: "select_account",
     state: crmState(userId),
     ...(loginHint ? { login_hint: loginHint } : {}),
@@ -87,14 +93,14 @@ export async function crmExchange(anbieter: CrmAnbieter, code: string, userId: s
     email = info.email ?? "";
   } else {
     const m = microsoft();
-    t = await postForm(m.tokenUrl, { code, client_id: m.clientId, client_secret: m.clientSecret, redirect_uri: m.redirectUri, grant_type: "authorization_code", scope: MICROSOFT_MAIL_SCOPE });
+    t = await postForm(m.tokenUrl, { code, client_id: m.clientId, client_secret: m.clientSecret, redirect_uri: m.redirectUri, grant_type: "authorization_code", scope: CRM_MICROSOFT_SCOPE });
     const me = (await (await fetch(`${GRAPH}/me?$select=mail,userPrincipalName`, { headers: { Authorization: `Bearer ${t.access_token}` } })).json().catch(() => ({}))) as {
       mail?: string | null;
       userPrincipalName?: string;
     };
     email = me.mail || me.userPrincipalName || "";
     // Microsoft nennt die Rechte nicht immer in der Antwort; dann gilt das angefragte Recht als erteilt
-    if (!t.scope) t.scope = MICROSOFT_MAIL_SCOPE;
+    if (!t.scope) t.scope = CRM_MICROSOFT_SCOPE;
   }
   if (!sendenErlaubt(anbieter, t.scope)) throw new Error("Bitte beim Anmelden das Senden von E-Mails erlauben.");
   email = email.trim().toLowerCase();
@@ -115,15 +121,15 @@ export async function crmExchange(anbieter: CrmAnbieter, code: string, userId: s
   return email;
 }
 
-export type CrmPostfach = { provider: CrmAnbieter; email: string; status: string; lastError: string | null; lastCheckAt: Date | null };
+export type CrmPostfach = { provider: CrmAnbieter; email: string; status: string; lastError: string | null; lastCheckAt: Date | null; /** Gesendete Mails kommen in den Verlauf */ verlauf: boolean };
 
 /** Verbundenes Postfach des Admins (ohne Tokens), null = keins. */
 export async function crmPostfachVon(userId: string): Promise<CrmPostfach | null> {
   const c = await prisma.adminMailbox
-    .findUnique({ where: { purpose: crmPurpose(userId) }, select: { provider: true, email: true, status: true, lastError: true, lastCheckAt: true, refreshTokenEnc: true, accessTokenEnc: true } })
+    .findUnique({ where: { purpose: crmPurpose(userId) }, select: { provider: true, email: true, status: true, lastError: true, lastCheckAt: true, refreshTokenEnc: true, accessTokenEnc: true, scope: true } })
     .catch(() => null);
   if (!c || !(c.refreshTokenEnc || c.accessTokenEnc)) return null;
-  return { provider: c.provider === "google" ? "google" : "microsoft", email: c.email, status: c.status, lastError: c.lastError, lastCheckAt: c.lastCheckAt };
+  return { provider: c.provider === "google" ? "google" : "microsoft", email: c.email, status: c.status, lastError: c.lastError, lastCheckAt: c.lastCheckAt, verlauf: c.provider !== "google" && lesenErlaubt(c.scope) };
 }
 
 /** Postfach trennen: Tokens löschen (beim Anbieter bleibt die Freigabe, bis man sie dort entfernt). */
@@ -142,7 +148,7 @@ export async function crmAccessToken(c: Zeile, force = false): Promise<string> {
   const t =
     c.provider === "google"
       ? await postForm("https://oauth2.googleapis.com/token", { refresh_token: refresh, client_id: google().clientId, client_secret: google().clientSecret, grant_type: "refresh_token" })
-      : await postForm(microsoft().tokenUrl, { refresh_token: refresh, client_id: microsoft().clientId, client_secret: microsoft().clientSecret, grant_type: "refresh_token", scope: MICROSOFT_MAIL_SCOPE });
+      : await postForm(microsoft().tokenUrl, { refresh_token: refresh, client_id: microsoft().clientId, client_secret: microsoft().clientSecret, grant_type: "refresh_token", scope: lesenErlaubt(c.scope) ? CRM_MICROSOFT_SCOPE : MICROSOFT_MAIL_SCOPE });
   await prisma.adminMailbox.update({
     where: { id: c.id },
     data: {
