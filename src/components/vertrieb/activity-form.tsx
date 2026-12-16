@@ -33,7 +33,8 @@ export function ActivityForm({
   const toast = useToast();
   const [outcomeId, setOutcomeId] = useState("nicht_erreicht");
   const outcome = OUTCOMES.find((o) => o.id === outcomeId)!;
-  const [createTask, setCreateTask] = useState(!!outcome.task);
+  // Folgeaufgabe und „Offene Aufgaben erledigt“ standardmäßig aus (Ole, 16.12.2026)
+  const [createTask, setCreateTask] = useState(false);
   const [title, setTitle] = useState(outcome.task?.title ?? "");
   const [type, setType] = useState<string>(outcome.task?.type ?? "NACHFASSEN");
   const [due, setDue] = useState(addWorkdaysLocal(outcome.task?.workdays ?? 1));
@@ -60,7 +61,7 @@ export function ActivityForm({
   function pick(id: string) {
     const o = OUTCOMES.find((x) => x.id === id)!;
     setOutcomeId(id);
-    setCreateTask(!!o.task);
+    // Haken bleibt, wie der Nutzer ihn gesetzt hat (Ole, 16.12.2026: standardmäßig nicht angehakt); nur die Vorschläge passen sich an
     if (o.task) {
       setTitle(o.task.title);
       setType(o.task.type);
@@ -128,8 +129,8 @@ export function ActivityForm({
             Folgeaufgabe anlegen
           </label>
           {createTask && (
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_140px_140px_100px]">
-              <input name="taskTitle" value={title} onChange={(e) => setTitle(e.target.value)} className="input" required />
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <input name="taskTitle" value={title} onChange={(e) => setTitle(e.target.value)} className="input sm:col-span-3" aria-label="Titel der Aufgabe" required />
               <select name="taskType" value={type} onChange={(e) => setType(e.target.value)} className="input">
                 {TASK_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
               </select>
@@ -142,7 +143,7 @@ export function ActivityForm({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {hasOpenTasks && !outcome.closesTasks ? (
           <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input type="checkbox" name="closeOpen" defaultChecked />
+            <input type="checkbox" name="closeOpen" />
             Offene Aufgaben dieses Kontakts als erledigt markieren
           </label>
         ) : <span />}
