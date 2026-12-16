@@ -123,9 +123,10 @@ export function sperrDomainVon(email: string | null | undefined, kontakteMitDoma
 // ─── Antwortvorlagen ─────────────────────────────────────────────────────────────────────────────────────
 
 export type Vorlage = { betreff: string; text: string };
-export const VORLAGEN = ["widerspruch", "loeschung", "auskunft"] as const;
+// „antwort“ (Ole, 16.12.2026): eine Mail, zugeschnitten auf alle Forderungen der Anfrage (lib/vertrieb/datenschutz-antwort.ts)
+export const VORLAGEN = ["antwort", "widerspruch", "loeschung", "auskunft"] as const;
 export type VorlagenArt = (typeof VORLAGEN)[number];
-export const VORLAGE_LABEL: Record<VorlagenArt, string> = { widerspruch: "Widerspruch bestätigen", loeschung: "Löschung bestätigen", auskunft: "Auskunft (Art. 15)" };
+export const VORLAGE_LABEL: Record<VorlagenArt, string> = { antwort: "Antwort erstellen", widerspruch: "Widerspruch bestätigen", loeschung: "Löschung bestätigen", auskunft: "Auskunft (Art. 15)" };
 export const istVorlagenArt = (a: unknown): a is VorlagenArt => typeof a === "string" && (VORLAGEN as readonly string[]).includes(a);
 
 const GRUSS = `Freundliche Grüße\n${PROVIDER.manager}\n${PROVIDER.name}\n${PROVIDER.street}, ${PROVIDER.city}`;
@@ -262,8 +263,8 @@ export function herkunftVollstaendig(h: AuskunftAkte["herkunft"]): boolean {
   return h.art === "öffentliche Vermittlerliste" && !!(h.quelleUrl || h.quelle) && !!h.abgerufenAm;
 }
 
-/** (c) Auskunft nach Art. 15 DSGVO, vollständig aus der Akte. */
-export function vorlageAuskunft(anrede: string, akte: AuskunftAkte): Vorlage {
+/** Bausteine der Auskunft (Art. 15) aus der Akte, auch für die zusammengesetzte Antwort (datenschutz-antwort.ts). */
+export function auskunftTeile(akte: AuskunftAkte): { daten: string[]; herkunft: string; empfaenger: string[] } {
   const felder = Object.entries(akte.felder).map(([k, v]) => `- ${k}: ${wert(v)}`);
   const mails = akte.mailsAnIhn.filter((m) => m.datum);
   const daten = [
@@ -271,7 +272,7 @@ export function vorlageAuskunft(anrede: string, akte: AuskunftAkte): Vorlage {
     mails.length ? `- E-Mails von uns an Sie: ${mails.length} (${[...new Set(mails.map((m) => iso(m.datum)))].join(", ")})` : null,
     akte.antwortenVonIhm.length ? `- Ihre Antworten an uns: ${akte.antwortenVonIhm.length} (${akte.antwortenVonIhm.map(iso).join(", ")})` : null,
     akte.gesperrtSeit ? `- Sperrvermerk (keine Werbung mehr) seit ${iso(akte.gesperrtSeit)}` : null,
-  ].filter(Boolean);
+  ].filter((x): x is string => !!x);
   const empfaenger = [
     "- Instantly (Versand unserer E-Mails), Anbieter in den USA; die Übermittlung erfolgt auf Grundlage von Standardvertragsklauseln der EU-Kommission",
     "- Railway (Betrieb unserer Anwendung und Datenbank, Speicherort in der EU)",
@@ -279,18 +280,29 @@ export function vorlageAuskunft(anrede: string, akte: AuskunftAkte): Vorlage {
     "- Anthropic (KI-gestützte Auswertung Ihrer Antworten an uns, z. B. Erkennen von Abmeldewünschen), Anbieter in den USA; die Übermittlung erfolgt auf Grundlage von Standardvertragsklauseln der EU-Kommission",
     ...akte.weitereEmpfaenger.map((e) => `- ${EMPFAENGER_TEXT[e]}`),
   ];
+  return { daten, herkunft: herkunftSatz(akte.herkunft), empfaenger };
+}
+
+export const AUSKUNFT_ZWECK = "Geschäftliche Ansprache für unsere eigene Dienstleistung (Gewinnung von Kunden für unsere Leistungen für Versicherungsvermittler).";
+export const AUSKUNFT_RECHTSGRUNDLAGE = "Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der geschäftlichen Ansprache).";
+export const VERANTWORTLICHER = `${PROVIDER.name}, ${PROVIDER.street}, ${PROVIDER.city}, ${PROVIDER.email}\nWir haben keinen Datenschutzbeauftragten bestellt. Ansprechpartner: ${PROVIDER.manager}`;
+export { GRUSS as DATENSCHUTZ_GRUSS, ohneStriche, iso as isoDe };
+
+/** (c) Auskunft nach Art. 15 DSGVO, vollständig aus der Akte. */
+export function vorlageAuskunft(anrede: string, akte: AuskunftAkte): Vorlage {
+  const { daten, empfaenger } = auskunftTeile(akte);
   const text = [
     anrede,
     "Sie haben Auskunft über Ihre bei uns gespeicherten Daten verlangt (Art. 15 DSGVO). Hier ist sie.",
     `1. Gespeicherte Daten\n${daten.join("\n")}`,
     `2. Herkunft\n${herkunftSatz(akte.herkunft)}`,
-    "3. Zweck\nGeschäftliche Ansprache für unsere eigene Dienstleistung (Gewinnung von Kunden für unsere Leistungen für Versicherungsvermittler).",
-    "4. Rechtsgrundlage\nArt. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der geschäftlichen Ansprache).",
+    `3. Zweck\n${AUSKUNFT_ZWECK}`,
+    `4. Rechtsgrundlage\n${AUSKUNFT_RECHTSGRUNDLAGE}`,
     `5. Empfänger\n${empfaenger.join("\n")}`,
     // Zusage ohne Unterlassungserklärung und Löschung auf Wunsch (Ole, 24.11.2026; Rechtsprüfung docs/recht/)
     `6. Werbung und Speicherdauer\nWir werden Sie nicht mehr zu Werbezwecken kontaktieren; Ihre Adresse ist ${akte.gesperrtSeit ? `seit ${iso(akte.gesperrtSeit)} ` : ""}gesperrt. Auf Ihren Wunsch löschen wir Ihre Daten. Dauerhaft bleibt dann nur ein Sperrvermerk in nicht lesbarer Form (ein Prüfwert Ihrer E-Mail-Adresse), damit Sie auch künftig keine Werbung von uns erhalten.`,
     "7. Ihre Rechte\nSie können Berichtigung (Art. 16), Löschung (Art. 17) und Einschränkung der Verarbeitung (Art. 18) verlangen und der Verarbeitung widersprechen (Art. 21 DSGVO). Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Eine automatisierte Entscheidungsfindung findet nicht statt.",
-    `8. Verantwortlicher\n${PROVIDER.name}, ${PROVIDER.street}, ${PROVIDER.city}, ${PROVIDER.email}\nWir haben keinen Datenschutzbeauftragten bestellt. Ansprechpartner: ${PROVIDER.manager}`,
+    `8. Verantwortlicher\n${VERANTWORTLICHER}`,
     GRUSS,
   ].join("\n\n");
   return { betreff: "Auskunft nach Art. 15 DSGVO", text: ohneStriche(text) };

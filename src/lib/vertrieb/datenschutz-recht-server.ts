@@ -364,7 +364,19 @@ export async function offeneRechtsFaelle(now = new Date()): Promise<number> {
 // ─── Antwortvorlagen: Entwurf und Versand (nur von Hand) ─────────────────────────────────────────────────
 
 export type Entwurf =
-  | { ok: true; betreff: string; text: string; /** kurzer Hinweis vor dem Senden (z. B. Herkunft ergänzen) */ hinweis: string | null; /** Antwort im Instantly-Thread möglich */ sendbar: boolean }
+  | {
+      ok: true;
+      betreff: string;
+      text: string;
+      /** kurzer Hinweis vor dem Senden (z. B. Herkunft ergänzen) */
+      hinweis: string | null;
+      /** Antwort im Instantly-Thread möglich */
+      sendbar: boolean;
+      /** nur „antwort“: erkannte Forderungen, Text der Anfrage, Löschung direkt nach dem Senden */
+      erkannt?: string[];
+      anfrage?: string;
+      loeschenNachSenden?: boolean;
+    }
   | { ok: false; fehler: string };
 
 type Ziel = { replyToUuid: string; eaccount: string; threadId: string | null };
@@ -440,12 +452,13 @@ export async function instantlyAntwortZiel(contactId: string, emailId?: string |
 }
 
 /** Entwurf einer Antwortvorlage aus der Akte (nichts wird gesendet). */
-export async function rechtsVorlageEntwurf(contactId: string, vorlage: VorlagenArt): Promise<Entwurf> {
+export async function rechtsVorlageEntwurf(contactId: string, vorlage: VorlagenArt, opts: { anfrage?: string | null } = {}): Promise<Entwurf> {
   const c = await prisma.salesContact.findUnique({ where: { id: contactId }, select: { salutation: true, firstName: true, lastName: true, art17GeloeschtAt: true } });
   if (!c) return { ok: false, fehler: "Kontakt nicht gefunden." };
   const { greetingFor } = await import("@/lib/vertrieb/followup");
   const anrede = c.art17GeloeschtAt ? "Guten Tag," : greetingFor(c);
   const sendbar = !!process.env.INSTANTLY_API_KEY && !!(await antwortZiel(contactId, null));
+  if (vorlage === "antwort") return { ...(await antwortEntwurf(contactId, { anrede, geloeschtAm: c.art17GeloeschtAt, anfrage: opts.anfrage })), sendbar };
   if (vorlage === "widerspruch") return { ok: true, ...vorlageWiderspruch(anrede), hinweis: null, sendbar };
   if (vorlage === "loeschung") {
     if (!c.art17GeloeschtAt) return { ok: false, fehler: "Noch nicht gelöscht. Erst unter „Mehr“ „Auf Verlangen löschen (Art. 17)“ wählen, dann bestätigen." };
@@ -463,6 +476,38 @@ export async function rechtsVorlageEntwurf(contactId: string, vorlage: VorlagenA
   };
 }
 
+/** Text der Anfrage: letzte eingegangene Mail mit Rechtsbezug, sonst die letzte Antwort des Kontakts. */
+export async function anfrageText(contactId: string): Promise<string> {
+  const m = await prisma.salesEmail.findFirst({
+    where: { contactId, direction: "IN", text: { not: null } },
+    orderBy: [{ rechtsArt: { sort: "asc", nulls: "last" } }, { sentAt: "desc" }],
+    select: { subject: true, text: true },
+  });
+  return m?.text ? `${m.subject ? `${m.subject}\n\n` : ""}${m.text}`.trim() : "";
+}
+
+/** Antwort auf alle Forderungen der Anfrage (Ole, 16.12.2026). `anfrage`: eingefügter Text, sonst die gespeicherte Mail. */
+async function antwortEntwurf(
+  contactId: string,
+  o: { anrede: string; geloeschtAm: Date | null; anfrage?: string | null },
+): Promise<Omit<Extract<Entwurf, { ok: true }>, "sendbar">> {
+  const { anforderungenAus, anforderungenLabels, antwortHinweis, vorlageAntwort } = await import("@/lib/vertrieb/datenschutz-antwort");
+  const anfrage = (o.anfrage ?? "").trim() || (await anfrageText(contactId));
+  const a = anforderungenAus(anfrage);
+  // Fälle ohne gespeicherten Text: Forderungen aus den Fällen übernehmen (Auskunft bzw. Löschung)
+  const faelle = await rechtsFaelleVon(contactId);
+  if (faelle.some((f) => f.art === "auskunft")) a.auskunft = true;
+  if (faelle.some((f) => f.art === "loeschung")) a.loeschung = true;
+  if (faelle.some((f) => f.art === "abmahnung")) a.abmahnung = true;
+  const akte = o.geloeschtAm ? null : await auskunftAkteLaden(contactId);
+  const v = vorlageAntwort(o.anrede, a, { akte, gesperrtSeit: akte?.gesperrtSeit ?? null, geloeschtAm: o.geloeschtAm, now: new Date() });
+  const hinweise = [
+    antwortHinweis(a),
+    anfrage ? null : "Keine Mail mit der Anfrage gespeichert. Bitte unten die Anfrage einfügen, dann passt die Antwort genau.",
+  ].filter(Boolean);
+  return { ok: true, ...v, hinweis: hinweise.length ? hinweise.join(" ") : null, erkannt: anforderungenLabels(a), anfrage, loeschenNachSenden: a.loeschung && !o.geloeschtAm };
+}
+
 /**
  * Vorlage senden (Knopf in der Kontaktakte): Antwort im Instantly-Thread aus dem Postfach, das die Anfrage empfangen
  * hat. Einzige Mail, die an einen gesperrten Kontakt gehen darf (Antwort auf seine Anfrage, keine Werbung), und nur
@@ -470,8 +515,8 @@ export async function rechtsVorlageEntwurf(contactId: string, vorlage: VorlagenA
  */
 export async function rechtsVorlageSenden(
   contactId: string,
-  opts: { fallId: string; vorlage: VorlagenArt; betreff: string; text: string; wer: string; now?: Date },
-): Promise<{ ok: true } | { ok: false; fehler: string }> {
+  opts: { fallId: string; vorlage: VorlagenArt; betreff: string; text: string; wer: string; now?: Date; loeschen?: boolean },
+): Promise<{ ok: true; meldung?: string } | { ok: false; fehler: string }> {
   const now = opts.now ?? new Date();
   const fall = await prisma.datenschutzFallEreignis.findFirst({ where: { fallId: opts.fallId, contactId, ereignis: "eingang" }, select: { id: true } });
   if (!fall) return { ok: false, fehler: "Fall nicht gefunden." };
@@ -505,7 +550,25 @@ export async function rechtsVorlageSenden(
   }
   // Die Aufgabe der Fall-Art schließt antwortProtokollieren; zusätzlich die der gesendeten Vorlage (z. B. Auskunft auf
   // einem Fall „Abmahnung“, der vor dem 24.11.2026 ohne eigenen Auskunfts-Fall angelegt wurde)
-  await prisma.salesTask.updateMany({ where: { contactId, doneAt: null, title: { startsWith: RECHT_AUFGABE[opts.vorlage] } }, data: { doneAt: now } });
+  // „antwort“ beantwortet alle offenen Fälle und Aufgaben des Kontakts (Widerspruch, Auskunft, Löschung)
+  const titel = opts.vorlage === "antwort" ? [RECHT_AUFGABE.widerspruch, RECHT_AUFGABE.auskunft, RECHT_AUFGABE.loeschung] : [RECHT_AUFGABE[opts.vorlage]];
+  await prisma.salesTask.updateMany({ where: { contactId, doneAt: null, OR: titel.map((t) => ({ title: { startsWith: t } })) }, data: { doneAt: now } });
+  if (opts.vorlage === "antwort") {
+    const andere = (await rechtsFaelleVon(contactId, now)).filter((f) => f.fallId !== opts.fallId && f.status !== "beantwortet" && f.art !== "abmahnung");
+    for (const f of andere) await antwortProtokollieren(f.fallId, { at: now, wer: opts.wer, detail: "antwort" });
+  }
   await audit("vertrieb.datenschutz_antwort", { entity: "SalesContact", entityId: contactId, details: { fallId: opts.fallId, vorlage: opts.vorlage } });
-  return { ok: true };
+  // Löschung verlangt: direkt nach dem Senden löschen (Art. 17), so wie die Mail es zusagt
+  if (opts.loeschen && !huelle) {
+    const { vertriebArt17Loeschen, ART17_AUSNAHME_LABEL } = await import("@/lib/vertrieb/art17");
+    const r = await vertriebArt17Loeschen(contactId, { quelle: "admin", wer: opts.wer }).catch((e) => {
+      reportError(e, "recht-antwort-loeschen");
+      return null;
+    });
+    if (!r) return { ok: true, meldung: "Gesendet. Löschen hat nicht geklappt: bitte unter „Mehr“ „Auf Verlangen löschen (Art. 17)“ wählen." };
+    if (r.status === "geloescht") return { ok: true, meldung: r.instantly === "fehler" ? "Gesendet und gelöscht. Instantly war nicht erreichbar: Aufgabe zum Nachholen angelegt." : "Gesendet und gelöscht. Der Sperrvermerk bleibt." };
+    if (r.status === "ausnahme") return { ok: true, meldung: `Gesendet, aber nicht gelöscht (${(r.gruende ?? []).map((g) => ART17_AUSNAHME_LABEL[g]).join(", ")}). Aufgabe „Löschverlangen prüfen“ angelegt.` };
+    return { ok: true, meldung: "Gesendet." };
+  }
+  return { ok: true, meldung: "Gesendet." };
 }

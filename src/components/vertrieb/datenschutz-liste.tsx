@@ -15,7 +15,7 @@ const STATUS: Record<RechtsFall["status"], { label: string; tone: "danger" | "wa
 };
 
 const antwortText = (f: RechtsFall) =>
-  f.antwortAt ? `${fmtDate(f.antwortAt)}${f.antwortVorlage && istVorlagenArt(f.antwortVorlage) ? ` (${VORLAGE_LABEL[f.antwortVorlage]})` : f.antwortVorlage === "manuell" ? " (vermerkt)" : ""}` : "offen";
+  f.antwortAt ? `${fmtDate(f.antwortAt)}${f.antwortVorlage === "antwort" ? " (Antwort)" : f.antwortVorlage && istVorlagenArt(f.antwortVorlage) ? ` (${VORLAGE_LABEL[f.antwortVorlage]})` : f.antwortVorlage === "manuell" ? " (vermerkt)" : ""}` : "offen";
 
 export function DatenschutzListe({ faelle, kontaktHref }: { faelle: RechtsFall[]; kontaktHref: (id: string) => string }) {
   if (!faelle.length) {

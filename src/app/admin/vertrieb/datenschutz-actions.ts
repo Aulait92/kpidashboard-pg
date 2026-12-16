@@ -17,19 +17,19 @@ function refresh(contactId: string) {
 }
 
 /** Entwurf einer Vorlage (Widerspruch, Löschung, Auskunft) aus der Akte. */
-export async function rechtsEntwurfAction(contactId: string, vorlage: VorlagenArt): Promise<Entwurf> {
+export async function rechtsEntwurfAction(contactId: string, vorlage: VorlagenArt, anfrage?: string | null): Promise<Entwurf> {
   await requireAuth();
   if (!contactId || !istVorlagenArt(vorlage)) return { ok: false, fehler: "Vorlage unbekannt." };
   const { rechtsVorlageEntwurf } = await import("@/lib/vertrieb/datenschutz-recht-server");
-  return rechtsVorlageEntwurf(contactId, vorlage);
+  return rechtsVorlageEntwurf(contactId, vorlage, { anfrage: typeof anfrage === "string" ? anfrage.slice(0, 20_000) : null });
 }
 
 /** Geprüften Entwurf im Instantly-Thread senden (nur auf Knopfdruck). */
-export async function rechtsSendenAction(input: { contactId: string; fallId: string; vorlage: VorlagenArt; betreff: string; text: string }): Promise<{ ok: true } | { ok: false; fehler: string }> {
+export async function rechtsSendenAction(input: { contactId: string; fallId: string; vorlage: VorlagenArt; betreff: string; text: string; loeschen?: boolean }): Promise<{ ok: true; meldung?: string } | { ok: false; fehler: string }> {
   const session = await requireAuth();
   if (!input.contactId || !input.fallId || !istVorlagenArt(input.vorlage)) return { ok: false, fehler: "Angaben fehlen." };
   const { rechtsVorlageSenden } = await import("@/lib/vertrieb/datenschutz-recht-server");
-  const r = await rechtsVorlageSenden(input.contactId, { fallId: input.fallId, vorlage: input.vorlage, betreff: String(input.betreff ?? ""), text: String(input.text ?? ""), wer: session.email });
+  const r = await rechtsVorlageSenden(input.contactId, { fallId: input.fallId, vorlage: input.vorlage, betreff: String(input.betreff ?? ""), text: String(input.text ?? ""), wer: session.email, loeschen: input.loeschen === true });
   refresh(input.contactId);
   return r;
 }
