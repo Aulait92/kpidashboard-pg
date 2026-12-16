@@ -161,12 +161,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <ul className={LISTE} data-funktion="page--status-je-quelle-instantly-calendly-formulare page-copyfield--webhook-adressen-kopieren-und-anleitung">
           <Quelle
             name="E-Mail-Postfach"
-            was="Ihr eigenes Postfach für E-Mails aus dem Kontakt. Gesendetes liegt in Ihrem Gesendet-Ordner und im Verlauf."
+            was="Ihr eigenes Postfach für E-Mails aus dem Kontakt. Alles, was Sie an Kontakte senden, steht automatisch im Verlauf."
             ok={!!crm && crm.status === "ok"}
             status={crm ? (crm.status === "ok" ? `${crm.email} verbunden` : `${crm.email}: bitte neu verbinden`) : "Nicht verbunden"}
           >
             {postfachMeldung ? <p className={postfachMeldung.ok ? "text-emerald-700" : "text-amber-800"}>{postfachMeldung.text}</p> : null}
             {crm?.lastError && crm.status !== "ok" ? <p className="text-amber-800">Letzter Fehler: {crm.lastError}</p> : null}
+            {crm && crm.provider === "microsoft" && !crm.verlauf ? (
+              <p className="text-amber-800">Damit gesendete Mails automatisch im Verlauf stehen: einmal „Neu verbinden“ und das Lesen erlauben.</p>
+            ) : null}
             <div className="flex flex-wrap items-center gap-2">
               {crm ? <span className="min-w-0 flex-1">{CRM_ANBIETER_LABEL[crm.provider]}</span> : null}
               {crmAnbieter.map((a, i) => (
