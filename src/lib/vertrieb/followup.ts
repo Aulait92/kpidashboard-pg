@@ -15,7 +15,7 @@ import { addDays, dayKey, fmtDate, fmtDateTime, fromDayKey } from "@/lib/vertrie
 import { parseDue } from "@/lib/vertrieb/legacy";
 import { inSendWindow, isLaterInterest, laterTiming, monthPhrase, nextWorkdayKey, workdayMorning, workdaysLater } from "@/lib/vertrieb/spaeter";
 import { accountSignature, latestReceivedFrom, replyInThread, stripQuoted, threadEmails } from "@/lib/vertrieb/instantly";
-import { anredeZeile } from "@/lib/ansprache";
+import { anredeZeileMail as anredeZeile } from "@/lib/ansprache";
 import { STOP_STAGES, followupStoppGrund } from "@/lib/vertrieb/followup-regeln";
 import { AB_FOLLOWUP, janeinAnweisung, janeinFrage } from "@/lib/vertrieb/ab-tests";
 import { fassung, zuteilungMerken } from "@/lib/vertrieb/ab-tests-server";

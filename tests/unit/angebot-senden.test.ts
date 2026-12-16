@@ -82,7 +82,7 @@ describe("Angebot senden: Texte an den Lead", () => {
     });
     const m = angebotMail({ vorlage: vorlage("sie", "angebot"), werte, link: "https://x.de/ihr-angebot/t", kundenlink: "https://x.de/beratung/k", signatur: SIG });
     expect(m.subject).toBe("Frau Becker, Ihr Angebot zu Haftpflicht und Hausrat");
-    expect(m.text).toContain("Guten Tag Frau Becker,");
+    expect(m.text).toContain("Hallo Frau Becker,");
     expect(m.text).toContain("• Für Haftpflicht und Hausrat zusammen gilt ein Kombi-Rabatt von 10 %");
     expect(m.text).toContain("• Haftpflicht: Allianz Komfort, 6,12 € im Monat");
     expect(m.text).toContain("Angebot ansehen: https://x.de/ihr-angebot/t\nBeratung ansehen: https://x.de/beratung/k");

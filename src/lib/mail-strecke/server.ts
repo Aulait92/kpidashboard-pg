@@ -27,7 +27,7 @@
 import { NUR_PPL_WHERE, istNurPayPerLead } from "@/lib/customer-package";
 import { prisma } from "@/lib/prisma";
 import { ohneAutoNachrichten } from "@/lib/lead-kontakt-sperre";
-import { asAnsprache, anredeName, anredeZeile, type Ansprache } from "@/lib/ansprache";
+import { asAnsprache, anredeName, anredeZeile, anredeZeileMail, type Ansprache } from "@/lib/ansprache";
 import { ansprechpartner } from "@/lib/lead-anrede";
 import { vermittlerName, type VermittlerName } from "@/lib/vermittler-nennung";
 import { logLeadHistory } from "@/lib/lead-history";
@@ -316,7 +316,7 @@ export async function sendeStreckenMail(streckeId: string, art: MailArtStrecke, 
       inhalt: (sig) =>
         erstmailInhalt({
           an,
-          anrede: mailAnrede(an, kontakt, anredeZeile),
+          anrede: mailAnrede(an, kontakt, anredeZeileMail),
           betreffName: an === "sie" && !kontakt.salutation ? null : anredeName(an, kontakt),
           person,
           source: lead.source,

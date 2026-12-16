@@ -26,7 +26,7 @@ import { Matcher } from "@/lib/vertrieb/linkedin";
 import { fmtDateTime } from "@/lib/vertrieb/dates";
 import { erinnerungsFenster, vorlaufOk } from "@/lib/vertrieb/termin-erinnerungen";
 import { captureFromActivity, captureFromBooking } from "@/lib/vertrieb/kontaktdaten-server";
-import { anredeZeile } from "@/lib/ansprache";
+import { anredeZeileMail as anredeZeile } from "@/lib/ansprache";
 import { PROVIDER } from "@/lib/legal-texts";
 import { legalUrls } from "@/lib/offers";
 import { AB_TERMIN, vorabFrageTermin } from "@/lib/vertrieb/ab-tests";
@@ -889,7 +889,7 @@ export type MailMeeting = {
 /** Inhalt der Mail (rein, für Tests). Sie-Form, keine Gedankenstriche. */
 export function inviteeMailContent(kind: InviteeMailKind, m: MailMeeting) {
   const w = when(m.startAt);
-  const greeting = m.inviteeName ? `Guten Tag ${m.inviteeName},` : "Guten Tag,";
+  const greeting = m.inviteeName ? `Hallo ${m.inviteeName},` : "Guten Tag,";
   const how = m.joinUrl ? `Den ${videocallLabel(m.joinUrl)} starten Sie über diesen Link: ${m.joinUrl}` : "Die Einladung mit allen Details finden Sie in Ihrem Kalender.";
   const manage = { label: "Termin verschieben oder absagen", url: manageLink(m.manageToken) };
   switch (kind) {

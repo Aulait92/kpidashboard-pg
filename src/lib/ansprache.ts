@@ -186,6 +186,14 @@ export function anredeZeile(an: Ansprache, k: AnredeKontakt | null | undefined):
   return name ? `${grusswort(an)} ${name},` : `${grusswort(an)},`;
 }
 
+/**
+ * Anrede-Zeile für E-Mails (Ole, 16.12.2026: „Hallo Herr/Frau XY“ statt „Guten Tag“): mit Namen „Hallo Frau Schneider,“,
+ * ohne Namen weiter „Guten Tag,“. WhatsApp bleibt bei anredeZeile, die freigegebenen Meta-Vorlagen beginnen mit „Guten Tag“.
+ */
+export function anredeZeileMail(an: Ansprache, k: AnredeKontakt | null | undefined): string {
+  return anredeZeile(an, k).replace(/^Guten Tag (?=\S)/, "Hallo ");
+}
+
 /** Wie anredeZeile, nur aus einem ganzen Namen (ohne bekannte Anrede). Ohne Komma. */
 export function begruessung(ansprache: Ansprache, name: string | null | undefined): string {
   return anredeZeile(ansprache, { fullName: name }).replace(/,$/, "");

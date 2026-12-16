@@ -1,6 +1,6 @@
 // Platzhalter in E-Mail-Vorlagen (rein, auch im Browser nutzbar).
 
-import { a, anredeName, anredeZeile, kontaktParts, type AnredeKontakt, type Ansprache, grusswort } from "@/lib/ansprache";
+import { a, anredeName, anredeZeileMail, kontaktParts, type AnredeKontakt, type Ansprache, grusswort } from "@/lib/ansprache";
 import { outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
 import { bereitlegenPunkte } from "@/lib/whatsapp/gespraech";
 
@@ -217,7 +217,7 @@ export function werteFuer(
     name,
     produkt: (lead.source ?? "").trim() || (opts.ansprache === "du" ? "deine Versicherung" : "Ihre Versicherung"),
     meinname,
-    anrede: (ohneAnrede ? `${grusswort(an)},` : anredeZeile(an, kontakt)).replace(/,$/, ""),
+    anrede: (ohneAnrede ? `${grusswort(an)},` : anredeZeileMail(an, kontakt)).replace(/,$/, ""),
     terminlink: opts.terminlink ?? null,
     betreff_name: betreffName ? `${betreffName}, ` : "",
     ihr_produkt: ihrProdukt(lead.source, an),

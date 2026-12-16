@@ -165,7 +165,7 @@ export function kopieMail(an: Ansprache, kunde: Pick<VvDaten, "vorname" | "nachn
     },
     {
       subject: `Ihre Maklervollmacht für ${firma(m)}`,
-      text: `Guten Tag ${kundeName(kunde)},\n\nvielen Dank für Ihr Vertrauen. Im Anhang finden Sie Ihre unterschriebenen Dokumente vom ${datum}. Wir informieren jetzt Ihre Versicherer und melden uns, sobald die Übertragung bestätigt ist.\n\nFragen oder Änderungswünsche? Antworten Sie einfach auf diese E-Mail.\n\n${gruss}`,
+      text: `Hallo ${kundeName(kunde)},\n\nvielen Dank für Ihr Vertrauen. Im Anhang finden Sie Ihre unterschriebenen Dokumente vom ${datum}. Wir informieren jetzt Ihre Versicherer und melden uns, sobald die Übertragung bestätigt ist.\n\nFragen oder Änderungswünsche? Antworten Sie einfach auf diese E-Mail.\n\n${gruss}`,
     },
   );
 }

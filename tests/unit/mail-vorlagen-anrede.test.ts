@@ -31,7 +31,7 @@ describe("E-Mail-Vorlagen: Betreff und Anrede", () => {
     const v = STANDARD_VORLAGEN_JE.sie.find((x) => x.name === "Nicht erreicht")!;
     const w = werteFuer(lead({ salutation: "Frau" }), "Ole", { ansprache: "sie" });
     expect(fuelle(v.subject, w)).toBe("Frau Winter, kurz zu Ihrem Privatschutz");
-    expect(fuelle(v.body, w).startsWith("Guten Tag Frau Winter,")).toBe(true);
+    expect(fuelle(v.body, w).startsWith("Hallo Frau Winter,")).toBe(true);
   });
 
   it("Sie ohne Anrede: neutral", () => {

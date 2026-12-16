@@ -6,7 +6,7 @@ describe("Kalendereinladung Vertrieb: Beschreibung für Gäste", () => {
   const base = { name: "Julian Bothe", videoUrl: null, phone: "+4915112345678", manageUrl: "https://app.example/termin/verwalten/abc" };
   it("Video: Begrüßung, Verschieben/Absagen, Gruß; kein CRM-Link, keine Interna", () => {
     const d = gastBeschreibung({ ...base, mode: "video" });
-    expect(d.startsWith("Guten Tag Herr Bothe,")).toBe(true);
+    expect(d.startsWith("Hallo Herr Bothe,")).toBe(true);
     expect(d).toContain("Verschieben oder absagen: https://app.example/termin/verwalten/abc");
     expect(d).not.toMatch(/admin|CRM|vom Team|Buchungsseite|E-Mail:/i);
     expect(d).not.toMatch(/[–—]/);

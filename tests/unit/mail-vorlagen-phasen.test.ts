@@ -83,7 +83,7 @@ describe("Standardvorlagen (Sie und Du)", () => {
         const body = fuelleMitSignatur(v.body, w);
         expect(body, v.name).not.toMatch(/\{[a-z0-9_]+\}/);
         expect(fuelle(v.subject, w), v.name).not.toMatch(/\{[a-z0-9_]+\}/);
-        expect(body.startsWith(an === "sie" ? "Guten Tag Frau Pohl," : "Hallo Eva,"), v.name).toBe(true);
+        expect(body.startsWith(an === "sie" ? "Hallo Frau Pohl," : "Hallo Eva,"), v.name).toBe(true);
         expect(body.endsWith("Viele Grüße\nJana Becker"), v.name).toBe(true);
       }
     }

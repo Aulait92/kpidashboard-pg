@@ -367,10 +367,10 @@ describe("Weitere Texte an Leads und Kunden", () => {
 
   it("E-Mail-Vorlagen: {anrede} je Ansprache und Anrede", () => {
     const sie = werteFuer({ name: "Julia Schneider", source: null, salutation: "Frau" }, "Susanne Meier", { ansprache: "sie" });
-    expect(fuelle("{anrede},\n\nText", sie)).toBe("Guten Tag Frau Schneider,\n\nText");
+    expect(fuelle("{anrede},\n\nText", sie)).toBe("Hallo Frau Schneider,\n\nText");
     // E-Mails ohne bekannte Anrede neutral (Ole, 15.11.2026), nicht „Guten Tag Andrea Schneider“; eindeutiger Vorname zählt als bekannt
     expect(werteFuer({ name: "Andrea Schneider", source: null }, "S", { ansprache: "sie" }).anrede).toBe("Guten Tag");
-    expect(werteFuer({ name: "Julia Schneider", source: null }, "S", { ansprache: "sie" }).anrede).toBe("Guten Tag Frau Schneider");
+    expect(werteFuer({ name: "Julia Schneider", source: null }, "S", { ansprache: "sie" }).anrede).toBe("Hallo Frau Schneider");
     expect(werteFuer({ name: "Julia", source: null, salutation: "Frau" }, "S", { ansprache: "sie" }).anrede).toBe("Guten Tag");
     expect(werteFuer({ name: "Julia Schneider", source: null, salutation: "Frau" }, "S", { ansprache: "du" }).anrede).toBe("Hallo Julia");
     expect(werteFuer({ name: "Julia Schneider", source: null }, "S").nachname).toBe("Schneider");
@@ -379,12 +379,12 @@ describe("Weitere Texte an Leads und Kunden", () => {
   it("Termin-Mails: Anrede, Person im Betreff", () => {
     const ev = { advisorName: "Susanne Meier", start: new Date("2026-11-20T09:00:00Z"), mode: "video", videoUrl: "https://meet.example/x" } as Parameters<typeof content>[1];
     const sie = content("booked", ev, FRAU, "sie");
-    expect(sie.lines[0]).toBe("Guten Tag Frau Schneider,");
+    expect(sie.lines[0]).toBe("Hallo Frau Schneider,");
     expect(sie.subject).toContain("Ihr Termin mit Susanne Meier");
     expect(content("reminder", ev, NUR_VORNAME, "sie").lines[0]).toBe("Guten Tag,");
     expect(content("booked", ev, FRAU, "du").lines[0]).toBe("Hallo Julia,");
-    expect(content("booked", ev, "Julia Schneider", "sie").lines[0]).toBe("Guten Tag Frau Schneider,");
-    expect(content("booked", ev, "Andrea Schneider", "sie").lines[0]).toBe("Guten Tag Andrea Schneider,");
+    expect(content("booked", ev, "Julia Schneider", "sie").lines[0]).toBe("Hallo Frau Schneider,");
+    expect(content("booked", ev, "Andrea Schneider", "sie").lines[0]).toBe("Hallo Andrea Schneider,");
   });
 
   it("Kalendereintrag für den Lead: Anrede und Ansprache", () => {
@@ -395,10 +395,10 @@ describe("Weitere Texte an Leads und Kunden", () => {
   });
 
   it("Vertriebs-Follow-ups: dieselbe Regel", () => {
-    expect(greetingFor({ salutation: "frau", firstName: "Anna", lastName: "Meier" })).toBe("Guten Tag Frau Meier,");
-    expect(greetingFor({ salutation: "w", firstName: "Anna", lastName: "Meier" })).toBe("Guten Tag Frau Meier,");
-    expect(greetingFor({ salutation: null, firstName: "Anna", lastName: "Meier" })).toBe("Guten Tag Frau Meier,");
-    expect(greetingFor({ salutation: null, firstName: "Sascha", lastName: "Meier" })).toBe("Guten Tag Sascha Meier,");
+    expect(greetingFor({ salutation: "frau", firstName: "Anna", lastName: "Meier" })).toBe("Hallo Frau Meier,");
+    expect(greetingFor({ salutation: "w", firstName: "Anna", lastName: "Meier" })).toBe("Hallo Frau Meier,");
+    expect(greetingFor({ salutation: null, firstName: "Anna", lastName: "Meier" })).toBe("Hallo Frau Meier,");
+    expect(greetingFor({ salutation: null, firstName: "Sascha", lastName: "Meier" })).toBe("Hallo Sascha Meier,");
     expect(greetingFor({ salutation: "Herr", firstName: "Anna", lastName: null })).toBe("Guten Tag,");
   });
 });

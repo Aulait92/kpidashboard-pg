@@ -4,7 +4,7 @@
 // bzw. Impressum des Vermittlers. Text plus schlichtes HTML, ohne Tracking-Pixel und ohne Bilder.
 // Rein, ohne Datenbank (auch für die Vorschau im Browser).
 
-import { a, anredeZeile, type AnredeKontakt, type Ansprache } from "@/lib/ansprache";
+import { a, anredeZeileMail as anredeZeile, type AnredeKontakt, type Ansprache } from "@/lib/ansprache";
 import type { Occasion } from "@/lib/bestand/campaigns";
 
 /** Platzhalter im eigenen Text des Vermittlers. */

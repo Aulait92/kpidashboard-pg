@@ -56,9 +56,9 @@ describe("E-Mail an Leads ohne WhatsApp", () => {
     expect(hatGedankenstrich(m.subject + m.text)).toBe(false);
   });
 
-  it("Sie mit Anrede: „Guten Tag Frau Winter,“ und Name im Betreff", () => {
+  it("Sie mit Anrede: „Hallo Frau Winter,“ und Name im Betreff", () => {
     const m = keinWhatsAppMail({ an: "sie", kontakt: { fullName: "Kim Winter", salutation: "Frau" }, source: "Zahnzusatzversicherung", advisor: "Anna", link });
-    expect(m.text.startsWith("Guten Tag Frau Winter,")).toBe(true);
+    expect(m.text.startsWith("Hallo Frau Winter,")).toBe(true);
     expect(m.subject).toBe("Frau Winter, kurz zu Ihrer Zahnzusatzversicherung");
   });
 

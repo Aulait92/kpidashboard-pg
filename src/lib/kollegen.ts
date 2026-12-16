@@ -279,7 +279,7 @@ async function sendReferralConfirmation(o: { to: string; name: string; referrerP
   await sendCustomerMail({
     to: o.to,
     subject: "Ihre Anfrage bei performancegrowth",
-    greeting: `Guten Tag ${o.name},`,
+    greeting: `Hallo ${o.name},`,
     paragraphs: [
       `vielen Dank für Ihre Anfrage über die Empfehlung von ${o.referrerPerson}. Ole Kannapinn meldet sich in der Regel noch am selben oder am nächsten Werktag telefonisch bei Ihnen.`,
       ...(benefit ? [`${benefit} Der Rabatt steht dann direkt in Ihrem Angebot.`] : []),
