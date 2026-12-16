@@ -44,7 +44,12 @@ async function contactOf(customerId: string): Promise<{ name: string; contactId:
     where: { id: customerId },
     select: { name: true, salesContact: { select: { id: true } }, onboarding: { select: { salesContactId: true } } },
   });
-  return { name: c.name, contactId: c.salesContact?.id ?? c.onboarding?.salesContactId ?? null };
+  if (c.salesContact) return { name: c.name, contactId: c.salesContact.id };
+  // Onboarding.salesContactId hat keinen Fremdschlüssel – nach Löschen des Kontakts
+  // zeigt es ins Leere; dann Aufgabe ohne Kontakt anlegen statt am FK zu scheitern.
+  const id = c.onboarding?.salesContactId;
+  const exists = id ? await prisma.salesContact.findUnique({ where: { id }, select: { id: true } }) : null;
+  return { name: c.name, contactId: exists?.id ?? null };
 }
 
 /** Gibt es für Kunde + Produkt schon eine (nicht aufgeräumte) Kampagne aus dem Agenten-Team? */
