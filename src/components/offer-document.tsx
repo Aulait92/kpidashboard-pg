@@ -271,7 +271,7 @@ function MonthlyOverview({
       </div>
       <p className="border-t border-[#2563EB]/20 px-5 py-3 text-xs leading-relaxed text-[#6B7280]">
         {intro ? `In den ersten ${intro.months} Monaten gilt der Startpreis von ${eur(intro.fee)} netto (${eur(withVat(intro.fee))} brutto) statt der oben genannten Vergütung. ` : ""}
-        Brutto = inkl. 19 % USt. * Versicherungsvermittler sind in der Regel nicht zum Vorsteuerabzug berechtigt. Auf das Werbebudget fällt dann zusätzlich 19 % USt. an
+        Brutto = inkl. 19 % USt. * Versicherungsvermittler sind in der Regel nicht zum Vorsteuerabzug berechtigt. Auf das Werbebudget fällt dann zusätzlich 19 % USt. an
         (von Meta berechnet bzw. als Reverse-Charge). Mit Vorsteuerabzug gilt der Nettobetrag. Das Werbebudget richtet sich nach Ihrem gewählten
         Tagesbudget × 30 Tage und lässt sich jederzeit anpassen.
       </p>
@@ -437,7 +437,7 @@ export function OfferDocument({
               <Stat
                 k="Setup"
                 v={eur(offer.setupFee)}
-                sub={disc ? `einmalig, netto zzgl. 19 % USt. · statt ${eur(disc.list)} (${discLabel})` : "einmalig, netto zzgl. 19 % USt."}
+                sub={disc ? `einmalig, netto zzgl. 19 % USt. · statt ${eur(disc.list)} (${discLabel})` : "einmalig, netto zzgl. 19 % USt."}
               />
             )}
             {nurLeads ? (
@@ -627,7 +627,7 @@ export function OfferDocument({
                 </s>{" "}
               </>
             ) : null}
-            <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto zzgl. 19 % USt.
+            <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto zzgl. 19 % USt.
             <Note>
               {setupIsList
                 ? `${TERM_MONTHS[term] > 0 ? `Mit ${TERM_MONTHS[term]} Monaten Laufzeit` : "Ohne Vertragslaufzeit"}${extra ? (PRICE_LIST.extraProductSetup > 0 ? `, inklusive ${extra} weiteres Produkt${extra > 1 ? "e" : ""}` : `, weitere Produkte ohne Einrichtungsgebühr`) : ""}`
@@ -645,11 +645,11 @@ export function OfferDocument({
           ) : null}
           {hasIntro ? (
             <Tr k={`Startpreis Monat 1 bis ${offer.introMonths}`}>
-              <b className="text-[#111827]">{eur(offer.introMonthlyFee!)}</b> netto pro Monat zzgl. 19 % USt.
+              <b className="text-[#111827]">{eur(offer.introMonthlyFee!)}</b> netto pro Monat zzgl. 19 % USt.
             </Tr>
           ) : null}
           <Tr k={hasIntro ? `Ab Monat ${offer.introMonths! + 1}` : "Monatliche Vergütung"}>
-            <b className="text-[#111827]">{eur(offer.monthlyFee)}</b> netto pro Monat zzgl. 19 % USt. ({serviceOnly ? "Betreuung" : "Betreuung + Software"})
+            <b className="text-[#111827]">{eur(offer.monthlyFee)}</b> netto pro Monat zzgl. 19 % USt. ({serviceOnly ? "Betreuung" : "Betreuung + Software"})
             <Note>
               {monthlyIsList
                 ? `${serviceOnly ? "Paket Nur Betreuung" : `Preisstufe Werbebudget ${list.tierLabel}`}${extra ? `, inklusive ${extra} × ${eur(PRICE_LIST.extraProductMonthly)} für weitere Produkte` : ""}`
@@ -702,12 +702,12 @@ export function OfferDocument({
           ) : null}
           {hasExtras ? (
             <Tr k="Monatlich gesamt">
-              <b className="text-[#111827]">{eur(add.monthlyTotal)}</b> netto pro Monat zzgl. 19 % USt.
+              <b className="text-[#111827]">{eur(add.monthlyTotal)}</b> netto pro Monat zzgl. 19 % USt.
             </Tr>
           ) : null}
           {add.annualTotal != null ? (
             <Tr k="Zahlweise">
-              {halb ? "6 Monate im Voraus" : "Jährlich im Voraus"}: <b className="text-[#111827]">{eur(add.annualTotal)}</b> netto {halb ? "je 6 Monate" : "pro Jahr"} zzgl. 19 % USt.
+              {halb ? "6 Monate im Voraus" : "Jährlich im Voraus"}: <b className="text-[#111827]">{eur(add.annualTotal)}</b> netto {halb ? "je 6 Monate" : "pro Jahr"} zzgl. 19 % USt.
               <Note>
                 {geschenkt(add.freeMonths)} ({pm - add.freeMonths} statt {pm} Monatsbeträge), Ersparnis {eur(add.annualSavings)}.
                 {offer.annualChoice ? " Bei der Annahme gewählt." : ""}
@@ -717,7 +717,7 @@ export function OfferDocument({
             <Tr k="Zahlweise">
               <span data-offer-zahlweise-wahl>
                 Wählen Sie bei der Annahme: monatlich <b className="text-[#111827]">{eur(add.monthlyTotal)}</b> netto im Monat oder {vorausName}{" "}
-                <b className="text-[#111827]">{eur(v.total)}</b> netto {halb ? "für 6 Monate" : "im Jahr"}, jeweils zzgl. 19 % USt.
+                <b className="text-[#111827]">{eur(v.total)}</b> netto {halb ? "für 6 Monate" : "im Jahr"}, jeweils zzgl. 19 % USt.
               </span>
               <Note>
                 Bei {vorausWort} {geschenkt(v.freeMonths)}, Sie sparen {eur(v.savings)}.
@@ -782,7 +782,7 @@ export function OfferDocument({
           {add.annualTotal != null && mitAnnahme ? (
             <Tr k="Bei Annahme fällig">
               <b className="text-[#111827]">{eur(offer.setupFee + add.annualTotal)}</b> netto (Setup {eur(offer.setupFee)} und {halb ? "Vorauszahlung für 6 Monate" : "Jahresbetrag"}{" "}
-              {eur(add.annualTotal)}) zzgl. 19 % USt. {eur(vatOf(offer.setupFee + add.annualTotal))}
+              {eur(add.annualTotal)}) zzgl. 19 % USt. {eur(vatOf(offer.setupFee + add.annualTotal))}
               {" = "}
               <b className="text-[#111827]">{eur(withVat(offer.setupFee + add.annualTotal))} brutto</b>
               <Note>
@@ -795,7 +795,7 @@ export function OfferDocument({
             <Tr k="Bei Annahme fällig">
               {offer.setupFee > 0 ? (
                 <>
-                  <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto (Setup) zzgl. 19 % USt. {eur(vatOf(offer.setupFee))}
+                  <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto (Setup) zzgl. 19 % USt. {eur(vatOf(offer.setupFee))}
                   {" = "}
                   <b className="text-[#111827]">{eur(withVat(offer.setupFee))} brutto</b>
                 </>
@@ -813,7 +813,7 @@ export function OfferDocument({
             </Tr>
           ) : (
           <Tr k="Bei Annahme fällig">
-            <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto (Setup) zzgl. 19 % USt. {eur(vatOf(offer.setupFee))}
+            <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto (Setup) zzgl. 19 % USt. {eur(vatOf(offer.setupFee))}
             {" = "}
             <b className="text-[#111827]">{eur(withVat(offer.setupFee))} brutto</b>
             <Note>
@@ -1017,7 +1017,7 @@ function ErsteWocheNote({ offer, nurLeads = false }: { offer: OfferDoc; nurLeads
     <Note>
       <span data-offer-erste-woche>
         {ihreErsteBestellung(nurLeads, w.wochen)}: {w.quantity} Leads {ersteWocheName(w)} à {eur(bruttoJeLead(w.price, b.steuer))}, zusammen {eur(b.brutto)}
-        {frei ? ", umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler" : " inkl. 19 % USt."}.
+        {frei ? ", umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler" : " inkl. 19 % USt."}.
         {offer.acceptedAt ? "" : " Die Anzahl wählen Sie bei der Annahme."} Leads stehen auf einer eigenen Rechnung.
         {lieferWochenSatz(offer, w.quantity)}
       </span>
@@ -1178,7 +1178,7 @@ function PplSoftwareBody({
         <Tr k="Einrichtung">
           {offer.setupFee > 0 ? (
             <>
-              <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto zzgl. 19 % USt. <Note>Sonderkondition</Note>
+              <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto zzgl. 19 % USt. <Note>Sonderkondition</Note>
             </>
           ) : (
             <>
@@ -1192,7 +1192,7 @@ function PplSoftwareBody({
           {kk ? (
             <>
               <b className="text-[#111827]">Inklusive</b>, solange Sie mindestens {eur(MINDESTBESTELLUNG_KUNDENKONTO)} Leads im Monat beziehen, sonst{" "}
-              <b className="text-[#111827]">{eur(offer.monthlyFee)}</b> netto pro Monat zzgl. 19 % USt.
+              <b className="text-[#111827]">{eur(offer.monthlyFee)}</b> netto pro Monat zzgl. 19 % USt.
               <Note>
                 Abgebucht wird die Software monatlich im Voraus; in Monaten mit Software inklusive verrechnen wir sie mit Ihrer Leadabrechnung. Auf der
                 Rechnung steht sie als eigene Position.
@@ -1200,7 +1200,7 @@ function PplSoftwareBody({
             </>
           ) : (
             <>
-              <b className="text-[#111827]">{eur(offer.monthlyFee)}</b> netto pro Monat zzgl. 19 % USt. (Software)
+              <b className="text-[#111827]">{eur(offer.monthlyFee)}</b> netto pro Monat zzgl. 19 % USt. (Software)
               <Note>{monthlyIsList ? "Paket Pay-per-Lead + Software" : "Sonderkondition"}</Note>
             </>
           )}
@@ -1246,7 +1246,7 @@ function PplSoftwareBody({
         ) : null}
         {hasExtras ? (
           <Tr k="Monatlich gesamt">
-            <b className="text-[#111827]">{eur(add.monthlyTotal)}</b> netto pro Monat zzgl. 19 % USt.
+            <b className="text-[#111827]">{eur(add.monthlyTotal)}</b> netto pro Monat zzgl. 19 % USt.
           </Tr>
         ) : null}
         {kk ? null : (
@@ -1271,7 +1271,7 @@ function PplSoftwareBody({
         <Tr k="Bei Annahme fällig">
           {offer.setupFee > 0 ? (
             <>
-              <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto zzgl. 19 % USt. {eur(vatOf(offer.setupFee))} = <b className="text-[#111827]">{eur(withVat(offer.setupFee))} brutto</b>
+              <b className="text-[#111827]">{eur(offer.setupFee)}</b> netto zzgl. 19 % USt. {eur(vatOf(offer.setupFee))} = <b className="text-[#111827]">{eur(withVat(offer.setupFee))} brutto</b>
             </>
           ) : ersteBestellungen(offer).length ? (
             // Leads der ersten Woche mit der Annahme fällig (Ole, 15.12.2026)

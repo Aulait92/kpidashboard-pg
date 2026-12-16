@@ -137,7 +137,9 @@ export default async function BuyerPage({
               <a href="#pause" className={SPRUNG}>Pause</a>
             </>
           ) : null}
-          <a href="#monatsberichte" className={SPRUNG} data-sprung-monatsberichte>Monatsberichte</a>
+          {MONATSBERICHTE_AKTIV ? (
+            <a href="#monatsberichte" className={SPRUNG} data-sprung-monatsberichte>Monatsberichte</a>
+          ) : null}
           {bestandAn ? (
             <a href="/buyer/bestand" className={SPRUNG}>Bestand</a>
           ) : null}

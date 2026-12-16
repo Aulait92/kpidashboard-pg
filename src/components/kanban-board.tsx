@@ -707,7 +707,6 @@ function KanbanCard({
           {new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit" }).format(
             new Date(lead.followUpAt),
           )}
-          .
         </div>
       ) : null}
       {/* Provision nur zeigen, wenn der Lead wirklich im Abschluss ist —
