@@ -21,6 +21,8 @@ import { cn } from "@/lib/utils";
 
 export type EmailKnopfDaten = {
   postfach: { provider: string; email: string; status: string } | null;
+  /** Antwort im Instantly-Verlauf aus diesem Instantly-Postfach (Ole, 18.12.2026), sonst null */
+  instantly?: { eaccount: string } | null;
   empfaenger: string[];
   vorlagen: CrmVorlage[];
   werte: { sie: CrmWerte; du: CrmWerte };
@@ -123,7 +125,7 @@ function EmailFenster({ contactId, daten, meldung, onClose, mailto }: { contactI
   // Beim Öffnen direkt einen Vorschlag schreiben (nur mit Postfach und ohne Sperre)
   const gestartet = useRef(false);
   useEffect(() => {
-    if (gestartet.current || !daten.postfach || daten.gesperrt) return;
+    if (gestartet.current || !(daten.postfach || daten.instantly) || daten.gesperrt) return;
     gestartet.current = true;
     vorschlagen(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -153,7 +155,7 @@ function EmailFenster({ contactId, daten, meldung, onClose, mailto }: { contactI
     );
   }
 
-  if (!daten.postfach) {
+  if (!daten.postfach && !daten.instantly) {
     return (
       <Sheet open onClose={onClose} title={titel}>
         <div className="flex flex-col items-center gap-3 px-6 py-8 text-center" data-email-ohne-postfach>
@@ -201,7 +203,7 @@ function EmailFenster({ contactId, daten, meldung, onClose, mailto }: { contactI
   );
 
   return (
-    <Sheet open onClose={onClose} title={titel} message={`Von ${daten.postfach.email}`} footer={footer}>
+    <Sheet open onClose={onClose} title={titel} message={daten.instantly ? `Von ${daten.instantly.eaccount} · Antwort im Instantly-Verlauf` : `Von ${daten.postfach?.email ?? ""}`} footer={footer}>
       <form
         id="kontakt-mail"
         className="space-y-3 px-5 pb-4 pt-3"
@@ -298,10 +300,10 @@ function EmailFenster({ contactId, daten, meldung, onClose, mailto }: { contactI
         {fehler ? (
           <p className="text-sm text-rose-700" role="alert">
             {fehler}
-            {/neu verbinden/i.test(fehler) ? (
+            {/neu verbinden/i.test(fehler) && daten.postfach ? (
               <>
                 {" "}
-                <a href={`${VERBINDEN}?anbieter=${daten.postfach.provider === "google" ? "google" : "microsoft"}`} className="font-medium underline">
+                <a href={`${VERBINDEN}?anbieter=${daten.postfach?.provider === "google" ? "google" : "microsoft"}`} className="font-medium underline">
                   Jetzt neu verbinden
                 </a>
               </>

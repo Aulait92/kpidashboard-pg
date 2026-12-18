@@ -24,6 +24,8 @@ export function angebotsLink(offers: { status: string; isTest?: boolean; created
 
 export type EmailKontext = {
   postfach: CrmPostfach | null;
+  /** Antwort im Instantly-Verlauf (Ole, 18.12.2026): Postfach in Instantly, aus dem die Antwort rausgeht; null = eigenes Postfach */
+  instantly: { eaccount: string } | null;
   empfaenger: string[];
   vorlagen: CrmVorlage[];
   werte: { sie: CrmWerte; du: CrmWerte };
@@ -55,24 +57,42 @@ export async function ladeEmailKontext(
   session: { userId: string; email: string },
   appUrl: string,
 ): Promise<EmailKontext> {
-  const [postfach, gespeichert, user, lage, buchungslink] = await Promise.all([
+  const [postfach, gespeichert, user, lage, buchungslink, instantly] = await Promise.all([
     crmPostfachVon(session.userId),
     ladeCrmVorlagen(),
     prisma.user.findUnique({ where: { id: session.userId }, select: { displayName: true } }).catch(() => null),
     lageVon(c.id),
     kontaktBuchungslink(c.id).catch(() => null),
+    // Höchstens 4 s, damit die Kontaktakte nicht auf Instantly wartet; gesendet wird trotzdem im Verlauf (Prüfung beim Senden)
+    Promise.race([instantlyZiel(c.id, c.email).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 4000))]),
   ]);
   const vorschlag = lageCrmVorlage(lage, buchungslink);
   const vorlagen = vorschlag ? [vorschlag, ...gespeichert] : gespeichert;
   const basis = { angebotslink: angebotsLink(c.offers, appUrl), absender: absenderName(user?.displayName, session.email) };
   return {
     postfach,
+    instantly: instantly ? { eaccount: instantly.eaccount } : null,
     empfaenger: empfaengerListe(c),
     vorlagen,
     werte: { sie: crmWerte(c, { ...basis, du: false }), du: crmWerte(c, { ...basis, du: true }) },
     gesperrt: sperrGrund(c),
     lage: vorschlag ? { hinweis: lage.hinweis, vorlageId: vorschlag.id } : null,
   };
+}
+
+/**
+ * Instantly-Verlauf des Kontakts (Ole, 18.12.2026: „falls die Mail über Instantly ging, immer im Instantly-Verlauf
+ * antworten“): zuerst die gespeicherte Antwort des Kontakts, sonst die letzte Mail mit ihm in Instantly. null ohne Verlauf.
+ */
+export async function instantlyZiel(contactId: string, email: string | null): Promise<{ replyToUuid: string; eaccount: string; threadId: string | null } | null> {
+  if (!process.env.INSTANTLY_API_KEY) return null;
+  const { instantlyAntwortZiel } = await import("@/lib/vertrieb/datenschutz-recht-server");
+  const ziel = await instantlyAntwortZiel(contactId).catch(() => null);
+  if (ziel) return ziel;
+  if (!email || email.endsWith(".invalid")) return null;
+  const { letzteMailMitKontakt } = await import("@/lib/vertrieb/instantly");
+  const t = await letzteMailMitKontakt(email);
+  return t ? { replyToUuid: t.id, eaccount: t.eaccount, threadId: t.threadId } : null;
 }
 
 /** Persönlicher Buchungslink wie bei „Nicht erreicht“ (Follow-up-Einstellungen, sonst unsere Buchungsseite). */
@@ -105,6 +125,28 @@ export async function sendeKontaktMail(session: { userId: string }, contactId: s
   const p = pruefeMail(eingabe, empfaengerListe(c));
   if (!p.ok) return p;
   if (!checkLimit(CRM_MAIL_LIMIT, session.userId).ok) return { ok: false, error: "Zu viele E-Mails in kurzer Zeit. Bitte später noch einmal versuchen." };
+  // Lief der Kontakt über Instantly: Antwort im selben Verlauf aus dem Instantly-Postfach (Ole, 18.12.2026)
+  const ziel = await instantlyZiel(c.id, c.email).catch(() => null);
+  if (ziel) {
+    const { replyInThread } = await import("@/lib/vertrieb/instantly");
+    const { textToHtml } = await import("@/lib/vertrieb/followup");
+    const { ohneGedankenstriche } = await import("@/lib/gedankenstriche");
+    const betreff = ohneGedankenstriche(p.mail.subject);
+    const text = ohneGedankenstriche(p.mail.body);
+    try {
+      const r = await replyInThread({ eaccount: ziel.eaccount, replyToUuid: ziel.replyToUuid, subject: betreff, html: `<div>${textToHtml(text)}</div>`, text });
+      const now = new Date();
+      const eintrag = verlaufEintrag({ ...p.mail, subject: betreff, body: text }, ziel.eaccount);
+      await prisma.$transaction([
+        prisma.salesEmail.create({ data: { contactId: c.id, campaign: "Kontaktakte", direction: "OUT", subject: betreff, text, fromEmail: ziel.eaccount, eaccount: ziel.eaccount, threadId: r.threadId ?? ziel.threadId, instantlyId: r.id, sentAt: now } }),
+        prisma.salesActivity.create({ data: { contactId: c.id, type: "EMAIL", outcome: `${eintrag.outcome} (Instantly-Verlauf)`, note: eintrag.note, occurredAt: now } }),
+        prisma.salesContact.update({ where: { id: c.id }, data: { lastContactAt: now } }),
+      ]);
+      return { ok: true, hinweis: `Im Instantly-Verlauf an ${p.mail.to} gesendet (von ${ziel.eaccount}).` };
+    } catch {
+      return { ok: false, error: "Instantly hat die Antwort nicht angenommen. Bitte später noch einmal versuchen." };
+    }
+  }
   const res = await sendViaCrmPostfach(session.userId, { to: p.mail.to, subject: p.mail.subject, text: p.mail.body });
   if (!res.ok) return { ok: false, error: res.error, ...(res.keinPostfach ? { keinPostfach: true } : {}) };
   const eintrag = verlaufEintrag(p.mail, res.from);
