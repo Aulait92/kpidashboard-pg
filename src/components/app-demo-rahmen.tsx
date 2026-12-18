@@ -28,7 +28,7 @@ export function tourSchritte(z: DemoTourZiele): Schritt[] {
     s.push({ pfad: `${APP_DEMO_PREFIX}/termine/${z.termin}/vorbereitung`, titel: "Terminvorbereitung", text: "Vor dem Termin Tarife auswählen. Die Angaben aus dem Chat sind schon da." });
     s.push({ pfad: `${APP_DEMO_PREFIX}/termine/${z.termin}/praesentation`, titel: "Beratungspräsentation", text: "Im Termin Bildschirm teilen und Bausteine an- und abwählen. Der Beitrag rechnet sich sofort neu." });
   }
-  s.push({ pfad: `${APP_DEMO_PREFIX}/zahlen#monatsberichte`, titel: "Zahlen und Monatsbericht", text: "Anfragen, Termine, Abschlüsse und Gewinn. Dazu jeden Monat ein Bericht." });
+  s.push({ pfad: `${APP_DEMO_PREFIX}/zahlen`, titel: "Ihre Zahlen", text: "Anfragen, Termine, Abschlüsse und Gewinn auf einen Blick." });
   return s;
 }
 
