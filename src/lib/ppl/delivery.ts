@@ -6,7 +6,8 @@
 //   email   → Lead-Mail an deliveryEmail (eine oder mehrere Adressen, je Adresse eine Mail):
 //             Standard (lesbar), eigene Vorlage (z. B. Heinrich von Kleist) oder
 //             „Standard maschinenlesbar“ (Make-Mailhook, mit lead.json)
-//   webhook → JSON an webhookUrl (z. B. Convexa), Secret im Header
+//   webhook → JSON an webhookUrl (z. B. Convexa), Secret im Header; Format „crm“ (Ole, 18.12.2026, CRM von Thomas Huck):
+//             first_name, last_name, email, phone, birthday, address_zip, address_city, berufsgruppe, custom_fields
 //   pipedrive → Person, Deal und Notiz im Pipedrive des Käufers (lib/ppl/pipedrive.ts). Fehler wiederholt der Cron,
 //             darum kein sofortiger Push „von Hand nachliefern“. Test: nur Verbindungsprüfung, kein Deal.
 // Fehler beim Zustellen → Admin-Push (und Slack-Warnung in engine.deliver); der Lead bleibt beim Käufer gespeichert.
@@ -307,7 +308,11 @@ export async function deliverTo(sub: Sub, lead: DeliveryLead): Promise<DeliveryR
     ...(lead.test ? { test: true } : {}),
   };
   const isConvexa = sub.webhookFormat === "convexa";
-  const body = isConvexa ? Object.fromEntries(Object.entries(convexa).filter(([, v]) => v != null && v !== "")) : standard;
+  const body = isConvexa
+    ? Object.fromEntries(Object.entries(convexa).filter(([, v]) => v != null && v !== ""))
+    : sub.webhookFormat === "crm"
+      ? crmWebhookBody({ ...tv, email: lead.email ?? "", telefon: phone ?? "" })
+      : standard;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (sub.webhookSecretEnc && !isConvexa) headers["X-Webhook-Secret"] = decryptSecret(sub.webhookSecretEnc);
   let error: string | null = null;
@@ -329,7 +334,7 @@ export async function deliverTo(sub: Sub, lead: DeliveryLead): Promise<DeliveryR
   try {
     host = new URL(sub.webhookUrl).host;
   } catch {}
-  const label = isConvexa ? "Webhook (Convexa)" : "Webhook";
+  const label = isConvexa ? "Webhook (Convexa)" : sub.webhookFormat === "crm" ? "Webhook (CRM)" : "Webhook";
   return { channel: "webhook", label, targets: [{ target: host, ok: !error, ...(error ? { error } : {}) }], ok: !error, ...(error ? { error: `Webhook: ${error}` } : {}) };
 }
 
@@ -374,4 +379,45 @@ export async function sendDelivery(leadId: string, sub: Sub): Promise<DeliveryRe
     }).catch(() => {});
   }
   return report;
+}
+
+/** Geburtsdatum als JJJJ-MM-TT („15.03.1985“, „1985-03-15“), sonst der Wert wie geliefert bzw. null. */
+export function isoDatum(v: string | null | undefined): string | null {
+  const t = (v ?? "").trim();
+  if (!t) return null;
+  const de = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t);
+  if (de) return `${de[3]}-${de[2].padStart(2, "0")}-${de[1].padStart(2, "0")}`;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  return iso ? `${iso[1]}-${iso[2]}-${iso[3]}` : t;
+}
+
+/** Monatsbeitrag als Zahl in Euro ohne Zeichen („650 €“, „1.250,50“ → „650“, „1250.50“). */
+export function betragZahl(v: string | null | undefined): string | null {
+  const t = (v ?? "").replace(/[^0-9.,]/g, "");
+  if (!t) return null;
+  const n = Number(t.replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
+  return Number.isFinite(n) ? String(Math.round(n * 100) / 100) : null;
+}
+
+/**
+ * Webhook-Format „crm“ (Ole, 18.12.2026, Anbindung Thomas Huck): feste Felder wie vom CRM vorgegeben, fehlende Angaben
+ * als null. `tv` = templateValues des Leads (vorname, nachname, plz, ort, geburtsdatum, berufsstatus, versicherer …).
+ */
+export function crmWebhookBody(tv: Record<string, string>) {
+  const w = (k: string) => (tv[k] ?? "").trim() || null;
+  return {
+    first_name: w("vorname"),
+    last_name: w("nachname"),
+    email: w("email"),
+    phone: w("telefon"),
+    birthday: isoDatum(tv.geburtsdatum),
+    address_zip: w("plz"),
+    address_city: w("ort"),
+    berufsgruppe: w("berufsstatus"),
+    custom_fields: {
+      aktuelle_versicherung: w("versicherer"),
+      wie_lange_pkv: w("dauer"),
+      aktueller_monatsbeitrag: betragZahl(tv.beitrag),
+    },
+  };
 }

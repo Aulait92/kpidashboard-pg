@@ -298,6 +298,7 @@ export function BezugForm({
                 <select name="webhookFormat" defaultValue={sub?.webhookFormat ?? "standard"} className={input}>
                   <option value="standard">Standard (JSON, Secret im Header)</option>
                   <option value="convexa">Convexa (FirstName, LastName, …; Token in der Adresse)</option>
+                  <option value="crm">CRM (first_name, last_name, birthday, address_zip, custom_fields …)</option>
                 </select>
               </F>
               <F label="Secret (Header X-Webhook-Secret)" hint={sub?.hasSecret ? "Gespeichert. Leer lassen = unverändert." : undefined}>

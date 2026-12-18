@@ -27,6 +27,7 @@ const ALIASES: Record<string, string[]> = {
   versicherer: ["woversichert", "aktuelleversicherung", "versicherung", "gesellschaft", "welchepkv", "aktuellegesellschaft"],
   versicherungsart: ["wieversichert", "gesetzlichoderprivat", "versicherungsart", "artderversicherung"],
   beitrag: ["monatsbeitrag", "beitrag", "aktuellerbeitrag", "monatlicherbeitrag"],
+  dauer: ["wielangeinpkv", "versicherungsdauer", "wielange", "dauer", "seitwann"],
 };
 
 export function templateValues(l: TemplateLead): Record<string, string> {
