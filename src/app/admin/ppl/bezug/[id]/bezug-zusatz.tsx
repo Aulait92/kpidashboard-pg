@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseAddresses } from "@/lib/ppl/lead-mail";
 import { fmtWeek, weekRange } from "@/lib/ppl/periods";
 import { areaQuotas } from "@/lib/ppl/engine";
-import { deleteAreaAction, manualOrderAction, retryOrderAction, saveAreaAction, splitOrderAction, ueberweisungEingegangenAction } from "../../actions";
+import { deleteAreaAction, manualOrderAction, moveOrderAction, retryOrderAction, saveAreaAction, splitOrderAction, ueberweisungEingegangenAction } from "../../actions";
 import { TestLeadButton } from "./test-lead-button";
 import { SteuerKarte } from "./steuer-karte";
 import { PipedriveStatus } from "./pipedrive-status";
@@ -143,6 +143,19 @@ export async function BezugZusatz({ sub }: { sub: Bezug | null }) {
                         </button>
                       </form>
                     ) : null}
+                    {["paid", "processing"].includes(o.status) && o.periodStart.getTime() > thisWeek.getTime() ? (
+                      <details className="mt-1 text-right" data-bestellung-verschieben>
+                        <summary className="cursor-pointer text-xs font-medium text-[color:var(--brand)]">Verschieben</summary>
+                        <form action={moveOrderAction} className="mt-1 flex flex-wrap items-end justify-end gap-2 text-xs">
+                          <input type="hidden" name="orderId" value={o.id} />
+                          <label className="text-[color:var(--muted)]">
+                            In die Woche vom
+                            <input name="ab" type="date" defaultValue={new Date(thisWeek.getTime() + 12 * 3_600_000).toISOString().slice(0, 10)} className={field} />
+                          </label>
+                          <button className="h-9 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 font-medium hover:bg-[color:var(--surface-2,#f3f4f6)]">Verschieben</button>
+                        </form>
+                      </details>
+                    ) : null}
                     {["paid", "processing"].includes(o.status) && o.quantity > 1 ? (
                       <details className="mt-1 text-right" data-bestellung-aufteilen>
                         <summary className="cursor-pointer text-xs font-medium text-[color:var(--brand)]">Aufteilen</summary>
@@ -154,7 +167,7 @@ export async function BezugZusatz({ sub }: { sub: Bezug | null }) {
                           </label>
                           <label className="text-[color:var(--muted)]">
                             Rest ab Woche vom
-                            <input name="ab" type="date" defaultValue={nextWeek.toISOString().slice(0, 10)} className={field} />
+                            <input name="ab" type="date" defaultValue={new Date(nextWeek.getTime() + 12 * 3_600_000).toISOString().slice(0, 10)} className={field} />
                           </label>
                           <button className="h-9 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 font-medium hover:bg-[color:var(--surface-2,#f3f4f6)]">Aufteilen</button>
                         </form>

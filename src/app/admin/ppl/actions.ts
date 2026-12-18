@@ -233,6 +233,18 @@ export async function splitOrderAction(fd: FormData): Promise<void> {
   revalidatePath("/admin/neu", "layout");
 }
 
+/** Bezahlte Bestellung ohne Lieferung in eine andere Woche verschieben, z. B. vorziehen (Ole, 18.12.2026). */
+export async function moveOrderAction(fd: FormData): Promise<void> {
+  const s = await requireAdmin();
+  const ab = String(fd.get("ab") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ab)) return;
+  const { bestellungVerschieben } = await import("@/lib/ppl/bestellung-aufteilen");
+  const r = await bestellungVerschieben(String(fd.get("orderId") ?? ""), new Date(`${ab}T12:00:00Z`), { id: s.userId, email: s.email, role: s.role });
+  if (!r.ok) throw new Error(r.error);
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+  revalidatePath("/admin/neu", "layout");
+}
+
 /**
  * Fehlgeschlagene Wochenbestellung erneut abbuchen (Ole, 04.12.2026, Fall Kuhn): z. B. nachdem der Kunde eine neue
  * Zahlungsart hinterlegt hat. Nur laufende oder nächste Woche; gleiche Menge und Wiederholung, Abbuchung über Stripe.

@@ -49,6 +49,27 @@ export async function bestellungAufteilen(orderId: string, jetzt: number, abDatu
   return { ok: true, neuId: neu.id };
 }
 
+/**
+ * Bestellung in eine andere Woche verschieben (Ole, 18.12.2026, Fall Huck: bezahlte Bestellung für die Woche vom 28.12.
+ * soll sofort starten). Nur bezahlte Bestellungen ohne gelieferte Leads, nur in die laufende oder eine spätere Woche,
+ * nicht in eine Woche, die schon eine Bestellung hat. Menge, Betrag und Rechnung bleiben.
+ */
+export async function bestellungVerschieben(orderId: string, zielDatum: Date, actor: AuditActor, now = new Date()): Promise<AufteilenErgebnis> {
+  const o = await prisma.leadOrder.findUnique({ where: { id: orderId } });
+  if (!o) return { ok: false, error: "Bestellung nicht gefunden." };
+  if (!["paid", "processing"].includes(o.status)) return { ok: false, error: "Nur bezahlte Bestellungen lassen sich verschieben." };
+  const geliefert = await prisma.lead.count({ where: { orderId: o.id, isTest: false } });
+  if (geliefert) return { ok: false, error: `Schon ${geliefert} geliefert. Stattdessen aufteilen.` };
+  const ziel = weekRange(zielDatum);
+  if (ziel.start.getTime() < weekRange(now).start.getTime()) return { ok: false, error: "Nur in diese oder eine spätere Woche." };
+  if (ziel.start.getTime() === o.periodStart.getTime()) return { ok: false, error: "Die Bestellung liegt schon in dieser Woche." };
+  const belegt = await prisma.leadOrder.findUnique({ where: { subscriptionId_periodStart: { subscriptionId: o.subscriptionId, periodStart: ziel.start } } });
+  if (belegt) return { ok: false, error: "In der Zielwoche gibt es schon eine Bestellung." };
+  await prisma.leadOrder.update({ where: { id: o.id }, data: { periodStart: ziel.start, periodEnd: ziel.end } });
+  await audit("ppl.order.verschoben", { entity: "LeadOrder", entityId: o.id, actor, details: { von: o.periodStart.toISOString(), nach: ziel.start.toISOString() } });
+  return { ok: true, neuId: o.id };
+}
+
 /** Mengen je Woche (rein): gleichmäßig, die ersten Wochen bekommen den Rest (57 über 4 → 15, 14, 14, 14). */
 export function mengenJeWoche(gesamt: number, wochen: number): number[] {
   const n = Math.max(1, Math.min(wochen, gesamt));
