@@ -91,6 +91,7 @@ export default async function KontaktaktePage({ params, searchParams }: { params
   const mailKontext = await ladeEmailKontext(c, session, a.appUrl);
   const mailDaten: EmailKnopfDaten = {
     postfach: mailKontext.postfach ? { provider: mailKontext.postfach.provider, email: mailKontext.postfach.email, status: mailKontext.postfach.status } : null,
+    instantly: mailKontext.instantly,
     empfaenger: mailKontext.empfaenger,
     vorlagen: mailKontext.vorlagen,
     werte: mailKontext.werte,

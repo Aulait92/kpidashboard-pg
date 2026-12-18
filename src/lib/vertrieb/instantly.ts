@@ -193,6 +193,20 @@ export async function letzteAntwortInInstantly(email: string): Promise<{ id: str
 }
 
 /**
+ * Letzte Mail mit diesem Kontakt in Instantly, empfangen oder gesendet (Ole, 18.12.2026: Mails aus der Kontaktakte im
+ * Instantly-Verlauf beantworten, auch wenn der Kontakt noch nie geantwortet hat). Wirft nicht.
+ */
+export async function letzteMailMitKontakt(email: string): Promise<{ id: string; eaccount: string; threadId: string | null } | null> {
+  try {
+    const page = await listEmails(new URLSearchParams({ lead: email.trim().toLowerCase(), limit: "20", sort_order: "desc" }));
+    const t = (page.items ?? []).filter((e) => e.eaccount && !e.is_auto_reply).sort((a, b) => b.timestamp_email.localeCompare(a.timestamp_email))[0];
+    return t ? { id: t.id, eaccount: t.eaccount!, threadId: t.thread_id } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Empfangene Mail einer gelöschten Adresse wiederfinden: Absender als Hash (wie im Sperrvermerk) vergleichen, nur Mails
  * vom Eingangstag (± 1 Tag). Blättert höchstens 60 Seiten zurück. Nur lesend; ohne Treffer null.
  */
