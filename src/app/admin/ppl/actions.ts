@@ -112,7 +112,7 @@ export async function saveSubscriptionAction(_prev: BezugState, fd: FormData): P
     ...mailData,
     slackNotify: fd.get("slackNotify") === "on",
     webhookUrl: String(fd.get("webhookUrl") ?? "").trim() || null,
-    webhookFormat: fd.get("webhookFormat") === "convexa" ? "convexa" : "standard",
+    webhookFormat: fd.get("webhookFormat") === "convexa" ? "convexa" : fd.get("webhookFormat") === "crm" ? "crm" : "standard",
     ...(secret ? { webhookSecretEnc: encryptSecret(secret) } : {}),
   };
   const byMail = data.delivery === "email" || data.delivery === "app_pdf";
