@@ -30,6 +30,7 @@ import { offerProducts } from "@/components/offer-document";
 import { selfConnectEnabled } from "@/lib/whatsapp/dialog360-partner";
 import { validLoginEmail } from "@/lib/login-email";
 import { videoLinkNoetig } from "@/lib/video-raum";
+import { postfachEntfaellt } from "@/lib/postfach-ablauf";
 import { ersterAbrechnungstag } from "@/lib/abrechnungstag";
 import { istPpl, mitKampagnen, mitSoftware, normalizePackage, PACKAGE_LABEL, PPL_NUR_LEADS, prepayFreeMonthsFor, rhythmusFuer } from "@/lib/offer-pricing";
 
@@ -574,14 +575,19 @@ export function onboardingChecklist(ob: OnboardingFull, offer: { paymentStatus: 
         done: kalenderSchrittFertig(ob.customer, !!skip("calendar"), !!skip(EINLADUNG_TEST_KEY) || !!ob.liveAt),
         at: null,
       },
-      {
-        key: "mailbox",
-        label: "E-Mail-Postfach verbunden",
-        owner: "kunde",
-        // Verbunden (ein Login reicht) oder „Meine Gesellschaft erlaubt das nicht“ (E-Mail-Funktionen aus)
-        done: ob.customer.mailFeaturesOff || ob.customer.users.some((u) => !!u.mailConnection),
-        at: null,
-      },
+      // Allianz- und Signal-Iduna-Vertreter (Ole, 19.12.2026): Postfach-Schritt entfällt ganz, zählt nicht mit
+      ...(postfachEntfaellt(ob)
+        ? []
+        : [
+            {
+              key: "mailbox",
+              label: "E-Mail-Postfach verbunden",
+              owner: "kunde" as const,
+              // Verbunden (ein Login reicht) oder ohne Postfach (E-Mail-Funktionen aus)
+              done: ob.customer.mailFeaturesOff || ob.customer.users.some((u) => !!u.mailConnection),
+              at: null,
+            },
+          ]),
       {
         key: "whatsapp",
         label: "WhatsApp-Nummer verbunden",

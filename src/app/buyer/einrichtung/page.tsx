@@ -7,13 +7,10 @@ import { isNewUi } from "@/lib/new-ui";
 import { HilfeChatButton } from "@/components/hilfe-chat";
 import { ArrowLeft, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, KeyRound, Mail, MessageCircle, Phone, PlayCircle, Rocket, Video } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
-import { MicrosoftAdminConsent } from "@/components/microsoft-admin-consent";
-import { microsoftAdminConsentUrl } from "@/lib/microsoft-admin-consent";
 import { buttonClass } from "@/components/ui";
 import { einstellungenKontext } from "@/lib/buyer-context";
 import { customerSetupProgress, EINLADUNG_TEST_KEY, loadOnboarding, onboardingChecklist, stepSkipOf, vonUnsAbgehakt } from "@/lib/onboarding";
 import { einladungAbsender } from "@/lib/calendar/app-kalender";
-import { TestEinladung } from "./test-einladung";
 import { prisma } from "@/lib/prisma";
 import { supportConfig } from "@/lib/support";
 import { PROVIDER } from "@/lib/legal-texts";
@@ -23,7 +20,7 @@ import { angabenNachbarn, angabenStart, asAngabenTeil, bestaetigteTeile, einrich
 import { customerProductKeys } from "@/lib/provision-server";
 import { PROVISION_PRODUCTS, type ProductKey, type RateSpec } from "@/lib/provision";
 import { istAllianzVertreter } from "@/lib/vertreter-seite";
-import { schrittAuswege, zeigePostfachVersichererHinweis } from "@/lib/einrichtung-auswege";
+import { schrittAuswege } from "@/lib/einrichtung-auswege";
 import { anredeAusVorname } from "@/lib/vorname-anrede";
 import { grussName } from "@/lib/vermittler-nennung";
 import { leoWillkommen } from "@/lib/leo";
@@ -36,9 +33,7 @@ import { serviceMailsDaten } from "@/lib/mail/service-mails-daten";
 import { impressumUrlAus } from "@/lib/impressum-fehlt";
 import { autoVersuchNoetig, impressumAutomatisch } from "@/lib/impressum-auto";
 import { loadErstinfo } from "@/lib/erstinformation";
-import { SmtpForm } from "@/app/buyer/postfach/forms";
 import { googleMailFreigegeben, microsoftMailAvailable } from "@/lib/mail/postfach";
-import { PostfachVerbindenKnoepfe } from "@/components/postfach-verbinden";
 import { mitKampagnen, PPL_NUR_LEADS } from "@/lib/offer-pricing";
 import { appInstalled, loadSetupSettings, videoEmbedUrl, type MetaCheck, type SetupStepKey } from "@/lib/selbst-einrichtung";
 import { helpCallSlots } from "@/lib/help-call";
@@ -57,22 +52,14 @@ import { WaCheckButton, WaPendingRefresh, WaResetButton } from "./wa-check";
 import { WaInvited } from "./wa-invited";
 import { MetaVerifizierungSchritt } from "@/components/meta-verifizierung";
 import { ladeMetaVerifizierung } from "@/lib/whatsapp/meta-verifizierung";
-import { AllianzForm, AllianzVerbunden, LeadTimesForm, SourcePicker, VideoRaumForm } from "@/components/calendar-sources";
 import { loadTerminFormate } from "@/lib/termin-formate-server";
 import { loadCalendarSetup } from "@/lib/calendar/setup-view";
 import { terminAdresseFuer } from "@/lib/calendar/termin-weiterleitung-server";
-import {
-  connectAllianzAction,
-  disconnectAllianzAction,
-  disconnectNativeCalendarAction,
-  ohneOnlineKalenderAction,
-  removeIcsAction,
-  saveIcsAction,
-  saveVideoRaumAction,
-  saveLeadTimesAction,
-} from "@/app/buyer/kalender/source-actions";
 
 import { TestleadSelbst } from "./selbst";
+import { kalenderBildschirm, postfachBildschirmInhalt } from "./kalender-postfach-schritt";
+import { kalenderAntworten } from "@/lib/kalender-ablauf";
+import { gespeichertesProgramm } from "@/lib/postfach-ablauf";
 import { asVollmachtVersand, VERSAND_FRAGE } from "@/lib/maklervollmacht/regeln";
 import { normalizeRegisterNummer } from "@/lib/erstinformation-shared";
 import { vertriebFuer } from "@/lib/tarifauswahl-server";
@@ -85,7 +72,7 @@ export const metadata = { title: "Einrichtung | performancegrowth" };
 const dateFmt = (d: Date) =>
   new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(d);
 
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ gcal?: string; wa?: string; schritt?: string; weg?: string; teil?: string }> }) {
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ gcal?: string; wa?: string; schritt?: string; weg?: string; teil?: string; postfach?: string }> }) {
   const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   if (ctx.teamRole === "advisor") redirect("/buyer");
@@ -100,7 +87,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   // „Nur Leads“ braucht keine Einrichtung (Ole, 30.11.2026, Kuhn sah Kalender, Postfach, Assistent …): auch hier umleiten,
   // nicht nur im Layout (das bei manchen Navigationen nicht neu rendert), und auch, wenn nur das Onboarding-Paket es sagt
   if (ob.package === PPL_NUR_LEADS || (await istNurLeadsKonto(ctx.customerId))) redirect("/buyer/leads");
-  const { gcal, wa, schritt: schrittParam, weg, teil } = await searchParams;
+  const { gcal, wa, schritt: schrittParam, weg, teil, postfach } = await searchParams;
   const offer = ob.offerId
     ? await prisma.offer.findUnique({ where: { id: ob.offerId }, select: { paymentStatus: true, paidAt: true, isTest: true } })
     : null;
@@ -151,7 +138,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const vorhanden = [
     ...(kampagnen ? ["metaAccess"] : []),
     ...(waEnabled ? ["whatsapp"] : []),
-    ...(software ? ["calendar", "mailbox"] : []),
+    // Postfach entfällt für Allianz- und Signal-Iduna-Vertreter (Checkliste lässt ihn weg, lib/postfach-ablauf.ts)
+    ...(software ? ["calendar", ...(has("mailbox") ? ["mailbox"] : [])] : []),
     "questionnaire",
     "provision",
     ...(software && has("erstinfo") ? ["erstinfo"] : []),
@@ -159,19 +147,29 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     "app",
   ];
   const gruppen = einrichtungGruppen(vorhanden.map((key) => ({ key, done: isDone(key) })));
-  // Rücksprünge von außen: Kalender (Google/Microsoft), WhatsApp (360dialog) öffnen ihren Schritt
-  const schritt = schrittParam && vorhanden.includes(schrittParam) ? schrittParam : gcal ? "calendar" : wa || weg ? (waEnabled ? "whatsapp" : null) : null;
+  // Rücksprünge von außen: Kalender (Google/Microsoft), Postfach, WhatsApp (360dialog) öffnen ihren Schritt
+  const schritt =
+    schrittParam && vorhanden.includes(schrittParam)
+      ? schrittParam
+      : gcal
+        ? "calendar"
+        : postfach && vorhanden.includes("mailbox")
+          ? "mailbox"
+          : wa || weg
+            ? waEnabled
+              ? "whatsapp"
+              : null
+            : null;
   // „Später“ bzw. nach dem Erledigen: zum nächsten offenen Selbst-Schritt (gemeinsame Schritte: zurück zur Übersicht)
   const laterHref = (k: string) => (istGemeinsam(k) ? schrittHref(null) : schrittHref(schrittStelle(gruppen.selbst, k).weiter));
-  const showGoogleMail = googleMailFreigegeben();
   const helpUpcoming = ob.helpCallAt && ob.helpCallAt > new Date();
   const slots = !helpUpcoming && !ob.liveAt ? await helpCallSlots().catch(() => []) : [];
   // Einrichtungstermin (60 Minuten): gemeinsam Meta, WhatsApp, Kalender, Postfach
   const slots60 = !helpUpcoming && !ob.liveAt && !gruppen.gemeinsamFertig && !schritt ? await helpCallSlots(60).catch(() => []) : [];
   const calendar = await loadCalendarSetup(ctx.customerId, ctx.customerId);
-  // „Ich habe keinen Online-Kalender“ (25.11.2026): persönliche Termin-Adresse gleich im Kalenderschritt zeigen
+  // App-Kalender (Einladung per Mail, auch „Ich habe keinen Online-Kalender“): persönliche Termin-Adresse im Kalenderschritt
   const terminAdresse =
-    calendar.status.ohneOnlineKalender ? await terminAdresseFuer(ctx.customerId, ctx.customerId).catch(() => null) : null;
+    calendar.status.native.app && schritt === "calendar" ? await terminAdresseFuer(ctx.customerId, ctx.customerId).catch(() => null) : null;
   const kundeBasis = await prisma.customer.findUnique({ where: { id: ctx.customerId }, select: { vermittlerTyp: true, leadAddress: true, vollmachtVersand: true } });
   const vermittlerTyp = kundeBasis?.vermittlerTyp ?? "vertreter";
   const makler = vermittlerTyp === "makler";
@@ -222,11 +220,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   // Gesellschaften bekannt und keiner ist die Allianz (z. B. ERGO-Vertreter), fällt die Option weg; unbekannt: anbieten.
   const genannteGesellschaften = [...(erstinfo?.daten.versicherer ?? []), ...(vertrieb?.vertrieb.gesellschaften ?? [])];
   const allianzMoeglich = !makler && (!!calendar.status.allianz || !genannteGesellschaften.length || genannteGesellschaften.some((g) => /allianz/i.test(g)));
-  // Allianz-Vertreter ohne Online-Kalender: wie alle anderen über den SourcePicker statt der Vertreternummer
-  const allianzWeg = allianz && !calendar.status.ohneOnlineKalender;
-  // Ein blauer Knopf im Kalender-Schritt (Usability-Check 25.11.2026): erst „Kalender verbinden“, danach „Zeiten speichern“
-  const kalenderDa = !!calendar.status.allianz || calendar.status.native.connected || !!calendar.status.native.app || calendar.status.hasIcs;
-  const zeitenZweitrangig = !kalenderDa;
   // Videoraum (Go-live-Prüfung 22.11.2026): fester Link Pflicht, solange weder Google noch Microsoft verbunden ist, auch bei
   // Kalender-Link (ICS) und nach „Mein Versicherer erlaubt das nicht“ (gleiche Regel wie kalenderSchrittFertig).
   const kalenderUebersprungen = !!stepSkipOf(ob.stepSkips, "calendar");
@@ -309,168 +302,51 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       </div>
   );
 
-  // ─── Inhalte der gemeinsamen Schritte (wie bisher, jetzt je ein eigener Bildschirm) ──────────────────────────────
-  const kalenderInhalt = (
-    <>
-            <p className="mb-4 text-sm text-[color:var(--muted)]">
-              Damit Leads nur Termine bekommen, wenn Sie wirklich Zeit haben.
-            </p>
-            <VideoHint url={video("calendar")} />
-            {gcal === "connected" ? <p className="mb-3 text-sm font-medium text-emerald-700">Kalender verbunden.</p> : null}
-            {gcal && gcal !== "connected" ? (
-              <p className="mb-3 text-sm font-medium text-rose-700">
-                {gcal === "consent"
-                  ? makler
-                    ? "Ihr Unternehmen muss die Verbindung erst freigeben. Kein Problem: Öffnen Sie unten „Andere Quelle für freie Zeiten“ und hinterlegen Sie einen Kalender-Link, oder rufen Sie kurz an."
-                    : "Ihr Unternehmen muss die Verbindung erst freigeben. Kein Problem: Öffnen Sie unten „Andere Quelle für freie Zeiten“ (Allianz-Online-Kalender oder Kalender-Link), oder rufen Sie kurz an."
-                  : "Das hat nicht geklappt. Bitte noch einmal versuchen oder kurz anrufen, dann erledigen wir es gemeinsam."}
-              </p>
-            ) : null}
-            {gcal === "consent" && microsoftAdminConsentUrl() ? <MicrosoftAdminConsent url={microsoftAdminConsentUrl()!} /> : null}
-            {allianzWeg ? (
-              // Allianz-Vertreter (Ole, 20.11.2026): Microsoft 365, Kalenderfreigabe und Vertreter-Seite sind gesperrt, nur die
-              // Vertreternummer klappt. Also eine Sache zuerst, Buchungen laufen über den App-Kalender mit Einladung per Mail.
-              <div data-kalender-allianz>
-                {calendar.status.allianz ? (
-                  <AllianzVerbunden
-                    allianz={calendar.status.allianz}
-                    disconnectAction={disconnectAllianzAction}
-                    readOnly={kalenderRo}
-                    appKalender={!!calendar.status.native.app}
-                  />
-                ) : (
-                  <AllianzForm action={connectAllianzAction} readOnly={kalenderRo} />
-                )}
-              </div>
-            ) : (
-              <SourcePicker
-                status={calendar.status}
-                readOnly={kalenderRo}
-                connectLinks={{ google: "/api/google/connect", microsoft: "/api/microsoft/connect" }}
-                icsAction={saveIcsAction}
-                removeIcsAction={removeIcsAction}
-                allianzAction={connectAllianzAction}
-                disconnectAllianzAction={disconnectAllianzAction}
-                disconnectNativeAction={disconnectNativeCalendarAction}
-                allianzOption={allianzMoeglich}
-                ohneKalenderAction={ohneOnlineKalenderAction}
-                beratungszeiten={calendar.beratungszeiten}
-                einladungAn={calendar.einladungAn}
-                terminAdresse={terminAdresse}
-              />
-            )}
-            {calendar.status.native.app ? (
-              // App-Kalender/Allianz: Termine kommen als Einladung per Mail; erst nach bestätigtem Test erledigt (22.11.2026)
-              <div className="mt-5">
-                <TestEinladung absender={einladungAbsender()} angekommen={!!stepSkipOf(ob.stepSkips, EINLADUNG_TEST_KEY)} readOnly={readOnly} />
-              </div>
-            ) : null}
-            <div className="mt-6 border-t border-[color:var(--border)] pt-5">
-              {allianz && calendar.videoRoomUrl ? (
-                // Schon in „Ihre Angaben“ eingetragen: nur anzeigen, ändern hinter einem Klick
-                <details className="text-sm" data-video-raum-bekannt>
-                  <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                    <span className="block text-[15px] font-medium">Ihr Link für Videotermine</span>
-                    <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[color:var(--muted)]">
-                      <span className="min-w-0 break-all">{calendar.videoRoomUrl}</span>
-                      <span className="font-medium text-[color:var(--brand)] underline">ändern</span>
-                    </span>
-                  </summary>
-                  <div className="mt-3">
-                    <VideoRaumForm action={saveVideoRaumAction} readOnly={kalenderRo} initial={calendar.videoRoomUrl} weg={videoWegEinr} teamsLinkFehlt={calendar.teamsLinkFehlt} />
-                  </div>
-                </details>
-              ) : (
-                <VideoRaumForm action={saveVideoRaumAction} readOnly={kalenderRo} initial={calendar.videoRoomUrl} weg={videoWegEinr} teamsLinkFehlt={calendar.teamsLinkFehlt} />
-              )}
-            </div>
-            <div id="beratungszeiten" className="mt-6 scroll-mt-20 border-t border-[color:var(--border)] pt-5">
-              <p className="text-[15px] font-medium">Wann dürfen Leads Termine buchen?</p>
-              <p className="mb-3 mt-1 text-sm text-[color:var(--muted)]">
-                Unser Assistent schlägt nur diese Zeiten vor, und nur wenn Sie dann frei sind. Einzelne Zeiten sperren Sie unter{" "}
-                <Link href="/buyer/kalender" className="font-medium text-[color:var(--brand)] underline">
-                  Mein Kalender
-                </Link>
-                .
-              </p>
-              <LeadTimesForm initial={calendar.leadTimes} action={saveLeadTimesAction} readOnly={kalenderRo} source={calendar.source} zweitrangig={zeitenZweitrangig} />
-            </div>
-            {allianzWeg ? (
-              // Selten gebraucht: Google, Outlook oder Kalender-Link nur eingeklappt
-              <details className="group/anders mt-6 rounded-[var(--radius-md)] border border-[color:var(--border)] [&>summary::-webkit-details-marker]:hidden" data-anderer-kalender>
-                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2.5">
-                  <span className="text-[15px] font-medium">Anderen Kalender verbinden</span>
-                  <span className="flex items-center gap-1 text-sm text-[color:var(--muted)]">
-                    <span className="group-open/anders:hidden">Google, Outlook, Link</span>
-                    <ChevronDown className="h-4 w-4 transition group-open/anders:rotate-180" />
-                  </span>
-                </summary>
-                <div className="border-t border-[color:var(--border)] p-4">
-                  <SourcePicker
-                    status={calendar.status}
-                    readOnly={kalenderRo}
-                    connectLinks={{ google: "/api/google/connect", microsoft: "/api/microsoft/connect" }}
-                    icsAction={saveIcsAction}
-                    removeIcsAction={removeIcsAction}
-                    allianzAction={connectAllianzAction}
-                    disconnectAllianzAction={disconnectAllianzAction}
-                    disconnectNativeAction={disconnectNativeCalendarAction}
-                    ohneAllianz
-                    ohneKalenderAction={ohneOnlineKalenderAction}
-                    beratungszeiten={calendar.beratungszeiten}
-                    einladungAn={calendar.einladungAn}
-                  />
-                </div>
-              </details>
-            ) : null}
-            {!done("calendar") ? (
-              <StepExits
-                laterHref={laterHref("calendar")}
-                readOnly={kalenderRo}
-                // Allianz: die Vertreternummer klappt immer, „erlaubt das nicht“ wäre eine Sackgasse. Makler (W3, Ole
-                // 22.11.2026): kein Versicherer, der den Kalender verbieten könnte. Schon übersprungen, aber der Video-Link
-                // fehlt: nur der Link hilft weiter (lib/einrichtung-auswege.ts).
-                skips={schrittAuswege("calendar", { makler, allianz, uebersprungen: kalenderUebersprungen })}
-              />
-            ) : null}
-    </>
-  );
-  const postfachInhalt = (
-    <>
-            <p className="mb-3 text-sm text-[color:var(--muted)]">
-              Damit schreiben Sie Leads direkt aus der App an, mit Vorlagen und auf Wunsch mit dem Angebot im Anhang. Die E-Mails gehen über Ihr eigenes Postfach,
-              Antworten landen dort. Wir senden nur E-Mails, die Sie selbst auslösen, und lesen Ihr Postfach nicht.
-            </p>
-            {zeigePostfachVersichererHinweis(vermittlerTyp) ? (
-              <p className="mb-4 rounded-[var(--radius-md)] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-postfach-gesellschaft>
-                Manche Versicherer (z. B. für Ausschließlichkeitsvertreter) erlauben nicht, das dienstliche Postfach mit anderen Programmen zu verbinden. Klären Sie
-                das im Zweifel vorher. Sie können den Schritt überspringen.
-              </p>
-            ) : null}
-            {ob.customer.mailFeaturesOff ? (
-              <p className="text-sm text-[color:var(--muted)]">
-                E-Mail-Funktionen sind ausgeschaltet. Wieder einschalten unter{" "}
-                <Link href="/buyer/postfach" className="font-medium text-[color:var(--brand)] underline">
-                  Einstellungen → E-Mail-Postfach
-                </Link>
-                .
-              </p>
-            ) : done("mailbox") ? (
-              <p className="text-sm font-medium text-emerald-700">Postfach verbunden.</p>
-            ) : (
-              <>
-                <PostfachVerbindenKnoepfe google={showGoogleMail} microsoft={microsoftMailAvailable()} readOnly={readOnly} adminConsentUrl={microsoftAdminConsentUrl()} />
-                <details className="mt-3 rounded-[var(--radius-md)] border border-[color:var(--border)] px-4 py-3">
-                  <summary className="cursor-pointer text-[15px] font-medium">Anderer Anbieter (SMTP, z. B. IONOS, Strato, T-Online, GMX)</summary>
-                  <div className="mt-3">
-                    <SmtpForm readOnly={readOnly} />
-                  </div>
-                </details>
-                <StepExits laterHref={laterHref("mailbox")} readOnly={readOnly} skips={schrittAuswege("mailbox", { makler })} />
-              </>
-            )}
-    </>
-  );
+  // ─── Inhalte der gemeinsamen Schritte (je ein eigener Bildschirm) ────────────────────────────────────────────────
+  // Kalender und Postfach Schritt für Schritt (Ole, 19.12.2026): ./kalender-postfach-schritt.tsx
+  const kalenderAntwort = kalenderAntworten(ob.questionnaire);
+  const kalender =
+    schritt === "calendar"
+      ? kalenderBildschirm({
+          teilParam: teil,
+          gcal,
+          lage: {
+            gewaehlt: kalenderAntwort.weg,
+            google: calendar.videoWeg === "google",
+            microsoft: calendar.videoWeg === "microsoft",
+            app: !!calendar.status.native.app,
+            allianz: !!calendar.status.allianz,
+            ics: calendar.status.hasIcs,
+            uebersprungen: kalenderUebersprungen,
+            zeitenOk: kalenderAntwort.zeitenOk,
+            videoDa: !!calendar.videoRoomUrl?.trim(),
+            testOk: !!stepSkipOf(ob.stepSkips, EINLADUNG_TEST_KEY),
+            live: !!ob.liveAt,
+          },
+          calendar,
+          erledigt: done("calendar"),
+          readOnly: kalenderRo,
+          makler,
+          allianzVertreter: allianz,
+          allianzMoeglich,
+          terminAdresse,
+          einladungAbsender: einladungAbsender(),
+          videoWeg: videoWegEinr,
+        })
+      : null;
+  const postfachSchritt =
+    schritt === "mailbox"
+      ? postfachBildschirmInhalt({
+          teilParam: teil,
+          rueckgabe: postfach,
+          programm: gespeichertesProgramm(ob.questionnaire),
+          verbunden: ob.customer.users.some((u) => !!u.mailConnection),
+          ohnePostfach: ob.customer.mailFeaturesOff,
+          readOnly,
+          googleMoeglich: googleMailFreigegeben(),
+          microsoftMoeglich: microsoftMailAvailable(),
+        })
+      : null;
   const metaInhalt = (
     <>
           <p className="text-sm text-[color:var(--muted)]">So schalten wir die Anzeigen in Ihrem Werbekonto und Leads kommen direkt bei Ihnen an. Das Budget bleibt bei Ihnen.</p>
@@ -621,6 +497,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     let stelleZurueck: string | null = null;
     // Schritt hat eigene Ausgänge („Später“, „Brauche ich nicht“): unten kein zweites „Später“
     let eigeneAuswege = false;
+    // Gemeinsame Schritte: Hinweis „Das erledigen wir gemeinsam …“ (bei geführten Schritten nur auf dem ersten Bildschirm)
+    let gemeinsamHinweis = true;
 
     if (schritt === "questionnaire") {
       if (software && angaben) {
@@ -909,13 +787,15 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           <IphoneAppSchritt geraet={geraet} appUrl={appHost()} readOnly={readOnly} angemeldet={appAngemeldet} />
         </>
       );
-    } else if (schritt === "calendar") {
-      titel = "Kalender verbinden";
-      inhalt = kalenderInhalt;
-      weiterKnopf = false;
-    } else if (schritt === "mailbox") {
-      titel = "E-Mail-Postfach verbinden";
-      inhalt = postfachInhalt;
+    } else if ((schritt === "calendar" && kalender) || (schritt === "mailbox" && postfachSchritt)) {
+      // Geführt, Bildschirm für Bildschirm (Ole, 19.12.2026): Titel = Frage, ein Satz, eine Hauptaktion
+      const g = (schritt === "calendar" ? kalender : postfachSchritt)!;
+      titel = g.titel;
+      satz = g.satz;
+      unter = g.unter;
+      inhalt = g.inhalt;
+      stelleZurueck = g.zurueck;
+      gemeinsamHinweis = g.gemeinsamHinweis;
       weiterKnopf = false;
     } else if (schritt === "metaAccess") {
       titel = "Meta-Konto freigeben";
@@ -956,7 +836,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             {titel}
           </h1>
           {satz ? <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--foreground)]/80">{satz}</p> : null}
-          {gemeinsam && !fertigHier ? (
+          {gemeinsam && !fertigHier && gemeinsamHinweis ? (
             <p className="mt-3 flex gap-2 rounded-[var(--radius-md)] bg-white px-4 py-3 text-[15px] shadow-[var(--shadow-sm)]" data-gemeinsam-hinweis>
               <Video className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--brand)]" aria-hidden />
               <span>

@@ -9,7 +9,18 @@ import { Check, CheckCircle2, Copy } from "lucide-react";
 import { buttonClass } from "@/components/ui";
 import { einladungAngekommenAction, testEinladungAction, type TestEinladungState } from "./actions";
 
-export function TestEinladung({ absender, angekommen, readOnly }: { absender: string; angekommen: boolean; readOnly: boolean }) {
+export function TestEinladung({
+  absender,
+  angekommen,
+  readOnly,
+  kompakt = false,
+}: {
+  absender: string;
+  angekommen: boolean;
+  readOnly: boolean;
+  /** Eigener Bildschirm (geführter Kalenderschritt): Frage steht als Titel darüber, „Schicken“ ist die Hauptaktion */
+  kompakt?: boolean;
+}) {
   const [sent, sendAction, sending] = useActionState<TestEinladungState, FormData>(testEinladungAction, {});
   const [conf, confAction, confirming] = useActionState<TestEinladungState, FormData>(einladungAngekommenAction, {});
   const [kopiert, setKopiert] = useState(false);
@@ -30,7 +41,7 @@ export function TestEinladung({ absender, angekommen, readOnly }: { absender: st
   };
   return (
     <div className="space-y-3 rounded-[var(--radius-md)] border border-amber-300 bg-amber-50 px-4 py-3 text-[15px]" data-test-einladung>
-      <p className="font-medium">Kommen Ihre Termine an? Einmal testen.</p>
+      {kompakt ? null : <p className="font-medium">Kommen Ihre Termine an? Einmal testen.</p>}
       {sent.ok ? (
         <>
           <p className="text-sm">
@@ -59,7 +70,7 @@ export function TestEinladung({ absender, angekommen, readOnly }: { absender: st
         </>
       ) : null}
       <form action={sendAction}>
-        <button type="submit" disabled={readOnly || sending} className={buttonClass(sent.ok ? "ghost" : "secondary", "md")} data-test-einladung-schicken>
+        <button type="submit" disabled={readOnly || sending} className={buttonClass(sent.ok ? "ghost" : kompakt ? "primary" : "secondary", "md")} data-test-einladung-schicken>
           {sending ? "Wird geschickt …" : sent.ok ? "Noch einmal schicken" : "Test-Einladung schicken"}
         </button>
       </form>
