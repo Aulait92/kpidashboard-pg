@@ -301,10 +301,14 @@ async function demSystemnutzerZuweisen(kind: Asset, id: string, businessId: stri
     console.warn(`[meta-zuweisung] ${kind} ${id}: /me nicht lesbar: ${redactTokens(me.ok ? "ohne id" : me.error)}`);
     return false;
   }
+  // Nur Admin-Systemnutzer dürfen Assets zuweisen. Unser Token gehört „CreativeBot“ (Mitarbeiter, Rolle bei Meta nicht
+  // änderbar). Mit META_ADMIN_TOKEN (Token eines Admin-Systemnutzers, z. B. „KPI Sync“) weist dieser CreativeBot zu
+  // (Ole, 19.12.2026). Ohne die Variable wie bisher mit dem eigenen Token.
+  const adminToken = cleanToken(process.env.META_ADMIN_TOKEN ?? "") || t;
   const r = await graph(
     kind === "adAccount" ? `act_${id}/assigned_users` : `${id}/assigned_users`,
     { user: me.data.id, tasks: JSON.stringify(SYSTEMNUTZER_AUFGABEN[kind]), business: businessId },
-    t,
+    adminToken,
     "POST",
   );
   // Auch ins Log (Ole, 19.12.2026: Zuweisung musste trotzdem von Hand passieren, Ursache war nirgends sichtbar)
@@ -337,8 +341,12 @@ export async function metaZuweisungDiagnose(): Promise<Record<string, unknown>> 
   const ads = await graph<{ data?: unknown[] }>(`${businessId}/client_ad_accounts`, { fields: "id", limit: "1" }, t);
   const pages = await graph<{ data?: unknown[] }>(`${businessId}/client_pages`, { fields: "id", limit: "1" }, t);
   const ich = me.ok ? me.data.id : null;
+  const adminRoh = cleanToken(process.env.META_ADMIN_TOKEN ?? "");
+  const admin = adminRoh ? await graph<{ id?: string; name?: string }>("me", { fields: "id,name" }, adminRoh) : null;
   return {
     businessId,
+    adminTokenGesetzt: !!adminRoh,
+    adminTokenInhaber: admin ? (admin.ok ? admin.data.name : { fehler: redactTokens(admin.error) }) : null,
     tokenInhaber: me.ok ? { id: me.data.id, name: me.data.name } : { fehler: redactTokens(me.error) },
     systemnutzer: su.ok ? (su.data.data ?? []).map((u) => ({ name: u.name, role: u.role, istTokenInhaber: u.id === ich })) : { fehler: redactTokens(su.error) },
     kundenWerbekontenLesbar: ads.ok ? true : redactTokens(ads.error),
