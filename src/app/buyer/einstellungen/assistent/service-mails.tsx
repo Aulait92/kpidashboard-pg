@@ -84,8 +84,13 @@ function Erklaerschritt(p: Parameters<typeof ServiceMails>[0]) {
       else router.refresh();
     });
 
+  // Einrichtung (Ole, 19.12.2026: „zu kompliziert … zwei blaue Buttons“): Frage und Satz stehen im Schrittkopf, hier nur
+  // fehlende Angaben, das Beispiel zugeklappt (ohne farbige Knöpfe) und EINE Hauptaktion.
+  const kurz = !!p.weiterHref;
   return (
     <div className={`${card} p-5 sm:p-6`} data-service-mails="erklaerung">
+      {kurz ? null : (
+        <>
       <h3 className="text-xl font-bold tracking-tight">Ihre Kunden bekommen jede wichtige Mail. Sie schreiben keine davon.</h3>
       <p className="mt-2 text-[15px] text-[color:var(--muted)]">
         Terminbestätigung, Erinnerung, „Ich habe Sie nicht erreicht“: Diese Mails schicken wir automatisch in Ihrem Namen. Absender ist Ihr Name, unten steht Ihre
@@ -102,9 +107,11 @@ function Erklaerschritt(p: Parameters<typeof ServiceMails>[0]) {
           <b>Angebote und Vertragsunterlagen</b> schicken Sie weiter wie gewohnt, auf Wunsch auch aus dem System Ihres Versicherers.
         </Punkt>
       </ul>
+        </>
+      )}
 
       {(p.fehlend.length || p.anredeFehlt) && p.canEdit ? (
-        <div className="mt-5" data-service-mails-angaben>
+        <div className={kurz ? "" : "mt-5"} data-service-mails-angaben>
           <p className="mb-2 text-sm font-medium">{p.vorschlaege?.anrede || p.vorschlaege?.telefon ? "Für Ihre Signatur, bitte kurz prüfen:" : "Für Ihre Signatur fehlt noch:"}</p>
           {p.anredeFehlt ? (
             <label className="mb-3 block" data-signatur-feld="anrede">
@@ -123,9 +130,20 @@ function Erklaerschritt(p: Parameters<typeof ServiceMails>[0]) {
         </div>
       ) : null}
 
-      <div className="mt-5">
-        <Vorschau v={vorschau} />
-      </div>
+      {kurz ? (
+        <details className="group mt-4" data-service-mails-beispiel-zu>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-medium text-[color:var(--brand)] [&::-webkit-details-marker]:hidden">
+            Beispiel ansehen <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="mt-2 [&_a]:pointer-events-none [&_a]:grayscale">
+            <Vorschau v={vorschau} />
+          </div>
+        </details>
+      ) : (
+        <div className="mt-5">
+          <Vorschau v={vorschau} />
+        </div>
+      )}
 
       {liste ? (
         <div className="mt-5" data-service-mails-liste-offen>
@@ -135,7 +153,7 @@ function Erklaerschritt(p: Parameters<typeof ServiceMails>[0]) {
 
       <Button variant="primary" size="md" className="mt-5 w-full" onClick={ja} disabled={pending || !p.canEdit || anredeOffen} data-service-mails-ja>
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        Ja, Mails in meinem Namen senden
+        {kurz ? "Ja, in meinem Namen senden" : "Ja, Mails in meinem Namen senden"}
       </Button>
       {!liste ? (
         <button
@@ -147,7 +165,7 @@ function Erklaerschritt(p: Parameters<typeof ServiceMails>[0]) {
           Selbst entscheiden je Mail <ChevronDown className="h-4 w-4" />
         </button>
       ) : null}
-      <p className="mt-2 text-center text-xs text-[color:var(--muted)]">Sie können das jederzeit ändern. Ist Ihr Postfach verbunden, senden wir direkt von Ihrer Adresse.</p>
+      {kurz ? null : <p className="mt-2 text-center text-xs text-[color:var(--muted)]">Sie können das jederzeit ändern. Ist Ihr Postfach verbunden, senden wir direkt von Ihrer Adresse.</p>}
     </div>
   );
 }

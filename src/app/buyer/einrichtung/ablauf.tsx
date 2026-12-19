@@ -7,8 +7,7 @@
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight, Loader2 } from "lucide-react";
 import { buttonClass, inputClass } from "@/components/ui";
-import { FileDrop } from "@/components/ui/file-drop";
-import { ERSTINFO_MAX_BYTES, TIPPGEBER_HINWEIS, VERGUETUNG_LABEL, VERMITTLER_STATUS, type ErstinfoDaten, type Verguetung } from "@/lib/erstinformation-shared";
+import { TIPPGEBER_HINWEIS, VERGUETUNG_LABEL, VERMITTLER_STATUS, type ErstinfoDaten, type Verguetung } from "@/lib/erstinformation-shared";
 import type { AngabenTeil } from "@/lib/einrichtung-ablauf";
 import { saveAngabeTeilAction, saveErstinfoAction, saveErstinfoTeilAction, saveImpressumWeiterAction, savePflichtWertAction, type ErstinfoState, type SetupState } from "./actions";
 
@@ -434,13 +433,14 @@ function PflichtUebersicht({
       </div>
     ),
   };
-  const zeilen: [PflichtFeld, string, string][] = [
+  // Klarere Begriffe mit einer Zeile Erklärung (Ole, 19.12.2026: „müssen klarer sein“)
+  const zeilen: [PflichtFeld, string, string, string?][] = [
     ["beratung", "Beratung", werte.beratung ? "Sie bieten eine Beratung an" : "Keine Beratung"],
     ["verguetung", "Vergütung", werte.verguetung.map((v) => VERGUETUNG_LABEL[v]).join(" und ") || "bitte wählen"],
-    ["zuwendungen", "Andere Zuwendungen von Versicherern", werte.zuwendungen ? "Ja" : "Keine"],
-    ["beteiligungen", "Beteiligungen über 10 %", werte.beteiligungen ? "Ja" : "Keine"],
+    ["zuwendungen", "Weitere Vorteile von Versicherern", werte.zuwendungen ? "Ja" : "Keine", "Außer Provision, z. B. Bonus, Reisen oder Sachleistungen"],
+    ["beteiligungen", "Beteiligung an einem Versicherer", werte.beteiligungen ? "Ja" : "Keine", "Mehr als 10 % an einem Versicherer oder ein Versicherer mit mehr als 10 % an Ihrer Firma"],
   ];
-  const aendernLabel: Record<PflichtFeld, string> = { beratung: "Beratung ändern", verguetung: "Vergütung ändern", zuwendungen: "Andere Zuwendungen ändern", beteiligungen: "Beteiligungen ändern" };
+  const aendernLabel: Record<PflichtFeld, string> = { beratung: "Beratung ändern", verguetung: "Vergütung ändern", zuwendungen: "Weitere Vorteile von Versicherern ändern", beteiligungen: "Beteiligung an einem Versicherer ändern" };
   return (
     <form action={action} aria-busy={pending} data-erstinfo-teil="pflicht">
       {kopf}
@@ -457,10 +457,13 @@ function PflichtUebersicht({
         </>
       ) : null}
       <ul className="divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white" data-pflicht-uebersicht>
-        {zeilen.map(([f, k, v]) => (
+        {zeilen.map(([f, k, v, hilfe]) => (
           <li key={f}>
             <button type="button" onClick={() => oeffnen(f)} disabled={readOnly} aria-expanded={offen === f} aria-label={aendernLabel[f]} className={ZEILE} data-pflicht-zeile={f}>
-              <span className="min-w-0 flex-1 text-[color:var(--muted)]">{k}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[color:var(--muted)]">{k}</span>
+                {hilfe ? <span className="mt-0.5 block text-[13px] leading-snug text-[color:var(--muted)]/80">{hilfe}</span> : null}
+              </span>
               <span className="min-w-0 max-w-[58%] text-right font-medium">{v}</span>
               {!readOnly ? <ChevronRight className={`h-4 w-4 shrink-0 text-[color:var(--muted)] transition ${offen === f ? "rotate-90" : ""}`} aria-hidden /> : null}
             </button>
@@ -522,7 +525,7 @@ export function ImpressumBestaetigen({ url, weiter, readOnly }: { url: string | 
 
 /**
  * Letzter Bildschirm der Erstinformation: alles auf einen Blick, so wie Ihre Leads es lesen, und EINE Hauptaktion
- * „Angaben bestätigen“ (setzt bestaetigtAt, gleiche Pflichtprüfung wie bisher). Eigenes PDF des Versicherers optional.
+ * „Angaben bestätigen“ (setzt bestaetigtAt, gleiche Pflichtprüfung wie bisher). Eigenes PDF hier raus (Ole, 19.12.2026).
  */
 export function ErstinfoBestaetigen({
   daten,
@@ -606,11 +609,6 @@ export function ErstinfoBestaetigen({
           So sehen Ihre Leads sie (PDF)
         </a>
       ) : null}
-      <details className="mt-2 text-sm" open={!!fileName}>
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-[color:var(--brand)]">Eigenes PDF Ihres Versicherers verwenden (freiwillig)</summary>
-        <p className="mb-2 text-[color:var(--muted)]">{fileName ? `Hochgeladen: ${fileName}. Eine neue Datei ersetzt sie.` : "Dann schickt Ihr Assistent genau dieses Dokument."}</p>
-        <FileDrop id="pdf" name="pdf" accept="application/pdf,.pdf" maxBytes={ERSTINFO_MAX_BYTES} label="PDF auswählen" pendingLabel="Wird gespeichert …" disabled={readOnly} />
-      </details>
       <Fehler text={state.error} id="fehler-erstinfo-bestaetigen" />
       <Weiter pending={pending} disabled={readOnly || state.ok} label="Angaben bestätigen" />
     </form>
