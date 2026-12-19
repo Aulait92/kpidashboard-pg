@@ -1091,7 +1091,7 @@ export function VideoRaumForm({
   return (
     <form action={formAction} className="space-y-2" data-video-raum data-video-weg={weg}>
       <label className="block text-[15px] font-medium" htmlFor="videoRoomUrl">
-        Ihr Link für Videotermine (z. B. Webex)
+        Ihr Link für Videotermine (z. B. Teams, Google Meet oder Webex)
       </label>
       <p className={hinweis.dringend ? "text-sm font-medium text-amber-700" : "text-sm text-[color:var(--muted)]"} data-video-hinweis>
         {hinweis.text}

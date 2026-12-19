@@ -252,20 +252,7 @@ export async function saveErstinfo(customerId: string, input: SaveErstinfoInput)
     if (!data.ihk) return { ok: false, error: "Bitte Ihre zuständige IHK eintragen (z. B. IHK München und Oberbayern)." };
   }
 
-  const before = await prisma.customer.findUnique({ where: { id: customerId }, select: { name: true, vermittlerTyp: true } });
-  if (before && before.vermittlerTyp !== status) {
-    await prisma.customer.update({ where: { id: customerId }, data: { vermittlerTyp: status } });
-    // Makler oder nicht bestimmt auch Provisionssätze und Garantien: Admin informieren
-    if ((before.vermittlerTyp === "makler") !== (status === "makler")) {
-      const { sendToAdmins } = await import("@/lib/push");
-      await sendToAdmins({
-        title: `Vermittlerstatus geändert: ${before.name}`,
-        body: `Erstinformation: ${before.vermittlerTyp} → ${status}. Provisionssätze und Garantien prüfen.`,
-        url: `/admin/neu/kunden/${customerId}`,
-        tag: `vermittlerstatus:${customerId}`,
-      }).catch(() => {});
-    }
-  }
+  await vermittlerStatusSetzen(customerId, status);
   const now = new Date();
   await prisma.erstinformation.update({
     where: { id },
@@ -285,6 +272,49 @@ export async function saveErstinfo(customerId: string, input: SaveErstinfoInput)
     },
   });
   return { ok: true };
+}
+
+/** Vermittlerstatus am Kunden setzen; Wechsel Makler ↔ Vertreter meldet den Admins (Provisionssätze, Garantien). */
+export async function vermittlerStatusSetzen(customerId: string, status: VermittlerStatus): Promise<void> {
+  const before = await prisma.customer.findUnique({ where: { id: customerId }, select: { name: true, vermittlerTyp: true } });
+  if (!before || before.vermittlerTyp === status) return;
+  await prisma.customer.update({ where: { id: customerId }, data: { vermittlerTyp: status } });
+  if ((before.vermittlerTyp === "makler") !== (status === "makler")) {
+    const { sendToAdmins } = await import("@/lib/push");
+    await sendToAdmins({
+      title: `Vermittlerstatus geändert: ${before.name}`,
+      body: `Erstinformation: ${before.vermittlerTyp} → ${status}. Provisionssätze und Garantien prüfen.`,
+      url: `/admin/neu/kunden/${customerId}`,
+      tag: `vermittlerstatus:${customerId}`,
+    }).catch(() => {});
+  }
+}
+
+/**
+ * Teil der Erstinformation speichern (geführte Einrichtung, ein Bildschirm je Thema, Ole 19.12.2026). Setzt nur die
+ * übergebenen Felder; bestätigt wird erst am Ende mit saveErstinfo (gleiche Pflichtprüfung wie bisher).
+ */
+export async function speichereErstinfoTeil(
+  customerId: string,
+  teil: Partial<{
+    anrede: string | null;
+    name: string;
+    firma: string;
+    telefon: string;
+    anschrift: string;
+    registerNummer: string;
+    versicherer: string[];
+    erlaubnis: string | null;
+    ihk: string;
+    beratung: boolean;
+    verguetung: string[];
+    zuwendungen: boolean;
+    beteiligungen: string | null;
+  }>,
+  userId?: string | null,
+): Promise<void> {
+  const { id } = await getOrCreateErstinfo(customerId);
+  await prisma.erstinformation.update({ where: { id }, data: { ...teil, updatedById: userId ?? null } });
 }
 
 /**

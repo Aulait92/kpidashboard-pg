@@ -37,22 +37,24 @@ export const STUCK_AFTER_DAYS = 7;
 /** Schritte der Einrichtung (Reihenfolge = Anzeige im Kundenbereich). */
 export const SETUP_STEPS = [
   { key: "login", label: "Login" },
+  // Selbst (geführter Ablauf, lib/einrichtung-ablauf.ts)
   { key: "questionnaire", label: "Ihre Angaben" },
-  { key: "calendar", label: "Kalender" },
-  { key: "mailbox", label: "E-Mail-Postfach" },
   { key: "provision", label: "Provisionen" },
   { key: "erstinfo", label: "Erstinformation" },
-  { key: "assistent", label: "So arbeitet Ihr Assistent" },
-  { key: "einwaende", label: "Einwände im Termin" },
+  { key: "maklervollmacht", label: "Maklervollmacht" },
   { key: "serviceMails", label: "Service-Mails in Ihrem Namen" },
   { key: "policenGesundheit", label: "Kranken, BU und Leben freischalten" },
-  { key: "metaAccess", label: "Meta freigeben" },
-  { key: "whatsapp", label: "WhatsApp verbinden" },
+  { key: "beratungsdoku", label: "Beratungsdokumentation" },
   { key: "bestandImport", label: "Kundenliste hochladen" },
   { key: "reviewLink", label: "Google-Bewertungslink" },
   { key: "team", label: "Team einladen" },
-  // Letzter Schritt (Ole, 24.11.2026): iPhone-App installieren, erledigt mit der ersten Anmeldung in der App
+  // Letzter Selbst-Schritt (Ole, 24.11.2026): App installieren und Benachrichtigungen einschalten
   { key: "app", label: "App aufs Handy" },
+  // Gemeinsam im Einrichtungstermin (Ole, 19.12.2026)
+  { key: "metaAccess", label: "Meta freigeben" },
+  { key: "whatsapp", label: "WhatsApp verbinden" },
+  { key: "calendar", label: "Kalender" },
+  { key: "mailbox", label: "E-Mail-Postfach" },
   { key: "consent", label: "Einwilligung im Leadformular" },
   { key: "testLead", label: "Testlead" },
 ] as const;
@@ -602,8 +604,8 @@ export function setupSteps(
   const steps: SetupStep[] = [];
   for (const s of SETUP_STEPS) {
     if (!kampagnen && s.key === "testLead") continue;
-    if (!software && (s.key === "calendar" || s.key === "mailbox" || s.key === "whatsapp" || s.key === "consent" || s.key === "erstinfo" || s.key === "assistent" || s.key === "serviceMails")) continue;
-    const href = `/buyer/einrichtung?schritt=${s.key}#${s.key}`;
+    if (!software && (s.key === "calendar" || s.key === "mailbox" || s.key === "whatsapp" || s.key === "consent" || s.key === "erstinfo" || s.key === "serviceMails" || s.key === "beratungsdoku" || s.key === "maklervollmacht")) continue;
+    const href = `/buyer/einrichtung?schritt=${s.key}`;
     if (s.key === "app") steps.push({ key: s.key, label: s.label, done: extra.appDone, owner: "kunde", href });
     else if (s.key === "provision") steps.push({ key: s.key, label: s.label, done: extra.provisionDone, owner: "kunde", href: "/buyer/provisionen" });
     else if (s.key === "testLead") steps.push({ key: s.key, label: s.label, done: !!item("testLead")?.done, owner: "wir", href });

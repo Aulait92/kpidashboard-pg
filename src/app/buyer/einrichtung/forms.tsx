@@ -2,7 +2,7 @@
 import { WebexAnleitung } from "@/components/webex-anleitung";
 
 import { useActionState, useState, useTransition } from "react";
-import { AlertTriangle, ArrowRight, CheckCircle2, ChevronDown, Copy, Loader2, ShieldCheck, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, Copy, Loader2, ShieldCheck, XCircle } from "lucide-react";
 import type { MetaCheck } from "@/lib/selbst-einrichtung";
 import type { TerminFormate } from "@/lib/termin-formate";
 import { TerminFormateFelder } from "@/components/termin-formate";
@@ -460,7 +460,7 @@ export function ConsentDoneButton({ done, readOnly }: { done: boolean; readOnly:
   );
 }
 
-export function HelpCallPicker({ slots, readOnly }: { slots: { start: string }[]; readOnly: boolean }) {
+export function HelpCallPicker({ slots, readOnly, minuten, knopf = "15-Minuten-Termin buchen" }: { slots: { start: string }[]; readOnly: boolean; minuten?: 60; knopf?: string }) {
   const [state, action, pending] = useActionState<SetupState, FormData>(bookHelpCallAction, {});
   if (state.ok) {
     return (
@@ -473,11 +473,12 @@ export function HelpCallPicker({ slots, readOnly }: { slots: { start: string }[]
     new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
   return (
     <form action={action} className="space-y-3">
+      {minuten ? <input type="hidden" name="minuten" value={minuten} /> : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {slots.map((s, i) => (
           <label key={s.start} className="cursor-pointer">
             <input type="radio" name="start" value={s.start} defaultChecked={i === 0} className="peer sr-only" />
-            <span className="block rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-center text-sm transition peer-checked:border-[color:var(--brand)] peer-checked:bg-[#EFF6FF] peer-checked:font-semibold">
+            <span className="block min-h-11 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2.5 text-center text-sm transition peer-checked:border-[color:var(--brand)] peer-checked:bg-[color:var(--brand-soft)] peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-[color:var(--brand)]">
               {fmt(s.start)} Uhr
             </span>
           </label>
@@ -491,7 +492,7 @@ export function HelpCallPicker({ slots, readOnly }: { slots: { start: string }[]
           className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--brand)] bg-white px-5 text-[15px] font-semibold text-[color:var(--brand)] transition hover:bg-[#EFF6FF] disabled:opacity-60"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          15-Minuten-Termin buchen
+          {knopf}
         </button>
         {state.error ? <span role="alert" className="text-sm font-medium text-rose-700">{state.error}</span> : null}
       </div>
@@ -531,7 +532,7 @@ export function SkipButton({ kind, label, readOnly, primary }: { kind: string; l
 /**
  * „Weiter“ (P8, eine Hauptaktion je Schritt): Schritt als erledigt merken und zum nächsten offenen Schritt springen.
  */
-export function WeiterButton({ kind, next, readOnly }: { kind: string; next: string; readOnly: boolean }) {
+export function WeiterButton({ kind, next, readOnly, label = "Weiter", className = "mt-5" }: { kind: string; next: string; readOnly: boolean; label?: string; className?: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   // Nach dem Speichern ganz neu laden: der nächste Schritt ist serverseitig aufgeklappt und der Anker scrollt hin
@@ -545,16 +546,15 @@ export function WeiterButton({ kind, next, readOnly }: { kind: string; next: str
       window.location.assign(next);
     });
   return (
-    <div className="mt-5" data-weiter={kind}>
+    <div className={className} data-weiter={kind}>
       <button
         type="button"
         onClick={weiter}
         disabled={pending || readOnly}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 sm:w-auto sm:min-w-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
+        className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-base font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        Weiter
-        {!pending ? <ArrowRight className="h-4 w-4" /> : null}
+        {label}
       </button>
       {error ? <p role="alert" className="mt-2 text-sm font-medium text-rose-700">{error}</p> : null}
     </div>

@@ -69,7 +69,7 @@ describe("customerSetupProgress", () => {
   it("zählt nur aktive Kundenschritte – Zahlung, Login, Willkommens-Mail und unsere Schritte nicht", () => {
     const p = customerSetupProgress(fresh());
     // Reihenfolge wie auf der Einrichtungsseite
-    expect(p.steps.map((s) => s.key)).toEqual(["questionnaire", "calendar", "metaAccess", "whatsapp"]);
+    expect(p.steps.map((s) => s.key)).toEqual(["questionnaire", "metaAccess", "whatsapp", "calendar"]);
     expect(p.done).toBe(0);
     expect(p.total).toBe(4);
     expect(p.percent).toBe(0);
@@ -87,7 +87,7 @@ describe("customerSetupProgress", () => {
 
   it("mit App und Provisionen: dieselbe Zählung wie Einrichtungsseite und Menü", () => {
     const p = customerSetupProgress(fresh("du"), { appDone: true, provisionDone: false });
-    expect(p.steps.map((s) => s.key)).toEqual(["questionnaire", "calendar", "provision", "metaAccess", "app"]);
+    expect(p.steps.map((s) => s.key)).toEqual(["questionnaire", "provision", "app", "metaAccess", "calendar"]);
     expect(p.done).toBe(1);
     expect(p.total).toBe(5);
   });
@@ -102,7 +102,7 @@ describe("customerSetupProgress", () => {
     const p = customerSetupProgress(items);
     expect(p.done).toBe(2);
     expect(p.percent).toBe(50);
-    expect(p.open.map((s) => s.key)).toEqual(["calendar", "whatsapp"]);
+    expect(p.open.map((s) => s.key)).toEqual(["whatsapp", "calendar"]);
     const all = customerSetupProgress(fresh().map((i) => (i.owner === "kunde" ? { ...i, done: true } : i)));
     expect(all.complete).toBe(true);
     expect(all.percent).toBe(100);

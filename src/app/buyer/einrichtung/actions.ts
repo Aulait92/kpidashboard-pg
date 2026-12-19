@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { Prisma } from "@/generated/prisma/client";
 import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
@@ -148,7 +149,21 @@ export async function saveDatenschutzUrlAction(_prev: SetupState, fd: FormData):
 export async function bookHelpCallAction(_prev: SetupState, fd: FormData): Promise<SetupState> {
   try {
     const { ctx } = await requireCustomer();
-    const res = await bookHelpCall(ctx.customerId, String(fd.get("start") ?? ""), String(fd.get("topic") ?? "").trim().slice(0, 200) || null);
+    // Einrichtungstermin (60 Minuten, Ole 19.12.2026): wie die Buchung aus dem Admin; sonst der 15-Minuten-Hilfetermin
+    const einrichtung = fd.get("minuten") === "60";
+    const res = await bookHelpCall(
+      ctx.customerId,
+      String(fd.get("start") ?? ""),
+      String(fd.get("topic") ?? "").trim().slice(0, 200) || null,
+      einrichtung
+        ? {
+            minutes: 60,
+            summary: "performancegrowth: Einrichtungstermin",
+            description:
+              "60 Minuten per Video: Wir verbinden gemeinsam Meta, WhatsApp, Kalender und E-Mail-Postfach. Bitte am Computer teilnehmen, damit Sie Ihren Bildschirm teilen können.",
+          }
+        : {},
+    );
     if (!res.ok) return { error: res.error };
     revalidatePath("/buyer", "layout");
     return { ok: true };
@@ -451,4 +466,130 @@ export async function einladungAngekommenAction(_prev: TestEinladungState, _fd: 
   });
   revalidatePath("/buyer", "layout");
   return { ok: true, angekommen: true };
+}
+
+// ─── Geführte Einrichtung (Ole, 19.12.2026): ein Bildschirm je Frage, jede Antwort sofort gespeichert ───
+
+/**
+ * Eine Frage aus „Ihre Angaben“ speichern und zur nächsten springen. Name, Telefon, Anschrift und Registernummer gehen in
+ * denselben Datensatz wie die Erstinformation (wie bisher saveVermittlerAngaben), Termine vor Ort in die
+ * Assistenten-Einstellungen (Telefon und Video immer an), die Ansprache sofort in alle Texte an Leads. Mit der letzten
+ * Frage gilt der Schritt als erledigt (questionnaireAt), Admin bekommt wie bisher die Meldung.
+ */
+export async function saveAngabeTeilAction(_prev: SetupState, fd: FormData): Promise<SetupState> {
+  let ctx, ob;
+  try {
+    ({ ctx, ob } = await requireCustomer());
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Nicht möglich." };
+  }
+  const { asAngabenTeil, pruefeAngabenTeil, ANGABEN_TEILE, angabenNachbarn, bestaetigteTeile, schrittHref } = await import("@/lib/einrichtung-ablauf");
+  const teil = asAngabenTeil(fd.get("teil"));
+  if (!teil) return { error: "Unbekannte Frage. Bitte die Seite neu laden." };
+  const roh: Record<string, string> = {};
+  for (const [k, v] of fd.entries()) if (typeof v === "string") roh[k] = v;
+  const p = pruefeAngabenTeil(teil, roh);
+  if (!p.ok) return { error: p.error };
+  const w = p.werte;
+  const { speichereErstinfoTeil } = await import("@/lib/erstinformation");
+  if (teil === "name") await speichereErstinfoTeil(ob.customerId, { anrede: w.anrede, name: w.name }, ctx.userId);
+  else if (teil === "telefon") await speichereErstinfoTeil(ob.customerId, { telefon: w.telefon }, ctx.userId);
+  else if (teil === "anschrift") await speichereErstinfoTeil(ob.customerId, { anschrift: w.anschrift, firma: w.firma }, ctx.userId);
+  else if (teil === "register") {
+    const { normalizeRegisterNummer } = await import("@/lib/erstinformation-shared");
+    const reg = normalizeRegisterNummer(w.registerNummer);
+    if (!reg) return { error: "Die Registernummer passt nicht. Bitte so eingeben, wie sie auf Ihrer IHK-Urkunde steht, z. B. D-XXXX-XXXXX-XX." };
+    await speichereErstinfoTeil(ob.customerId, { registerNummer: reg }, ctx.userId);
+  } else if (teil === "vorort") {
+    // Telefon und Video bietet der Assistent immer an (Ole, 19.12.2026), gefragt wird nur nach Terminen vor Ort
+    await (await import("@/lib/termin-formate-server")).saveTerminFormate(ob.customerId, { telefon: true, vorOrt: w.vorOrt === "ja" });
+  } else {
+    const ansprache = asAnsprache(w.ansprache);
+    const before = await prisma.customer.findUnique({ where: { id: ob.customerId }, select: { leadAddress: true } });
+    if (asAnsprache(before?.leadAddress) !== ansprache) {
+      await prisma.customer.update({ where: { id: ob.customerId }, data: { leadAddress: ansprache } });
+      await vorlagenAufAnsprache(ob.customerId, ansprache);
+    }
+  }
+  const prev = (ob.questionnaire && typeof ob.questionnaire === "object" ? ob.questionnaire : {}) as Record<string, unknown>;
+  const teile = [...new Set([...bestaetigteTeile(prev), teil])];
+  const data: Record<string, unknown> = { ...prev, angabenTeile: teile, ...(teil === "ansprache" ? { ansprache: w.ansprache } : {}) };
+  const fertig = ANGABEN_TEILE.every((t) => teile.includes(t));
+  const first = fertig && !ob.questionnaireAt;
+  await prisma.onboarding.update({ where: { id: ob.id }, data: { questionnaire: data as object, ...(first ? { questionnaireAt: new Date() } : {}) } });
+  if (first) {
+    await logOfferActivity({ dealId: null, salesContactId: ob.salesContactId }, "Onboarding: Fragebogen ausgefüllt");
+    await sendToAdmins({ title: `📝 Fragebogen ausgefüllt: ${ob.customer.name}`, body: "Onboarding", url: ob.salesContactId ? `/admin/neu/vertrieb/kontakte/${ob.salesContactId}` : "/admin/neu/kunden" }).catch(() => {});
+  }
+  revalidatePath("/buyer", "layout");
+  const weiter = angabenNachbarn(teil).weiter;
+  redirect(weiter ? schrittHref("questionnaire", weiter) : String(fd.get("danach") || schrittHref(null)));
+}
+
+/**
+ * Ein Bildschirm der Erstinformation speichern (Status, Versicherer, IHK, übrige Pflichtangaben) und weiter. Bestätigt
+ * wird am Ende mit saveErstinfoAction (gleiche Pflichtprüfung wie bisher, setzt bestaetigtAt).
+ */
+export async function saveErstinfoTeilAction(_prev: ErstinfoState, fd: FormData): Promise<ErstinfoState> {
+  let ctx;
+  try {
+    ({ ctx } = await requireCustomer());
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Nicht möglich." };
+  }
+  const teil = str(fd, "teil", 20);
+  const { speichereErstinfoTeil, vermittlerStatusSetzen } = await import("@/lib/erstinformation");
+  if (teil === "status") {
+    const status = str(fd, "status", 40);
+    if (status === "tippgeber") return { tippgeber: true };
+    if (status !== "makler" && status !== "vertreter" && status !== "mehrfachvertreter") return { error: "Bitte Ihren Status wählen." };
+    await vermittlerStatusSetzen(ctx.customerId, status);
+    if (status === "makler") await speichereErstinfoTeil(ctx.customerId, { versicherer: [], erlaubnis: null }, ctx.userId);
+  } else if (teil === "versicherer") {
+    const { parseVersicherer } = await import("@/lib/erstinformation-shared");
+    const versicherer = parseVersicherer(str(fd, "versicherer", 4000));
+    const status = str(fd, "status", 40);
+    if (!versicherer.length) return { error: "Bitte den Versicherer eintragen, für den Sie tätig sind." };
+    if (status === "vertreter" && versicherer.length > 1) return { error: "Als Ausschließlichkeitsvertreter genau einen Versicherer. Für mehrere wählen Sie vorher „Mehrfachvertreter“." };
+    await speichereErstinfoTeil(ctx.customerId, { versicherer, ...(status === "mehrfachvertreter" ? { erlaubnis: str(fd, "erlaubnis", 10) === "abs7" ? "abs7" : "abs1" } : {}) }, ctx.userId);
+  } else if (teil === "ihk") {
+    const ihk = str(fd, "ihk", 160);
+    if (!ihk) return { error: "Bitte Ihre zuständige IHK eintragen, z. B. IHK München und Oberbayern." };
+    await speichereErstinfoTeil(ctx.customerId, { ihk }, ctx.userId);
+  } else if (teil === "pflicht") {
+    const verguetung = fd.getAll("verguetung").map(String).filter((v) => v === "provision" || v === "courtage" || v === "honorar");
+    if (!verguetung.length) return { error: "Bitte die Art Ihrer Vergütung wählen." };
+    await speichereErstinfoTeil(
+      ctx.customerId,
+      {
+        beratung: fd.get("beratung") !== "nein",
+        verguetung,
+        zuwendungen: fd.get("zuwendungen") === "1",
+        beteiligungen: fd.get("beteiligungenJa") === "1" ? str(fd, "beteiligungen", 1000) || "Es bestehen Beteiligungen von über 10 %." : null,
+      },
+      ctx.userId,
+    );
+  } else return { error: "Unbekannter Schritt. Bitte die Seite neu laden." };
+  revalidatePath("/buyer", "layout");
+  const weiter = str(fd, "weiter", 200);
+  redirect(weiter.startsWith("/buyer/einrichtung") ? weiter : "/buyer/einrichtung?schritt=erstinfo");
+}
+
+/** Impressum bestätigen bzw. eintragen (Bildschirm der Erstinformation) und weiter. Ohne Webseite: weiter ohne. */
+export async function saveImpressumWeiterAction(_prev: SetupState, fd: FormData): Promise<SetupState> {
+  let ob;
+  try {
+    ({ ob } = await requireCustomer());
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Nicht möglich." };
+  }
+  const url = str(fd, "impressumUrl", 300);
+  if (url) {
+    const { impressumUrlSpeichern } = await import("@/lib/impressum-fehlt");
+    const r = await impressumUrlSpeichern(ob.customerId, url);
+    if (!r.ok) return { error: r.error };
+  }
+  revalidatePath("/buyer", "layout");
+  const weiter = str(fd, "weiter", 200);
+  redirect(weiter.startsWith("/buyer/einrichtung") ? weiter : "/buyer/einrichtung?schritt=erstinfo");
 }
