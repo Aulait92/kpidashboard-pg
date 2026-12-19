@@ -7,15 +7,16 @@
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight, Loader2 } from "lucide-react";
 import { buttonClass, inputClass } from "@/components/ui";
-import { FileDrop } from "@/components/ui/file-drop";
-import { ERSTINFO_MAX_BYTES, TIPPGEBER_HINWEIS, VERGUETUNG_LABEL, VERMITTLER_STATUS, type ErstinfoDaten, type Verguetung } from "@/lib/erstinformation-shared";
+import { TIPPGEBER_HINWEIS, VERGUETUNG_LABEL, VERMITTLER_STATUS, type ErstinfoDaten, type Verguetung } from "@/lib/erstinformation-shared";
 import type { AngabenTeil } from "@/lib/einrichtung-ablauf";
 import { saveAngabeTeilAction, saveErstinfoAction, saveErstinfoTeilAction, saveImpressumWeiterAction, savePflichtWertAction, type ErstinfoState, type SetupState } from "./actions";
 
 const FELD = inputClass("h-12 text-base sm:h-12 sm:text-base");
+/** Mehrzeilige Felder: Höhe aus rows, nicht die feste h-12 von FELD (sonst abgeschnitten, Ole 19.12.2026). */
+const TEXTFELD = inputClass("h-auto resize-none py-3 text-base leading-snug sm:h-auto sm:text-base");
 const HAUPT = buttonClass("primary", "md", "h-auto min-h-[52px] w-full whitespace-normal py-3 text-base font-semibold");
 const OPTION =
-  "flex min-h-[56px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--border-strong)] bg-white px-4 py-3 text-left text-base transition hover:border-[color:var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2 disabled:opacity-60 aria-pressed:border-[color:var(--brand)] aria-pressed:bg-[color:var(--brand-soft)]";
+  "flex min-h-[56px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--border-strong)] bg-white/70 px-4 py-3 text-left text-base transition hover:border-[color:var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2 disabled:opacity-60 aria-pressed:border-[color:var(--brand)] aria-pressed:bg-white aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-[color:var(--brand)] aria-pressed:shadow-md";
 
 /** Fehlerzeile direkt unter der Frage (Bildschirmleser lesen sie vor). */
 function Fehler({ text, id }: { text?: string; id: string }) {
@@ -137,7 +138,7 @@ export function AngabeFrage({
                   ["keine", "Ohne"],
                 ] as const
               ).map(([k, l]) => (
-                <label key={k} className={`${OPTION} min-h-12 justify-center text-center font-medium has-[:checked]:border-[color:var(--brand)] has-[:checked]:bg-[color:var(--brand-soft)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--brand)]`}>
+                <label key={k} className={`${OPTION} min-h-12 justify-center text-center font-medium has-[:checked]:border-[color:var(--brand)] has-[:checked]:bg-white has-[:checked]:ring-2 has-[:checked]:ring-inset has-[:checked]:ring-[color:var(--brand)] has-[:checked]:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--brand)]`}>
                   <input type="radio" name="anrede" value={k} checked={anrede === k} onChange={() => setAnrede(k)} className="sr-only" disabled={readOnly} />
                   {l}
                 </label>
@@ -169,7 +170,7 @@ export function AngabeFrage({
             defaultValue={werte.anschrift}
             autoComplete="street-address"
             required
-            className={`${FELD} h-auto py-3 leading-snug`}
+            className={TEXTFELD}
             placeholder={"Straße Nr.\nPLZ Ort"}
             disabled={readOnly}
             {...aria}
@@ -250,7 +251,7 @@ export function ErstinfoTeil({
         {kopf}
         <div className="grid gap-2" role="radiogroup" aria-label="Ihr Status als Vermittler">
           {VERMITTLER_STATUS.map((s) => (
-            <label key={s.key} className={`${OPTION} cursor-pointer has-[:checked]:border-[color:var(--brand)] has-[:checked]:bg-[color:var(--brand-soft)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--brand)]`}>
+            <label key={s.key} className={`${OPTION} cursor-pointer has-[:checked]:border-[color:var(--brand)] has-[:checked]:bg-white has-[:checked]:ring-2 has-[:checked]:ring-inset has-[:checked]:ring-[color:var(--brand)] has-[:checked]:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--brand)]`}>
               <input type="radio" name="status" value={s.key} checked={status === s.key} onChange={() => setStatus(s.key)} className="sr-only" disabled={readOnly} />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{s.label}</span>
@@ -281,7 +282,7 @@ export function ErstinfoTeil({
           {mehrere ? "Versicherer, einer je Zeile" : "Versicherer"}
         </label>
         {mehrere ? (
-          <textarea id="ei-versicherer" name="versicherer" rows={3} defaultValue={daten.versicherer.join("\n")} className={`${FELD} h-auto py-3`} placeholder={"z. B. Gothaer Allgemeine Versicherung AG\nHallesche Krankenversicherung a. G."} disabled={readOnly} />
+          <textarea id="ei-versicherer" name="versicherer" rows={3} defaultValue={daten.versicherer.join("\n")} className={TEXTFELD} placeholder={"z. B. Gothaer Allgemeine Versicherung AG\nHallesche Krankenversicherung a. G."} disabled={readOnly} />
         ) : (
           <input id="ei-versicherer" name="versicherer" defaultValue={daten.versicherer[0] ?? ""} className={FELD} placeholder="z. B. Allianz Versicherungs-AG" disabled={readOnly} />
         )}
@@ -421,7 +422,7 @@ function PflichtUebersicht({
               value={entwurf.text}
               onChange={(e) => setEntwurf((x) => ({ ...x, text: e.target.value }))}
               aria-label="Beteiligungen beschreiben"
-              className={`${FELD} mt-2 h-auto py-3`}
+              className={`${TEXTFELD} mt-2`}
               placeholder="z. B. Muster Versicherung AG mit 25 % am Kapital"
             />
             <button type="button" disabled={speichert} onClick={() => speichern("beteiligungen", { ja: true, text: entwurf.text }, { beteiligungen: entwurf.text.trim() || "Es bestehen Beteiligungen von über 10 %." })} className={`${buttonClass("secondary", "md", "mt-2 w-full")}`}>
@@ -432,13 +433,14 @@ function PflichtUebersicht({
       </div>
     ),
   };
-  const zeilen: [PflichtFeld, string, string][] = [
+  // Klarere Begriffe mit einer Zeile Erklärung (Ole, 19.12.2026: „müssen klarer sein“)
+  const zeilen: [PflichtFeld, string, string, string?][] = [
     ["beratung", "Beratung", werte.beratung ? "Sie bieten eine Beratung an" : "Keine Beratung"],
     ["verguetung", "Vergütung", werte.verguetung.map((v) => VERGUETUNG_LABEL[v]).join(" und ") || "bitte wählen"],
-    ["zuwendungen", "Andere Zuwendungen von Versicherern", werte.zuwendungen ? "Ja" : "Keine"],
-    ["beteiligungen", "Beteiligungen über 10 %", werte.beteiligungen ? "Ja" : "Keine"],
+    ["zuwendungen", "Weitere Vorteile von Versicherern", werte.zuwendungen ? "Ja" : "Keine", "Außer Provision, z. B. Bonus, Reisen oder Sachleistungen"],
+    ["beteiligungen", "Beteiligung an einem Versicherer", werte.beteiligungen ? "Ja" : "Keine", "Mehr als 10 % an einem Versicherer oder ein Versicherer mit mehr als 10 % an Ihrer Firma"],
   ];
-  const aendernLabel: Record<PflichtFeld, string> = { beratung: "Beratung ändern", verguetung: "Vergütung ändern", zuwendungen: "Andere Zuwendungen ändern", beteiligungen: "Beteiligungen ändern" };
+  const aendernLabel: Record<PflichtFeld, string> = { beratung: "Beratung ändern", verguetung: "Vergütung ändern", zuwendungen: "Weitere Vorteile von Versicherern ändern", beteiligungen: "Beteiligung an einem Versicherer ändern" };
   return (
     <form action={action} aria-busy={pending} data-erstinfo-teil="pflicht">
       {kopf}
@@ -455,10 +457,13 @@ function PflichtUebersicht({
         </>
       ) : null}
       <ul className="divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white" data-pflicht-uebersicht>
-        {zeilen.map(([f, k, v]) => (
+        {zeilen.map(([f, k, v, hilfe]) => (
           <li key={f}>
             <button type="button" onClick={() => oeffnen(f)} disabled={readOnly} aria-expanded={offen === f} aria-label={aendernLabel[f]} className={ZEILE} data-pflicht-zeile={f}>
-              <span className="min-w-0 flex-1 text-[color:var(--muted)]">{k}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[color:var(--muted)]">{k}</span>
+                {hilfe ? <span className="mt-0.5 block text-[13px] leading-snug text-[color:var(--muted)]/80">{hilfe}</span> : null}
+              </span>
               <span className="min-w-0 max-w-[58%] text-right font-medium">{v}</span>
               {!readOnly ? <ChevronRight className={`h-4 w-4 shrink-0 text-[color:var(--muted)] transition ${offen === f ? "rotate-90" : ""}`} aria-hidden /> : null}
             </button>
@@ -520,7 +525,7 @@ export function ImpressumBestaetigen({ url, weiter, readOnly }: { url: string | 
 
 /**
  * Letzter Bildschirm der Erstinformation: alles auf einen Blick, so wie Ihre Leads es lesen, und EINE Hauptaktion
- * „Angaben bestätigen“ (setzt bestaetigtAt, gleiche Pflichtprüfung wie bisher). Eigenes PDF des Versicherers optional.
+ * „Angaben bestätigen“ (setzt bestaetigtAt, gleiche Pflichtprüfung wie bisher). Eigenes PDF hier raus (Ole, 19.12.2026).
  */
 export function ErstinfoBestaetigen({
   daten,
@@ -604,11 +609,6 @@ export function ErstinfoBestaetigen({
           So sehen Ihre Leads sie (PDF)
         </a>
       ) : null}
-      <details className="mt-2 text-sm" open={!!fileName}>
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium text-[color:var(--brand)]">Eigenes PDF Ihres Versicherers verwenden (freiwillig)</summary>
-        <p className="mb-2 text-[color:var(--muted)]">{fileName ? `Hochgeladen: ${fileName}. Eine neue Datei ersetzt sie.` : "Dann schickt Ihr Assistent genau dieses Dokument."}</p>
-        <FileDrop id="pdf" name="pdf" accept="application/pdf,.pdf" maxBytes={ERSTINFO_MAX_BYTES} label="PDF auswählen" pendingLabel="Wird gespeichert …" disabled={readOnly} />
-      </details>
       <Fehler text={state.error} id="fehler-erstinfo-bestaetigen" />
       <Weiter pending={pending} disabled={readOnly || state.ok} label="Angaben bestätigen" />
     </form>

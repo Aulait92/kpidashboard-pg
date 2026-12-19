@@ -1,4 +1,5 @@
 import { istNurLeadsKonto } from "@/lib/nur-leads";
+import { ProvisionZeilen, type ProvisionZeile } from "./provision-zeilen";
 import { redirect } from "next/navigation";
 import { gesundheitFreigegeben } from "@/lib/policen/regeln";
 import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
@@ -16,11 +17,11 @@ import { TestEinladung } from "./test-einladung";
 import { prisma } from "@/lib/prisma";
 import { supportConfig } from "@/lib/support";
 import { PROVIDER } from "@/lib/legal-texts";
-import { DatenschutzUrlForm, HelpCallPicker, MetaAccessForm, QuestionnaireForm, StepExits, WeiterButton, type AngabenInitial } from "./forms";
+import { HelpCallPicker, MetaAccessForm, QuestionnaireForm, StepExits, WeiterButton, type AngabenInitial } from "./forms";
 import { AngabeFrage, ErstinfoBestaetigen, ErstinfoTeil, ImpressumBestaetigen, type AngabenWerte } from "./ablauf";
 import { angabenNachbarn, angabenStart, asAngabenTeil, bestaetigteTeile, einrichtungGruppen, erstinfoTeile, istGemeinsam, provisionKurz, SCHRITT_TITEL, schrittHref, schrittStelle, type AngabenTeil, type Schritt } from "@/lib/einrichtung-ablauf";
 import { customerProductKeys } from "@/lib/provision-server";
-import { PROVISION_PRODUCTS, type ProductKey } from "@/lib/provision";
+import { PROVISION_PRODUCTS, type ProductKey, type RateSpec } from "@/lib/provision";
 import { istAllianzVertreter } from "@/lib/vertreter-seite";
 import { schrittAuswege, zeigePostfachVersichererHinweis } from "@/lib/einrichtung-auswege";
 import { anredeAusVorname } from "@/lib/vorname-anrede";
@@ -71,14 +72,12 @@ import {
   saveLeadTimesAction,
 } from "@/app/buyer/kalender/source-actions";
 
-import { GesellschaftenWahl, LogoZeile, TestleadSelbst } from "./selbst";
+import { TestleadSelbst } from "./selbst";
 import { asVollmachtVersand, VERSAND_FRAGE } from "@/lib/maklervollmacht/regeln";
 import { normalizeRegisterNummer } from "@/lib/erstinformation-shared";
-import { loadLogoStand } from "@/lib/branding-logo-server";
 import { vertriebFuer } from "@/lib/tarifauswahl-server";
 import { einrichtungUntertitel, startNochVorne } from "@/lib/einrichtung-untertitel";
 import { nowMs } from "@/lib/now";
-import { bekannteGesellschaften, gesellschaftName } from "@/lib/tarifkatalog";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Einrichtung | performancegrowth" };
@@ -144,7 +143,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     : ctx.preview
       ? ((await prisma.user.findFirst({ where: { customerId: ctx.customerId, teamRole: "owner" }, orderBy: { createdAt: "asc" }, select: { email: true } }))?.email ?? ctx.email)
       : ctx.email;
-  const has = (k: string) => items.some((i) => i.key === k);
+  // Ohne Zutun schon erledigt (Ole, 19.12.2026): Kranken/BU/Leben bei intern freigeschalteten Konten gar nicht zeigen
+  const automatischErledigt = (k: string) => k === "policenGesundheit" && !!(ob.customer?.policenIntern || ob.customer?.isTest);
+  const has = (k: string) => items.some((i) => i.key === k) && !automatischErledigt(k);
   const isDone = (k: string) => (k === "app" ? appDone : k === "provision" ? provision.confirmed : done(k));
   // Zwei Gruppen (Ole, 19.12.2026, lib/einrichtung-ablauf.ts): gemeinsam im Einrichtungstermin bzw. selbst, Schritt für Schritt
   const vorhanden = [
@@ -197,15 +198,14 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const bdAn = software ? (bdKunde?.beratungsdokuAn ?? false) : null;
   const mails = software && !done("serviceMails") ? await serviceMailsDaten(ctx.customerId, ctx.userId, ctx.email) : null;
   // Einrichtung ohne Ole (18.11.2026): Logo, Gesellschaften, Testlead selbst
-  const [logo, vertrieb, waVerbunden, eiTel] = software
+  const [, vertrieb, waVerbunden, eiTel] = software
     ? await Promise.all([
-        loadLogoStand(ctx.customerId).catch(() => null),
+        null,
         vertriebFuer(ctx.customerId).catch(() => null),
         prisma.whatsAppAccount.findUnique({ where: { customerId: ctx.customerId }, select: { status: true } }).then((w) => w?.status === "connected"),
         prisma.erstinformation.findUnique({ where: { customerId: ctx.customerId }, select: { telefon: true } }).then((e) => e?.telefon ?? ""),
       ])
     : [null, null, false, ""];
-  const alleGesellschaften = bekannteGesellschaften().map((key) => ({ key, name: gesellschaftName(key) }));
   // Allianz-Vertreter (Einrichtung Herr Lohmann, 20.11.2026): Kalender nur über die Vertreternummer, Webex früh abfragen
   const web = (ob.websiteInfo ?? null) as { sourceUrl?: string | null; impressumUrl?: string | null } | null;
   const allianz =
@@ -699,44 +699,37 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       // Gebuchte Produkte zuerst; ohne Buchung die ersten drei, der Rest hinter „Weitere Produkte“
       const gebucht = gebuchtRoh.length ? gebuchtRoh : alleSaetze.slice(0, 3);
       const weitere = PROVISION_PRODUCTS.filter((p) => alleSaetze.includes(p.key) && !gebucht.includes(p.key));
-      const zeile = (k: ProductKey) => (
-        <li key={k} className="flex items-baseline justify-between gap-4 px-4 py-3">
-          <span className="font-medium">{label(k)}</span>
-          <span className="text-right text-[15px] tabular-nums text-[color:var(--muted)]">{provisionKurz(provision.rates[k]!)}</span>
-        </li>
-      );
+      // Direkt an der Zeile ändern (Ole, 19.12.2026), ohne Umweg über „Sätze ändern“; Versicherer-Auswahl hier raus
+      const z = (n: number) => String(Math.round(n * 1000) / 1000).replace(".", ",");
+      const pz = (n: number | undefined) => (n ? z(n * 100) : "");
+      const felder = (r: RateSpec): ProvisionZeile["felder"] => {
+        const bestand = { f: "trail" as const, label: "Bestand pro Jahr", einheit: "%", prozent: true };
+        if (r.kind === "percent") return [{ f: "rate", label: "Abschluss", einheit: "%", prozent: true, wert: pz(r.rate) || "0" }, { ...bestand, wert: pz(r.trail) }];
+        if (r.kind === "monthly") return [{ f: "months", label: "Monatsbeiträge", einheit: "×", prozent: false, wert: z(r.months) }, { ...bestand, wert: pz(r.trail) }];
+        if (r.kind === "beitragssumme") return [{ f: "promille", label: "Beitragssumme", einheit: "‰", prozent: false, wert: z(r.promille) }, { ...bestand, wert: pz(r.trail) }];
+        if (r.kind === "honorar") return [{ f: "months", label: "Monate Ersparnis", einheit: "×", prozent: false, wert: z(r.months) }, { f: "fixedAmount", label: "oder fest", einheit: "€", prozent: false, wert: r.fixedAmount ? z(r.fixedAmount) : "" }];
+        return [{ f: "amount", label: "Je Abschluss", einheit: "€", prozent: false, wert: z(r.amount) }];
+      };
+      const zeilen = (keys: ProductKey[]): ProvisionZeile[] =>
+        keys.map((k) => ({ key: k, label: label(k), kurz: provisionKurz(provision.rates[k]!), felder: felder(provision.rates[k]!) }));
       inhalt = (
         <div data-provision-schritt>
           <p className="mb-2 text-sm font-medium">{provision.typ === "makler" ? "Übliche Sätze für Makler" : "Übliche Sätze für Vertreter"}</p>
-          <ul className="divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white text-[15px]" data-provision-gebucht>
-            {gebucht.map(zeile)}
-          </ul>
+          <div data-provision-gebucht>
+            <ProvisionZeilen zeilen={zeilen(gebucht)} readOnly={readOnly || !!ctx.demo} />
+          </div>
           {weitere.length ? (
             <details className="group/weitere mt-2" data-provision-weitere>
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-medium text-[color:var(--brand)] [&::-webkit-details-marker]:hidden">
                 Weitere Produkte ({weitere.length})
                 <ChevronDown className="h-4 w-4 transition group-open/weitere:rotate-180" aria-hidden />
               </summary>
-              <ul className="mt-1 divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white text-[15px]">
-                {weitere.map((p) => zeile(p.key))}
-              </ul>
+              <div className="mt-1">
+                <ProvisionZeilen zeilen={zeilen(weitere.map((p) => p.key))} readOnly={readOnly || !!ctx.demo} />
+              </div>
             </details>
           ) : null}
-          {!provision.confirmed ? (
-            <WeiterButton kind="provision" next={laterHref("provision")} readOnly={readOnly} label="Stimmt so" className="mt-6" />
-          ) : null}
-          <Link href="/buyer/provisionen" className="mt-2 flex min-h-11 items-center justify-center text-sm font-medium text-[color:var(--brand)] underline-offset-4 hover:underline">
-            Sätze ändern
-          </Link>
-          {software && vertrieb ? (
-            <details className="mt-4 border-t border-[color:var(--border)] pt-3 text-sm">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-medium [&::-webkit-details-marker]:hidden">
-                Ihre Versicherer für Tarifvorschläge (freiwillig)
-                <ChevronDown className="h-4 w-4 shrink-0 text-[color:var(--muted)]" aria-hidden />
-              </summary>
-              <GesellschaftenWahl alle={alleGesellschaften} gewaehlt={vertrieb.vertrieb.gesellschaften} readOnly={!!ctx.demo} vermittlerTyp={vermittlerTyp} />
-            </details>
-          ) : null}
+          <WeiterButton kind="provision" next={laterHref("provision")} readOnly={readOnly} label={provision.confirmed ? "Weiter" : "Stimmt so"} className="mt-6" />
         </div>
       );
     } else if (schritt === "erstinfo" && erstinfo) {
@@ -757,38 +750,19 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         ihk: ["Bei welcher IHK sind Sie registriert?", "Pflichtangabe in der Erstinformation."],
         pflicht: ["Stimmen diese Angaben?", "Übliche Werte, bitte nur ändern, wenn es bei Ihnen anders ist."],
         bestaetigen: [
-          erstinfo.vollstaendig ? "Ihre Erstinformation ist fertig" : "Bitte einmal prüfen und bestätigen",
+          erstinfo.vollstaendig ? "Ihre Erstinformation" : "Bitte einmal prüfen und bestätigen",
           "Ihr Assistent schickt sie jedem neuen Lead beim ersten Kontakt, das ist Pflicht (§ 15 VersVermV).",
         ],
       };
       titel = titelJe[t][0];
       satz = titelJe[t][1];
-      weiterKnopf = t === "bestaetigen" && erstinfo.vollstaendig;
+      weiterKnopf = false;
       inhalt =
         t === "impressum" ? (
           <ImpressumBestaetigen url={impressumUrl} weiter={naechster} readOnly={readOnly} />
         ) : t === "bestaetigen" ? (
-          erstinfo.vollstaendig ? (
-            <div data-erstinfo-fertig>
-              <p className="flex items-center gap-2 text-[15px] font-medium text-[color:var(--success)]">
-                <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden /> Bestätigt, Sie müssen nichts tun.
-              </p>
-              {erstinfo.token ? (
-                <a href={`/erstinformation/${erstinfo.token}/pdf`} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[color:var(--brand)] underline-offset-4 hover:underline">
-                  So sehen Ihre Leads sie (PDF)
-                </a>
-              ) : null}
-              <p className="text-sm">
-                <a href={schrittHref("erstinfo", "status")} className="inline-flex min-h-11 items-center font-medium text-[color:var(--brand)] underline-offset-4 hover:underline">
-                  Angaben ändern
-                </a>
-              </p>
-              <div className="mt-2">
-                <DatenschutzUrlForm readOnly={readOnly} initial={((ob.websiteInfo as { privacyUrl?: string | null } | null)?.privacyUrl ?? null) || null} />
-              </div>
-              {logo ? <LogoZeile dataUri={logo.dataUri} bestaetigt={logo.bestaetigt} readOnly={readOnly} /> : null}
-            </div>
-          ) : (
+          // Kein eigener „fertig“-Bildschirm mehr (Ole, 19.12.2026): immer die Übersicht, jede Zeile antippbar
+          (
             <ErstinfoBestaetigen
               daten={d}
               anrede={erstinfo.anrede}
@@ -824,7 +798,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       satz = "Für Ihre Kunden, die Sie als Makler beauftragen.";
       inhalt = <VollmachtVersandWahl wert={vvVersand ?? null} darf={!readOnly} />;
     } else if (schritt === "serviceMails") {
-      titel = "Service-Mails in Ihrem Namen";
+      titel = mails ? "Sollen Terminmails in Ihrem Namen rausgehen?" : "Service-Mails in Ihrem Namen";
+      satz = mails ? "Bestätigung, Erinnerung und „Nicht erreicht“ schicken wir automatisch mit Ihrem Namen und Ihrer Signatur. Antworten landen bei Ihnen." : satz;
       inhalt = mails ? (
         <ServiceMails {...mails} canEdit={!readOnly} weiterHref={laterHref("serviceMails")} />
       ) : (

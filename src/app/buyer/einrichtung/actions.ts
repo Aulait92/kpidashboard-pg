@@ -629,3 +629,36 @@ export async function savePflichtWertAction(
   revalidatePath("/buyer/einrichtung");
   return { ok: true };
 }
+
+/**
+ * Provision eines Produkts direkt in der Einrichtung ändern (Ole, 19.12.2026: „direkt dort ändern können ohne Klick auf
+ * Sätze ändern“): übernimmt den vollständigen bisherigen Satz und ersetzt nur die geänderten Zahlen. Gleiche Prüfung und
+ * Speicherung wie „Meine Provisionen“ (saveCustomerProvision), nur Inhaber, nicht in der Vorschau.
+ */
+export async function saveProvisionSatzAction(key: string, werte: Record<string, number | null>): Promise<SetupState> {
+  const ctx = await einstellungenKontext();
+  if (!ctx) return { error: "Bitte neu anmelden." };
+  if (ctx.preview) return { error: "In der Vorschau nicht möglich." };
+  const { canEditProvision, loadCustomerProvision, saveCustomerProvision } = await import("@/lib/provision-server");
+  if (!canEditProvision(ctx)) return { error: "Nur der Inhaber kann die Provisionen ändern." };
+  const p = await loadCustomerProvision(ctx.customerId);
+  const basis = (p.rates as Record<string, Record<string, unknown> | undefined>)[key];
+  if (!basis) return { error: "Unbekanntes Produkt. Bitte die Seite neu laden." };
+  const neu: Record<string, unknown> = { ...basis };
+  for (const [f, v] of Object.entries(werte)) {
+    if (!["rate", "trail", "months", "promille", "fixedAmount", "amount"].includes(f)) continue;
+    if (v == null) {
+      if (f === "trail" || f === "fixedAmount") delete neu[f];
+      continue;
+    }
+    if (!Number.isFinite(v) || v < 0) return { error: "Bitte gültige Zahlen eintragen." };
+    neu[f] = v;
+  }
+  if (neu.kind === "beitragssumme" && neu.trail === undefined) neu.trail = 0;
+  const res = await saveCustomerProvision(ctx.customerId, { typ: p.typ === "makler" ? "makler" : "vertreter", rates: { ...p.custom, [key]: neu } });
+  if (!res.ok) return { error: res.error };
+  const { audit } = await import("@/lib/audit");
+  await audit("customer.provision", { entity: "Customer", entityId: ctx.customerId, customerId: ctx.customerId, details: { typ: p.typ, produkt: key, quelle: "einrichtung" } });
+  revalidatePath("/buyer", "layout");
+  return { ok: true };
+}
