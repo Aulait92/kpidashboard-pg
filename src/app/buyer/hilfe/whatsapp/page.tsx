@@ -126,6 +126,9 @@ export default async function WhatsAppHelpPage({ searchParams }: { searchParams:
   if (!ctx) redirect("/login");
   const { weg } = await searchParams;
   const owner = ctx.teamRole === "owner";
+  // Meta-Fenster bei uns: Diese Anleitung zeigt den Einladungs-Weg über 360dialog, darum direkt zum Schritt in der Einrichtung
+  const { flowFuerKunde } = await import("@/lib/whatsapp/meta-signup");
+  if ((await flowFuerKunde(ctx.customerId)) === "meta_fenster") redirect(`/buyer/einrichtung?schritt=whatsapp${parseConnectPath(weg) ? `&weg=${parseConnectPath(weg)}` : ""}`);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 lg:px-8">

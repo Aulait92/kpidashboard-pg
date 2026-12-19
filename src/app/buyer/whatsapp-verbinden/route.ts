@@ -46,6 +46,9 @@ export async function GET(req: Request): Promise<Response> {
   const url = new URL(req.url);
   // Schon eingeladen bzw. Konto vorhanden: angemeldet weiter zum Verbinden
   if (url.searchParams.get("weiter") === "1" || acc?.dialog360ClientId) return go("login");
+  // Meta-Fenster bei uns aktiv (lib/whatsapp/meta-signup.ts): kein neues Konto per Einladung, zurück zum Knopf
+  const { flowFuerKunde } = await import("@/lib/whatsapp/meta-signup");
+  if ((await flowFuerKunde(ctx.customerId)) === "meta_fenster") return appRedirect(`/buyer/einrichtung?schritt=whatsapp#whatsapp`, req);
   // Andere Adresse für die Einladung, vor dem Start gewählt (Ole, 20.11.2026: Firmen-Postfach filtert die Mail)
   const wunsch = (url.searchParams.get("email") ?? "").trim().toLowerCase().slice(0, 200);
   const inviteEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(wunsch) ? wunsch : ctx.email;
@@ -71,8 +74,8 @@ export async function GET(req: Request): Promise<Response> {
   }
   await prisma.whatsAppAccount.upsert({
     where: { customerId: ctx.customerId },
-    create: { customerId: ctx.customerId, provider: "360dialog", status: "invited", dialog360ClientId: created.clientId, dialog360InviteEmail: andere },
-    update: { status: "invited", dialog360ClientId: created.clientId, dialog360InviteEmail: andere },
+    create: { customerId: ctx.customerId, provider: "360dialog", status: "invited", dialog360ClientId: created.clientId, dialog360InviteEmail: andere, connectFlow: "einladung" },
+    update: { status: "invited", dialog360ClientId: created.clientId, dialog360InviteEmail: andere, connectFlow: "einladung" },
   });
   // Gewählten Weg mitgeben, damit die Einladungsansicht die passenden nächsten Schritte zeigt
   const weg = parseConnectPath(url.searchParams.get("weg"));

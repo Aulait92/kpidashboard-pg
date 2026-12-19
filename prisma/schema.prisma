@@ -98,6 +98,8 @@ model Customer {
   // Testkunde (Ole, 15.11.2026): aus einem Testangebot ohne Zahlung; zählt nicht in Admin-Zahlen,
   // Buchungen, Stornoquote, Monatsbericht und Platz-Abrechnung, im Admin mit Abzeichen „Test“, löschbar.
   isTest               Boolean   @default(false)
+  /// WhatsApp verbinden, Weg nur für diesen Kunden (lib/whatsapp/meta-signup.ts): einladung | meta_fenster; leer = Standard aus SetupSettings
+  waConnectFlow        String?
   // Pilot (Ole, 20.11.2026): echter Kunde, kostenlos bis zu diesem Tag (einschließlich). Kein Testkunde, zählt in
   // allen Kennzahlen. Solange er läuft: keine automatische Abrechnung der Verkäufer-Plätze; Aufgaben 7 Tage vorher
   // und am Ende (lib/pilot-server.ts). Ein schon laufendes Stripe-Abo bleibt unberührt (Hinweis im Admin).
@@ -1361,6 +1363,10 @@ model WhatsAppAccount {
   /// Name des Business-Portfolios bei Meta (on_behalf_of_business_info.name)
   metaBusinessName      String?
   metaBusinessCheckedAt DateTime?
+  /// Welcher Weg die Nummer verbunden hat (lib/whatsapp/meta-signup.ts): einladung (360dialog-Einladung) | meta_fenster (Embedded Signup bei uns)
+  connectFlow        String?
+  /// Phone-Number-ID von Meta aus dem Meta-Fenster (Embedded Signup), zum Zuordnen des 360dialog-Kanals
+  metaPhoneNumberId  String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -4292,6 +4298,8 @@ model PreisPilot {
 model SetupSettings {
   id         String   @id @default("default")
   businessId String?
+  /// WhatsApp verbinden, Standardweg für alle Kunden (lib/whatsapp/meta-signup.ts): einladung | meta_fenster; leer = einladung
+  waConnectFlow String?
   // {"metaAccess": "https://www.loom.com/share/…", "whatsapp": "…", …}
   videos     Json?
   updatedAt  DateTime @updatedAt

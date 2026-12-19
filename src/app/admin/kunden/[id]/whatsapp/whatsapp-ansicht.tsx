@@ -10,6 +10,8 @@ import { freePartnerChannels } from "@/lib/whatsapp/dialog360-match";
 import { selfConnectEnabled } from "@/lib/whatsapp/dialog360-partner";
 import { flowStandText, metaVerifiziert } from "@/lib/policen/flow/meta-sperre";
 import { flowSchalterAn } from "@/lib/policen/flow/server";
+import { metaSignupConfig } from "@/lib/whatsapp/meta-signup";
+import { WaFlowKunde } from "./flow-schalter";
 
 // Reiter „WhatsApp-Assistent“: die WhatsApp-Einstellungen nur für diesen Kunden
 // und die Meta-Gebühren (im Preis enthalten, intern erfasst).
@@ -81,9 +83,13 @@ async function BestandModuleCard({ customerId }: { customerId: string }) {
 async function D360Card({ customerId }: { customerId: string }) {
   const acc = await prisma.whatsAppAccount.findUnique({
     where: { customerId },
-    select: { status: true, apiKeyEnc: true, phoneNumber: true, metaBusinessStatus: true, metaBusinessName: true, metaBusinessCheckedAt: true },
+    select: { status: true, apiKeyEnc: true, phoneNumber: true, metaBusinessStatus: true, metaBusinessName: true, metaBusinessCheckedAt: true, connectFlow: true },
   });
   if (!selfConnectEnabled() && !acc) return null;
+  const [kunde, settings] = await Promise.all([
+    prisma.customer.findUnique({ where: { id: customerId }, select: { waConnectFlow: true } }),
+    prisma.setupSettings.findUnique({ where: { id: "default" }, select: { waConnectFlow: true } }),
+  ]);
   const flow = await prisma.policenFlow.findUnique({ where: { customerId }, select: { status: true, fehler: true, naechsterVersuchAt: true, publishedAt: true } });
   const verbunden = acc?.status === "connected" && !!acc.apiKeyEnc;
   const free = verbunden ? [] : await freePartnerChannels().catch(() => []);
@@ -105,6 +111,7 @@ async function D360Card({ customerId }: { customerId: string }) {
         <p className={`mb-3 text-sm font-medium ${verbunden ? "text-emerald-700" : "text-amber-800"}`} data-verbindung-stand>
           {stand}
         </p>
+        <WaFlowKunde customerId={customerId} konfiguriert={metaSignupConfig() !== null} kunde={kunde?.waConnectFlow ?? null} standard={settings?.waConnectFlow ?? null} gelaufen={acc?.connectFlow ?? null} />
         {verbunden ? (
           <div className="mb-4 space-y-1 text-sm" data-meta-stand>
             <p className={acc?.metaBusinessStatus ? (metaVerifiziert(acc.metaBusinessStatus) ? "text-emerald-700" : "font-medium text-amber-800") : "text-[color:var(--muted)]"}>

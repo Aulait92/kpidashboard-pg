@@ -131,6 +131,8 @@ export const AUDIT_LABEL: Record<string, string> = {
   "cost.rule": "Kostenregel geändert",
   "agent.active": "WhatsApp-Assistent an/aus",
   "whatsapp.self_connect": "WhatsApp selbst verbunden (360dialog)",
+  "whatsapp.meta_signup": "WhatsApp über das Meta-Fenster verbinden (Start, Abbruch, Erfolg oder Fehler)",
+  "whatsapp.connect_flow": "Weg zum WhatsApp-Verbinden geändert (Einladung oder Meta-Fenster)",
   "whatsapp.d360_invite": "360dialog-Konto unter unserem Partner angelegt und eingeladen",
   "customer.admin_mitlesen": "Admin-Mitlesen (Push bei Lead, Termin, Abschluss) umgeschaltet",
   "whatsapp.repair": "WhatsApp-Verbindung repariert (Webhook, Key, Vorlagen neu geprüft)",
