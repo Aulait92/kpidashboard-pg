@@ -1268,6 +1268,7 @@ export const ERSTINFO_HEADER_MARK = ERSTINFO_KOPF;
 export class NoTemplateError extends Error {
   constructor(purpose: string) {
     super(`Keine freigegebene WhatsApp-Vorlage für „${purpose}".`);
+    this.name = "NoTemplateError";
   }
 }
 
@@ -1449,9 +1450,11 @@ export async function sendWhatsAppNotice(opts: {
   // Häkchen zur Einwilligung im Leadformular fehlt: kein WhatsApp, außer der Lead hat selbst per WhatsApp geschrieben
   const leadId = opts.leadId ?? existing?.leadId ?? null;
   if (leadId) {
-    const l = await prisma.lead.findUnique({ where: { id: leadId }, select: { waConsent: true, waUnavailableAt: true } });
-    // Kein WhatsApp (Nummer nicht erreichbar, lib/whatsapp/kein-whatsapp.ts): keine weiteren Nachrichten, außer der Lead schreibt selbst
-    if (l?.waConsent === "nein" || l?.waUnavailableAt) {
+    const l = await prisma.lead.findUnique({ where: { id: leadId }, select: { waConsent: true, waUnavailableAt: true, waUnavailablePhone: true, phone: true } });
+    // Kein WhatsApp (Nummer nicht erreichbar, lib/whatsapp/kein-whatsapp.ts): keine weiteren Nachrichten an diese Nummer,
+    // außer der Lead schreibt selbst. Die Sperre gilt je Nummer (Ole, 19.12.2026, Fall Barg: Nummer aus der Buchung bleibt frei).
+    const { waGesperrtFuer } = await import("@/lib/whatsapp/kein-whatsapp-nummer");
+    if (l?.waConsent === "nein" || (l && waGesperrtFuer(l, opts.to))) {
       const wrote = existing ? await prisma.message.count({ where: { conversationId: existing.id, direction: "inbound" } }) : 0;
       if (!wrote) throw l.waConsent === "nein" ? new WhatsAppNoConsentError() : new WhatsAppUnavailableError();
     }

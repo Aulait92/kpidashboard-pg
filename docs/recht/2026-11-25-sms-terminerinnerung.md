@@ -3,7 +3,7 @@
 Anlass: Auswertung Kunde Lohmann (Ole, 25.11.2026). Kommt eine WhatsApp-Terminerinnerung an einen Lead laut Meta nicht an
 (131026/1013 Nummer ohne WhatsApp bzw. veraltet, 131049 Meta-Drosselung, 130472, „undeliverable“), geht einmal je
 Erinnerung eine kurze SMS (seven.io) mit Datum, Uhrzeit, Art und Link auf die Verwalten-Seite des Termins.
-Umsetzung: `src/lib/sms/termin-erinnerung.ts`, `src/lib/sms/termin-erinnerung-server.ts`. Interne Prüfung, keine
+Umsetzung: `src/lib/sms/termin-erinnerung.ts`, `src/lib/sms/termin-erinnerung-server.ts` (seit 19.12.2026 ersetzt durch die Ersatzkette `src/lib/termin-ersatz-server.ts`: gleiche Sperren, SMS nur am Termintag). Interne Prüfung, keine
 Anwaltsfreigabe (AGENTS.md 18.11.2026); baut auf `2026-11-22-sms-ohne-whatsapp.md` auf.
 
 ## Ergebnis: Ampel Grün (gering)

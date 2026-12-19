@@ -29,7 +29,8 @@ export function smsAbsender(env: NodeJS.ProcessEnv = process.env): string {
   return s || "PerfGrowth";
 }
 
-export type SmsErgebnis = { status: "sent" | "blocked" | "no_key" | "failed"; id?: string | null; error?: string | null };
+/** code: Rückgabecode von seven.io (z. B. „500“ = zu wenig Guthaben, lib/termin-ersatz.ts smsGuthabenLeer) */
+export type SmsErgebnis = { status: "sent" | "blocked" | "no_key" | "failed"; id?: string | null; error?: string | null; code?: string | null };
 
 /** Eine SMS senden. Wirft nie. */
 export async function sendSms(to: string, text: string, opts: { fetchImpl?: typeof fetch; /** eigener Absender (höchstens 11 Zeichen, sonst SMS_ABSENDER) */ from?: string | null } = {}): Promise<SmsErgebnis> {
@@ -54,7 +55,7 @@ export async function sendSms(to: string, text: string, opts: { fetchImpl?: type
     }
     const m = j?.messages?.[0];
     if (res.ok && String(j?.success) === "100" && m?.success !== false) return { status: "sent", id: m?.id ?? null };
-    return { status: "failed", error: (m?.error_text || m?.error || `HTTP ${res.status} ${String(j?.success ?? raw).slice(0, 80)}`).slice(0, 200) };
+    return { status: "failed", code: j?.success != null ? String(j.success) : null, error: (m?.error_text || m?.error || `HTTP ${res.status} ${String(j?.success ?? raw).slice(0, 80)}`).slice(0, 200) };
   } catch (err) {
     return { status: "failed", error: (err instanceof Error ? err.message : String(err)).slice(0, 200) };
   }

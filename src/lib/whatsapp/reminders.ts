@@ -13,6 +13,25 @@ import { splitHealthAnswers } from "@/lib/gesundheitsdaten";
 import { WhatsAppKeinLeadError } from "@/lib/whatsapp/nur-leads";
 import { terminNutzenSatz, vermittlerName, zeitKurz } from "@/lib/whatsapp/gespraech";
 import { ERINNERUNG, erinnerungFaellig, gleichText, stundeText, terminArtWort, uhrKurz, vortagParams, vortagText } from "@/lib/showup";
+import { ersatzGrund, type ErsatzArt } from "@/lib/termin-ersatz";
+
+/**
+ * WhatsApp ging nicht (Fehler beim Senden bzw. kein Chat): Ersatzkette per E-Mail und am Termintag per SMS (Ole, 19.12.2026,
+ * lib/termin-ersatz-server.ts). grund als Text oder der Fehler; kein Ersatz bei Kontakten außerhalb der Pipeline.
+ */
+export async function terminNachrichtErsatz(
+  termin: { appointmentId?: string | null; customerId: string; leadId?: string | null; to?: string | null; startsAt: Date },
+  art: ErsatzArt,
+  ursache: unknown,
+  now = new Date(),
+) {
+  const grund = typeof ursache === "string" ? ursache : ersatzGrund(ursache);
+  if (!grund) return null;
+  const m = await import("@/lib/termin-ersatz-server");
+  const id = await m.terminZu(termin).catch(() => null);
+  if (!id) return null;
+  return m.terminErsatz(id, art, { now, grund });
+}
 
 /** Ansprache des Kunden (Sie/Du) für Texte an Leads. */
 export async function anspracheOf(customerId: string): Promise<Ansprache> {
@@ -130,6 +149,10 @@ export async function sendBookingConfirmation(opts: {
     buttonPayloads: [...VORBEREITUNG_PAYLOADS],
     textButtons: [KNOPF.terminVerschieben],
     textPayloads: [KNOPF.terminVerschieben],
+  }).catch(async (err) => {
+    // WhatsApp nicht möglich: Bestätigung per E-Mail (Einladung) und am Termintag per SMS, dann wie bisher weiterwerfen
+    await terminNachrichtErsatz({ appointmentId: opts.appointmentId, customerId: opts.customerId, leadId: opts.leadId, to: opts.to, startsAt: opts.startsAt }, "bestaetigung", err).catch(() => null);
+    throw err;
   });
   // Vorlage mit der Frage nach der Vorbereitung: merken (Antwort per Knopf, Nachfrage nach etwa 3 Stunden)
   if (r.mode === "template" && (r.version ?? 0) >= 5) {
@@ -216,10 +239,16 @@ export async function sendRescheduleNotice(opts: {
   // Außerhalb des 24h-Fensters: Vorlage „Termin verschoben“. Solange sie bei Meta
   // noch nicht freigegeben ist, die Bestätigungs-Vorlage mit der neuen Zeit.
   try {
-    await send("reschedule");
+    try {
+      await send("reschedule");
+    } catch (err) {
+      if (!(err instanceof NoTemplateError)) throw err;
+      await send("booking_confirmation");
+    }
   } catch (err) {
-    if (!(err instanceof NoTemplateError)) throw err;
-    await send("booking_confirmation");
+    // WhatsApp nicht möglich: am Termintag per SMS (die Mail zur Verschiebung kommt über den Kalender)
+    await terminNachrichtErsatz({ customerId: opts.customerId, leadId: opts.leadId, to: opts.to, startsAt: opts.startsAt }, "verschiebung", err).catch(() => null);
+    throw err;
   }
 }
 
@@ -324,7 +353,8 @@ export async function runSoonReminders(now = new Date()): Promise<ReminderResult
       status: "booked",
       soonReminderSentAt: null,
       customer: { dormantSince: null },
-      conversationId: { not: null },
+      // Ohne Chat (z. B. Buchung über die Mail-Strecke): Ersatz per E-Mail und SMS (Ole, 19.12.2026)
+      OR: [{ conversationId: { not: null } }, { leadId: { not: null } }],
       startsAt: { gt: new Date(now.getTime() + 10 * 60 * 1000), lte: new Date(now.getTime() + SOON_MS) },
       ...nichtAngehalten(["stunde"]),
     },
@@ -340,7 +370,12 @@ export async function runSoonReminders(now = new Date()): Promise<ReminderResult
       continue;
     }
     const k = await erinnerungsKontext(appt);
-    if (!k || k.optedOut) continue;
+    if (!k || k.optedOut) {
+      // Kein Chat bzw. „STOPP“: Ersatz (bei „STOPP“ nur E-Mail), danach erledigt
+      await terminNachrichtErsatz({ appointmentId: appt.id, customerId: appt.customerId, startsAt: appt.startsAt }, "stunde", k ? "abgemeldet" : "kein_chat", now).catch(() => null);
+      await prisma.appointment.update({ where: { id: appt.id }, data: { soonReminderSentAt: new Date() } });
+      continue;
+    }
     const uhr = `${new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(appt.startsAt)} Uhr`;
     // Bisherige Vorlage v4: Uhrzeit, Art, Link bzw. Hinweis
     const alt = [firstNameOf(k.conv.contactName), uhr, modeLabel(appt.mode), linkOrHint(appt.mode, appt.meetUrl, k.an, appt.ort)];
@@ -382,6 +417,8 @@ export async function runSoonReminders(now = new Date()): Promise<ReminderResult
       result.sent++;
     } catch (err) {
       if (!(err instanceof WhatsAppKeinLeadError)) result.errors.push(`${appt.id} (kurz vorher): ${err instanceof Error ? err.message : String(err)}`);
+      // WhatsApp nicht möglich: Ersatz per E-Mail und SMS (Termintag)
+      await terminNachrichtErsatz({ appointmentId: appt.id, customerId: appt.customerId, startsAt: appt.startsAt }, "stunde", err, now).catch(() => null);
       // nicht endlos erneut versuchen
       await prisma.appointment.update({ where: { id: appt.id }, data: { soonReminderSentAt: new Date() } });
     }
@@ -403,7 +440,7 @@ export async function runStartReminders(now = new Date()): Promise<ReminderResul
       meetUrl: { not: null },
       startReminderSentAt: null,
       customer: { dormantSince: null },
-      conversationId: { not: null },
+      OR: [{ conversationId: { not: null } }, { leadId: { not: null } }],
       startsAt: { gt: now, lte: new Date(now.getTime() + ERINNERUNG.gleichVorMs) },
       ...nichtAngehalten(["gleich"]),
     },
@@ -417,7 +454,12 @@ export async function runStartReminders(now = new Date()): Promise<ReminderResul
     const claimed = await prisma.appointment.updateMany({ where: { id: appt.id, startReminderSentAt: null }, data: { startReminderSentAt: now } });
     if (!claimed.count || erinnerungFaellig("gleich", appt, now) !== "senden" || !appt.meetUrl) continue;
     const k = await erinnerungsKontext(appt);
-    if (!k || k.optedOut) continue;
+    if (!k || k.optedOut) {
+      // Beansprucht ist sie schon: der Ersatz muss greifen (Ole, 19.12.2026, Fall Barg)
+      const e = await terminNachrichtErsatz({ appointmentId: appt.id, customerId: appt.customerId, startsAt: appt.startsAt }, "gleich", k ? "abgemeldet" : "kein_chat", now).catch(() => null);
+      if (e?.status === "erledigt" && e.zugestellt) result.sent++;
+      continue;
+    }
     try {
       await sendWhatsAppNotice({
         customerId: appt.customerId,
@@ -432,6 +474,9 @@ export async function runStartReminders(now = new Date()): Promise<ReminderResul
       result.sent++;
     } catch (err) {
       if (!(err instanceof WhatsAppKeinLeadError) && !(err instanceof NoTemplateError)) result.errors.push(`${appt.id} (15 Min.): ${err instanceof Error ? err.message : String(err)}`);
+      // Vor dem Versand als erledigt markiert: bei Scheitern greift der Ersatz (E-Mail und SMS)
+      const e = await terminNachrichtErsatz({ appointmentId: appt.id, customerId: appt.customerId, startsAt: appt.startsAt }, "gleich", err, now).catch(() => null);
+      if (e?.status === "erledigt" && e.zugestellt) result.sent++;
     }
   }
   return result;
@@ -462,7 +507,15 @@ export async function runReminders(now = new Date()): Promise<ReminderResult> {
   const result: ReminderResult = { candidates: due.length, sent: 0, errors: [] };
   for (const appt of due) {
     const k = await erinnerungsKontext(appt);
-    if (!k) continue;
+    if (!k) {
+      // Ohne Chat (Mail-Strecke, Lead ohne WhatsApp): Vortags-Mail trotzdem (Ole, 19.12.2026), SMS nur am Termintag
+      const mailAus = appt.erinnerungenUebersprungen.includes("vortag_mail");
+      const mail = mailAus ? { sent: false } : await sendLeadEmail(appt.id, "reminder", { now }).catch(() => ({ sent: false }));
+      if (appt.leadId) await terminNachrichtErsatz({ appointmentId: appt.id, customerId: appt.customerId, startsAt: appt.startsAt }, "vortag", "kein_chat", now).catch(() => null);
+      await prisma.appointment.update({ where: { id: appt.id }, data: { reminderSentAt: new Date() } });
+      if (mail.sent) result.sent++;
+      continue;
+    }
     const nutzen = terminNutzenSatz({ source: k.source, formular: k.formular, angaben: k.angaben, an: k.an, person: k.person, video: appt.mode === "video", tkvUmfang: k.tkvUmfang });
     // Policen-Erinnerung im Nutzensatz (P2: höchstens 2 insgesamt, Schluss bei der ersten Police oder „habe keine“)
     const policen = await import("@/lib/whatsapp/termin-strecke").then((m) => m.policenVortagSatzFuer(appt, k.an, { person: k.person })).catch(() => null);
@@ -495,7 +548,11 @@ export async function runReminders(now = new Date()): Promise<ReminderResult> {
       delivered = true;
     } catch (err) {
       if (err instanceof WhatsAppKeinLeadError || err instanceof UebersprungenError) keinLead = true;
-      else result.errors.push(`${appt.id} (WhatsApp): ${err instanceof Error ? err.message : String(err)}`);
+      else {
+        result.errors.push(`${appt.id} (WhatsApp): ${err instanceof Error ? err.message : String(err)}`);
+        // Vortag: Ersatz ist die Vortags-Mail unten; SMS nur, falls die Erinnerung am Termintag rausgeht
+        await terminNachrichtErsatz({ appointmentId: appt.id, customerId: appt.customerId, startsAt: appt.startsAt }, "vortag", err, now).catch(() => null);
+      }
     }
     const mail = mailAus ? { sent: false } : await sendLeadEmail(appt.id, "reminder", { now }).catch(() => ({ sent: false }));
     if (mail.sent) delivered = true;

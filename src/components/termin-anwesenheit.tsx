@@ -56,7 +56,12 @@ export function TerminAnwesenheit({
       }
       if (antwort === "fehlt") {
         setLokal({ stand: "wartet", wa: r.wa ?? null });
-        toast.show({ message: r.wa === "nicht_moeglich" ? `WhatsApp an ${gebeugt(label)} nicht möglich. Bitte anrufen.` : `${label} hat den Link per WhatsApp bekommen.` });
+        toast.show({
+          message:
+            r.wa === "nicht_moeglich"
+              ? `WhatsApp an ${gebeugt(label)} nicht möglich. Bitte anrufen.`
+              : `${label} hat den Link per ${r.wa === "sms" ? "SMS" : r.wa === "email" ? "E-Mail" : "WhatsApp"} bekommen.`,
+        });
       } else {
         setLokal({ stand: "fertig", wa: null });
         const undo = r.undo;
@@ -88,7 +93,7 @@ export function TerminAnwesenheit({
         ? waJetzt === "nicht_moeglich"
           ? `${fehlt} ${gross ? "WhatsApp nicht möglich, bitte anrufen." : "bitte anrufen."}`
           : waJetzt
-            ? `${fehlt} ${gross ? "Der Link ist per WhatsApp raus." : "Link ist per WhatsApp raus."}`
+            ? `${fehlt} ${gross ? "Der Link ist" : "Link ist"} per ${waJetzt === "sms" ? "SMS" : waJetzt === "email" ? "E-Mail" : "WhatsApp"} raus.`
             : `${label} fehlt noch.`
         : `Ist ${label} da?`;
   const size = gross ? "md" : "sm";

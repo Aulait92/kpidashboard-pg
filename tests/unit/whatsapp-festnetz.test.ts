@@ -35,7 +35,7 @@ describe("Einbau und Texte", () => {
   it("„kein WhatsApp“ an eine Festnetznummer markiert mit Grund „festnetz“", () => {
     const k = src("src/lib/whatsapp/kein-whatsapp.ts");
     expect(k).toMatch(/istFestnetz\(conv\.contactPhone\)/);
-    expect(k).toMatch(/markLeadNoWhatsApp\(conv\.leadId, \{ now, code: error\.code, grund \}\)/);
+    expect(k).toMatch(/markLeadNoWhatsApp\(conv\.leadId, \{ now, code: error\.code, grund, phone: conv\.contactPhone \}\)/);
   });
 
   it("Texte für Vermittler ohne Gedankenstriche", () => {
