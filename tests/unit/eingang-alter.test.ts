@@ -39,10 +39,15 @@ describe("neuerLeadGrund", () => {
 describe("Heute: neue Leads oben", () => {
   const src = readFileSync(join(process.cwd(), "src/components/today-inbox.tsx"), "utf8");
 
-  it("eigene Karte vor „Wartet auf Sie“", () => {
-    const karte = src.indexOf('title="Neue Leads: jetzt anrufen"');
-    expect(karte).toBeGreaterThan(0);
-    expect(karte).toBeLessThan(src.indexOf('title="Wartet auf Sie"'));
+  // UX-Entwurf 19.12.2026: Reihenfolge Wartet auf Sie, Neue Leads, Wie lief es?, Heute fällig, Termine
+  it("eigene Karte direkt nach „Wartet auf Sie“, vor „Wie lief es?“, „Heute fällig“ und „Termine“", () => {
+    const pos = ['title="Wartet auf Sie"', 'title="Neue Leads: jetzt anrufen"', 'title="Wie lief es?"', 'title="Heute fällig"', 'title="Termine"'].map((t) => src.indexOf(t));
+    expect(pos.every((p) => p > 0)).toBe(true);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+  });
+
+  it("jede Person nur einmal: spätere Karten lassen aus, wer weiter oben steht", () => {
+    expect(src).toContain("!schonOben(c.leadId)");
   });
 
   it("nur eine Hauptaktion: Anrufliste ist immer zweitrangig (Usability-Check 25.11.2026)", () => {

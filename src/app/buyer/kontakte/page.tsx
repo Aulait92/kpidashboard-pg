@@ -63,7 +63,8 @@ export default async function KontaktePage({ searchParams }: { searchParams: Sea
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader
           title="Kontakte"
-          actions={<BuyerFilterBar currentRange={rangeKey} customFrom={sp.from} customTo={sp.to} />}
+          // Liste: Zeitraum unter „Filter“ neben der Suche (UX-Entwurf 19.12.2026); Pipeline wie bisher oben rechts
+          actions={pipeline ? <BuyerFilterBar currentRange={rangeKey} customFrom={sp.from} customTo={sp.to} /> : undefined}
         />
         <div role="tablist" aria-label="Darstellung" className="mb-5 inline-flex rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white p-1">
           {(
@@ -128,6 +129,7 @@ export default async function KontaktePage({ searchParams }: { searchParams: Sea
               basePath="/buyer/kontakte"
               detailBase="/buyer/kontakte/"
               detailSuffix="?von=liste"
+              filterKnopf={{ range: rangeKey }}
             />
           )}
         </Suspense>

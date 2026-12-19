@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Clock,
   MessageCircle,
+  MoreHorizontal,
   Phone,
   PhoneMissed,
   Send,
@@ -43,9 +44,9 @@ import {
   type InboxResult,
 } from "@/app/buyer/inbox-actions";
 import { useToast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
 import { Button, ButtonLink, Card, CardHeader, EmptyState } from "@/components/ui";
 import { ActionSheet, TapRow, type SheetAction } from "@/components/ui/sheet";
+import { ActionMenu } from "@/components/ui/menu";
 import type { InboxData } from "@/lib/inbox";
 import { CallOutcomeSheet, useCallReturn, type CallOutcomeTarget } from "@/components/call-outcome";
 import { abschlussEinTipp } from "@/components/abschluss-nachher";
@@ -224,10 +225,10 @@ export function TodayInbox({
   const askWin = (leadId: string, name: string, save: (value: number | null, sparte: string | null) => void) => abschlussEinTipp(leadId, name, save);
 
   const appointments = data.appointments.filter((a) => !hidden.has(`a:${a.id}`));
-  const outcomes = data.outcomes.filter((o) => !hidden.has(`o:${o.id}`));
+  const outcomesAlle = data.outcomes.filter((o) => !hidden.has(`o:${o.id}`));
   const angebote = (data.angebote ?? []).filter((g) => !hidden.has(`g:${g.id}`));
   // Angerufen, Ergebnis fehlt (lib/telefonat.ts): steht bei „Wie lief es?“, Assistent pausiert bis dahin
-  const openCalls = (data.openCalls ?? []).filter((c) => !hidden.has(`k:${c.leadId}`));
+  const openCallsAlle = (data.openCalls ?? []).filter((c) => !hidden.has(`k:${c.leadId}`));
   const chats = data.chats.filter((c) => !hidden.has(`c:${c.conversationId}`));
   // Rückrufe und Wiedervorlagen sind für den Nutzer dasselbe: anrufen. „Kein WhatsApp“ (urgent) ganz oben.
   const toCallback = (c: InboxData["callbacks"][number]): CallItem => ({
@@ -268,14 +269,22 @@ export function TodayInbox({
   // Neue Leads ohne WhatsApp (bzw. ohne Erstanschreiben) stehen in einer eigenen Karte ganz oben: Zeit bis Erstkontakt
   // ist die wichtigste Zahl des Tages (UX-Runde 19.11.2026). Die Anrufliste beginnt weiter mit ihnen.
   // Gleiche Regel wie der Zähler „N neu“ an Kontakte (lib/neue-leads.ts)
-  const neueLeads = calls.filter(istWartenderNeuerLead);
+  // Jede Person nur einmal, in der dringendsten Karte (UX-Entwurf 19.12.2026): Wartet auf Sie, Neue Leads, Wie lief es?,
+  // Heute fällig, Anrufen. Die Anrufliste nimmt weiter alle mit; Termine bleiben als Kalender stehen.
+  const imChat = new Set(chats.map((c) => c.leadId).filter((x): x is string => !!x));
+  const neueLeads = calls.filter((c) => istWartenderNeuerLead(c) && !imChat.has(c.leadId));
+  const neuIds = new Set(neueLeads.map((c) => c.leadId));
+  const outcomes = outcomesAlle.filter((o) => !imChat.has(o.leadId) && !neuIds.has(o.leadId));
+  const openCalls = openCallsAlle.filter((c) => !imChat.has(c.leadId) && !neuIds.has(c.leadId));
+  const ergebnisIds = new Set([...outcomes.map((o) => o.leadId), ...openCalls.map((c) => c.leadId)]);
+  const schonOben = (leadId: string) => imChat.has(leadId) || neuIds.has(leadId) || ergebnisIds.has(leadId);
   // „Heute fällig“ (Ole, 25.11.2026, Usability-Check: 42 % der Wiedervorlagen über 24 h überfällig): fällige und
   // überfällige Wiedervorlagen als eigene Karte, überfällige zuerst, je Zeile „Erledigt“ und „Morgen“. Die übrigen Rückrufe
   // bleiben unter „Anrufen“, die Anrufliste nimmt weiter alle mit.
   const faellig = calls
-    .filter((c) => c.kind === "followup" && !istWartenderNeuerLead(c))
+    .filter((c) => c.kind === "followup" && !istWartenderNeuerLead(c) && !schonOben(c.leadId))
     .sort((a, b) => Number(b.overdue) - Number(a.overdue) || (a.dueAt ?? "").localeCompare(b.dueAt ?? ""));
-  const restCalls = calls.filter((c) => c.kind !== "followup" && !istWartenderNeuerLead(c));
+  const restCalls = calls.filter((c) => c.kind !== "followup" && !istWartenderNeuerLead(c) && !schonOben(c.leadId));
   const visibleCalls = showAll ? restCalls : restCalls.slice(0, 6);
   const current = callMode ? callMode.queue[callMode.i] : null;
   const advance = () =>
@@ -314,7 +323,7 @@ export function TodayInbox({
   const noStepTotal = Math.max(noStep.length, data.noNextStep.total - (data.noNextStep.leads.length - noStep.length));
   // Bestand Paket 4: geantwortet ohne Termin (nur mit sichtbarem Modul geladen)
   const warm = (data.bestandWarm ?? []).filter((w) => !hidden.has(`w:${w.recipientId}`));
-  const nothing = appointments.length + outcomes.length + angebote.length + openCalls.length + chats.length + calls.length + noStep.length + warm.length + (data.datenschutz?.length ?? 0) === 0;
+  const nothing = appointments.length + outcomesAlle.length + angebote.length + openCallsAlle.length + chats.length + calls.length + noStep.length + warm.length + (data.datenschutz?.length ?? 0) === 0;
   const noStepHref = leadHref.startsWith("/buyer?") ? "/buyer/kontakte?ansicht=ohne-schritt" : "/buyer/leads?ansicht=ohne-schritt";
 
   const laterSheet = (c: CallItem) =>
@@ -496,56 +505,6 @@ export function TodayInbox({
         </Card>
       ) : null}
       {data.datenschutz?.length ? <DatenschutzKarte items={data.datenschutz} leadUrl={leadUrl} /> : null}
-      {neueLeads.length > 0 ? (
-        <Card className="ring-1 ring-rose-200">
-          <div id="neue-leads" className="scroll-mt-20" data-neue-leads />
-          <CardHeader icon={Phone} title="Neue Leads: jetzt anrufen" count={neueLeads.length} />
-          <ul className="divide-y divide-[color:var(--border)]">{neueLeads.map((c) => callRow(c, true))}</ul>
-        </Card>
-      ) : null}
-      {faellig.length > 0 ? (
-        <Card>
-          <div id="faellig" className="scroll-mt-20" data-heute-faellig />
-          <CardHeader icon={BellRing} title="Heute fällig" count={faellig.length} actions={anruflisteKnopf} />
-          <ul className="@container divide-y divide-[color:var(--border)]">
-            {visibleFaellig.map((c) => (
-              // Schmal (Handy, Spalte neben dem Kontakt): Knöpfe in eigener Zeile, sonst wird der Grund abgeschnitten
-              <TapRow key={c.key} className={cn("flex-wrap gap-y-2 @lg:flex-nowrap", sel(c.leadId))} onTap={() => openDetailOnDesktop(c.leadId) || callSheet(c)}>
-                <div className="min-w-0 flex-1 basis-full @lg:basis-auto">
-                  <div className="truncate font-medium">{c.name}</div>
-                  <p className="truncate text-xs text-[color:var(--muted)]">
-                    {c.overdue ? (
-                      <span className="font-medium text-rose-600" data-ueberfaellig>
-                        Überfällig {c.dueAt ? since(c.dueAt) : ""} ·{" "}
-                      </span>
-                    ) : null}
-                    {c.reason}
-                  </p>
-                  {weiteresProdukt && istCrossSellAufgabe(c.reason) ? <CrossSellZusatzKnopf verkauf={weiteresProdukt} /> : null}
-                </div>
-                <span className="flex shrink-0 items-center gap-1.5" onClick={stop} data-faellig-knoepfe>
-                  <Button icon={Check} onClick={() => erledigt(c)} data-erledigt>
-                    Erledigt
-                  </Button>
-                  <Button variant="ghost" icon={Clock} onClick={() => run(c.key, `${c.name}: morgen wieder`, () => setFollowUpResult(c.leadId, { days: 1 }))} data-morgen>
-                    Morgen
-                  </Button>
-                </span>
-                {more}
-              </TapRow>
-            ))}
-          </ul>
-          {faellig.length > 6 ? (
-            <button
-              type="button"
-              onClick={() => setShowAll((v) => !v)}
-              className="w-full border-t border-[color:var(--border)] py-2.5 text-xs font-semibold text-[color:var(--brand)] hover:bg-[color:var(--surface-sunken)]"
-            >
-              {showAll ? "Weniger anzeigen" : `Alle ${faellig.length} anzeigen`}
-            </button>
-          ) : null}
-        </Card>
-      ) : null}
       {chats.length > 0 ? (
         <Card>
           <div id="chats" className="scroll-mt-20" />
@@ -572,7 +531,7 @@ export function TodayInbox({
                   <p className="truncate text-xs text-[color:var(--muted)]">{c.reason ?? "Bitte melden"}</p>
                 </div>
                 <span onClick={stop}>
-                  <ButtonLink href={`/buyer/chats?c=${c.conversationId}`} variant="secondary" icon={MessageCircle}>
+                  <ButtonLink href={`/buyer/chats?c=${c.conversationId}`} variant="primary" icon={MessageCircle}>
                     Antworten
                   </ButtonLink>
                 </span>
@@ -583,76 +542,13 @@ export function TodayInbox({
         </Card>
       ) : null}
 
-      {appointments.length > 0 ? (
-        <Card>
-          <div id="termine" className="scroll-mt-20" />
-          <CardHeader icon={CalendarClock} title="Termine" count={appointments.length} />
-          <ul className="divide-y divide-[color:var(--border)]">
-            {appointments.map((a) => {
-              const video = a.mode === "video";
-              // Show-up-Paket: ab Terminbeginn „Ist Frau Becker da?“ direkt in der Zeile (auch ohne Push)
-              const frage = anwesenheitsFrage(
-                { startsAt: new Date(a.startsAt), endsAt: a.endsAt ? new Date(a.endsAt) : null, mode: a.mode, status: "booked", attendance: a.attendance ?? null },
-                new Date(),
-              );
-              const actions: SheetAction[] = [];
-              if (video && a.meetUrl) actions.push({ label: "Videocall starten", icon: Video, href: a.meetUrl, tone: "primary" });
-              if (a.phone) actions.push({ label: "Anrufen", icon: Phone, href: `tel:+${a.phone}`, tone: video ? undefined : "primary" });
-              // UX Runde 4: Vorbereiten und Präsentation auch hier (vorher nur über den Kontakt erreichbar)
-              if (a.leadId) {
-                actions.push({ label: "Vorbereiten", icon: Calculator, href: `/buyer/termine/${a.id}/vorbereitung?von=heute` });
-                actions.push({ label: "Präsentation", icon: Presentation, href: `/buyer/termine/${a.id}/praesentation?von=heute` });
-              }
-              if (a.conversationId) actions.push({ label: "Chat öffnen", icon: MessageCircle, href: `/buyer/chats?c=${a.conversationId}` });
-              if (a.leadId) actions.push({ label: "Kontakt öffnen", icon: UserRound, href: leadUrl(a.leadId) });
-              actions.push({
-                label: "Verschieben oder absagen",
-                icon: CalendarClock,
-                onSelect: () => setTimeout(() => setSheet({ kind: "reschedule", appointmentId: a.id }), 0),
-              });
-              return (
-                <TapRow
-                  key={a.id}
-                  className={sel(a.leadId)}
-                  onTap={() => openDetailOnDesktop(a.leadId) || setSheet({ kind: "actions", title: a.name, message: `${a.isToday ? "Heute" : day(a.startsAt)}, ${time(a.startsAt)} Uhr · ${terminArtLabel(a.mode)}`, actions })}
-                >
-                  <div className="w-12 shrink-0">
-                    <div className="text-lg font-semibold leading-none tabular-nums">{time(a.startsAt)}</div>
-                    <div className="mt-1 text-xs text-[color:var(--muted)]">{a.isToday ? "heute" : day(a.startsAt)}</div>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">{a.name}</div>
-                    <p className="truncate text-xs text-[color:var(--muted)]">{a.summary ?? terminArtLabel(a.mode)}</p>
-                    {frage === "start" || frage === "wartet" ? (
-                      <div className="mt-1.5">
-                        <TerminAnwesenheit appointmentId={a.id} label={a.label ?? a.name} stand={frage} phone={a.phone} wa={a.wa ?? null} />
-                      </div>
-                    ) : null}
-                    {frage !== "start" && frage !== "wartet" && vorbereiten.has(a.id) ? (
-                      <Link href={`/buyer/termine/${a.id}/vorbereitung?von=heute`} onClick={stop} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline" data-termin-vorbereiten>
-                        <Calculator className="h-3.5 w-3.5" /> Vorbereiten: Angebot rechnen
-                      </Link>
-                    ) : null}
-                  </div>
-                  <span onClick={stop}>
-                    {video && a.meetUrl ? (
-                      <ButtonLink href={a.meetUrl} variant="secondary" icon={Video}>
-                        Starten
-                      </ButtonLink>
-                    ) : a.phone ? (
-                      <ButtonLink href={`tel:+${a.phone}`} variant="secondary" icon={Phone}>
-                        Anrufen
-                      </ButtonLink>
-                    ) : null}
-                  </span>
-                  {more}
-                </TapRow>
-              );
-            })}
-          </ul>
+      {neueLeads.length > 0 ? (
+        <Card className="ring-1 ring-rose-200">
+          <div id="neue-leads" className="scroll-mt-20" data-neue-leads />
+          <CardHeader icon={Phone} title="Neue Leads: jetzt anrufen" count={neueLeads.length} />
+          <ul className="divide-y divide-[color:var(--border)]">{neueLeads.map((c) => callRow(c, true))}</ul>
         </Card>
       ) : null}
-
       {outcomes.length + openCalls.length > 0 ? (
         <Card>
           <div id="ergebnis" className="scroll-mt-20" />
@@ -752,6 +648,137 @@ export function TodayInbox({
                   >
                     Ergebnis
                   </Button>
+                  {more}
+                </TapRow>
+              );
+            })}
+          </ul>
+        </Card>
+      ) : null}
+
+      {faellig.length > 0 ? (
+        <Card menus>
+          <div id="faellig" className="scroll-mt-20" data-heute-faellig />
+          <CardHeader icon={BellRing} title="Heute fällig" count={faellig.length} actions={anruflisteKnopf} />
+          <ul className="@container divide-y divide-[color:var(--border)]">
+            {visibleFaellig.map((c) => (
+              // Schmal (Handy, Spalte neben dem Kontakt): Knöpfe in eigener Zeile, sonst wird der Grund abgeschnitten
+              <TapRow key={c.key} className={sel(c.leadId)} onTap={() => openDetailOnDesktop(c.leadId) || callSheet(c)}>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium">{c.name}</div>
+                  <p className="truncate text-xs text-[color:var(--muted)]">
+                    {c.overdue ? (
+                      <span className="font-medium text-rose-600" data-ueberfaellig>
+                        Überfällig {c.dueAt ? since(c.dueAt) : ""} ·{" "}
+                      </span>
+                    ) : null}
+                    {c.reason}
+                  </p>
+                  {weiteresProdukt && istCrossSellAufgabe(c.reason) ? <CrossSellZusatzKnopf verkauf={weiteresProdukt} /> : null}
+                </div>
+                {/* Eine Hauptaktion je Zeile (UX-Entwurf 19.12.2026): „Anrufen“; „Morgen“ und „Erledigt“ unter „Mehr“.
+                    Nach dem Anruf fragt die App „Erreicht?“ (call-outcome.tsx). */}
+                <span className="flex shrink-0 items-center gap-1.5" onClick={stop} data-faellig-knoepfe>
+                  {c.phone ? (
+                    <span onClick={() => newUi && markCall(c)}>
+                      <ButtonLink href={`tel:+${c.phone}`} icon={Phone}>
+                        Anrufen
+                      </ButtonLink>
+                    </span>
+                  ) : (
+                    <Button icon={UserRound} onClick={() => router.push(leadUrl(c.leadId))}>
+                      Öffnen
+                    </Button>
+                  )}
+                  <ActionMenu
+                    label={`Mehr zu ${c.name}`}
+                    icon={MoreHorizontal}
+                    labelClassName="sr-only"
+                    chevronClassName="hidden"
+                    items={[
+                      { label: "Morgen wieder", icon: Clock, onSelect: () => run(c.key, `${c.name}: morgen wieder`, () => setFollowUpResult(c.leadId, { days: 1 })) },
+                      { label: "Erledigt", icon: Check, onSelect: () => erledigt(c) },
+                      { label: "Weitere Aktionen …", icon: ChevronRight, onSelect: () => callSheet(c) },
+                    ]}
+                  />
+                </span>
+                {more}
+              </TapRow>
+            ))}
+          </ul>
+          {faellig.length > 6 ? (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="w-full border-t border-[color:var(--border)] py-2.5 text-xs font-semibold text-[color:var(--brand)] hover:bg-[color:var(--surface-sunken)]"
+            >
+              {showAll ? "Weniger anzeigen" : `Alle ${faellig.length} anzeigen`}
+            </button>
+          ) : null}
+        </Card>
+      ) : null}
+      {appointments.length > 0 ? (
+        <Card>
+          <div id="termine" className="scroll-mt-20" />
+          <CardHeader icon={CalendarClock} title="Termine" count={appointments.length} />
+          <ul className="divide-y divide-[color:var(--border)]">
+            {appointments.map((a) => {
+              const video = a.mode === "video";
+              // Show-up-Paket: ab Terminbeginn „Ist Frau Becker da?“ direkt in der Zeile (auch ohne Push)
+              const frage = anwesenheitsFrage(
+                { startsAt: new Date(a.startsAt), endsAt: a.endsAt ? new Date(a.endsAt) : null, mode: a.mode, status: "booked", attendance: a.attendance ?? null },
+                new Date(),
+              );
+              const actions: SheetAction[] = [];
+              if (video && a.meetUrl) actions.push({ label: "Videocall starten", icon: Video, href: a.meetUrl, tone: "primary" });
+              if (a.phone) actions.push({ label: "Anrufen", icon: Phone, href: `tel:+${a.phone}`, tone: video ? undefined : "primary" });
+              // UX Runde 4: Vorbereiten und Präsentation auch hier (vorher nur über den Kontakt erreichbar)
+              if (a.leadId) {
+                actions.push({ label: "Vorbereiten", icon: Calculator, href: `/buyer/termine/${a.id}/vorbereitung?von=heute` });
+                actions.push({ label: "Präsentation", icon: Presentation, href: `/buyer/termine/${a.id}/praesentation?von=heute` });
+              }
+              if (a.conversationId) actions.push({ label: "Chat öffnen", icon: MessageCircle, href: `/buyer/chats?c=${a.conversationId}` });
+              if (a.leadId) actions.push({ label: "Kontakt öffnen", icon: UserRound, href: leadUrl(a.leadId) });
+              actions.push({
+                label: "Verschieben oder absagen",
+                icon: CalendarClock,
+                onSelect: () => setTimeout(() => setSheet({ kind: "reschedule", appointmentId: a.id }), 0),
+              });
+              return (
+                <TapRow
+                  key={a.id}
+                  className={sel(a.leadId)}
+                  onTap={() => openDetailOnDesktop(a.leadId) || setSheet({ kind: "actions", title: a.name, message: `${a.isToday ? "Heute" : day(a.startsAt)}, ${time(a.startsAt)} Uhr · ${terminArtLabel(a.mode)}`, actions })}
+                >
+                  <div className="w-12 shrink-0">
+                    <div className="text-lg font-semibold leading-none tabular-nums">{time(a.startsAt)}</div>
+                    <div className="mt-1 text-xs text-[color:var(--muted)]">{a.isToday ? "heute" : day(a.startsAt)}</div>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium">{a.name}</div>
+                    <p className="truncate text-xs text-[color:var(--muted)]">{a.summary ?? terminArtLabel(a.mode)}</p>
+                    {frage === "start" || frage === "wartet" ? (
+                      <div className="mt-1.5">
+                        <TerminAnwesenheit appointmentId={a.id} label={a.label ?? a.name} stand={frage} phone={a.phone} wa={a.wa ?? null} />
+                      </div>
+                    ) : null}
+                    {frage !== "start" && frage !== "wartet" && vorbereiten.has(a.id) ? (
+                      <Link href={`/buyer/termine/${a.id}/vorbereitung?von=heute`} onClick={stop} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline" data-termin-vorbereiten>
+                        <Calculator className="h-3.5 w-3.5" /> Vorbereiten: Angebot rechnen
+                      </Link>
+                    ) : null}
+                  </div>
+                  <span onClick={stop}>
+                    {video && a.meetUrl ? (
+                      <ButtonLink href={a.meetUrl} variant="secondary" icon={Video}>
+                        Starten
+                      </ButtonLink>
+                    ) : a.phone ? (
+                      <ButtonLink href={`tel:+${a.phone}`} variant="secondary" icon={Phone}>
+                        Anrufen
+                      </ButtonLink>
+                    ) : null}
+                  </span>
                   {more}
                 </TapRow>
               );

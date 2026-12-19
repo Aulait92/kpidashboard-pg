@@ -37,11 +37,10 @@ export function LeadHistory({
   initial,
   legacyNote,
   readOnly = false,
-  mailReady = false,
 }: {
   leadId: string;
   initial: LeadHistoryEntry[];
-  /** Eigenes Postfach verbunden: Knopf „E-Mail“ im Kopf. */
+  /** Nicht mehr genutzt (E-Mail steht unter „Mehr“ im Kopf des Kontakts), bleibt für Aufrufer erhalten. */
   mailReady?: boolean;
   /** Bisherige Notiz aus dem alten Notizfeld (nur Anzeige). */
   legacyNote?: string | null;
@@ -97,16 +96,7 @@ export function LeadHistory({
       <div className="flex items-center justify-between gap-3 border-b border-[color:var(--border)] px-5 py-3">
         <h2 className="text-[15px] font-semibold tracking-tight">Notizen & Verlauf</h2>
         <div className="flex items-center gap-2">
-        {mailReady && !readOnly ? (
-          <button
-            type="button"
-            onClick={() => oeffneLeadMail(undefined, undefined, leadId)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[color:var(--border-strong)] px-3 text-sm font-medium hover:border-[color:var(--brand)]"
-            data-lead-mail-open
-          >
-            <Mail className="h-4 w-4" /> E-Mail
-          </button>
-        ) : null}
+        {/* E-Mail nur noch über „Mehr“ im Kopf des Kontakts (UX-Entwurf 19.12.2026: Knopf war doppelt) */}
         </div>
       </div>
       {!readOnly ? (

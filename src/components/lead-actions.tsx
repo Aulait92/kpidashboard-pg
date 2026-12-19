@@ -90,6 +90,8 @@ type Props = {
   mailAus?: string[];
   /** Wiedervorlage „Übertragung bei … bestätigt?“ mit laufender Übertragung: Ein-Klick „Bestätigt“ / „Abgelehnt“ */
   uebertragung?: { versicherer: string; beitragFragen: boolean } | null;
+  /** Steht vor den Aktionen, z. B. „Wie lief der Termin am …?“ (components/termin-ergebnis-karte.tsx) */
+  vorAktionen?: React.ReactNode;
 };
 
 /**
@@ -126,8 +128,11 @@ export function LeadHeaderActions(p: Props) {
   const [note, setNote] = useState(p.followUpNote ?? "");
   const [date, setDate] = useState("");
   const phase = findPhaseIn(p.phases, p.status);
-  const [afterCall, setAfterCall] = useState(false);
-  const markCall = useCallReturn(() => setAfterCall(true));
+  // Nach dem Anruf: Vorfrage „Erreicht?“ bzw. nach „Erreicht“ gleich die Ergebnisse (call-outcome.tsx)
+  const [afterCall, setAfterCall] = useState<false | "frage" | "erreicht">(false);
+  const markCall = useCallReturn(() => setAfterCall("frage"));
+  // „Erreicht / Nicht erreicht / Falsche Nr.“ erst nach „Anrufen“ (UX-Entwurf 19.12.2026), auch ohne Rückkehr-Erkennung
+  const [angerufen, setAngerufen] = useState(false);
 
   // Abschluss mit einem Tipp (P4): sofort speichern, Beitrag und Glückwunsch danach im Blatt (abschluss-nachher)
   function askWin() {
@@ -172,8 +177,13 @@ export function LeadHeaderActions(p: Props) {
 
   // Nur Aktionen, die nicht schon als eigene Kachel sichtbar sind (Ole, 14.11.2026: „Wiedervorlage setzen ist doppelt“).
   // Die Kacheln E-Mail und Wiedervorlage stehen auf jeder Breite (Handy: Raster mit 3 Spalten).
+  // UX-Entwurf 19.12.2026: E-Mail und Termin hier statt als eigene Kachel (sichtbar bleiben Anrufen, Chat, Wiedervorlage, Mehr)
   const moreActions: SheetAction[] = [
-    ...(p.hasUpcomingAppointment ? [{ label: "Weiteren Termin eintragen", icon: CalendarPlus, onSelect: () => setTimeout(() => setOpen("termin"), 0) }] : []),
+    ...(!p.mailOff
+      ? [{ label: p.email ? "E-Mail schreiben" : "E-Mail-Adresse eintragen", icon: Mail, onSelect: () => setTimeout(() => (p.email ? oeffneLeadMail(undefined, undefined, p.leadId) : openStammdaten()), 0) }]
+      : []),
+    { label: p.hasUpcomingAppointment ? "Weiteren Termin eintragen" : "Termin eintragen", icon: CalendarPlus, onSelect: () => setTimeout(() => setOpen("termin"), 0) },
+    ...(p.phone && p.askAfterCall && !p.storniert ? [{ label: "Anruf-Ergebnis eintragen", icon: PhoneCall, onSelect: () => setTimeout(() => setAfterCall("frage"), 0) }] : []),
     ...(!p.mailReady && !p.mailOff && p.email ? [{ label: "E-Mails aus Ihrem Postfach: verbinden", icon: Mail, href: "/buyer/postfach" }] : []),
     ...(!p.storniert && p.stornoOptions.length > 0
       ? [{ label: "Stornieren", icon: Ban, tone: "danger" as const, onSelect: () => setTimeout(() => setOpen("storno"), 0) }]
@@ -215,8 +225,6 @@ export function LeadHeaderActions(p: Props) {
   const lost = !!phase && LOST_KEYS.has(phase.key);
   const showBar = !p.storniert && !won && !lost && stepPhases.length > 1;
 
-  // Anrufen, Chat, Wiedervorlage, Mehr immer; E-Mail und Termin je nach Lage (siehe Kacheln unten)
-  const tileCount = 5 + (p.hasUpcomingAppointment ? 0 : 1);
 
   const dueOverdue = !!p.followUpAt && berlinTodayIso(new Date(p.followUpAt)) < berlinTodayIso();
   const aufgabeVorschlag = aufgabeMail(p.followUpNote, p.mailAus);
@@ -235,37 +243,11 @@ export function LeadHeaderActions(p: Props) {
             {p.isTest ? <TestLeadBadge /> : null}
             {p.nameZusatz}
           </h1>
-          {!p.storniert ? (
-            <div className="hidden shrink-0 gap-2 sm:flex">
-              <button
-                type="button"
-                onClick={() => {
-                  if (won) return;
-                  askWin();
-                }}
-                // Ruhig statt Signalfarbe (UX, Ole 15.11.2026): selten gebraucht, ausgefüllt nur im erreichten Zustand
-                className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-sm font-medium transition",
-                  won ? "border-emerald-600 bg-emerald-600 text-white" : "border-[color:var(--border)] bg-white text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50",
-                )}
-              >
-                <Trophy className="h-4 w-4" /> Abschluss
-              </button>
-              <button
-                type="button"
-                onClick={() => setOpen("lost")}
-                className={cn(
-                  "inline-flex h-8 items-center rounded-[var(--radius-sm)] border px-3 text-sm font-medium transition",
-                  lost ? "border-rose-600 bg-rose-600 text-white" : "border-[color:var(--border)] bg-white text-rose-700 hover:border-rose-300 hover:bg-rose-50",
-                )}
-              >
-                Verloren
-              </button>
-            </div>
-          ) : null}
         </div>
         {showBar ? (
-          <ol className="mt-3 hidden overflow-hidden rounded-[var(--radius-sm)] @2xl:flex" aria-label="Phasen">
+          // Abschluss und Verloren am Ende der Phasen (UX-Entwurf 19.12.2026), am Handy in der Phasen-Auswahl des Chips
+          <div className="mt-3 hidden items-center gap-2 @2xl:flex">
+          <ol className="flex min-w-0 flex-1 overflow-hidden rounded-[var(--radius-sm)]" aria-label="Phasen">
             {stepPhases.map((ph, i) => {
               const done = currentIdx >= 0 && i < currentIdx;
               const current = i === currentIdx;
@@ -294,6 +276,13 @@ export function LeadHeaderActions(p: Props) {
               );
             })}
           </ol>
+            <Button variant="ghost" icon={Trophy} onClick={askWin} className="text-emerald-700">
+              Abschluss
+            </Button>
+            <Button variant="ghost" onClick={() => setOpen("lost")} className="text-rose-700">
+              Verloren
+            </Button>
+          </div>
         ) : null}
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[color:var(--muted)]">
           {p.storniert ? (
@@ -322,18 +311,22 @@ export function LeadHeaderActions(p: Props) {
 
         {/* Schmal (Handy, Fenster rechts auf Heute): Kacheln mit Symbol über dem Text; 4 in einer Reihe, sonst 3 je Reihe,
             ab 448 px Breite alle in einer Reihe. Breit (ab 672 px, Container-Abfrage): Knöpfe in einer Zeile. */}
-        <div
-          className={cn(
-            "mt-4 grid gap-1.5 @2xl:flex @2xl:flex-wrap @2xl:gap-2",
-            tileCount === 4 ? "grid-cols-4" : tileCount === 5 ? "grid-cols-3 @md:grid-cols-5" : "grid-cols-3 @md:grid-cols-6",
-          )}
-        >
+        {p.vorAktionen}
+        {/* Vier Kacheln (UX-Entwurf 19.12.2026): Anrufen als Hauptaktion, Chat, Wiedervorlage, Mehr (E-Mail, Termin …) */}
+        <div className="mt-4 grid grid-cols-4 gap-1.5 @2xl:flex @2xl:flex-wrap @2xl:gap-2">
           {/* Grundsatz (Ole, 14.11.2026): Kein Knopf ist grau ohne Erklärung. Fehlt etwas, sagt das Antippen, was und wie es weitergeht. */}
           <ActionTile
             icon={Phone}
             label="Anrufen"
             href={p.phone ? `tel:+${p.phone}` : undefined}
-            onClick={p.phone && p.askAfterCall ? () => markCall(p.leadId, p.leadId) : undefined}
+            onClick={
+              p.phone
+                ? () => {
+                    setAngerufen(true);
+                    if (p.askAfterCall) markCall(p.leadId, p.leadId);
+                  }
+                : undefined
+            }
             primary={!p.anrufenNeutral}
             title={p.phone ? formatPhone(p.phone) : undefined}
             explain={{ title: "Keine Telefonnummer hinterlegt", text: "Tragen Sie die Nummer bei den Angaben ein, dann können Sie direkt anrufen.", actions: [{ label: "Angaben ändern", onClick: openStammdaten }] }}
@@ -344,18 +337,6 @@ export function LeadHeaderActions(p: Props) {
             href={p.conversationId ? `/buyer/chats?c=${p.conversationId}` : undefined}
             onClick={p.conversationId ? undefined : () => setOpen("chat")}
           />
-          {/* E-Mail direkt sichtbar (Ole, 14.11.2026: war unter „Mehr“ versteckt). Öffnet immer den Dialog (17.11.2026):
-              über die App, im eigenen Mailprogramm oder Text kopieren; bei „E-Mail-Funktionen aus“ nur die beiden letzten. */}
-          <ActionTile
-            icon={Mail}
-            label="E-Mail"
-            onClick={p.email ? () => oeffneLeadMail(undefined, undefined, p.leadId) : undefined}
-            explain={{ title: "Keine E-Mail-Adresse hinterlegt", text: "Tragen Sie die Adresse bei den Angaben ein, dann können Sie direkt schreiben.", actions: [{ label: "Angaben ändern", onClick: openStammdaten }] }}
-          />
-          {/* Steht schon ein Termin an, zeigt die Terminkarte ihn (Verschieben, Vorbereiten); kein zweiter Knopf (16.11.2026) */}
-          {p.hasUpcomingAppointment ? null : <ActionTile icon={CalendarPlus} label="Termin" onClick={() => setOpen("termin")} />}
-          {/* Wiedervorlage direkt neben Anrufen/Chat/Termin (Ole, 13.11.2026: war zu versteckt). Steht schon eine an,
-              Ole, 16.11.2026: Kachel bleibt auch, wenn schon eine ansteht („fand es besser, den großen Knopf hier zu haben“). */}
           <ActionTile
             icon={BellRing}
             label="Wiedervorlage"
@@ -366,19 +347,19 @@ export function LeadHeaderActions(p: Props) {
         </div>
         {/* Anruf-Ergebnis mit einem Tipp (Ole, 27.11.2026: Lohmanns Team ruft vom Bürotelefon an und schrieb das Ergebnis
             als Notiz). Sekundär, damit „Anrufen“ die Hauptaktion bleibt; „Erreicht“ öffnet die Auswahl Termin, Angebot … */}
-        {p.phone && p.askAfterCall && !won && !lost && !p.storniert ? (
+        {p.phone && angerufen && !won && !lost && !p.storniert ? (
           <div className="mt-2 flex flex-wrap items-center gap-1.5" data-anruf-ergebnis>
             <span className="w-full text-xs text-[color:var(--muted)] sm:w-auto sm:pr-1">Angerufen?</span>
             {/* Handy 390 px (Wochentest 02.12.2026): „Falsche Nummer“ passte mit Symbol nicht in ein Drittel, das Symbol
                 rutschte in die nächste Zeile. Am Handy nur Text, ab sm mit Symbol (wie admin/heute-list.tsx). */}
             <div className="grid flex-1 grid-cols-3 gap-1.5 sm:flex sm:flex-none [&_button]:min-w-0 [&_button]:whitespace-nowrap [&_svg]:hidden sm:[&_svg]:block">
-              <Button variant="secondary" icon={PhoneCall} onClick={() => setAfterCall(true)} className="h-10 px-2 text-sm sm:h-8 sm:px-3">
+              <Button variant="secondary" icon={PhoneCall} onClick={() => { setAngerufen(false); setAfterCall("erreicht"); }} className="h-10 px-2 text-sm sm:h-8 sm:px-3">
                 Erreicht
               </Button>
               <Button
                 variant="secondary"
                 icon={PhoneMissed}
-                onClick={() => followUp(() => (p.followUpAt ? followUpNotReachedResult(p.leadId) : callbackOutcomeResult(p.leadId, "not_reached")), `${p.name ?? "Lead"}: nicht erreicht`)}
+                onClick={() => { setAngerufen(false); followUp(() => (p.followUpAt ? followUpNotReachedResult(p.leadId) : callbackOutcomeResult(p.leadId, "not_reached")), `${p.name ?? "Lead"}: nicht erreicht`); }}
                 className="h-10 px-2 text-sm sm:h-8 sm:px-3"
               >
                 Nicht erreicht
@@ -386,7 +367,7 @@ export function LeadHeaderActions(p: Props) {
               <Button
                 variant="secondary"
                 icon={PhoneOff}
-                onClick={() => followUp(() => falscheNummerResult(p.leadId), `${p.name ?? "Lead"}: falsche Nummer eingetragen`)}
+                onClick={() => { setAngerufen(false); followUp(() => falscheNummerResult(p.leadId), `${p.name ?? "Lead"}: falsche Nummer eingetragen`); }}
                 className="h-10 px-2 text-sm sm:h-8 sm:px-3"
               >
                 Falsche Nummer
@@ -394,33 +375,8 @@ export function LeadHeaderActions(p: Props) {
             </div>
           </div>
         ) : null}
-        {/* Handy (Ole, 16.11.2026: „Wo kann ich auf gewonnen/verloren setzen?“): oben rechts ist dafür kein Platz.
-            UX-Runde 19.11.2026: unter den Aktionen, damit „Anrufen“ als Erstes kommt; ruhiger und flacher */}
-        {!p.storniert ? (
-          <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:hidden" data-gewonnen-verloren>
-            <button
-              type="button"
-              onClick={() => !won && askWin()}
-              className={cn(
-                "inline-flex h-10 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border text-sm font-medium",
-                won ? "border-emerald-600 bg-emerald-600 text-white" : "border-[color:var(--border)] bg-white text-emerald-700",
-              )}
-            >
-              <Trophy className="h-4 w-4" /> Abschluss
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpen("lost")}
-              className={cn(
-                "inline-flex h-10 items-center justify-center rounded-[var(--radius-md)] border text-sm font-medium",
-                lost ? "border-rose-600 bg-rose-600 text-white" : "border-[color:var(--border)] bg-white text-rose-700",
-              )}
-            >
-              Verloren
-            </button>
-          </div>
-        ) : null}
-
+        {/* Abschluss und Verloren (Ole, 16.11.2026: „Wo kann ich auf gewonnen/verloren setzen?“): seit dem UX-Entwurf
+            19.12.2026 in der Phasen-Auswahl (Chip unter dem Namen), nicht mehr als eigene Knöpfe */}
         {p.botRecall ? (
           <div className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-900" data-bot-recall-bar>
             <BellRing className="h-4 w-4 shrink-0" />
@@ -478,6 +434,7 @@ export function LeadHeaderActions(p: Props) {
       {p.askAfterCall ? (
         <CallOutcomeSheet
           target={afterCall ? { leadId: p.leadId, name: p.name ?? "Lead", source: p.source, kind: p.followUpAt ? "followup" : "lead" } : null}
+          erreicht={afterCall === "erreicht"}
           bookingSlug={p.bookingSlug}
           onClose={() => setAfterCall(false)}
           onPick={(message, action) => followUp(action, message)}

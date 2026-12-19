@@ -6,7 +6,7 @@ import { openLeadBooking } from "@/components/lead-booking";
 // Auswahl. Nutzt ausschließlich die bestehenden Aktionen (inbox-actions).
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { CalendarPlus, Check, Clock, PhoneMissed, PhoneOff, Send, ThumbsDown, Trophy } from "lucide-react";
+import { CalendarPlus, Check, Clock, PhoneCall, PhoneMissed, PhoneOff, Send, ThumbsDown, Trophy } from "lucide-react";
 import { falscheNummerResult } from "@/app/buyer/next-step-actions";
 import {
   callbackOutcomeResult,
@@ -153,18 +153,24 @@ export function CallOutcomeSheet({
   target,
   onClose,
   onPick,
+  erreicht = false,
 }: {
   target: CallOutcomeTarget | null;
+  /** Schon „Erreicht“ gewählt (z. B. Knopf im Kontakt): gleich die Ergebnisse, ohne Vorfrage */
+  erreicht?: boolean;
   /** Nicht mehr nötig: „Termin vereinbart“ gibt es auch ohne Kalender (Formular von Hand). */
   bookingSlug?: string | null;
   onClose: () => void;
   onPick: (message: string, action: () => Promise<InboxResult>) => void;
 }) {
-  const [step, setStep] = useState<"pick" | "later" | "date" | "lost" | "need">("pick");
+  // Erst eine einfache Vorfrage mit drei Antworten (UX-Entwurf 19.12.2026): Erreicht, Nicht erreicht, Falsche Nummer.
+  // Nur nach „Erreicht“ kommen die Ergebnisse (Termin, Angebot, Abschluss …).
+  const [step, setStep] = useState<"frage" | "pick" | "later" | "date" | "lost" | "need">("frage");
+  const aktuell = erreicht && step === "frage" ? "pick" : step;
   // Erreicht (Termin, Angebot, später): erst „Was haben Sie besprochen?“, danach das gewählte Ergebnis (Ole, 15.11.2026)
   const [after, setAfter] = useState<{ termin: boolean; run: () => void } | null>(null);
   const close = () => {
-    setStep("pick");
+    setStep("frage");
     setAfter(null);
     onClose();
   };
@@ -179,15 +185,16 @@ export function CallOutcomeSheet({
     setStep("need");
   };
 
-  const actions: SheetAction[] = [];
-  actions.push({
+  // Nicht erreicht: bestehende Aktion, die nächste Wiedervorlage steht danach auf dem nächsten Werktag (inbox-actions)
+  const nichtErreicht: SheetAction = {
     label: "Nicht erreicht",
     icon: PhoneMissed,
     onSelect: () =>
-      pick(`${t.name}: morgen wieder in der Liste`, () => (t.kind === "followup" ? followUpNotReachedResult(t.leadId) : callbackOutcomeResult(t.leadId, "not_reached"))),
-  });
+      pick(`${t.name}: nächster Werktag wieder in der Liste`, () => (t.kind === "followup" ? followUpNotReachedResult(t.leadId) : callbackOutcomeResult(t.leadId, "not_reached"))),
+  };
   // Falsche Nummer (Ole, 27.11.2026): Anrufplan stoppt; mit E-Mail wird die richtige Nummer erfragt, sonst Verloren
-  actions.push({ label: "Falsche Nummer", icon: PhoneOff, onSelect: () => pick(`${t.name}: falsche Nummer eingetragen`, () => falscheNummerResult(t.leadId)) });
+  const falscheNummer: SheetAction = { label: "Falsche Nummer", icon: PhoneOff, onSelect: () => pick(`${t.name}: falsche Nummer eingetragen`, () => falscheNummerResult(t.leadId)) };
+  const actions: SheetAction[] = [];
   // Auch ohne verbundenen Kalender: das Buchungsfenster bietet dann „von Hand eintragen“ (UX Runde 4)
   actions.push({ label: "Termin vereinbart", icon: CalendarPlus, keepOpen: true, onSelect: () => needThen(() => openLeadBooking(t.leadId, t.name), true) });
   actions.push(
@@ -213,7 +220,7 @@ export function CallOutcomeSheet({
     { label: "Kein Interesse", icon: ThumbsDown, tone: "danger", keepOpen: true, onSelect: () => setStep("lost") },
   );
 
-  if (step === "need" && after) {
+  if (aktuell === "need" && after) {
     const run = after.run;
     return (
       <BedarfSheet
@@ -233,7 +240,7 @@ export function CallOutcomeSheet({
     );
   }
 
-  if (step === "lost") {
+  if (aktuell === "lost") {
     return (
       <LostSheet
         leadId={t.leadId}
@@ -247,7 +254,7 @@ export function CallOutcomeSheet({
     );
   }
 
-  if (step === "later") {
+  if (aktuell === "later") {
     return (
       <ActionSheet
         open
@@ -264,13 +271,23 @@ export function CallOutcomeSheet({
       />
     );
   }
-  if (step === "date") {
+  if (aktuell === "date") {
     return (
       <LaterDateSheet
         open
         title={`${t.name} später anrufen`}
         onClose={close}
         onPick={(date, time) => needThen(() => onPick(time ? `${t.name}: Rückruf ${fmtDay(date)} ${time} Uhr` : `${t.name}: am ${fmtDay(date)} wieder`, () => setFollowUpResult(t.leadId, { date, time })))}
+      />
+    );
+  }
+  if (aktuell === "frage") {
+    return (
+      <ActionSheet
+        open
+        onClose={close}
+        title={`${t.name} erreicht?`}
+        actions={[{ label: "Erreicht", icon: PhoneCall, tone: "primary", keepOpen: true, onSelect: () => setStep("pick") }, nichtErreicht, falscheNummer]}
       />
     );
   }

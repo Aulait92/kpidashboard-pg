@@ -16,6 +16,7 @@ import { ChevronDown, Info, Paperclip, Pencil, Sparkles } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { MailWege } from "@/components/mail-wege";
+import { EMAIL_RE } from "@/lib/whatsapp/phone";
 import { mailSelbstGesendetAction, sendLeadMailAction, type MailPdf } from "@/app/buyer/postfach/actions";
 import {
   datumKurz,
@@ -252,12 +253,20 @@ export function LeadMailComposer({
     const v = wunsch ? vorlagen.find((x) => x.standardKey === wunsch) : null;
     if (v) pick(v, detail?.felder ?? {});
   });
+  // Aus dem Chat „E-Mail schreiben“ (/buyer/leads/<id>#email-schreiben, UX-Entwurf 19.12.2026): Fenster gleich offen
+  useEffect(() => {
+    if (window.location.hash !== "#email-schreiben") return;
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    const t = setTimeout(() => window.dispatchEvent(new CustomEvent(LEAD_MAIL_EVENT, { detail: { leadId } })), 0);
+    return () => clearTimeout(t);
+  }, [leadId]);
   useEffect(() => {
     const handler = (e: Event) => onOpen(e);
     window.addEventListener(LEAD_MAIL_EVENT, handler);
     return () => window.removeEventListener(LEAD_MAIL_EVENT, handler);
   }, []);
 
+  const adresseOk = EMAIL_RE.test(to.trim());
   const fehlt = hatUnterlagen && !felder.unterlagen.length && !felder.unterlagenExtra.trim()
     ? "Bitte mindestens eine fehlende Angabe auswählen."
     : hatBeratung && (!felder.wuensche.trim() || !felder.rat.trim())
@@ -383,7 +392,25 @@ export function LeadMailComposer({
         <Link href="/buyer/postfach#vorlagen" className="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--brand)] hover:underline" data-mail-edit-templates>
           <Pencil className="h-3.5 w-3.5" /> Vorlagen & Signatur bearbeiten
         </Link>
-        <input value={to} onChange={(e) => setTo(e.target.value)} type="email" placeholder="An" aria-label="An" className={`${input} h-11`} />
+        <input
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          type="email"
+          inputMode="email"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="An"
+          aria-label="An"
+          aria-invalid={!adresseOk}
+          aria-describedby={adresseOk ? undefined : "mail-adresse-hinweis"}
+          className={cn(`${input} h-11`, !adresseOk && "border-rose-300")}
+        />
+        {/* Adresse vor dem Senden prüfen (UX-Entwurf 19.12.2026): Senden bleibt gesperrt, der Hinweis nennt den nächsten Schritt */}
+        {!adresseOk ? (
+          <p id="mail-adresse-hinweis" className="-mt-1.5 text-xs text-rose-700" data-mail-adresse-hinweis>
+            {to.trim() ? "Die Adresse sieht unvollständig aus. Bitte korrigieren oder den Kontakt anrufen." : "Bitte eine E-Mail-Adresse eintragen."}
+          </p>
+        ) : null}
 
         {hatTermin || hatUnterlagen || hatMelde || hatKuendigung || hatBeratung || hatVorteile ? (
           <div className="space-y-3 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-[color:var(--surface-sunken)] p-3" data-mail-felder>
@@ -602,7 +629,7 @@ export function LeadMailComposer({
           appVersand={appVersand}
           senden={send}
           pending={pending}
-          disabled={!!fehlt || !subject.trim() || !text.trim()}
+          disabled={!adresseOk || !!fehlt || !subject.trim() || !text.trim()}
           mail={{ to, subject, text }}
           signatur={signatur}
           anhaenge={dateien.filter((d) => files.has(d.id)).map((d) => ({ name: d.fileName, url: `/api/buyer/leads/${leadId}/dateien/${d.id}` }))}
