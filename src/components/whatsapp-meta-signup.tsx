@@ -150,8 +150,33 @@ export function WhatsAppMetaSignup({
   const beschaeftigt = z.art === "fenster" || z.art === "verarbeiten";
   const fehler = z.art === "fehler" ? FEHLER_TEXT[z.fehler] : null;
 
+  // Was nach dem Klick passiert (Ole, 19.12.2026: „besser erklären, was passiert, wenn man auf den blauen Button klickt“)
+  const ablauf = [
+    "Ein Fenster von Meta öffnet sich. Dort mit Ihrem Facebook-Login anmelden.",
+    "Ihr Unternehmensportfolio (Business-Konto) auswählen und den Namen bestätigen, den Kunden in WhatsApp sehen.",
+    path === "business"
+      ? "Ihre Nummer eintragen und in der WhatsApp Business App auf dem Handy bestätigen."
+      : "Ihre Nummer eintragen und mit dem Code per SMS oder Anruf bestätigen.",
+    "Das Fenster schließt sich von selbst. Wir verbinden die Nummer, hier steht dann „Verbunden“.",
+  ];
   return (
     <div className="space-y-3" data-wa-meta-signup={z.art}>
+      {!beschaeftigt ? (
+        <div data-wa-meta-ablauf>
+          <p className="text-[15px] font-semibold">So läuft es nach dem Klick</p>
+          <ol className="mt-2 space-y-2 text-[15px]">
+            {ablauf.map((t, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-[color:var(--brand)] ring-1 ring-[color:var(--border-strong)]" aria-hidden>
+                  {i + 1}
+                </span>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-2 text-sm text-[color:var(--muted)]">Bitte das Fenster bis zum Ende durchgehen, sonst bricht Meta ab. Dauer etwa 5 Minuten.</p>
+        </div>
+      ) : null}
       {fehler && z.art === "fehler" ? (
         <div role="alert" className="rounded-[var(--radius-md)] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-wa-meta-fehler={z.fehler}>
           <p className="flex items-center gap-1.5 font-semibold">
@@ -178,7 +203,6 @@ export function WhatsAppMetaSignup({
           <LifeBuoy className="h-4 w-4" aria-hidden /> Gemeinsam im Einrichtungstermin
         </Link>
       </div>
-      {!fehler ? <p className="text-sm text-[color:var(--muted)]">Ein Fenster von Meta öffnet sich: anmelden, Nummer bestätigen, fertig. Dauer etwa 5 Minuten.</p> : null}
     </div>
   );
 }
