@@ -25,7 +25,7 @@ export type BeratungsdokuZiel = { appointmentId: string; name: string };
 const kurz = (iso: string) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const zeilen = (t: string) => Math.min(16, Math.max(3, t.split("\n").reduce((n, z) => n + Math.max(1, Math.ceil(z.length / 40)), 0)));
 const feld =
-  "w-full rounded-[var(--radius-sm)] border bg-white px-3 py-2 text-[15px] leading-relaxed focus:border-[color:var(--brand)] focus:outline-none";
+  "w-full rounded-[var(--radius-sm)] border bg-white px-3 py-2 text-base sm:text-[15px] leading-relaxed focus:border-[color:var(--brand)] focus:outline-none";
 const HINWEISE_PLATZHALTER = "Optional, z. B. offene Punkte oder worauf Ihr Kunde bewusst verzichtet";
 /** Leer bis zum Termin-Ergebnis (lib/beratungsdoku.ts entscheidungVorschlag) */
 const ENTSCHEIDUNG_PLATZHALTER = "Was hat Ihr Kunde entschieden? Z. B. Abschluss, Bedenkzeit oder kein Interesse";

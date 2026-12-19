@@ -591,7 +591,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
               >
                 Wartet auf Sie
                 {attentionTotal > 0 ? (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[color:var(--brand)] px-1.5 text-xs font-semibold text-white">{attentionTotal}</span>
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[color:var(--brand)] px-1.5 text-xs font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">{attentionTotal}</span>
                 ) : null}
               </Link>
             </div>
@@ -718,7 +718,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
           ) : (
             <>
               <header className="flex flex-wrap items-center gap-x-1.5 border-b border-[color:var(--border)] bg-white px-3 py-2.5 sm:gap-x-3 sm:px-5 sm:py-3 md:flex-nowrap">
-                <Link href={`/buyer/chats${listQs ? `?${listQs}` : ""}`} aria-label="Zurück" className="-ml-1 rounded-full p-1.5 text-[color:var(--brand)] md:hidden">
+                <Link href={`/buyer/chats${listQs ? `?${listQs}` : ""}`} aria-label="Zurück" className="-my-1 -ml-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[color:var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] md:hidden">
                   <ArrowLeft className="h-5 w-5" />
                 </Link>
                 <div className="min-w-0 flex-1">
@@ -880,11 +880,12 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                       required
                       placeholder="Nachricht schreiben"
                       aria-label="Nachricht schreiben"
-                      className="max-h-40 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-[15px] leading-[1.5] focus:outline-none [field-sizing:content]"
+                      className="max-h-40 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-base sm:text-[15px] leading-[1.5] focus:outline-none [field-sizing:content]"
                     />
                     <SubmitButton
                       pendingLabel="…"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--brand)] text-white hover:bg-[color:var(--brand-dark)] disabled:opacity-50"
+                      ariaLabel="Senden"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[color:var(--brand)] text-white hover:bg-[color:var(--brand-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2 disabled:opacity-50"
                     >
                       <SendHorizontal className="h-4 w-4" />
                     </SubmitButton>

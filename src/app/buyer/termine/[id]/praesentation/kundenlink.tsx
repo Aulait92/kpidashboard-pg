@@ -7,9 +7,11 @@ import { CheckCircle2, Copy, Link2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { kundenlinkAction, kundenlinkBeendenAction } from "./actions";
+import { useConfirm } from "@/components/ui/confirm";
 
 export function Kundenlink({ id, start, bereit, zusage }: { id: string; start: { url: string; bis: string } | null; bereit: boolean; zusage?: string | null }) {
   const toast = useToast();
+  const bestaetigen = useConfirm();
   const [link, setLink] = useState(start);
   const [pending, run] = useTransition();
   const kopieren = (url: string) =>
@@ -43,15 +45,16 @@ export function Kundenlink({ id, start, bereit, zusage }: { id: string; start: {
               type="button"
               className="inline-flex min-h-10 items-center gap-1 hover:text-rose-700"
               disabled={pending}
-              onClick={() =>
+              onClick={async () => {
+                if (!(await bestaetigen({ title: "Link beenden?", message: "Der Kunde kann die Präsentation danach nicht mehr öffnen.", confirmLabel: "Link beenden", tone: "danger" }))) return;
                 run(async () => {
                   const r = await kundenlinkBeendenAction(id);
                   if (r.ok) {
                     setLink(null);
                     toast.show({ message: "Link beendet" });
-                  } else toast.show({ message: r.error ?? "Fehler", tone: "error" });
-                })
-              }
+                  } else toast.show({ message: r.error ?? "Das hat nicht geklappt.", tone: "error" });
+                });
+              }}
             >
               <XCircle className="h-3.5 w-3.5" /> Link beenden
             </button>

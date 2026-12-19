@@ -8,6 +8,7 @@ import { FileText, Paperclip, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui";
 import { FileDrop } from "@/components/ui/file-drop";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm";
 import { formatBytes, MB } from "@/lib/file-upload";
 import { cn } from "@/lib/utils";
 import { ZweiFaktorHinweis, zweiFaktorHref } from "@/components/security/zwei-faktor-hinweis";
@@ -70,6 +71,7 @@ export function LeadFiles({
 }) {
   const router = useRouter();
   const toast = useToast();
+  const bestaetigen = useConfirm();
   const [kind, setKind] = useState<Exclude<Kind, "beratungsdoku">>(defaultKind);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -99,7 +101,7 @@ export function LeadFiles({
 
   // Widerruf, der den Vermittler anders erreicht hat (Telefon, E-Mail, Termin): alle Unterlagen vom Kunden löschen
   async function widerrufen() {
-    if (!window.confirm("Einwilligung widerrufen und alle Unterlagen vom Kunden löschen?")) return;
+    if (!(await bestaetigen({ title: "Einwilligung widerrufen und alle Unterlagen vom Kunden löschen?", confirmLabel: "Widerrufen und löschen", tone: "danger" }))) return;
     setBusy("widerruf");
     const res = await fetch(`/api/buyer/leads/${leadId}/unterlagen`, { method: "DELETE" });
     setBusy(null);
@@ -123,7 +125,7 @@ export function LeadFiles({
   }
 
   async function remove(f: { id: string; fileName: string }, art: "dateien" | "unterlagen" = "dateien") {
-    if (!window.confirm(`„${f.fileName}“ löschen?`)) return;
+    if (!(await bestaetigen({ title: `„${f.fileName}“ löschen?`, confirmLabel: "Löschen", tone: "danger" }))) return;
     setBusy(f.id);
     const res = await fetch(`/api/buyer/leads/${leadId}/${art}/${f.id}`, { method: "DELETE" });
     setBusy(null);

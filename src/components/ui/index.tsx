@@ -91,6 +91,18 @@ export function ButtonLink({
   );
 }
 
+// ─── Eingabefeld ───────────────────────────────────────────────────────
+/**
+ * Klassen für Eingabefelder (UX-Paket 1, 19.12.2026): am Handy 44 px hoch und 16 px Schrift (sonst zoomt das iPhone
+ * beim Antippen), ab sm 40 px und 14 px. Dazu immer <label> oder aria-label.
+ */
+export const INPUT_CLASS =
+  "h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base outline-none transition focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20 sm:h-10 sm:text-sm";
+
+export function inputClass(extra?: string) {
+  return cn(INPUT_CLASS, extra);
+}
+
 // ─── Card ──────────────────────────────────────────────────────────────
 export function Card({
   id,

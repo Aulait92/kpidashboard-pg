@@ -19,7 +19,7 @@ import {
 } from "./actions";
 
 const input =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 const label = "text-sm font-medium";
 
 type Answers = {
@@ -32,7 +32,7 @@ type Answers = {
 };
 
 function Feedback({ state }: { state: SetupState }) {
-  if (state.error) return <p className="text-sm font-medium text-rose-700">{state.error}</p>;
+  if (state.error) return <p role="alert" className="text-sm font-medium text-rose-700">{state.error}</p>;
   if (state.ok)
     return (
       <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
@@ -182,7 +182,7 @@ export function QuestionnaireForm({
           <button
             type="submit"
             disabled={pending || readOnly}
-            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
           >
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Speichern und weiter
@@ -232,7 +232,7 @@ export function QuestionnaireForm({
         <button
           type="submit"
           disabled={pending || readOnly}
-          className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+          className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Speichern
@@ -256,7 +256,7 @@ export function MetaConfirmButton({ done, readOnly }: { done: boolean; readOnly:
       <button
         type="submit"
         disabled={pending || readOnly}
-        className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+        className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Zugriff ist erteilt
@@ -404,14 +404,14 @@ export function MetaAccessForm({
           type="submit"
           formAction={checkAction}
           disabled={busy}
-          className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+          className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
         >
           {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
           Zugriff prüfen
         </button>
       </div>
       {checkState.message ? <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700"><CheckCircle2 className="h-4 w-4" /> {checkState.message}</p> : null}
-      {checkState.error ? <p className="text-sm font-medium text-rose-700">{checkState.error}</p> : null}
+      {checkState.error ? <p role="alert" className="text-sm font-medium text-rose-700">{checkState.error}</p> : null}
       {checkState.hinweis ? <p className="rounded-[var(--radius-sm)] bg-blue-50 px-3 py-2 text-sm font-medium text-blue-900" data-meta-anfrage>{checkState.hinweis}</p> : null}
       {check ? <MetaCheckResult check={check} /> : null}
     </form>
@@ -450,12 +450,12 @@ export function ConsentDoneButton({ done, readOnly }: { done: boolean; readOnly:
       <button
         type="submit"
         disabled={pending || readOnly}
-        className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+        className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Ist in meinem Formular enthalten
       </button>
-      {state.error ? <span className="text-sm font-medium text-rose-700">{state.error}</span> : null}
+      {state.error ? <span role="alert" className="text-sm font-medium text-rose-700">{state.error}</span> : null}
     </form>
   );
 }
@@ -483,7 +483,7 @@ export function HelpCallPicker({ slots, readOnly }: { slots: { start: string }[]
           </label>
         ))}
       </div>
-      <input name="topic" placeholder="Worum geht es? (optional)" className={input} />
+      <input aria-label="Worum geht es? (optional)" name="topic" placeholder="Worum geht es? (optional)" className={input} />
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
@@ -493,7 +493,7 @@ export function HelpCallPicker({ slots, readOnly }: { slots: { start: string }[]
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           15-Minuten-Termin buchen
         </button>
-        {state.error ? <span className="text-sm font-medium text-rose-700">{state.error}</span> : null}
+        {state.error ? <span role="alert" className="text-sm font-medium text-rose-700">{state.error}</span> : null}
       </div>
     </form>
   );
@@ -516,14 +516,14 @@ export function SkipButton({ kind, label, readOnly, primary }: { kind: string; l
         disabled={pending || readOnly}
         className={
           primary
-            ? "inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+            ? "inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
             : "inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--muted)] underline decoration-dotted underline-offset-2 hover:text-[color:var(--brand)] disabled:opacity-60"
         }
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : primary ? <CheckCircle2 className="h-4 w-4" /> : null}
         {label}
       </button>
-      {state.error ? <span className="text-sm font-medium text-rose-700">{state.error}</span> : null}
+      {state.error ? <span role="alert" className="text-sm font-medium text-rose-700">{state.error}</span> : null}
     </form>
   );
 }
@@ -550,13 +550,13 @@ export function WeiterButton({ kind, next, readOnly }: { kind: string; next: str
         type="button"
         onClick={weiter}
         disabled={pending || readOnly}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 sm:w-auto sm:min-w-[200px]"
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 sm:w-auto sm:min-w-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Weiter
         {!pending ? <ArrowRight className="h-4 w-4" /> : null}
       </button>
-      {error ? <p className="mt-2 text-sm font-medium text-rose-700">{error}</p> : null}
+      {error ? <p role="alert" className="mt-2 text-sm font-medium text-rose-700">{error}</p> : null}
     </div>
   );
 }

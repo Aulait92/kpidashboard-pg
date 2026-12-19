@@ -56,7 +56,7 @@ export function useZfPdf(appointmentId: string, z: ZfZustand): { name: string; u
 }
 
 const feld =
-  "w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-[15px] leading-relaxed focus:border-[color:var(--brand)] focus:outline-none";
+  "w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-base sm:text-[15px] leading-relaxed focus:border-[color:var(--brand)] focus:outline-none";
 const label = "mb-1 block text-xs font-semibold uppercase tracking-wide text-[color:var(--muted)]";
 
 export function ZusammenfassungEditor({

@@ -8,8 +8,10 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui";
+import { useConfirm } from "@/components/ui/confirm";
 import { useToast } from "@/components/ui/toast";
 import { uebertragungAction } from "@/app/buyer/vollmacht-actions";
+import { autoFokus } from "@/lib/autofokus";
 
 type Ziel = { versicherer: string } | { contractId: string };
 
@@ -17,6 +19,7 @@ export function UebertragungKnoepfe({ leadId, ziel, beitragFragen, label }: { le
   const router = useRouter();
   const toast = useToast();
   const [busy, start] = useTransition();
+  const bestaetigen = useConfirm();
   const [frage, setFrage] = useState(false);
   const [beitrag, setBeitrag] = useState("");
 
@@ -43,7 +46,7 @@ export function UebertragungKnoepfe({ leadId, ziel, beitragFragen, label }: { le
           <span className="text-[color:var(--muted)]">Monatsbeitrag (optional)</span>
           <input
             inputMode="decimal"
-            autoFocus
+            autoFocus={autoFokus()}
             value={beitrag}
             onChange={(e) => setBeitrag(e.target.value)}
             placeholder="z. B. 12,50"
@@ -71,8 +74,8 @@ export function UebertragungKnoepfe({ leadId, ziel, beitragFragen, label }: { le
         size="sm"
         icon={X}
         disabled={busy}
-        onClick={() => {
-          if (!window.confirm("Übertragung abgelehnt? Der Vertrag zählt dann nicht in Ihren Zahlen.")) return;
+        onClick={async () => {
+          if (!(await bestaetigen({ title: "Übertragung abgelehnt?", message: "Der Vertrag zählt dann nicht in Ihren Zahlen.", confirmLabel: "Als abgelehnt eintragen", tone: "danger" }))) return;
           senden("abgelehnt");
         }}
         data-uebertragung-abgelehnt

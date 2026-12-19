@@ -5,7 +5,8 @@ import { terminArtKurz, terminArtLabel } from "@/lib/termin-art";
 
 import { useProvisionRates } from "@/components/provision-context";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { mitZurueck } from "@/lib/kontakt-zurueck";
 import { AlertTriangle, ArrowRightLeft, Clock, X } from "lucide-react";
 import { ActionSheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
@@ -28,6 +29,7 @@ import { KeinWhatsAppBadge } from "@/components/kein-whatsapp-badge";
 import { TestLeadBadge } from "@/components/test-lead-badge";
 import { eingangKurz } from "@/lib/kontakt-liste";
 import { gebeugt } from "@/lib/ansprache";
+import { autoFokus } from "@/lib/autofokus";
 
 export type KanbanLead = {
   id: string;
@@ -153,7 +155,21 @@ export function KanbanBoard({
   const [leads, setLeads] = useState<KanbanLead[]>(initialLeads);
   const [dragLeadId, setDragLeadId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<string | null>(null);
-  const [mobilePhase, setMobilePhase] = useState<string | null>(null);
+  // Phase am Handy steht in der Adresse (?spalte=), damit „Zurück“ aus dem Kontakt dieselbe Phase zeigt
+  const listenParameter = useSearchParams();
+  const [mobilePhase, setMobilePhaseState] = useState<string | null>(() => listenParameter.get("spalte"));
+  const setMobilePhase = (key: string) => {
+    setMobilePhaseState(key);
+    const p = new URLSearchParams(window.location.search);
+    p.set("spalte", key);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${p.toString()}`);
+  };
+  // Gewählte Phase aus der Adresse (Zurück aus dem Kontakt): Chip in den sichtbaren Bereich der Leiste holen
+  const phasenLeiste = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    phasenLeiste.current?.querySelector<HTMLElement>("[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, []);
+  const ziel = (id: string) => mitZurueck(`${detailBase}${id}${detailSuffix}`, typeof window === "undefined" ? listenParameter : window.location.search);
   // Verloren (Kein Interesse, Disqualifiziert): Grund wählen, unter 6 Anrufversuchen warnen (lib/lead-lost.ts)
   const [lostLead, setLostLead] = useState<{ id: string; name: string | null } | null>(null);
   const { done: stepDone } = useStepDone();
@@ -200,7 +216,7 @@ export function KanbanBoard({
       });
       if (!res.ok) {
         setLeads(before);
-        alert(`Status konnte nicht gesetzt werden: ${res.error}`);
+        toast.show({ message: `Phase konnte nicht gesetzt werden: ${res.error}`, tone: "error" });
       } else {
         // Neu auf „Abschluss“ gezogen: Konfetti und Glückwunsch, je Deal einmal (lib/konfetti.ts)
         if (res.gewonnen) toast.show({ message: `${lead.name ?? "Kontakt"}: Abschluss`, feiern: leadId });
@@ -274,7 +290,7 @@ export function KanbanBoard({
     <>
       {/* Handy/Tablet: Phasen-Umschalter + eine Liste statt Spalten */}
       <div className="lg:hidden">
-        <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div ref={phasenLeiste} className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
           {COLUMNS.map((c) => {
             const n = (buckets.get(c.key) ?? []).length;
             const active = c.key === mobileCol.key;
@@ -283,6 +299,7 @@ export function KanbanBoard({
                 key={c.key}
                 type="button"
                 onClick={() => setMobilePhase(c.key)}
+                aria-pressed={active}
                 className={cn(
                   "flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs sm:h-auto sm:py-1.5 font-semibold transition",
                   active
@@ -312,7 +329,7 @@ export function KanbanBoard({
                 draggable={false}
                 onDragStart={() => {}}
                 onDragEnd={() => {}}
-                onClick={() => router.push(`${detailBase}${lead.id}${detailSuffix}`)}
+                href={ziel(lead.id)}
                 columns={COLUMNS}
                 currentKey={mobileCol.key}
                 onMove={(target) => moveLead(lead.id, target)}
@@ -380,10 +397,8 @@ export function KanbanBoard({
                       didDrag.current = false;
                     }, 100);
                   }}
-                  onClick={() => {
-                    if (didDrag.current) return;
-                    router.push(`${detailBase}${lead.id}${detailSuffix}`);
-                  }}
+                  href={ziel(lead.id)}
+                  blockNav={() => didDrag.current}
                   hideProduct={singleProduct}
                 />
               ))}
@@ -405,9 +420,7 @@ export function KanbanBoard({
                 dragging={false}
                 onDragStart={() => {}}
                 onDragEnd={() => {}}
-                onClick={() =>
-                  router.push(`${detailBase}${lead.id}${detailSuffix}`)
-                }
+                href={ziel(lead.id)}
                 draggable={false}
               />
             ))}
@@ -500,7 +513,7 @@ function CloseValueDialog({
             type="button"
             onClick={onCancel}
             aria-label="Schließen"
-            className="rounded-md p-1 text-[color:var(--muted)] transition hover:bg-zinc-100"
+            className="relative rounded-md p-1 text-[color:var(--muted)] transition hover:bg-zinc-100 before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -515,7 +528,7 @@ function CloseValueDialog({
               inputMode="decimal"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              autoFocus
+              autoFocus={autoFokus()}
               placeholder={field.placeholder}
               className="mt-1 w-full rounded-lg border border-[color:var(--border)] bg-white px-3 py-2 text-sm focus:border-[color:var(--brand)] focus:outline-none"
             />
@@ -601,7 +614,8 @@ function KanbanCard({
   draggable = true,
   onDragStart,
   onDragEnd,
-  onClick,
+  href,
+  blockNav,
   columns,
   currentKey,
   onMove,
@@ -614,7 +628,10 @@ function KanbanCard({
   draggable?: boolean;
   onDragStart: (e: React.DragEvent) => void;
   onDragEnd: () => void;
-  onClick: () => void;
+  /** Karte ist ein echter Link (Tab, neuer Tab, Screenreader), UX-Paket 1 */
+  href: string;
+  /** true: Klick nicht folgen (direkt nach dem Ziehen) */
+  blockNav?: () => boolean;
   /** Status-Menü (vor allem fürs Handy, wo Drag & Drop hakelig ist). */
   columns?: ColumnDef[];
   currentKey?: string;
@@ -626,17 +643,24 @@ function KanbanCard({
       draggable={draggable}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      onClick={onClick}
       className={cn(
-        "cursor-pointer rounded-lg border border-[color:var(--border)] bg-white px-3 py-2.5 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:border-[color:var(--brand)]/60 hover:shadow-md",
+        "relative cursor-pointer rounded-lg border focus-within:ring-2 focus-within:ring-[color:var(--brand)] border-[color:var(--border)] bg-white px-3 py-2.5 text-sm shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:border-[color:var(--brand)]/60 hover:shadow-md",
         dragging && "opacity-50",
       )}
     >
       {/* UX-Runde 19.11.2026: Name über die volle Breite (vorher brach er neben den Abzeichen Buchstabe für Buchstabe um) */}
       <div className="min-w-0 font-medium text-[color:var(--foreground)] [overflow-wrap:anywhere]">
-        {lead.name ?? (
-          <span className="text-[color:var(--muted)]">unbenannt</span>
-        )}
+        {/* Ganze Karte antippbar über den Namen als Link (after: deckt die Karte ab), Knöpfe liegen darüber */}
+        <Link
+          href={href}
+          draggable={false}
+          onClick={(e) => {
+            if (blockNav?.()) e.preventDefault();
+          }}
+          className="outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
+        >
+          {lead.name ?? <span className="text-[color:var(--muted)]">unbenannt</span>}
+        </Link>
         {lead.isTest ? <TestLeadBadge className="ml-1.5 align-middle" /> : null}
       </div>
       {lead.waiting || lead.noNextStep || subStatus ? (
@@ -649,7 +673,7 @@ function KanbanCard({
           ) : lead.noNextStep ? (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700" data-kanban-hinweis>
               <AlertTriangle className="h-3.5 w-3.5" />
-              {lead.resultMissing ? "Ergebnis fehlt" : "Nächster Schritt fehlt"}
+              {lead.resultMissing ? "Ergebnis fehlt" : "Kein nächster Schritt"}
             </span>
           ) : null}
           {subStatus ? (
@@ -684,7 +708,7 @@ function KanbanCard({
         ) : null;
       })()}
       {lead.noWhatsApp && lead.phone ? (
-        <div className="mt-1.5">
+        <div className="relative z-10 mt-1.5 w-fit">
           <KeinWhatsAppBadge phone={lead.phone} />
         </div>
       ) : null}
@@ -741,7 +765,7 @@ function MoveButton({
           e.stopPropagation();
           setOpen(true);
         }}
-        className="ml-auto inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-[color:var(--border)] bg-white px-3 text-xs font-semibold text-[color:var(--foreground)] sm:h-auto sm:px-2.5 sm:py-1"
+        className="relative z-10 ml-auto inline-flex h-10 shrink-0 items-center gap-1 rounded-full border border-[color:var(--border)] bg-white px-3 text-xs font-semibold text-[color:var(--foreground)] sm:h-auto sm:px-2.5 sm:py-1"
       >
         {/* „Verschieben“ hieß sonst Termin verschieben; hier geht es um die Phase (UX Runde 4) */}
         Phase ändern <ArrowRightLeft className="h-3 w-3" />

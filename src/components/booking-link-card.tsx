@@ -8,6 +8,7 @@ import { useState, useTransition } from "react";
 import { Check, Copy, ExternalLink, Link2, Pencil } from "lucide-react";
 import { Button, buttonClass, Card, CardHeader } from "@/components/ui";
 import { setBookingSlugAction } from "@/app/buyer/kalender/actions";
+import { autoFokus } from "@/lib/autofokus";
 
 export function BookingLinkCard({
   url: start,
@@ -65,7 +66,7 @@ export function BookingLinkCard({
             <label className="flex min-w-0 items-center overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border-strong)] bg-white font-mono text-sm focus-within:border-[color:var(--brand)]">
               <span className="shrink-0 truncate bg-[color:var(--surface-sunken)] px-3 py-2 text-[color:var(--muted)] max-sm:max-w-[45%]">{anfang}</span>
               <input
-                autoFocus
+                autoFocus={autoFokus()}
                 aria-label="Kurzname im Link"
                 value={eingabe}
                 maxLength={40}
@@ -77,7 +78,7 @@ export function BookingLinkCard({
                 className="h-10 min-w-0 flex-1 bg-transparent px-1 outline-none"
               />
             </label>
-            {fehler ? <p className="text-sm text-rose-700">{fehler}</p> : <p className="text-xs text-[color:var(--muted)]">Der bisherige Link leitet automatisch auf den neuen weiter.</p>}
+            {fehler ? <p role="alert" className="text-sm text-rose-700">{fehler}</p> : <p className="text-xs text-[color:var(--muted)]">Der bisherige Link leitet automatisch auf den neuen weiter.</p>}
             <div className="flex flex-wrap gap-2">
               <Button variant="primary" size="sm" icon={Check} disabled={pending || !eingabe.trim()} onClick={speichern}>
                 {pending ? "Speichert …" : "Speichern"}

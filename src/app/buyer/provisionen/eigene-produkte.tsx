@@ -14,7 +14,7 @@ import { abschlussAnzeige, abschlussAusEingabe, artInfo, PRODUKT_ARTEN, type Eig
 import { saveEigeneProdukteAction } from "./actions";
 
 const pct = (n: number) => String(Math.round(n * 10000) / 100).replace(".", ",");
-const inputCls = "h-10 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-sm";
+const inputCls = "h-10 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-sm";
 const eur = (n: number) => `${Math.round(n).toLocaleString("de-DE")} €`;
 const zahl = (s: string) => {
   const n = Number(s.replace(",", ".").trim());

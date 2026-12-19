@@ -13,6 +13,7 @@ import { FileDrop } from "@/components/ui/file-drop";
 import { Sheet } from "@/components/ui/sheet";
 import { LEAD_FILE_ACCEPT, LEAD_FILE_MAX_BYTES } from "@/components/lead-files";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm";
 import { useEigeneProdukte, useProvisionRates } from "@/components/provision-context";
 import { META_LERNT } from "@/lib/zahlen-tipps";
 import { bekannteGesellschaften, gesellschaftName } from "@/lib/tarifkatalog";
@@ -102,9 +103,14 @@ export function LeadContracts({ leadId, contracts, readOnly = false }: { leadId:
       },
     });
 
-  const status = (c: LeadContractView, next: "aktiv" | "geloescht") => {
-    if (next === "geloescht" && !window.confirm(`Vertrag ${c.sparteLabel} löschen?`)) return;
-    if (next === "aktiv" && !window.confirm(`Kündigung von ${c.sparteLabel} zurücknehmen? Der Vertrag zählt dann wieder voll, eine Rückbelastung entfällt.`)) return;
+  const bestaetigen = useConfirm();
+  const status = async (c: LeadContractView, next: "aktiv" | "geloescht") => {
+    if (next === "geloescht" && !(await bestaetigen({ title: `Vertrag ${c.sparteLabel} löschen?`, confirmLabel: "Löschen", tone: "danger" }))) return;
+    if (
+      next === "aktiv" &&
+      !(await bestaetigen({ title: `Kündigung von ${c.sparteLabel} zurücknehmen?`, message: "Der Vertrag zählt dann wieder voll, eine Rückbelastung entfällt.", confirmLabel: "Zurücknehmen" }))
+    )
+      return;
     start(async () => {
       const res = await setContractStatusAction(c.id, next);
       if (!res.ok) return toast.show({ message: res.error, tone: "error" });

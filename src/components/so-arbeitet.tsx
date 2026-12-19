@@ -47,7 +47,7 @@ export function AssistentZeitleiste({ momente }: { momente: Moment[] }) {
               <span className="relative w-[50px] shrink-0" aria-hidden>
                 {sie ? (
                   <span
-                    className="absolute top-[11px] flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--brand)] text-xs font-bold text-white ring-2 ring-white"
+                    className="absolute top-[11px] flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--brand)] text-xs font-bold text-white ring-2 ring-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
                     style={{ left: i * 16 - 1 }}
                   >
                     {m.nr}

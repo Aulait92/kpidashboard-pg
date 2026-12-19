@@ -38,6 +38,7 @@ import { AbschlussNachherHost } from "@/components/abschluss-nachher";
 import { BeratungsdokuFrageHost } from "@/components/beratungsdoku-frage";
 import { ZurueckLink } from "@/components/zurueck-link";
 import { demoPfadAlsBuyer } from "@/lib/app-demo/weiche";
+import { autoFokus } from "@/lib/autofokus";
 
 // App-Shell des Kundenbereichs: eine Kopfzeile mit Navigation und Profil-
 // menü (Desktop), unten eine Tab-Leiste (Handy). Alle Seiten teilen sich
@@ -162,7 +163,7 @@ export function BuyerShell({
       <header className="sticky top-0 z-30 border-b border-[color:var(--border)] bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
           <Link href="/buyer" onClick={zurStartseite} className="flex shrink-0 items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--brand)] text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--brand)] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
               <TrendingUp className="h-3.5 w-3.5" strokeWidth={2.75} />
             </span>
             <span className="hidden text-[15px] font-semibold tracking-tight sm:inline">
@@ -547,7 +548,7 @@ function BuyerShellA({
         {/* Rechner: Seitenleiste */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-[color:var(--border)] bg-white px-3 pb-3 pt-5 md:flex">
           <Link href="/buyer" onClick={zurStartseite} className="mb-5 flex items-center gap-2 px-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--brand)] text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--brand)] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
               <TrendingUp className="h-3.5 w-3.5" strokeWidth={2.75} />
             </span>
             <span className="text-[15px] font-semibold tracking-tight">
@@ -608,7 +609,7 @@ function BuyerShellA({
         <header className="sticky top-0 z-30 border-b border-[color:var(--border)] bg-white/90 backdrop-blur md:hidden">
           <div className="flex h-14 items-center gap-2 px-4">
             <Link href="/buyer" onClick={zurStartseite} aria-label="Heute" className="-m-1.5 flex items-center gap-2 p-1.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--brand)] text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--brand)] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
                 <TrendingUp className="h-3.5 w-3.5" strokeWidth={2.75} />
               </span>
             </Link>
@@ -686,8 +687,8 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
         <p className="mt-1 text-sm text-[color:var(--muted)]">
           Schreiben Sie uns kurz, was Sie gesucht oder erwartet haben. Wir verbessern die App laufend.
         </p>
-        <textarea
-          autoFocus
+        <textarea aria-label="Ihre Rückmeldung"
+          autoFocus={autoFokus()}
           rows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -708,7 +709,7 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
               onClose();
               toast.show(ok ? { message: "Danke! Wir schauen uns das an." } : { message: "Senden hat nicht geklappt.", tone: "error" });
             }}
-            className="h-10 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 text-sm font-semibold text-white disabled:opacity-50"
+            className="h-10 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 text-sm font-semibold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
           >
             Senden
           </button>

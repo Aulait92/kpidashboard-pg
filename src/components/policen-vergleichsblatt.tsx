@@ -349,7 +349,7 @@ function VertragKarteAnsicht({
   );
 }
 
-const INPUT = "h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-sm focus:border-[color:var(--brand)] focus:outline-none";
+const INPUT = "h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-sm focus:border-[color:var(--brand)] focus:outline-none";
 
 function startwert(f: Feld, w: FeldWert | undefined): string | string[] {
   if (w === undefined) return f.typ === "liste" ? [] : "";

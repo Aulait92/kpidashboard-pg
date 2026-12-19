@@ -525,7 +525,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <CardHeader title="Ihre Daten herunterladen" icon={Download} />
           <div className="space-y-3 p-5 text-sm" data-konto-export>
             <p className="text-[color:var(--muted)]">
-              Alle Leads, Abschlüsse, Termine und Chats als ZIP mit Excel-Dateien. Nach Vertragsende bewahren wir sie 24 Monate auf, eine frühere
+              Alle Leads, Abschlüsse, Termine und Nachrichten als ZIP mit Excel-Dateien. Nach Vertragsende bewahren wir sie 24 Monate auf, eine frühere
               Löschung wählen Sie bei der Kündigung.
             </p>
             <a href="/buyer/konto/export" className={buttonClass("secondary", "md")} data-konto-export-download>

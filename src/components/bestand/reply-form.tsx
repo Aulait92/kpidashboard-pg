@@ -11,7 +11,7 @@ import { Button } from "@/components/ui";
 import { Sheet } from "@/components/ui/sheet";
 import { recordReplyAction, type ReplyState } from "@/app/buyer/bestand/actions";
 
-const input = "mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-sm";
+const input = "mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-base sm:text-sm";
 
 export function ReplyForm({ readOnly }: { readOnly: boolean }) {
   const [state, action, pending] = useActionState<ReplyState, FormData>(recordReplyAction, {});
@@ -40,7 +40,7 @@ export function ReplyForm({ readOnly }: { readOnly: boolean }) {
           <option value="bounce">unzustellbar</option>
         </select>
       </label>
-      {state.error ? <p className="text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="text-rose-700">{state.error}</p> : null}
       {state.message ? (
         <p className="text-emerald-700" data-reply-result>
           {state.message}{" "}

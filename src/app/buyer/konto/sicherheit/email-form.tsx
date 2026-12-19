@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui";
 import { requestEmailChangeAction, type EmailChangeState } from "./actions";
 
 const input =
-  "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 
 /** Login-E-Mail ändern: Bestätigungslink an die neue Adresse (lib/email-aendern.ts). */
 export function EmailChangeForm({ current, hasPassword, readOnly }: { current: string; hasPassword: boolean; readOnly: boolean }) {
@@ -36,7 +36,7 @@ export function EmailChangeForm({ current, hasPassword, readOnly }: { current: s
           <input name="password" type="password" required autoComplete="current-password" className={input} disabled={readOnly} />
         </label>
       ) : null}
-      {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
       <button type="submit" className={buttonClass("primary", "md")} disabled={pending || readOnly}>
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Bestätigungslink senden

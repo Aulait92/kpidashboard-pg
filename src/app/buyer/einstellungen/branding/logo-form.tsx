@@ -8,9 +8,11 @@ import { Button } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { istAllianzVertreterSeite } from "@/lib/vertreter-seite";
 import { logoBestaetigenAction, logoEntfernenAction, logoHochladenAction, logoHolenAction } from "./actions";
+import { useConfirm } from "@/components/ui/confirm";
 
 export function LogoForm({ website: initialWebsite, dataUri, bestaetigt, canEdit }: { website: string; dataUri: string | null; bestaetigt: boolean; canEdit: boolean }) {
   const toast = useToast();
+  const bestaetigen = useConfirm();
   const [website, setWebsite] = useState(initialWebsite);
   const [erlaubt, setErlaubt] = useState(false);
   const [pending, start] = useTransition();
@@ -33,7 +35,7 @@ export function LogoForm({ website: initialWebsite, dataUri, bestaetigt, canEdit
         <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
           <input
             id="logo-website"
-            className="min-h-[40px] flex-1 rounded-[var(--radius-md)] border border-[color:var(--border)] px-3 text-sm"
+            className="min-h-[40px] flex-1 rounded-[var(--radius-md)] border border-[color:var(--border)] px-3 text-base sm:text-sm"
             placeholder="z. B. agentur-mustermann.de"
             value={website}
             disabled={!canEdit || pending}
@@ -96,9 +98,12 @@ export function LogoForm({ website: initialWebsite, dataUri, bestaetigt, canEdit
           )}
           <button
             type="button"
-            className="mt-3 inline-flex items-center gap-1.5 text-xs text-[color:var(--muted)] hover:text-rose-600"
+            className="mt-1 inline-flex min-h-10 items-center gap-1.5 text-xs text-[color:var(--muted)] hover:text-rose-600"
             disabled={!canEdit || pending}
-            onClick={() => run(logoEntfernenAction, "Logo entfernt")}
+            onClick={async () => {
+              if (!(await bestaetigen({ title: "Logo entfernen?", message: "Sie können jederzeit ein neues hochladen.", confirmLabel: "Entfernen", tone: "danger" }))) return;
+              run(logoEntfernenAction, "Logo entfernt");
+            }}
           >
             <Trash2 className="h-3.5 w-3.5" /> Logo entfernen
           </button>

@@ -181,14 +181,14 @@ function BeforeStart({
   const next = progress.open;
   const short = startNochVorne(startDate, new Date()) ? new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "long" }).format(startDate) : null;
   const ourLabel = (i: ChecklistItem) =>
-    i.key === "whatsapp" ? "WhatsApp verbinden" : i.key === "campaign" ? "Kampagne & Leadformular" : i.key === "testLead" ? "Testlead" : short ? `Go-live am ${short}` : "Go-live";
+    i.key === "whatsapp" ? "WhatsApp verbinden" : i.key === "campaign" ? "Kampagne & Leadformular" : i.key === "testLead" ? "Testlead" : short ? `Start am ${short}` : "Start";
 
   return (
     <div className="space-y-5">
       <Card className="ring-1 ring-[color:var(--brand)]/25">
         <div className="p-5 sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[color:var(--brand)] text-white">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[color:var(--brand)] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
               <Rocket className="h-5 w-5" />
             </span>
             <div>

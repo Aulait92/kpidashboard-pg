@@ -12,7 +12,7 @@ const VAT_RATE = 0.19;
 const eur = (n: number) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 const num = (n: number) => n.toLocaleString("de-DE");
 const primary =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2";
 
 /**
  * Knopf „Modul anfragen“ mit Fenster wie beim Buchen (Ole, 15.11.2026): Konditionen, Kontingent,
@@ -84,7 +84,7 @@ export function ModuleRequestButton({
             </a>{" "}
             (Abschnitt Leistungen und Vergütung, Zusatzmodule). Kosten entstehen erst, wenn wir das Modul nach Rücksprache mit Ihnen freischalten.
           </p>
-          {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
           <button type="submit" className={`${primary} w-full`} disabled={pending}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Anfrage senden

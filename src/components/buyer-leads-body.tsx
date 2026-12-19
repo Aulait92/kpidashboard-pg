@@ -25,8 +25,7 @@ import { weitereEmailsSuche } from "@/lib/lead-emails";
 import { CROSS_SELL_FILTER, CROSS_SELL_LABEL, crossSellOffenWhere } from "@/lib/cross-sell-offen";
 import { ladeCrossSellVerkauf } from "@/lib/cross-sell-verkauf-server";
 import { CrossSellLeiste } from "@/components/bestand/cross-sell-angebot";
-import { istZuTun, kontaktAnsicht, kontakteZeitraumWhere, VERLORENE_PARAM, verloreneModus, verloreneStandard, verloreneWhere, zuTunRang } from "@/lib/kontakt-liste";
-import { isLostStatus } from "@/lib/lead-lost";
+import { ausgeblendetWhere, istZuTun, kontaktAnsicht, kontakteZeitraumWhere, phaseBlendetAus, VERLORENE_PARAM, verloreneModus, verloreneStandard, verloreneWhere, zuTunRang } from "@/lib/kontakt-liste";
 import { zaehltAlsTermin } from "@/lib/kpis";
 import { produktWhere } from "@/lib/produkt-filter";
 import { ladeProduktFilter } from "@/lib/produkt-filter-server";
@@ -84,17 +83,19 @@ export async function BuyerLeadsBody({
   const zustaendig = await ladeZustaendigFilter(team, params.zustaendig);
   // Team-Leads (Ole, 01.12.2026, lib/lead-ziehen.ts): Berater sehen freie Leads und übernehmen sie mit „Mir zuteilen“
   const teamLeads = isAdvisor(team) ? await ziehbareLeads(team, 100, zeitraum) : null;
-  // Verlorene ausblenden (Ole, 08.12.2026, lib/kontakt-liste.ts): wirkt auf Liste und alle Zähler der Ansichten
+  // Verlorene und gewonnene ausblenden (Ole, 08.12.2026 und 19.12.2026, lib/kontakt-liste.ts): wirkt auf Liste und alle
+  // Zähler der Ansichten; nicht bei Suche, Phase „Kein Interesse“/„Abschluss“ und den Filtern aus Zahlen
   const kontext = {
     suche: !!q,
-    verlorenePhase: !!PIPELINE_PHASES.find((p) => p.key === phaseKey)?.statuses.some((s) => isLostStatus(s)),
+    verlorenePhase: phaseBlendetAus(PIPELINE_PHASES.find((p) => p.key === phaseKey)?.statuses),
     verlustFilter: !!verlust,
+    crossSell: !!crossSell,
   };
   const verlorene = verloreneModus(params[VERLORENE_PARAM], kontext);
-  const ohneVerlorene = verloreneWhere(verlorene);
+  const ohneVerlorene = verloreneWhere(verlorene, endOfToday);
   // Chip erst, wenn es überhaupt Verlorene gibt (wie der Produktfilter erst ab zwei Produkten)
   const verloreneChip =
-    !verlust && (!!params[VERLORENE_PARAM] || (await prisma.lead.count({ where: { ...leadScope(team), ...verloreneWhere("nur") }, take: 1 })) > 0);
+    !verlust && (!!params[VERLORENE_PARAM] || (await prisma.lead.count({ where: { ...leadScope(team), ...ausgeblendetWhere() }, take: 1 })) > 0);
   const nachProdukt = {
     ...(produktFilter.aktiv ? produktWhere(produktFilter.aktiv) : verlust && params.produkt ? { source: params.produkt } : {}),
     ...zustaendig.where,
@@ -287,7 +288,7 @@ export async function BuyerLeadsBody({
   const verloreneVersteckt =
     // Nur in „Alle“ ohne Phase genau: dort wären die Verlorenen nach dem Einblenden auch zu sehen
     shown.length === 0 && verlorene === "aus" && activeView.key === "alle" && !phase
-      ? (await prisma.lead.count({ where: { ...leadScope(team), ...nachProdukt, ...(noStepView ? {} : zeitraum), ...verloreneWhere("nur") }, take: 1 })) > 0
+      ? (await prisma.lead.count({ where: { ...leadScope(team), ...nachProdukt, ...(noStepView ? {} : zeitraum), ...ausgeblendetWhere() }, take: 1 })) > 0
       : false;
   const verloreneHref = (() => {
     const p = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && k !== VERLORENE_PARAM) as [string, string][]);
@@ -344,9 +345,9 @@ export async function BuyerLeadsBody({
                 {
                   kind: "select" as const,
                   key: VERLORENE_PARAM,
-                  label: "Verlorene",
+                  label: "Offen",
                   options: [
-                    { value: "aus", label: "Ausblenden", kurz: "Ohne Verlorene" },
+                    { value: "aus", label: "Nur offene Kontakte", kurz: "Nur offene" },
                     { value: "nur", label: "Nur verlorene zeigen", kurz: "Nur Verlorene" },
                   ],
                   nurWert: true,
@@ -442,9 +443,9 @@ export async function BuyerLeadsBody({
             ) : verloreneVersteckt ? (
               // Leer nur wegen ausgeblendeter Verlorener: eine Handlung, sie einzublenden
               <>
-                Keine offenen Kontakte, nur verlorene.{" "}
+                Keine offenen Kontakte, nur abgeschlossene oder verlorene.{" "}
                 <Link href={verloreneHref} scroll={false} className="font-medium text-[color:var(--brand)] underline" data-verlorene-anzeigen>
-                  Verlorene anzeigen
+                  Alle anzeigen
                 </Link>
               </>
             ) : zuTunView && hatKontakte ? (

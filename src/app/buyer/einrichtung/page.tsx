@@ -966,7 +966,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 function OurPart({ ours, startDate }: { ours: { key: string; done: boolean }[]; startDate: Date | null }) {
   const short = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "numeric", month: "long" });
   const label = (k: string) =>
-    k === "whatsapp" ? "WhatsApp verbinden" : k === "campaign" ? "Kampagne & Leadformular" : k === "testLead" ? "Testlead" : startDate ? `Go-live am ${short.format(startDate)}` : "Go-live";
+    k === "whatsapp" ? "WhatsApp verbinden" : k === "campaign" ? "Kampagne & Leadformular" : k === "testLead" ? "Testlead" : startDate ? `Start am ${short.format(startDate)}` : "Start";
   return (
     <div className="mt-4 border-t border-[color:var(--border)] pt-3 text-sm">
       <span className="font-medium">Unser Teil: </span>
@@ -1103,7 +1103,7 @@ function WhatsAppStep({
             <CheckCircle2 className="h-4 w-4" /> Verbunden{account?.phoneNumber ? `: +${account.phoneNumber.replace(/^\+/, "")}` : ""}
           </p>
           <p className="text-sm text-[color:var(--muted)]">
-            Ihr Assistent schreibt neue Leads ab dem Start über diese Nummer an. Alle Gespräche finden Sie unter „Chats“.
+            Ihr Assistent schreibt neue Leads ab dem Start über diese Nummer an. Alle Gespräche finden Sie unter „Nachrichten“.
           </p>
         </div>
       ) : invited ? (

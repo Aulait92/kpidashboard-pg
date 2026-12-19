@@ -1,9 +1,9 @@
 "use client";
 
 // „Filter“ in Kontakte (UX-Entwurf 19.12.2026). Wer: Vermittler, der seine Kontakte durchgeht, oft am Handy. Aufgabe:
-// selten den Zeitraum ändern oder Verlorene einblenden. Beides lag vorher sichtbar über der Liste (Zeitraum oben rechts,
+// selten den Zeitraum ändern oder Abschlüsse und Verlorene einblenden. Beides lag vorher sichtbar über der Liste (Zeitraum oben rechts,
 // Chip „Ohne Verlorene“) und drängte die Liste nach unten; jetzt hinter einem Knopf, die Zahl zeigt geänderte Filter.
-// Wirkt sofort über die URL wie FilterChips; Standard: letzte 30 Tage, Verlorene ausgeblendet.
+// Wirkt sofort über die URL wie FilterChips; Standard: letzte 30 Tage, Abschluss und Verloren ausgeblendet.
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -14,9 +14,10 @@ import { RANGE_LABELS, type RangeKey } from "@/lib/date-ranges";
 import { cn } from "@/lib/utils";
 
 const ZEITRAEUME: Exclude<RangeKey, "custom">[] = ["today", "last7", "last30", "thisMonth", "lastMonth", "thisYear", "max"];
+// Standard „Nur offene Kontakte“: Abschluss und Verloren ausgeblendet (Ole, 19.12.2026; vorher nur Verlorene)
 const VERLORENE = [
-  { value: "aus", label: "Ausblenden" },
-  { value: "zeigen", label: "Anzeigen" },
+  { value: "aus", label: "Nur offene Kontakte" },
+  { value: "zeigen", label: "Auch Abschluss und Verloren" },
   { value: "nur", label: "Nur verlorene" },
 ] as const;
 
@@ -71,7 +72,7 @@ export function KontakteFilter({
       <Button icon={SlidersHorizontal} onClick={() => setOffen(true)} className={cn("h-10 sm:h-9", pending && "opacity-60")} aria-label={geaendert ? `Filter, ${geaendert} geändert` : "Filter"} data-kontakte-filter>
         Filter
         {geaendert ? (
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[color:var(--brand)] px-1.5 text-xs font-semibold tabular-nums text-white">{geaendert}</span>
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[color:var(--brand)] px-1.5 text-xs font-semibold tabular-nums text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">{geaendert}</span>
         ) : null}
       </Button>
       <Sheet
@@ -98,7 +99,7 @@ export function KontakteFilter({
           </fieldset>
           {verloreneWahl ? (
             <fieldset>
-              <legend className="px-3 pb-1 text-xs font-semibold text-[color:var(--muted)]">Verlorene Kontakte</legend>
+              <legend className="px-3 pb-1 text-xs font-semibold text-[color:var(--muted)]">Abschluss und Verloren</legend>
               {VERLORENE.map((o) => wahl(verlorene === o.value, o.label, () => setze({ verlorene: o.value === verloreneStandard ? null : o.value })))}
             </fieldset>
           ) : null}

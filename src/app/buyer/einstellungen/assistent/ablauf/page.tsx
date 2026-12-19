@@ -86,7 +86,7 @@ function Phase({ p, nr, aus }: { p: AblaufPhase; nr: number; aus: boolean }) {
   return (
     <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-sm)]" data-ablauf-phase={p.key}>
       <div className="flex items-start gap-3 border-b border-[color:var(--border)] px-5 py-3.5">
-        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--brand)] text-xs font-bold text-white">{nr}</span>
+        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color:var(--brand)] text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">{nr}</span>
         <div className="min-w-0">
           <h2 className="font-semibold">{p.titel}</h2>
           <p className="text-xs text-[color:var(--muted)]">{p.bezug}</p>

@@ -12,7 +12,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { consentWhatsAppAction, requestConsentAction, setConsentAction, type SettingsState } from "@/app/buyer/bestand/actions";
 
 type Value = "ja" | "nein" | null;
-const sel = "mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-2 text-sm";
+const sel = "mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-2 text-base sm:text-sm";
 const LABEL: Record<string, string> = { ja: "ja", nein: "nein", unbekannt: "unbekannt" };
 
 /** uwg = E-Mail nach § 7 Abs. 3 UWG möglich (Bestätigung des Vermittlers und Nachweis zum Widerspruchshinweis für diesen Kunden). */
@@ -110,11 +110,11 @@ export function ConsentRowAction({ existingCustomerId, name, email, whatsapp, hi
             ) : null}
           </div>
           {!mailAllowed && !done ? <p className="text-[color:var(--muted)]">Den Link geben Sie im Termin oder in Ihrem Chat weiter.</p> : null}
-          {error ? <p className="text-rose-700">{error}</p> : null}
+          {error ? <p role="alert" className="text-rose-700">{error}</p> : null}
           {done?.kind === "mailed" ? <p className="text-emerald-700">Die Anfrage ist per E-Mail unterwegs.</p> : null}
           {done?.kind === "whatsapp" ? <p className="text-emerald-700">Per WhatsApp gesendet.</p> : null}
           {done?.kind === "copied" && done.text ? (
-            <textarea readOnly value={done.text} rows={4} className="w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-sm" data-consent-link aria-label="Kopierter Text" />
+            <textarea readOnly value={done.text} rows={4} className="w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-base sm:text-sm" data-consent-link aria-label="Kopierter Text" />
           ) : null}
 
           <details className="group border-t border-[color:var(--border)] pt-3 [&>summary::-webkit-details-marker]:hidden" data-consent-proof>
@@ -164,7 +164,7 @@ export function ConsentRowAction({ existingCustomerId, name, email, whatsapp, hi
                 </div>
                 <p className="text-xs text-[color:var(--muted)]">Ohne diesen Nachweis gehen E-Mails an diesen Kunden nur mit Einwilligung raus (§ 7 Abs. 3 UWG).</p>
               </div>
-              {saved.error ? <p className="text-rose-700">{saved.error}</p> : null}
+              {saved.error ? <p role="alert" className="text-rose-700">{saved.error}</p> : null}
               {saved.ok ? <p className="text-emerald-700">{saved.message}</p> : null}
               <Button type="submit" size="md" disabled={saving || readOnly}>
                 Speichern

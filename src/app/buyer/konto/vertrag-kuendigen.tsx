@@ -124,7 +124,7 @@ export function VertragKuendigen({
                 className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20"
               />
             </label>
-            {intent.error ? <p className="font-medium text-rose-700">{intent.error}</p> : null}
+            {intent.error ? <p role="alert" className="font-medium text-rose-700">{intent.error}</p> : null}
             <button type="submit" className={buttonClass("primary", "md", "h-11 w-full")} disabled={intentPending || readOnly || !reason} data-churn-weiter>
               {intentPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Weiter
@@ -220,10 +220,10 @@ export function VertragKuendigen({
               rows={2}
               maxLength={1000}
               defaultValue={reasonText}
-              className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20"
+              className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20"
             />
           </label>
-          {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
           <button type="submit" className={buttonClass("primary", "md", "h-11 w-full")} disabled={pending || readOnly} data-vertrag-jetzt-kuendigen>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Jetzt kündigen
@@ -288,7 +288,7 @@ function OfferForm({
           {callPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {o.cta}
         </button>
-        {callError ? <p className="w-full font-medium text-rose-700">{callError}</p> : null}
+        {callError ? <p role="alert" className="w-full font-medium text-rose-700">{callError}</p> : null}
       </form>
     );
   }

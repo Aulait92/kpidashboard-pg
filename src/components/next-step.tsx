@@ -373,7 +373,7 @@ export function LostSheet({
   return (
     <Sheet open onClose={onClose} title="Warum verloren?" message={name}>
       {!info ? (
-        error ? <p className="px-5 py-4 text-sm text-rose-700">{error}</p> : <Loading />
+        error ? <p role="alert" className="px-5 py-4 text-sm text-rose-700">{error}</p> : <Loading />
       ) : (
         <div data-lost-sheet>
           {!appointmentId ? (
@@ -891,7 +891,7 @@ export function NextStepButton({
   appointmentId?: string | null;
   resultMissing?: boolean;
   className?: string;
-  /** Beschriftung (Standard: „Nächster Schritt“ bzw. „Ergebnis eintragen“) */
+  /** Beschriftung (Standard: „Nächsten Schritt festlegen“ bzw. „Ergebnis eintragen“) */
   label?: string;
 }) {
   const { done } = useStepDone();
@@ -912,7 +912,7 @@ export function NextStepButton({
         data-next-step-button
       >
         <Check className="h-3.5 w-3.5" />
-        {resultMissing ? "Ergebnis eintragen" : (label ?? "Nächster Schritt")}
+        {resultMissing ? "Ergebnis eintragen" : (label ?? "Nächsten Schritt festlegen")}
       </button>
       {open
         ? createPortal(

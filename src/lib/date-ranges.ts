@@ -45,7 +45,7 @@ export const RANGE_LABELS: Record<Exclude<RangeKey, "custom">, string> = {
   thisMonth: "Dieser Monat",
   lastMonth: "Letzter Monat",
   thisYear: "Dieses Jahr",
-  max: "Maximum",
+  max: "Alle",
 };
 
 // Wochenstart auf Montag (DE) + Berlin-Zeitzone.

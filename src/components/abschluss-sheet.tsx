@@ -9,6 +9,7 @@ import { artInfo, encodeSparte } from "@/lib/eigene-produkte";
 import { abschlussWert, anteil, EigenesProduktFelder, produktEingabe, sonstigesStandard, type ProduktEingabe } from "@/components/eigenes-produkt-felder";
 import { useEigeneProdukte, useProvisionRates } from "@/components/provision-context";
 import { META_LERNT } from "@/lib/zahlen-tipps";
+import { autoFokus } from "@/lib/autofokus";
 
 /** Braucht der Abschluss eine Eingabe? (nein bei festem Provisionsbetrag) */
 export function asksCloseValue(source: string | null | undefined, rates?: ProvisionOverrides): boolean {
@@ -142,7 +143,7 @@ export function AbschlussSheet({
         ) : null}
         <div className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 focus-within:border-[color:var(--brand)]">
           <input
-            autoFocus={!needsSparte}
+            autoFocus={!needsSparte && autoFokus()}
             inputMode="decimal"
             aria-label={label}
             placeholder={field.placeholder}

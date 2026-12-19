@@ -36,7 +36,7 @@ import { abrechnungsplan, ABRECHNUNGSTAG_MAX, ersterAbrechnungstag, VORAUSZAHLUN
 const PRODUCT_SUGGESTIONS = PRODUKT_VORSCHLAEGE;
 
 const input =
-  "h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-sm outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-sm outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 const label = "text-xs font-medium text-[color:var(--muted)]";
 
 export function OfferForm({
@@ -862,7 +862,7 @@ export function OfferForm({
                 sub={`${geschenkt(price.prepayFreeMonths)} (spart ${eur(price.annualSavings)}) · ${eur(withVat(price.annualTotal))} brutto`}
               />
             ) : null}
-            {error ? <p className="rounded-md bg-rose-50 px-3 py-2 text-rose-700">{error}</p> : null}
+            {error ? <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-rose-700">{error}</p> : null}
             <Button type="button" variant="primary" size="md" className="w-full" disabled={pending} onClick={submit}>
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {entwurf?.duplikat ? "Als neuen Entwurf anlegen" : entwurf?.neueVersion ? "Als neue Version speichern" : entwurf ? "Speichern" : "Angebot erstellen"}

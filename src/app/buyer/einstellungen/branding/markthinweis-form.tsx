@@ -27,7 +27,7 @@ export function MarkthinweisForm({ text: initial, standard, canEdit }: { text: s
       </label>
       <input
         id="markthinweis"
-        className="min-h-[40px] w-full rounded-[var(--radius-md)] border border-[color:var(--border)] px-3 text-sm"
+        className="min-h-[40px] w-full rounded-[var(--radius-md)] border border-[color:var(--border)] px-3 text-base sm:text-sm"
         value={text}
         maxLength={300}
         disabled={!canEdit || pending}

@@ -332,3 +332,27 @@ export function musterKuendigung(f: { name: string; versicherer?: string | null;
     "[Anschrift, Ort, Datum, Unterschrift]",
   ].join("\n");
 }
+
+/**
+ * Vorschau einer Vorlage mit Beispielwerten (UX-Paket 2, 19.12.2026): In der Vorlagenliste stand der rohe Betreff
+ * „{betreff_name}kurz zu {ihr_produkt}“. Jetzt „Frau Beispiel, kurz zu Ihrer Anfrage“.
+ */
+export function mitBeispielwerten(text: string): string {
+  const zusatz = Object.fromEntries(ZUSATZ_PLATZHALTER.map((p) => [p.slice(1, -1), "…"])) as Partial<Record<ZusatzKey, string>>;
+  return fuelle(text, {
+    ...zusatz,
+    vorname: "Anna",
+    nachname: "Beispiel",
+    name: "Anna Beispiel",
+    produkt: "Zahnzusatzversicherung",
+    meinname: "Ihr Name",
+    anrede: "Guten Tag Frau Beispiel",
+    terminlink: "…",
+    betreff_name: "Frau Beispiel, ",
+    ihr_produkt: "Ihrer Anfrage",
+    rueckruf_1: "heute um 17 Uhr",
+    rueckruf_2: "morgen um 10 Uhr",
+    anruf_tag: "Donnerstag",
+    rueckruf_link: "…",
+  });
+}

@@ -370,7 +370,7 @@ export function AbsenceSheet({
           </label>
         ) : null}
 
-        {error ? <p className="text-sm font-medium text-rose-700">{error}</p> : null}
+        {error ? <p role="alert" className="text-sm font-medium text-rose-700">{error}</p> : null}
 
         <Button type="submit" variant="primary" size="md" className="w-full" icon={pending ? undefined : Plane} disabled={pending}>
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}

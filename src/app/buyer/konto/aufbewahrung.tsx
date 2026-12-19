@@ -69,7 +69,7 @@ export function Aufbewahrung({
           <span>Ich habe meine Daten heruntergeladen oder brauche sie nicht mehr. Bitte jetzt endgültig löschen. Eine Wiederherstellung ist danach nicht möglich.</span>
         </label>
       ) : null}
-      {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
       {state.ok && state.message ? <p className="font-medium text-emerald-700">{state.message}</p> : null}
       <button type="submit" className={buttonClass(deletesNow ? "danger" : "secondary", "md")} disabled={pending || readOnly || (picked === choice && !deletesNow)} data-aufbewahrung-speichern>
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}

@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronDown, Copy, Download, ExternalLink, Mail, MessageCircle } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm";
 import {
   vollmachtAnfordernAction,
   vollmachtEigeneAction,
@@ -65,6 +66,7 @@ export function MaklervollmachtAktionen({ leadId, v, readOnly, hatEmail, wa }: {
   const toast = useToast();
   const router = useRouter();
   const [busy, start] = useTransition();
+  const bestaetigen = useConfirm();
   const [link, setLink] = useState<string | null>(v?.status === "offen" && !v.abgelaufen ? v.link : null);
   const datei = useRef<HTMLInputElement | null>(null);
 
@@ -133,8 +135,8 @@ export function MaklervollmachtAktionen({ leadId, v, readOnly, hatEmail, wa }: {
             <button
               type="button"
               disabled={busy}
-              onClick={() => {
-                if (!confirm("Hat der Kunde die Vollmacht widerrufen? Die Dokumente bleiben als Nachweis gespeichert.")) return;
+              onClick={async () => {
+                if (!(await bestaetigen({ title: "Hat der Kunde die Vollmacht widerrufen?", message: "Die Dokumente bleiben als Nachweis gespeichert.", confirmLabel: "Widerruf eintragen", tone: "danger" }))) return;
                 start(async () => melde(await vollmachtWiderrufenAction(v.id, leadId)));
               }}
               className="text-[color:var(--muted)] hover:text-rose-700"

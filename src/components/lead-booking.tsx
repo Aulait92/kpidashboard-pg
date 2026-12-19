@@ -101,7 +101,7 @@ export function SlotPicker({ leadId, onBooked, onNoCalendar }: { leadId: string;
   if (state.error) {
     return (
       <div className="space-y-2 text-sm">
-        <p className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-rose-800">{state.error}</p>
+        <p role="alert" className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-rose-800">{state.error}</p>
         <Button size="sm" onClick={load}>
           Nochmal laden
         </Button>
@@ -203,7 +203,7 @@ export function ManualTerminForm({ leadId, onSaved }: { leadId: string; onSaved:
         <textarea className="input w-full" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
       <p className="text-xs text-[color:var(--muted)]">Steht auf „Heute“ und im Kontakt, aber nicht in Ihrem Kalender und ohne Erinnerung an den Kunden.</p>
-      {error ? <p className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-rose-800">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-rose-800">{error}</p> : null}
       <Button variant="primary" size="md" className="w-full" disabled={pending || !date || !time} onClick={save}>
         {pending ? "Wird gespeichert …" : "Termin eintragen"}
       </Button>

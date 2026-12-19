@@ -11,6 +11,7 @@ import { buttonClass } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { GRUND_MAX, GRUND_MIN } from "@/lib/chat-dateien";
 import { supportZugriffAction } from "@/app/admin/whatsapp/support-zugriff-actions";
+import { autoFokus } from "@/lib/autofokus";
 
 export function SupportZugriffKnopf({ messageId, titel }: { messageId: string; titel: string }) {
   const [offen, setOffen] = useState(false);
@@ -77,7 +78,7 @@ export function SupportZugriffKnopf({ messageId, titel }: { messageId: string; t
                 value={grund}
                 maxLength={GRUND_MAX}
                 rows={3}
-                autoFocus
+                autoFocus={autoFokus()}
                 onChange={(e) => {
                   setGrund(e.target.value);
                   setFehler(null);

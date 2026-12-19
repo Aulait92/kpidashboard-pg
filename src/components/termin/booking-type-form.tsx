@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import type { SourceResult } from "@/lib/calendar/sources";
 
 type Action = (prev: SourceResult, fd: FormData) => Promise<SourceResult>;
-const select = "w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-sm";
+const select = "w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-base sm:text-sm";
 const NOTICE_LABEL: Record<number, string> = { 60: "1 Stunde", 120: "2 Stunden", 240: "4 Stunden", 720: "12 Stunden", 1440: "1 Tag", 2880: "2 Tage" };
 
 /** Einstellungen eines Termintyps der Vertriebs-Buchungsseite (Admin). */
@@ -81,7 +81,7 @@ export function BookingTypeForm({
         <button type="submit" disabled={pending} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-sm font-semibold">
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Speichern
         </button>
-        {state.error ? <span className="text-sm text-rose-700">{state.error}</span> : state.info ? <span className="text-sm text-emerald-700">{state.info}</span> : null}
+        {state.error ? <span role="alert" className="text-sm text-rose-700">{state.error}</span> : state.info ? <span className="text-sm text-emerald-700">{state.info}</span> : null}
       </div>
     </form>
   );

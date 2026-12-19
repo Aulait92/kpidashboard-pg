@@ -26,7 +26,7 @@ export default async function SupportZugriffePage() {
       <div className="space-y-3" data-support-zugriffe>
         {eintraege.length ? (
           <>
-            <p className="px-1 text-sm text-[color:var(--muted)]">Jeder Zugriff unseres Supports auf ein Dokument in Ihren Chats, mit Grund.</p>
+            <p className="px-1 text-sm text-[color:var(--muted)]">Jeder Zugriff unseres Supports auf ein Dokument in Ihren Nachrichten, mit Grund.</p>
             <Card>
               <ul className="divide-y divide-[color:var(--border)]">
                 {eintraege.map((e) => (
@@ -45,7 +45,7 @@ export default async function SupportZugriffePage() {
             <EmptyState
               icon={ShieldCheck}
               title="Bisher kein Zugriff"
-              text="Öffnet unser Support ein Dokument in Ihren Chats, steht es hier mit Grund, und Sie bekommen eine E-Mail."
+              text="Öffnet unser Support ein Dokument in Ihren Nachrichten, steht es hier mit Grund, und Sie bekommen eine E-Mail."
             />
           </Card>
         )}

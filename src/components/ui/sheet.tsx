@@ -3,7 +3,7 @@
 // Auswahlfenster: auf dem Handy von unten, am Desktop mittig. Für alle
 // Neben-Aktionen einer Zeile, damit pro Zeile nur eine Hauptaktion sichtbar ist.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { portalZiel } from "@/lib/portal-ziel";
 import { impact } from "@/lib/haptics";
@@ -56,18 +56,56 @@ export function Sheet({
       if (weit) onClose();
     },
   };
+  const titelId = useId();
+  const textId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // onClose ändert sich bei jedem Rendern der Eltern; die Fokusführung soll nur beim Öffnen/Schließen laufen.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
   useEffect(() => {
     if (!open) return;
     impact("light"); // Auswahlfenster/Kontextmenü öffnet
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // Fokus ins Fenster (Tastatur, Screenreader) und beim Schließen zurück an den auslösenden Knopf (UX-Paket 1)
+    const vorher = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const fokusierbar = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+    const t = window.setTimeout(() => {
+      const d = dialogRef.current;
+      if (d && !d.contains(document.activeElement)) d.focus({ preventScroll: true });
+    }, 0);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+      // Tab bleibt im Fenster
+      if (e.key === "Tab" && dialogRef.current) {
+        const el = fokusierbar();
+        if (!el.length) return;
+        const erstes = el[0];
+        const letztes = el[el.length - 1];
+        if (e.shiftKey && (document.activeElement === erstes || document.activeElement === dialogRef.current)) {
+          e.preventDefault();
+          letztes.focus();
+        } else if (!e.shiftKey && document.activeElement === letztes) {
+          e.preventDefault();
+          erstes.focus();
+        }
+      }
+    };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      window.clearTimeout(t);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      if (vorher && document.contains(vorher)) vorher.focus({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   // Per Portal direkt an <body> (Ole, 17.11.2026: Fenster oben abgeschnitten). Sonst ist „fixed“ an einen Vorfahren mit
   // transform/filter gebunden (z. B. animierte Karte) statt an den Bildschirm.
@@ -75,17 +113,21 @@ export function Sheet({
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <div className="ui-backdrop absolute inset-0 bg-slate-900/40" onClick={onClose} />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className="ui-sheet relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[var(--radius-lg)] bg-white pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-lg)] sm:max-h-[85vh] sm:rounded-[var(--radius-lg)] sm:pb-0"
+        aria-labelledby={title ? titelId : undefined}
+        aria-describedby={message ? textId : undefined}
+        tabIndex={-1}
+        className="ui-sheet relative flex outline-none max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[var(--radius-lg)] bg-white pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-lg)] sm:max-h-[85vh] sm:rounded-[var(--radius-lg)] sm:pb-0"
         style={drag ? { transform: `translateY(${drag}px)`, transition: "none" } : undefined}
       >
         <div {...wisch} className="shrink-0 touch-none">
           <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-[color:var(--border-strong)] sm:hidden" />
           {title || message ? (
             <div className="border-b border-[color:var(--border)] px-5 pb-3 pt-3">
-              {title ? <div className="text-[15px] font-semibold">{title}</div> : null}
-              {message ? <div className="mt-0.5 text-xs text-[color:var(--muted)]">{message}</div> : null}
+              {title ? <h2 id={titelId} className="text-[15px] font-semibold">{title}</h2> : null}
+              {message ? <p id={textId} className="mt-0.5 text-xs text-[color:var(--muted)]">{message}</p> : null}
             </div>
           ) : (
             <div className="h-3 sm:hidden" />
@@ -97,7 +139,7 @@ export function Sheet({
           <button
             type="button"
             onClick={onClose}
-            className="h-12 w-full shrink-0 border-t border-[color:var(--border)] text-sm font-medium text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)]"
+            className="h-12 w-full shrink-0 border-t border-[color:var(--border)] text-sm font-medium text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)] focus-visible:bg-[color:var(--surface-sunken)] focus-visible:outline-none"
           >
             {schliessenText}
           </button>
@@ -130,7 +172,7 @@ export function ActionSheet({
       <ul className="divide-y divide-[color:var(--border)]">
         {actions.map((a) => {
           const cls = cn(
-            "flex h-12 w-full items-center gap-3 px-5 text-left text-[15px] transition hover:bg-[color:var(--surface-sunken)] active:bg-[color:var(--surface-sunken)]",
+            "flex h-12 w-full items-center gap-3 px-5 text-left text-[15px] transition hover:bg-[color:var(--surface-sunken)] focus-visible:bg-[color:var(--surface-sunken)] focus-visible:outline-none active:bg-[color:var(--surface-sunken)]",
             a.tone === "danger" ? "text-rose-700" : a.tone === "primary" ? "font-semibold text-[color:var(--brand)]" : "text-[color:var(--foreground)]",
           );
           const inner = (

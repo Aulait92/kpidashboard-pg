@@ -152,7 +152,7 @@ function DeleteDialog({ existingCustomerId, name, onClose }: { existingCustomerI
           <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" data-customer-delete-confirm />
           <span>Ich möchte {name} endgültig löschen.</span>
         </label>
-        {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+        {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
         <Button type="submit" variant="danger" size="md" className="w-full" disabled={pending} icon={pending ? Loader2 : Trash2} data-customer-delete-submit>
           Endgültig löschen
         </Button>
@@ -262,7 +262,7 @@ function ReferralDialog({ existingCustomerId, name, mode, onClose }: { existingC
             <div>
               <div className="mb-1.5 text-xs font-medium text-[color:var(--muted)]">So sieht die Nachricht aus</div>
               {preview?.ok === false ? (
-                <p className="text-rose-700">{preview.error}</p>
+                <p role="alert" className="text-rose-700">{preview.error}</p>
               ) : text ? (
                 <div className="max-w-sm whitespace-pre-wrap rounded-2xl [overflow-wrap:anywhere] rounded-tl-sm bg-[#dcf8c6] px-4 py-3 text-[14px] leading-snug text-zinc-900 shadow-sm" data-referral-preview>
                   {text}
@@ -272,7 +272,7 @@ function ReferralDialog({ existingCustomerId, name, mode, onClose }: { existingC
               )}
               <p className="mt-1.5 text-xs text-[color:var(--muted)]">[persönlicher Link] wird beim Senden durch den Link für diesen Kunden ersetzt.</p>
             </div>
-            {state.error && !state.text ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+            {state.error && !state.text ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
             {mode === "copy" ? <p className="text-xs text-[color:var(--muted)]">Es wird nichts verschickt. Sie bekommen den Text mit dem persönlichen Link zum Kopieren oder Teilen.</p> : null}
             <button type="submit" className={buttonClass("primary", "md", "w-full")} disabled={pending} data-referral-submit>
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "send" ? <Send className="h-4 w-4" /> : <Copy className="h-4 w-4" />}

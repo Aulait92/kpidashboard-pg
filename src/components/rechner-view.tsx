@@ -86,7 +86,7 @@ export function RechnerView({ config, cpl, initial }: { config: RechnerConfig; c
     <div className="min-h-screen bg-[color:var(--background)]">
       <header className="border-b border-[color:var(--border)] bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:px-6">
-          <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[color:var(--brand)] text-sm font-bold text-white">↗</span>
+          <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[color:var(--brand)] text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">↗</span>
           <span className="font-semibold">performance<span className="text-[color:var(--brand)]">growth</span></span>
         </div>
       </header>
@@ -336,7 +336,7 @@ export function RechnerView({ config, cpl, initial }: { config: RechnerConfig; c
               <Ergebnis r={r} bestand={bestand} storno={input.storno} />
             )}
             <div className="flex flex-col gap-2 sm:flex-row">
-              <a href={config.contactUrl} className="inline-flex h-11 flex-1 items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 font-semibold text-white hover:bg-[color:var(--brand-dark)]">
+              <a href={config.contactUrl} className="inline-flex h-11 flex-1 items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 font-semibold text-white hover:bg-[color:var(--brand-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
                 {config.contactLabel}
               </a>
               <button

@@ -41,6 +41,11 @@ Ablauf, Prüfung (SUS 90+) und Screenshots: Skill `.claude/skills/pg-design/`.
   Status-Chips immer über `statusToneClass()` (gleiche Farbe je Phase überall).
 - `EmptyState`, `Skeleton`, `PageSkeleton`.
 - `useToast().show({ message, actionLabel, onAction })` – Rückmeldung/Undo.
+- `useConfirm()` / `ConfirmSubmitButton` (`ui/confirm.tsx`) – Rückfrage im App-Stil statt `window.confirm`.
+- `Switch` (`ui/switch.tsx`) – Schalter mit 44-px-Tippfläche; Text daneben per `<label htmlFor>`.
+- `INPUT_CLASS` / `inputClass()` – Eingabefeld, am Handy 16 px Schrift (kein iOS-Zoom).
+- `useUngespeichertWarnung()` (`ui/ungespeichert.tsx`) – Warnung vor ungespeicherten Änderungen in langen Formularen.
+- Ladezustand beim Seitenwechsel: `src/app/buyer/loading.tsx` (`PageSkeleton`).
 - Seitenrahmen: `BuyerShell` + `PageHeader` (`src/components/buyer-shell.tsx`).
 
 ## Status-Farben

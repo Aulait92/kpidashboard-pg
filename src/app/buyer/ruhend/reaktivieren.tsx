@@ -14,7 +14,7 @@ export function Reaktivieren({ disabled = false }: { disabled?: boolean }) {
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
         Konto reaktivieren
       </button>
-      {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
     </form>
   );
 }

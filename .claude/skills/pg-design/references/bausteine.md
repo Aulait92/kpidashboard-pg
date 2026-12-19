@@ -36,6 +36,10 @@ Fließtext `text-sm`, Meta `text-xs text-[color:var(--muted)]`. Zahlen in Spalte
 | `useToast().show({ message, actionLabel, onAction })` | `toast.tsx` | Rückmeldung, „Rückgängig“ |
 | `ActionMenu` | `menu.tsx` | Neben-Aktionen am Desktop (Aufklapp-Menü) |
 | `Sheet`, `ActionSheet`, `TapRow` | `sheet.tsx` | Auswahlfenster: Handy von unten, Desktop mittig; für Neben-Aktionen einer Zeile |
+| `useConfirm()`, `ConfirmSubmitButton` | `confirm.tsx` | Rückfrage im App-Stil statt `window.confirm` (Sheet, Knopf als Handlung, `tone: "danger"` beim Löschen); Provider steckt im `ToastProvider` |
+| `Switch` | `switch.tsx` | Schalter 28 × 48 px, Tippfläche 44 px; Text daneben als `<label htmlFor>` antippbar |
+| `useUngespeichertWarnung(formRef, state)` | `ungespeichert.tsx` | Lange Formulare: fragt vor dem Verlassen mit ungespeicherten Änderungen |
+| `INPUT_CLASS`, `inputClass()` | `index.tsx` | Eingabefeld: Handy 44 px und 16 px Schrift, ab sm 40 px und 14 px |
 | `FilterChips` | `filter-chips.tsx` | Suche plus Filter-Chips, wirkt sofort über URL-Parameter |
 | `FileDrop` | `file-drop.tsx` | Datei hochladen (Ziehen oder Tippen) |
 | `AutoSubmitSelect`, `CloseDetailsForm` | `auto-submit-select.tsx`, `close-details-on-submit.tsx` | Auswahl speichert sofort; aufgeklappten Bereich nach dem Speichern schließen |
@@ -43,12 +47,9 @@ Fließtext `text-sm`, Meta `text-xs text-[color:var(--muted)]`. Zahlen in Spalte
 
 ## Eingabefelder
 
-Es gibt noch keinen gemeinsamen Eingabe-Baustein. Bis dahin diese Klassen (Handy 44 px und `text-base`, damit iOS nicht
-zoomt):
-
-```
-mt-1 h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:h-10 sm:text-sm
-```
+`INPUT_CLASS` bzw. `inputClass(extra)` aus `src/components/ui` (Handy 44 px und `text-base`, damit iOS nicht zoomt; ab sm
+40 px und `text-sm`). Eigene Klassen nur mit `text-base sm:text-…`. Sicherheitsnetz: `globals.css` setzt Eingaben unter
+640 px auf 16 px.
 
 Dazu immer `<label>` (oder `aria-label`), passender `type`/`inputMode` (`tel`, `email`, `numeric`), `autoComplete`,
 bei E-Mail und Codes `spellCheck={false}`, Fehler direkt am Feld.

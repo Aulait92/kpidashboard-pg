@@ -79,7 +79,7 @@ export function TerminFormateEinstellung({
           });
         }}
       />
-      {error ? <p className="mt-2 text-sm font-medium text-rose-700">{error}</p> : saved ? <p className="mt-2 text-sm text-emerald-700">Gespeichert.</p> : null}
+      {error ? <p role="alert" className="mt-2 text-sm font-medium text-rose-700">{error}</p> : saved ? <p className="mt-2 text-sm text-emerald-700">Gespeichert.</p> : null}
     </div>
   );
 }

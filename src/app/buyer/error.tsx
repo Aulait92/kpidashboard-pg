@@ -29,7 +29,7 @@ export default function BuyerError({ error, retry, reset }: { error: unknown; re
           Erneut versuchen
         </button>
         <Link href="/buyer" className={buttonClass("secondary", "md")}>
-          Zur Übersicht
+          Zu Heute
         </Link>
       </div>
       {digest ? <p className="mt-6 text-xs text-[color:var(--muted)]">Fehlercode {digest}</p> : null}

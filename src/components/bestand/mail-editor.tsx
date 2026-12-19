@@ -5,7 +5,7 @@
 
 import { useRef } from "react";
 
-const field = "mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-sm text-[color:var(--foreground)]";
+const field = "mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-base sm:text-sm text-[color:var(--foreground)]";
 
 export function MailEditor({ subject, body, chips }: { subject: string; body: string; chips: { key: string; label: string }[] }) {
   const ref = useRef<HTMLTextAreaElement>(null);

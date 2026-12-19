@@ -111,7 +111,7 @@ export function LeadStammdatenEdit({ leadId, initial }: { leadId: string; initia
             </label>
           ))}
           <p className="text-xs text-[color:var(--muted)]">Ändern Sie die Telefonnummer, laufen WhatsApp-Nachrichten ab jetzt über die neue Nummer.</p>
-          {error ? <p className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p> : null}
+          {error ? <p role="alert" className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p> : null}
           <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" size="md" onClick={() => setOpen(false)} disabled={pending}>
               Abbrechen

@@ -3,14 +3,16 @@
 // Team-Einstellung „Leads selbst übernehmen“ (Ole, 01.12.2026, lib/lead-ziehen.ts): Standard an, nur der Inhaber ändert sie.
 // Aufgeklappt nur, solange sie an ist: Umgang mit Leads, die schon einem anderen Berater gehören.
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useId } from "react";
 import { useToast } from "@/components/ui/toast";
 import { EINSTELLUNG_TEXT, EINSTELLUNG_TITEL, FREMD_LABEL, FREMD_OPTIONEN, type FremdModus } from "@/lib/lead-ziehen";
 import { leadsZiehenEinstellungAction } from "./actions";
+import { Switch } from "@/components/ui/switch";
 
 export function LeadsZiehenEinstellung({ an: start, fremd: startFremd, readOnly }: { an: boolean; fremd: FremdModus; readOnly: boolean }) {
   const [an, setAn] = useState(start);
   const [fremd, setFremd] = useState<FremdModus>(startFremd);
+  const schalterId = useId();
   const [pending, go] = useTransition();
   const toast = useToast();
   const speichern = (o: { an?: boolean; fremd?: FremdModus }, zurueck: () => void, ok: string) =>
@@ -24,14 +26,13 @@ export function LeadsZiehenEinstellung({ an: start, fremd: startFremd, readOnly 
   return (
     <div className="rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-sm)]" data-leads-ziehen={an ? "an" : "aus"}>
       <div className="flex items-center gap-3 px-4 py-3.5">
-        <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium">{EINSTELLUNG_TITEL}</p>
-          <p className="text-sm text-[color:var(--muted)]">{EINSTELLUNG_TEXT}</p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={an}
+        <label htmlFor={schalterId} className="min-w-0 flex-1 cursor-pointer">
+          <span className="block text-[15px] font-medium">{EINSTELLUNG_TITEL}</span>
+          <span className="block text-sm text-[color:var(--muted)]">{EINSTELLUNG_TEXT}</span>
+        </label>
+        <Switch
+          checked={an}
+          id={schalterId}
           aria-label={EINSTELLUNG_TITEL}
           disabled={pending || readOnly}
           onClick={() => {
@@ -39,10 +40,7 @@ export function LeadsZiehenEinstellung({ an: start, fremd: startFremd, readOnly 
             setAn(neu);
             speichern({ an: neu }, () => setAn(!neu), neu ? "Berater können Leads selbst übernehmen" : "Nur Sie teilen Leads zu");
           }}
-          className={`relative h-[26px] w-[46px] shrink-0 rounded-full transition disabled:opacity-60 ${an ? "bg-[color:var(--brand)]" : "bg-slate-300"}`}
-        >
-          <span className={`absolute top-[3px] h-5 w-5 rounded-full bg-white shadow transition-all ${an ? "left-[23px]" : "left-[3px]"}`} />
-        </button>
+        />
       </div>
       {an ? (
         <label className="flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--border)] px-4 py-3 text-sm">

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/ui";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -90,7 +91,7 @@ export default async function KontaktePage({ searchParams }: { searchParams: Sea
           ))}
         </div>
 
-        <Suspense fallback={<div className="mt-6 text-base text-[color:var(--muted)]">Lade Kontakte …</div>}>
+        <Suspense fallback={<div className="mt-6"><PageSkeleton /></div>}>
           {pipeline ? (
             <>
               {(produktFilter && produktFilter.optionen.length > 1) || zustaendig?.optionen.length ? (

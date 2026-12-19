@@ -119,7 +119,7 @@ export function ReferralNudgeCard({ nudgeKey, title, text }: { nudgeKey: string;
           Kollegen empfehlen
         </Link>
       </div>
-      <button type="button" onClick={close} aria-label="Hinweis schließen" className="-mr-1 -mt-1 flex h-9 w-9 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-100">
+      <button type="button" onClick={close} aria-label="Hinweis schließen" className="relative -mr-1 -mt-1 flex h-9 w-9 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-100 before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]">
         <X className="h-4 w-4" />
       </button>
     </div>

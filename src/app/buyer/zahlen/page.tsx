@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/ui";
 import { redirect } from "next/navigation";
 import { mitKampagnen } from "@/lib/offer-pricing";
 import { InfoHinweis } from "@/components/info-hinweis";
@@ -149,11 +150,7 @@ export default async function BuyerPage({
         </nav>
 
         <Suspense
-          fallback={
-            <div className="text-sm text-[color:var(--muted)]">
-              Lade Dashboard…
-            </div>
-          }
+          fallback={<div className="mt-6"><PageSkeleton /></div>}
         >
           <BuyerDashboardBody
             customerId={session.customerId}
@@ -620,7 +617,7 @@ function LeadsBestellenKarte({ bestellbar }: { bestellbar: boolean }) {
         </p>
       </div>
       {bestellbar ? (
-        <a href="/buyer/bestellen" className="inline-flex h-11 items-center rounded-[var(--radius-md)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white hover:bg-[color:var(--brand-dark)]">
+        <a href="/buyer/bestellen" className="inline-flex h-11 items-center rounded-[var(--radius-md)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white hover:bg-[color:var(--brand-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
           Jetzt bestellen
         </a>
       ) : null}

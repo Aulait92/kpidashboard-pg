@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/toast";
 import { setAnalyseEinwilligungAction } from "@/app/buyer/actions";
 import { ANALYSE_ANTEIL, ANALYSE_TEXT, type AnalyseStatus } from "@/lib/nutzungsanalyse";
 import { isReplayAllowedPath, redactDeep } from "@/lib/sentry-redact";
+import { Switch } from "@/components/ui/switch";
 
 const KEY = "pg-analyse-sitzung";
 const WIDERRUF = "pg-analyse-widerruf";
@@ -122,7 +123,7 @@ export function Nutzungsanalyse({ status, darfFragen, pseudonym }: { status: Ana
     });
   return (
     <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white p-4 shadow-[var(--shadow-lg)] md:bottom-5 md:left-auto md:right-5 md:mx-0" role="region" aria-labelledby="analyse-titel" data-nutzungsanalyse>
-      <button type="button" onClick={spaeter} aria-label="Später entscheiden" className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)]" data-analyse-spaeter>
+      <button type="button" onClick={spaeter} aria-label="Später entscheiden" className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)] before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]" data-analyse-spaeter>
         <X className="h-4 w-4" />
       </button>
       <p id="analyse-titel" className="pr-8 text-[15px] font-semibold">
@@ -173,17 +174,12 @@ export function AnalyseSchalter({ status, pseudonym }: { status: AnalyseStatus; 
           </Link>
         </p>
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={an}
+      <Switch
+        checked={an}
         aria-label={ANALYSE_TEXT.schalter}
         disabled={pending}
         onClick={umschalten}
-        className={`relative h-[26px] w-[46px] shrink-0 rounded-full transition ${an ? "bg-[color:var(--brand)]" : "bg-slate-300"}`}
-      >
-        <span className={`absolute top-[3px] h-5 w-5 rounded-full bg-white shadow transition-all ${an ? "left-[23px]" : "left-[3px]"}`} />
-      </button>
+      />
     </div>
   );
 }

@@ -103,11 +103,11 @@ export function WieLiefEs({
             </Button>
             {angebotOffen ? (
               <Button size="md" icon={Send} disabled={pending} onClick={() => setAngebot(true)} data-termin-angebot>
-                Angebot senden
+                Angebot folgt
               </Button>
             ) : null}
             {/* Wiedervorlage, nicht erschienen, verloren: das bestehende Ergebnis-Blatt (wie auf „Heute“) */}
-            <NextStepButton leadId={leadId} name={name} appointmentId={appointmentId} label="Anderes Ergebnis" className={buttonClass("ghost", "md", "rounded-[var(--radius-sm)] border-transparent bg-transparent text-[color:var(--foreground)] hover:bg-[color:var(--surface-sunken)]")} />
+            <NextStepButton leadId={leadId} name={name} appointmentId={appointmentId} label="Etwas anderes" className={buttonClass("ghost", "md", "rounded-[var(--radius-sm)] border-transparent bg-transparent text-[color:var(--foreground)] hover:bg-[color:var(--surface-sunken)]")} />
           </div>
         </>
       )}

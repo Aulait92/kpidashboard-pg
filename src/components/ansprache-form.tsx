@@ -23,7 +23,7 @@ export function AnspracheForm({ current, readOnly }: { current: Ansprache; readO
           {pending ? "Speichert …" : "Speichern"}
         </Button>
       </div>
-      {state.error ? <p className="mt-2 font-medium text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="mt-2 font-medium text-rose-700">{state.error}</p> : null}
       {state.message ? <p className="mt-2 font-medium text-emerald-700">{state.message}</p> : null}
     </form>
   );

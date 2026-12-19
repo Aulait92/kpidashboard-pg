@@ -13,7 +13,7 @@ const eur = (n: number) => new Intl.NumberFormat("de-DE", { style: "currency", c
 const fmtDate = (iso: string) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
 
 const primary =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2";
 const secondary =
   "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-4 text-sm font-medium transition hover:bg-[color:var(--surface-sunken)] disabled:opacity-60";
 
@@ -100,7 +100,7 @@ export function ModuleBookButton({
             <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" />
             <span>Ich buche das Bestandskunden-Modul kostenpflichtig.</span>
           </label>
-          {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
           <button type="submit" className={`${primary} w-full`} disabled={pending}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Kostenpflichtig buchen
@@ -128,7 +128,7 @@ export function ModuleCancelButton({ cancelAt, readOnly, annual = false, prepayM
           {booking ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Kündigung zurücknehmen
         </button>
-        {bookState.error ? <span className="text-sm font-medium text-rose-700">{bookState.error}</span> : null}
+        {bookState.error ? <span role="alert" className="text-sm font-medium text-rose-700">{bookState.error}</span> : null}
       </form>
     );
   }
@@ -146,7 +146,7 @@ export function ModuleCancelButton({ cancelAt, readOnly, annual = false, prepayM
             <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" />
             <span>Ich kündige das Bestandskunden-Modul zum Ende des Abrechnungszeitraums.</span>
           </label>
-          {cancelState.error ? <p className="font-medium text-rose-700">{cancelState.error}</p> : null}
+          {cancelState.error ? <p role="alert" className="font-medium text-rose-700">{cancelState.error}</p> : null}
           <button type="submit" className={`${secondary} h-11 w-full`} disabled={cancelling}>
             {cancelling ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Kündigen

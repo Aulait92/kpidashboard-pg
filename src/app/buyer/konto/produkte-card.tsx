@@ -73,7 +73,7 @@ export function ProductsCard({ booked, bookable, lines, ctx, today, readOnly }: 
                     type="button"
                     disabled={readOnly}
                     onClick={() => (selection(), setPick(p))}
-                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto"
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
                   >
                     <Plus className="h-4 w-4" /> Produkt buchen
                   </button>
@@ -110,8 +110,8 @@ function OtherProductRequest() {
       ) : (
         <form action={action} className="space-y-2">
           <label className="block text-sm font-semibold" htmlFor="produkt-wunsch">Welches Produkt interessiert Sie?</label>
-          <input id="produkt-wunsch" name="wish" required minLength={3} maxLength={300} placeholder="z. B. Berufsunfähigkeit, Kfz, Wohngebäude" className="h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px]" />
-          {state.error ? <p className="text-sm text-rose-600">{state.error}</p> : null}
+          <input id="produkt-wunsch" name="wish" required minLength={3} maxLength={300} placeholder="z. B. Berufsunfähigkeit, Kfz, Wohngebäude" className="h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px]" />
+          {state.error ? <p role="alert" className="text-sm text-rose-600">{state.error}</p> : null}
           <button type="submit" disabled={pending} className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 text-sm font-semibold text-white disabled:opacity-50">
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Anfrage senden
           </button>
@@ -161,7 +161,7 @@ function BookedRow({ b, readOnly }: { b: BookedProduct; readOnly: boolean }) {
               Produkt beenden anfragen
             </button>
           )}
-          {state.error ? <span className="text-sm font-medium text-rose-700">{state.error}</span> : null}
+          {state.error ? <span role="alert" className="text-sm font-medium text-rose-700">{state.error}</span> : null}
           {state.ok && state.message ? <span className="text-sm font-medium text-emerald-700">{state.message}</span> : null}
         </form>
       ) : null}
@@ -301,12 +301,12 @@ function BookSheet({ product, lines, ctx, today, onClose }: { product: BookableP
           <button
             type="submit"
             disabled={saving || !ack}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] text-[15px] font-semibold text-white disabled:opacity-50"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] text-[15px] font-semibold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {p.overIndividual ? "Anfrage senden" : "Jetzt kostenpflichtig buchen"}
           </button>
-          {state.error ? <p className="text-sm font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="text-sm font-medium text-rose-700">{state.error}</p> : null}
         </form>
       )}
     </Sheet>

@@ -21,7 +21,7 @@ export function InhaberHinweis() {
     <div role="status" className="mx-auto mt-4 flex w-full max-w-3xl items-start gap-3 rounded-[var(--radius-md)] border border-[color:var(--border)] bg-[color:var(--brand-soft)] px-4 py-3 text-sm text-[color:var(--brand-dark)]">
       <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <p className="flex-1">Diese Seite kann nur der Inhaber Ihres Zugangs öffnen. Fragen Sie Ihren Inhaber.</p>
-      <button type="button" onClick={close} aria-label="Hinweis schließen" className="-m-1 rounded p-1 hover:bg-white/60">
+      <button type="button" onClick={close} aria-label="Hinweis schließen" className="relative -m-1 rounded p-1 hover:bg-white/60 before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]">
         <X className="h-4 w-4" />
       </button>
     </div>

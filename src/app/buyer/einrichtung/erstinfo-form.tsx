@@ -4,7 +4,7 @@
 // Impressum, der Vermittler prüft sie nur und bestätigt (Ole, 15.11.2026). Alternativ eigenes PDF (z. B. Vorlage
 // der Gesellschaft), das dann als Erstinformation an Leads geht (lib/erstinformation.ts).
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useRef } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { FileDrop } from "@/components/ui/file-drop";
 import {
@@ -20,9 +20,10 @@ import {
   type VermittlerStatus,
 } from "@/lib/erstinformation-shared";
 import { saveErstinfoAction, type ErstinfoState } from "./actions";
+import { useUngespeichertWarnung } from "@/components/ui/ungespeichert";
 
 const input =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 const area =
   "w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 const box = "rounded-[var(--radius-md)] border border-[color:var(--border)] px-4 py-3";
@@ -59,6 +60,8 @@ export function ErstinfoForm({
   const [aendern, setAendern] = useState(false);
   const bekanntZeigen = !aendern && angabenBekannt({ anrede: initial.anrede, name: d.name, telefon: d.telefon, anschrift: d.anschrift, registerNummer: initial.registerNummer ?? d.registerNummer });
   const [state, action, pending] = useActionState<ErstinfoState, FormData>(saveErstinfoAction, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useUngespeichertWarnung(formRef, state);
   const [status, setStatus] = useState(initial.status ?? impressum?.status ?? "");
   const [verguetung, setVerguetung] = useState<Verguetung[]>(d.verguetung);
   const [beteiligungen, setBeteiligungen] = useState(!!d.beteiligungen);
@@ -71,7 +74,7 @@ export function ErstinfoForm({
   };
   const toggleVerguetung = (v: Verguetung) => setVerguetung((cur) => (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]));
   return (
-    <form action={action} className="min-w-0 space-y-4" data-erstinfo-form>
+    <form ref={formRef} action={action} className="min-w-0 space-y-4" data-erstinfo-form>
       {impressum && (impressum.companyName || impressum.address || impressum.registerType) && fromImpressum && !bekanntZeigen ? (
         <p className="text-sm text-[color:var(--muted)]" data-erstinfo-impressum>
           Wir haben die Angaben aus Ihrem Impressum und Ihrem Angebot vorausgefüllt. Bitte kurz prüfen und bestätigen.
@@ -293,7 +296,7 @@ export function ErstinfoForm({
             <button
               type="submit"
               disabled={pending || readOnly || !status}
-              className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+              className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
             >
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Angaben bestätigen
@@ -303,7 +306,7 @@ export function ErstinfoForm({
                 <CheckCircle2 className="h-4 w-4" /> Gespeichert. Vielen Dank!
               </p>
             ) : null}
-            {state.error ? <p className="text-sm font-medium text-rose-700">{state.error}</p> : null}
+            {state.error ? <p role="alert" className="text-sm font-medium text-rose-700">{state.error}</p> : null}
           </div>
         </>
       )}

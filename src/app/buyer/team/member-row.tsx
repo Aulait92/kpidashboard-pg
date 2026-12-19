@@ -12,6 +12,8 @@ import type { AbsenceView } from "@/lib/absence";
 import { TERMINE_TAGE, type MitgliedUeberblick } from "@/lib/team-ueberblick";
 import { MemberUeberblick } from "./member-ueberblick";
 import { removeMemberAction, renameMemberAction, resendInviteAction, setMemberAllianzAction, toggleReceivesLeadsAction } from "./actions";
+import { Switch } from "@/components/ui/switch";
+import { autoFokus } from "@/lib/autofokus";
 
 export type MemberView = {
   id: string;
@@ -143,10 +145,8 @@ export function MemberRow({
         )}
       </button>
       <label className="flex shrink-0 items-center gap-2 text-sm text-[color:var(--muted)]">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={m.receivesLeads}
+        <Switch
+          checked={m.receivesLeads}
           aria-label="Bekommt neue Leads"
           disabled={pending || readOnly}
           onClick={() =>
@@ -155,10 +155,7 @@ export function MemberRow({
               ? setOpen("cost")
               : run(() => toggleReceivesLeadsAction(fd({ userId: m.id })), m.receivesLeads ? `${m.name}: keine neuen Leads` : `${m.name}: bekommt wieder Leads`)
           }
-          className={`relative h-7 w-12 rounded-full transition ${m.receivesLeads ? "bg-[color:var(--brand)]" : "bg-slate-300"} disabled:opacity-60`}
-        >
-          <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition ${m.receivesLeads ? "left-[22px]" : "left-0.5"}`} />
-        </button>
+        />
       </label>
       </div>
       {ub && auf ? (
@@ -192,8 +189,8 @@ export function MemberRow({
             run(() => renameMemberAction(fd({ userId: m.id, name })), "Name gespeichert");
           }}
         >
-          <input
-            autoFocus
+          <input aria-label="Name"
+            autoFocus={autoFokus()}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Vor- und Nachname"

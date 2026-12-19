@@ -95,7 +95,7 @@ export async function WaechterSection({ customerId, readOnly, flash }: { custome
     ) : r.noAccess ? (
       <Pending text="Bewertungs-Wächter wird freigeschaltet: Die Google-Schnittstelle für Unternehmensprofile ist für uns noch nicht freigegeben. Sobald Google zustimmt, geht es hier weiter." />
     ) : (
-      <p className="text-sm text-rose-700">{r.error}</p>
+      <p role="alert" className="text-sm text-rose-700">{r.error}</p>
     );
   } else {
     const [s, reviews, cust] = await Promise.all([

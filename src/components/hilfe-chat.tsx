@@ -15,6 +15,7 @@ import { Check, LifeBuoy, Mail, MessageCircle, SendHorizontal, ThumbsDown, Thumb
 import { haptic } from "@/lib/haptics";
 import { Leo } from "@/components/leo";
 import { cn } from "@/lib/utils";
+import { autoFokus } from "@/lib/autofokus";
 
 /** Antwort von /api/hilfe bzw. /api/hilfe/escalate (siehe lib/support-server.ts). */
 type Escalation = {
@@ -92,7 +93,7 @@ export function HilfeChat({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    const t = setTimeout(() => inputRef.current?.focus(), 50);
+    const t = setTimeout(() => autoFokus() && inputRef.current?.focus(), 50);
     return () => {
       document.removeEventListener("keydown", onKey);
       clearTimeout(t);
@@ -222,7 +223,7 @@ export function HilfeChat({
                 <UserRound className="h-4 w-4" /> <span className="sm:hidden">Mensch</span>
                 <span className="hidden sm:inline">Mit Mensch sprechen</span>
               </button>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)]" aria-label="Hilfe schließen">
+              <button type="button" onClick={() => setOpen(false)} className="relative rounded-full p-2 text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)] before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]" aria-label="Hilfe schließen">
                 <X className="h-5 w-5" />
               </button>
             </header>
@@ -231,7 +232,7 @@ export function HilfeChat({
               <AiBubble text={`${greeting} Ich bin Leo, Ihre KI-Hilfe. Fragen Sie mich alles zur App, zum Beispiel, wie Sie einen Lead reklamieren oder einen Termin verschieben.`} />
               {msgs.map((m, i) =>
                 m.who === "me" ? (
-                  <div key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-md bg-[color:var(--brand)] px-3 py-2 text-[14.5px] text-white">
+                  <div key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-md bg-[color:var(--brand)] px-3 py-2 text-[14.5px] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
                     {m.text}
                   </div>
                 ) : (

@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { channelAvailability, OCCASIONS, opportunities, type Occasion, type Opportunity } from "@/lib/bestand/campaigns";
 import { hasImprint, imprintFromWebsiteInfo } from "@/lib/bestand/kampagnen-mail";
 import { deleteDraftCampaignAction, toggleCampaignAction } from "./actions";
+import { KampagneStartenKnopf } from "./kampagne-starten";
 import { bestandMailQuota, bestandQuota, QUOTA_PAUSE } from "@/lib/bestand/quota";
 import { PRICE_LIST, bestandPacksText, eur, isPrepaid, normalizeRhythmus, RHYTHMUS_MONATE } from "@/lib/offer-pricing";
 import { displayName } from "@/lib/bestand/rows";
@@ -37,6 +38,7 @@ import { consentChip, heroPlan, lockedHeadline, reachSummary, type Schritt } fro
 import { templateState } from "@/lib/whatsapp/vorlagen-hinweis";
 import { crossSellOffenWhere } from "@/lib/cross-sell-offen";
 import { CLOSED_STATUS } from "@/lib/products";
+import { ConfirmSubmitButton } from "@/components/ui/confirm";
 
 // Bestand-Cockpit (Plan docs/ux/2026-11-19-bestand-champions.md, Paket 1): „App öffnen, sehen wen ich heute ansprechen
 // soll und warum, mit Euro-Potenzial, ein Tipp.“ Reihenfolge: Heute zuerst (einziger primärer Knopf), Hinweise als
@@ -532,7 +534,7 @@ export default async function BestandPage({ searchParams }: { searchParams: Prom
                             : `${de(g.geantwortet)} Antworten · ${de(g.abschluss)} Abschlüsse · ${eurRound(g.provision)}${g.wartend ? ` · ${de(g.wartend)} warten` : ""}`}
                         </div>
                       </div>
-                      <CampaignAction id={k.id} status={k.status} quotaStop={quotaStop} booking={booking} readOnly={ctx.preview} />
+                      <CampaignAction id={k.id} name={name} empfaenger={g.wartend} status={k.status} quotaStop={quotaStop} booking={booking} readOnly={ctx.preview} />
                     </li>
                   );
                 })}
@@ -820,7 +822,24 @@ function MehrMenu({ mehrHref }: { mehrHref: string }) {
 }
 
 /** Genau eine Aktion je Zustand: läuft → Pausieren, pausiert → Fortsetzen bzw. Paket buchen, Entwurf → Starten, fertig → Ergebnis. */
-function CampaignAction({ id, status, quotaStop, booking, readOnly }: { id: string; status: string; quotaStop: boolean; booking: PackBooking; readOnly: boolean }) {
+function CampaignAction({
+  id,
+  name,
+  empfaenger,
+  status,
+  quotaStop,
+  booking,
+  readOnly,
+}: {
+  id: string;
+  name: string;
+  /** Empfänger, die beim Start angeschrieben werden (Rückfrage vor dem Start) */
+  empfaenger: number;
+  status: string;
+  quotaStop: boolean;
+  booking: PackBooking;
+  readOnly: boolean;
+}) {
   if (status === "done") {
     return (
       <ButtonLink href={`/buyer/bestand/kampagnen/${id}`} variant="ghost">
@@ -832,12 +851,7 @@ function CampaignAction({ id, status, quotaStop, booking, readOnly }: { id: stri
   if (status === "draft") {
     return (
       <span className="flex items-center gap-1">
-        <form action={toggleCampaignAction}>
-          <input type="hidden" name="id" value={id} />
-          <button className={buttonClass("secondary", "sm")} disabled={readOnly}>
-            Starten
-          </button>
-        </form>
+        <KampagneStartenKnopf id={id} name={name} empfaenger={empfaenger} readOnly={readOnly} />
         {/* Seltenes ins Menü: Entwurf löschen */}
         <details className="relative [&>summary::-webkit-details-marker]:hidden" data-bestand-draft-menu>
           <summary className="inline-flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)]" aria-label="Weitere Aktionen">
@@ -845,9 +859,13 @@ function CampaignAction({ id, status, quotaStop, booking, readOnly }: { id: stri
           </summary>
           <form action={deleteDraftCampaignAction} className="absolute right-0 z-30 mt-1 w-44 overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white py-1 text-sm shadow-[var(--shadow-lg)]">
             <input type="hidden" name="id" value={id} />
-            <button className="flex min-h-11 w-full items-center px-3 text-left text-rose-700 hover:bg-[color:var(--surface-sunken)] disabled:opacity-50" disabled={readOnly}>
+            <ConfirmSubmitButton
+              confirm={{ title: `Entwurf „${name}“ löschen?`, confirmLabel: "Löschen", tone: "danger" }}
+              className="flex min-h-11 w-full items-center px-3 text-left text-rose-700 hover:bg-[color:var(--surface-sunken)] disabled:opacity-50"
+              disabled={readOnly}
+            >
               Entwurf löschen
-            </button>
+            </ConfirmSubmitButton>
           </form>
         </details>
       </span>

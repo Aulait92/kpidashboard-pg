@@ -4,7 +4,7 @@
 // Einstellungen mit Handy-Vorschau, „Nicht anfragen“, Empfehlungslink senden.
 
 import Link from "next/link";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Check, ChevronDown, Copy, Gift, Loader2, MessageCircle, QrCode, Send, Share2, Sparkles, Star, X } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { Button, buttonClass } from "@/components/ui";
@@ -33,6 +33,7 @@ import {
 } from "@/app/buyer/empfehlungen/actions";
 import type { Ansprache } from "@/lib/ansprache";
 import { EMPFEHLUNG_MODULE_AVAILABLE, DEFAULT_TEXTS, FEEDBACK_CONSENT_LABEL, OCCASIONS, defaultText, OFFER_LIMITS, OFFER_PRESETS, REWARD_LIMITS, REWARD_SAFE_LIMIT, TEXT_LABELS, bookingTerms, offerWarning, renderText, rewardWarning, type Occasion, type OfferKind, type TextKey } from "@/lib/empfehlung/shared";
+import { useUngespeichertWarnung } from "@/components/ui/ungespeichert";
 
 const eur = (n: number) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 const fmtDate = (iso: string) => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso));
@@ -112,7 +113,7 @@ export function EmpfehlungBookButton({
                 : "Ich buche das Modul kostenpflichtig."}
             </span>
           </label>
-          {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
           <button type="submit" className={buttonClass("primary", "md", "h-11 w-full")} disabled={pending}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {trial ? "Kostenlos testen" : "Kostenpflichtig buchen"}
@@ -137,7 +138,7 @@ export function EmpfehlungCancelButton({ cancelAt, trialEndsAt, readOnly, annual
           {booking ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
           Kündigung zurücknehmen
         </Button>
-        {bookState.error ? <span className="text-sm font-medium text-rose-700">{bookState.error}</span> : null}
+        {bookState.error ? <span role="alert" className="text-sm font-medium text-rose-700">{bookState.error}</span> : null}
       </form>
     );
   }
@@ -161,7 +162,7 @@ export function EmpfehlungCancelButton({ cancelAt, trialEndsAt, readOnly, annual
             <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" />
             <span>Ich kündige das Modul „Empfehlungen &amp; Bewertungen“.</span>
           </label>
-          {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
           <button type="submit" className={buttonClass("secondary", "md", "h-11 w-full")} disabled={pending}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Kündigen
@@ -260,7 +261,7 @@ export function FeedbackConsentToggle({ leadId, consent, question, readOnly }: {
         <summary className="cursor-pointer text-[color:var(--brand)]">Satz zum Vorlesen</summary>
         <p className="mt-1 text-[color:var(--muted)]">„{question}“</p>
       </details>
-      {error ? <p className="pl-8 text-xs text-rose-700">{error}</p> : null}
+      {error ? <p role="alert" className="pl-8 text-xs text-rose-700">{error}</p> : null}
     </div>
   );
 }
@@ -287,7 +288,7 @@ export function OptOutToggle({ leadId, off, readOnly }: { leadId: string; off: b
       >
         {value ? "Doch anfragen" : "Nicht anfragen"}
       </Button>
-      {error ? <span className="text-xs text-rose-700">{error}</span> : null}
+      {error ? <span role="alert" className="text-xs text-rose-700">{error}</span> : null}
     </span>
   );
 }
@@ -488,7 +489,7 @@ export function ConsentButton({ leadId, readOnly, primary = false }: { leadId: s
       >
         Kunde hat zugestimmt
       </Button>
-      {error ? <span className="text-xs text-rose-700">{error}</span> : null}
+      {error ? <span role="alert" className="text-xs text-rose-700">{error}</span> : null}
     </span>
   );
 }
@@ -684,6 +685,8 @@ export function SettingsForm({
   const [rewardAmount, setRewardAmount] = useState(initial.reward.amount != null ? String(initial.reward.amount) : String(REWARD_SAFE_LIMIT));
   const rewardWarn = rewardWarning(rewardKind, rewardAmount);
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettingsAction, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useUngespeichertWarnung(formRef, state);
   const [texts, setTexts] = useState<Record<TextKey, string>>(() => {
     const t = {} as Record<TextKey, string>;
     for (const k of Object.keys(DEFAULT_TEXTS) as TextKey[]) t[k] = initial.custom[k] ?? "";
@@ -712,7 +715,7 @@ export function SettingsForm({
     .join(" · ");
   return (
     <div className="space-y-4">
-      <form action={action} className="space-y-4 text-sm" data-empfehlung-settings>
+      <form ref={formRef} action={action} className="space-y-4 text-sm" data-empfehlung-settings>
         <div className="space-y-5 rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white p-4" data-empfehlung-basics>
           <Toggle name="active" defaultChecked={initial.active} title="Automatisch nachfragen" hint={`Bewertungsbitte ${initial.reviewDelayDays} Tage nach dem Abschluss, Empfehlungsbitte nach ${initial.referralDelayDays} Tagen.`} />
           <label className="block">
@@ -887,7 +890,7 @@ export function SettingsForm({
           <Button type="submit" variant="primary" size="md" disabled={readOnly || pending}>
             {pending ? "Speichert …" : "Speichern"}
           </Button>
-          {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
           {state.ok ? <p className="font-medium text-emerald-700">Gespeichert.</p> : null}
         </div>
       </form>
@@ -907,7 +910,7 @@ export function TestSendForm({ readOnly }: { readOnly: boolean }) {
       <Button type="submit" size="md" icon={MessageCircle} disabled={readOnly || pending}>
         {pending ? "Sendet …" : "Test an mich senden"}
       </Button>
-      {state.error ? <span className="w-full text-rose-700">{state.error}</span> : null}
+      {state.error ? <span role="alert" className="w-full text-rose-700">{state.error}</span> : null}
       {state.ok ? <span className="w-full text-emerald-700">{state.message}</span> : null}
     </form>
   );
@@ -928,7 +931,7 @@ export function LocationPicker({ locations, readOnly }: { locations: { accountNa
           {l.title}
         </label>
       ))}
-      {state.error ? <p className="text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="text-rose-700">{state.error}</p> : null}
       <Button type="submit" variant="primary" size="md" disabled={readOnly || pending}>
         {pending ? "Speichert …" : "Standort übernehmen"}
       </Button>
@@ -981,18 +984,18 @@ export function GoogleUrlQuickForm({ readOnly, primary = false }: { readOnly: bo
   if (state.ok) return <span className="font-medium text-emerald-700">Gespeichert. Die Nachfragen gehen jetzt raus.</span>;
   return (
     <form action={action} className="mt-2 flex w-full flex-wrap items-center gap-2" data-google-quick>
-      <input
+      <input aria-label="Link zu Ihren Google-Bewertungen"
         name="googleReviewUrl"
         type="url"
         inputMode="url"
         required
         placeholder="https://g.page/r/…/review"
-        className="h-10 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-amber-300 bg-white px-3 text-sm text-[color:var(--foreground)]"
+        className="h-10 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-amber-300 bg-white px-3 text-base sm:text-sm text-[color:var(--foreground)]"
       />
       <Button type="submit" variant={primary ? "primary" : "secondary"} size="md" disabled={readOnly || pending}>
         {pending ? "Speichert …" : "Link speichern"}
       </Button>
-      {state.error ? <span className="w-full text-rose-700">{state.error}</span> : null}
+      {state.error ? <span role="alert" className="w-full text-rose-700">{state.error}</span> : null}
     </form>
   );
 }
