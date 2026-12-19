@@ -67,7 +67,7 @@ export type InboxAppointment = {
   /** Name für die Frage „Ist Frau Becker da?“ */
   label?: string;
   /** Nach „Fehlt noch“: ging die WhatsApp mit dem Link raus? */
-  wa?: "gesendet" | "vorlage" | "nicht_moeglich" | null;
+  wa?: "gesendet" | "vorlage" | "sms" | "email" | "nicht_moeglich" | null;
 };
 export type InboxOutcome = {
   id: string;

@@ -1,3 +1,4 @@
+import { bestaetigungSatz } from "@/lib/termin-ersatz";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LeadLegalFooter } from "@/components/lead-legal-footer";
@@ -190,9 +191,13 @@ export default async function BookingPage({ params, searchParams }: Props) {
   if (sp.ok && sp.a) {
     const appt = await prisma.appointment.findFirst({
       where: { id: sp.a, customerId: conn.customerId },
-      select: { id: true, leadId: true, conversationId: true, status: true, startsAt: true, mode: true, ort: true, meetUrl: true, manageToken: true, komplettcheck: true },
+      select: { id: true, leadId: true, conversationId: true, status: true, startsAt: true, mode: true, ort: true, meetUrl: true, manageToken: true, komplettcheck: true, createdAt: true, einladungAt: true },
     });
     if (appt) {
+      // Kanäle der Bestätigung, die wirklich gehen, und abweichende Handynummer (Ole, 19.12.2026, Fall Barg)
+      const kanaele = await import("@/lib/termin-ersatz-server")
+        .then((m) => m.bestaetigungsKanaele(appt))
+        .catch(() => ({ whatsapp: true, email: true, sms: false, nummer: null as string | null }));
       // Komplettcheck direkt nach der Buchung (Ole, 19.11.2026): wer über die Seite bucht, wurde bisher nicht gefragt.
       // Nur einmal, nur solange offen, nicht für den Vermittler selbst (Rückrufliste).
       const kommend = appt.status === "booked" && appt.startsAt.getTime() > nowMs() && !!appt.manageToken && !sp.lead;
@@ -265,13 +270,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
                 {a(an, "Die Einladung geht an die E-Mail-Adresse aus deiner Anfrage.", "Die Einladung geht an die E-Mail-Adresse aus Ihrer Anfrage.")}
               </span>
             ) : null}
-            {waB
-              ? bestaetigungKurz(an, appt.mode, appt.ort)
-              : appt.mode === "video"
-              ? a(an, "Die Bestätigung mit dem Link zum Videocall bekommst du per WhatsApp und E-Mail.", "Die Bestätigung mit dem Link zum Videocall bekommen Sie per WhatsApp und E-Mail.")
-              : appt.mode === "onsite"
-                ? `${appt.ort ? `Adresse: ${appt.ort}. ` : ""}${a(an, "Die Bestätigung bekommst du per WhatsApp und E-Mail.", "Die Bestätigung bekommen Sie per WhatsApp und E-Mail.")}`
-                : a(an, "Wir rufen dich zur vereinbarten Zeit an. Die Bestätigung bekommst du per WhatsApp und E-Mail.", "Wir rufen Sie zur vereinbarten Zeit an. Die Bestätigung bekommen Sie per WhatsApp und E-Mail.")}
+            <span data-bestaetigung-kanaele>{bestaetigungSatz(an, { mode: appt.mode, ort: appt.ort, kanaele, nummer: kanaele.nummer, kurz: waB })}</span>
           </p>
           {kcFrage ? (
             <form action={komplettcheckBuchungAction.bind(null, slug)} className="mt-5 rounded-xl bg-[color:var(--brand-soft)] p-4" data-komplettcheck>
@@ -617,13 +616,6 @@ function OhneKalender({ an, kontakt }: { an: Ansprache; kontakt: VermittlerKonta
       ) : null}
     </div>
   );
-}
-
-/** Fassung b (Splittest wa_weiter_knopf): kurzer Satz zur Bestätigung, damit der WhatsApp-Knopf im ersten Bildschirm bleibt. */
-function bestaetigungKurz(an: Ansprache, mode: string, ort: string | null): string {
-  if (mode === "video") return "Bestätigung und Link zum Videocall kommen per WhatsApp und E-Mail.";
-  if (mode === "onsite") return `${ort ? `Adresse: ${ort}. ` : ""}Bestätigung kommt per WhatsApp und E-Mail.`;
-  return a(an, "Wir rufen dich an. Bestätigung kommt per WhatsApp und E-Mail.", "Wir rufen Sie an. Bestätigung kommt per WhatsApp und E-Mail.");
 }
 
 function Shell({ children, customerId }: { children: React.ReactNode; customerId?: string | null }) {

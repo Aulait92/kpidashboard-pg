@@ -40,6 +40,7 @@ import { formatPhone } from "@/lib/format";
 import { ART_HINWEIS, ART_LABEL, isWhatsAppOptOutCode, zustellfehlerOf, type StatusError, type Zustellfehler } from "@/lib/whatsapp/zustellfehler";
 import { keinWhatsAppMail } from "@/lib/whatsapp/kein-whatsapp-mail";
 import { FESTNETZ_VERLAUF } from "@/lib/whatsapp/festnetz";
+import { phoneKey } from "@/lib/vertrieb/dubletten";
 
 /** Grund auf der Anrufliste (Heute, Leads). */
 export const KEIN_WHATSAPP_REASON = "Kein WhatsApp: bitte direkt anrufen";
@@ -74,9 +75,13 @@ export async function handleFailedStatus(waMessageId: string, errors: StatusErro
   // Terminnachricht im Vertrieb (Support-Nummer): derselbe Text per SMS (lib/sms/ersatz.ts)
   const { smsErsatz, smsErsatzZweck } = await import("@/lib/sms/ersatz");
   if (smsErsatzZweck(msg.purpose)) out.sms = await smsErsatz(waMessageId, error.code, now);
-  // Terminerinnerung an einen Lead nicht zustellbar: kurze SMS-Erinnerung, einmal je Erinnerung (lib/sms/termin-erinnerung-server.ts)
-  const { istTerminErinnerung } = await import("@/lib/sms/termin-erinnerung");
-  if (istTerminErinnerung(msg.purpose)) out.sms = await (await import("@/lib/sms/termin-erinnerung-server")).terminSmsErsatz(waMessageId, error, now);
+  // Termin-Nachricht an einen Lead nicht zustellbar (Bestätigung, Verschiebung, Erinnerungen, „wartet im Videoraum“):
+  // Ersatz per E-Mail und am Termintag per SMS, einmal je Nachricht (Ole, 19.12.2026, lib/termin-ersatz-server.ts)
+  const { ERSATZ_ZWECKE } = await import("@/lib/termin-ersatz");
+  if (msg.purpose && ERSATZ_ZWECKE.has(msg.purpose) && !isWhatsAppOptOutCode(error.code) && msg.conversation.customerId !== (await import("@/lib/whatsapp/support-inbox")).SUPPORT_CUSTOMER_ID) {
+    const r = await (await import("@/lib/termin-ersatz-server")).ersatzNachZustellfehler(waMessageId, now);
+    if (r) out.sms = r.status === "erledigt" ? r.sms : r.status;
+  }
   const conv = msg.conversation;
   // Maklervollmacht nicht zugestellt (Ole, 04.12.2026): Karte zeigt es mit „Per E-Mail senden“, Erinnerung ausgesetzt
   if (conv.leadId && (msg.purpose === "maklervollmacht" || msg.purpose === "maklervollmacht_erinnerung")) {
@@ -93,7 +98,7 @@ export async function handleFailedStatus(waMessageId: string, errors: StatusErro
       const inbound = await prisma.message.count({ where: { conversationId: conv.id, direction: "inbound" } });
       const { istFestnetz } = await import("@/lib/telefon-typ");
       const grund = (await istFestnetz(conv.contactPhone)) ? ("festnetz" as const) : undefined;
-      out.lead = inbound > 0 ? "skipped" : await markLeadNoWhatsApp(conv.leadId, { now, code: error.code, grund });
+      out.lead = inbound > 0 ? "skipped" : await markLeadNoWhatsApp(conv.leadId, { now, code: error.code, grund, phone: conv.contactPhone });
     }
     return out;
   }
@@ -172,7 +177,8 @@ export async function markLeadOutreachFailed(
 export async function markLeadNoWhatsApp(
   leadId: string,
   /** grund „festnetz“: Festnetznummer ohne WhatsApp (lib/whatsapp/festnetz.ts), eigene Texte und Mail-Strecke mit Auslöser „festnetz“ */
-  opts: { now?: Date; code?: number | null; grund?: "festnetz" } = {},
+  /** phone: Nummer ohne WhatsApp (Ole, 19.12.2026: Sperre je Nummer); ohne Angabe Lead.phone */
+  opts: { now?: Date; code?: number | null; grund?: "festnetz"; phone?: string | null } = {},
 ): Promise<"flagged" | "already" | "skipped"> {
   const now = opts.now ?? new Date();
   const festnetz = opts.grund === "festnetz";
@@ -183,10 +189,13 @@ export async function markLeadNoWhatsApp(
   if (!lead || lead.erasedAt) return "skipped";
   const st = lead.outreachStatus ?? "";
   const overwrite = !st || st === "sent" || st === "sent_booked" || st === "no_template" || st.startsWith("failed");
+  const nummer = opts.phone?.trim() || lead.phone || null;
+  const andereNummer = !!nummer && !!lead.phone && phoneKey(nummer) !== phoneKey(lead.phone);
   const r = await prisma.lead.updateMany({
     where: { id: leadId, waUnavailableAt: null },
     data: {
       waUnavailableAt: now,
+      waUnavailablePhone: nummer,
       callbackSnoozedUntil: null,
       ...(overwrite ? { outreachStatus: NO_WHATSAPP_STATUS, outreachAt: lead.outreachAt ?? now } : {}),
     },
@@ -194,7 +203,11 @@ export async function markLeadNoWhatsApp(
   if (r.count === 0) return "already";
 
   // Assistent aus (keine Fragen mehr per WhatsApp), Nachfass-Abfolgen stoppen
-  await prisma.conversation.updateMany({ where: { customerId: lead.customerId, OR: [{ leadId }, ...(lead.phone ? [{ contactPhone: lead.phone }] : [])] }, data: { botActive: false } });
+  // Andere Nummer als im Formular (z. B. aus der Buchung): nur der Chat dieser Nummer
+  await prisma.conversation.updateMany({
+    where: andereNummer ? { customerId: lead.customerId, contactPhone: nummer! } : { customerId: lead.customerId, OR: [{ leadId }, ...(lead.phone ? [{ contactPhone: lead.phone }] : [])] },
+    data: { botActive: false },
+  });
   const { stopSequences, BEGLEIT_KINDS } = await import("@/lib/lead-sequences");
   await stopSequences(leadId, "Kein WhatsApp", { now, ausser: BEGLEIT_KINDS }).catch((err) => reportError(err, "kein-whatsapp-sequences"));
   const { logLeadHistory } = await import("@/lib/lead-history");

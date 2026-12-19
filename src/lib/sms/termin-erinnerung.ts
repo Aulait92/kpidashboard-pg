@@ -1,5 +1,5 @@
 // SMS-Ersatz für WhatsApp-Terminerinnerungen an Leads (Ole, 25.11.2026, Auswertung Kunde Lohmann), reiner Teil:
-// Zwecke, auslösende Fehler und Text. Datenbank-Teil: lib/sms/termin-erinnerung-server.ts. Getestet in
+// Zwecke, auslösende Fehler und Text. Seit 19.12.2026 löst die Ersatzkette (lib/termin-ersatz-server.ts) die SMS aus. Getestet in
 // tests/unit/sms-termin-erinnerung.test.ts.
 //
 // Text in beiden Ansprachen (Customer.leadAddress), ohne Gedankenstriche, ohne KI-Hinweis (Ole: feste Nachricht, kein

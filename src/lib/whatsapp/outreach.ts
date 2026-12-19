@@ -47,6 +47,7 @@ import { KEIN_WHATSAPP_REASON } from "@/lib/whatsapp/kein-whatsapp";
 import { FESTNETZ_REASON } from "@/lib/whatsapp/festnetz";
 import { istFestnetz } from "@/lib/telefon-typ";
 import { WhatsAppUnavailableError } from "@/lib/whatsapp/stopp";
+import { erstanschreibenNachBuchung } from "@/lib/whatsapp/kein-whatsapp-nummer";
 import { logTestLead } from "@/lib/testlead";
 import { splitHealthAnswers } from "@/lib/gesundheitsdaten";
 
@@ -209,6 +210,15 @@ async function hasAppointment(leadId: string, conversationId?: string | null) {
   return n > 0;
 }
 
+/** Nummern der Chats, über die der Lead einen offenen Termin gebucht hat. */
+async function buchungsNummern(leadId: string): Promise<string[]> {
+  const termine = await prisma.appointment.findMany({ where: { leadId, status: "booked", conversationId: { not: null } }, select: { conversationId: true }, take: 5 });
+  const ids = [...new Set(termine.map((t) => t.conversationId!).filter(Boolean))];
+  if (!ids.length) return [];
+  const convs = await prisma.conversation.findMany({ where: { id: { in: ids } }, select: { contactPhone: true } });
+  return convs.map((c) => c.contactPhone);
+}
+
 export type OutreachResult = {
   customers: number;
   candidates: number;
@@ -312,6 +322,14 @@ export async function runOutreach(onlyCustomerId?: string, only?: { leadIds: str
       // 18.11.2026: Daten und Komplettcheck werden noch abgefragt), aber ohne Terminfrage (outreachMessage, gebucht);
       // nach der Antwort bereitet der Assistent den Termin vor (bot.ts, Strecke nach der Buchung)
       const booked = await hasAppointment(lead.id, conv?.id);
+      // Gebucht mit einer anderen Handynummer als im Formular (Ole, 19.12.2026, Fall Barg): kein Erstanschreiben mehr an
+      // die Formular-Nummer; Bestätigung und Erinnerungen laufen über die Nummer aus der Buchung
+      if (booked && erstanschreibenNachBuchung({ formPhone: phone, buchungsNummern: await buchungsNummern(lead.id) }) === "ueberspringen") {
+        logTestLead(lead, "outreach skipped", { reason: "gebucht_andere_nummer" });
+        await prisma.lead.update({ where: { id: lead.id }, data: { outreachAt: new Date(), outreachStatus: "skipped_booked" } });
+        result.skipped++;
+        continue;
+      }
       // Testlead (lib/testlead.ts): der Chat wurde vorher frisch begonnen; schreibt der Admin dazwischen selbst, kommt
       // das Erstanschreiben trotzdem (Ziel ist, den ganzen Ablauf zu erleben).
       // Ausnahme: Chat gerade an diese neue Anfrage einer anderen Person übergeben (lib/lead-name-server.ts), seitdem still

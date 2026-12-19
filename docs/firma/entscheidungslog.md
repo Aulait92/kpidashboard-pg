@@ -2,6 +2,14 @@
 
 Neueste oben. Je Eintrag: Datum, Beschluss, Stufe, wer, Begründung, Quelle. Freigaben von Ole wörtlich oder sinngemäß.
 
+## 19.12.2026
+- **BESCHLOSSEN (Ole, 19.12.2026: „ja, beides bauen, SMS nur am Termintag“): Ersatzkette für Termin-Nachrichten und
+  „kein WhatsApp“ je Nummer.** Anlass Fall Barg (Buchung 09:17 für 11:00 mit abweichender Handynummer, nur die
+  Bestätigungsmail kam an). Geht eine Termin-Nachricht per WhatsApp nicht, Ersatz per E-Mail (1 Stunde, 15 Minuten,
+  „wartet im Videoraum“ neu als Mail) und per SMS nur am Kalendertag des Termins (Kosten); Vortag nur E-Mail. Kein
+  Doppelversand (TerminErsatz je Termin, Nachricht und Zeit). Erstanschreiben nach einer Buchung mit anderer Nummer
+  entfällt. Umsetzung auf Branch `termin-ersatzkette`, Livegang entscheidet Ole (nur ab 20 Uhr).
+
 ## 08.12.2026
 - **BESCHLOSSEN (Ole, 08.12.2026: „ja bau das“): WhatsApp-Vorlagen nennen den zuständigen Berater statt fest den
   Inhaber.** Kundenfall CL Capital Living (Vorlagen nannten „Herr Grzella“, die Leads bearbeitet Lisa). Umsetzung wie die
