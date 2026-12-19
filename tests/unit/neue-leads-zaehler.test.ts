@@ -15,7 +15,7 @@ describe("Neue Leads: eine Regel für Heute und den Zähler an Kontakte", () => 
   });
 
   it("Heute und Navigation nutzen dieselbe Funktion", () => {
-    expect(src("src/components/today-inbox.tsx")).toContain("calls.filter(istWartenderNeuerLead)");
+    expect(src("src/components/today-inbox.tsx")).toContain("calls.filter((c) => istWartenderNeuerLead(c)");
     const layout = src("src/app/buyer/layout.tsx");
     expect(layout).toContain("wartendeNeueLeads(ctx)");
     expect(layout).not.toMatch(/reached: false/);
