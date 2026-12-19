@@ -585,11 +585,47 @@ export async function saveImpressumWeiterAction(_prev: SetupState, fd: FormData)
   }
   const url = str(fd, "impressumUrl", 300);
   if (url) {
-    const { impressumUrlSpeichern } = await import("@/lib/impressum-fehlt");
-    const r = await impressumUrlSpeichern(ob.customerId, url);
-    if (!r.ok) return { error: r.error };
+    const { impressumUrlAus, impressumUrlPruefen, impressumUrlSpeichern } = await import("@/lib/impressum-fehlt");
+    const p = impressumUrlPruefen(url);
+    if (!p.ok) return { error: "Das sieht nicht nach einer Webadresse aus, z. B. agentur-muster.de." };
+    // Bestätigt (gleiche Adresse wie gefunden): nur speichern. Sonst nur die Webseite eingetippt: dort das Impressum
+    // suchen und die Angaben vorausfüllen (Ole, 19.12.2026, lib/impressum-auto.ts); nicht gefunden: Eingabe wie bisher.
+    const gefunden = impressumUrlAus(ob.websiteInfo) === p.url ? null : await (await import("@/lib/impressum-auto")).impressumVonWebseite(ob.customerId, url).catch(() => null);
+    if (!gefunden) {
+      const r = await impressumUrlSpeichern(ob.customerId, url);
+      if (!r.ok) return { error: r.error };
+    }
   }
   revalidatePath("/buyer", "layout");
   const weiter = str(fd, "weiter", 200);
   redirect(weiter.startsWith("/buyer/einrichtung") ? weiter : "/buyer/einrichtung?schritt=erstinfo");
+}
+
+/**
+ * Ein Wert der übrigen Pflichtangaben direkt an seiner Zeile ändern (Ole, 19.12.2026: „in die weißen Felder klicken
+ * können“): speichert sofort nur diesen Wert, danach steht wieder die Übersicht mit „Stimmt so, weiter“ da.
+ */
+export async function savePflichtWertAction(
+  feld: "beratung" | "verguetung" | "zuwendungen" | "beteiligungen",
+  wert: { ja?: boolean; verguetung?: string[]; text?: string | null },
+): Promise<SetupState> {
+  let ctx;
+  try {
+    ({ ctx } = await requireCustomer());
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Nicht möglich." };
+  }
+  const { speichereErstinfoTeil } = await import("@/lib/erstinformation");
+  if (feld === "beratung") await speichereErstinfoTeil(ctx.customerId, { beratung: !!wert.ja }, ctx.userId);
+  else if (feld === "zuwendungen") await speichereErstinfoTeil(ctx.customerId, { zuwendungen: !!wert.ja }, ctx.userId);
+  else if (feld === "verguetung") {
+    const v = (wert.verguetung ?? []).filter((x): x is "provision" | "courtage" | "honorar" => x === "provision" || x === "courtage" || x === "honorar");
+    if (!v.length) return { error: "Bitte mindestens eine Art der Vergütung wählen." };
+    await speichereErstinfoTeil(ctx.customerId, { verguetung: v }, ctx.userId);
+  } else if (feld === "beteiligungen") {
+    const text = wert.ja ? (wert.text ?? "").replace(/\s+/g, " ").trim().slice(0, 1000) || "Es bestehen Beteiligungen von über 10 %." : null;
+    await speichereErstinfoTeil(ctx.customerId, { beteiligungen: text }, ctx.userId);
+  } else return { error: "Unbekannte Angabe. Bitte die Seite neu laden." };
+  revalidatePath("/buyer/einrichtung");
+  return { ok: true };
 }

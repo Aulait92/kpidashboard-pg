@@ -89,8 +89,9 @@ Bei R2: Cloudflare als Unterauftragsverarbeiter (US-Konzern) in `SUBPROCESSORS` 
   (`lib/totp-account.ts zweiFaktorAktiv`, geprüft in `listUnterlagen`, `ladeUnterlage` und beiden Routen). Ohne: Hinweis
   „Zum Öffnen Zwei-Faktor-Login einrichten“ an den Unterlagen (Kontakt, Terminvorbereitung), Einrichtungs-Karte
   `/buyer/konto/sicherheit/zwei-faktor?zurueck=…` mit QR-Code und 8 Notfall-Codes (einmal angezeigt, kopierbar), danach
-  zurück. Die Freischaltung Kranken/BU/Leben (`stimmeAvvZu`) setzt den Zwei-Faktor-Login des Inhabers voraus; die Karte
-  führt sonst zuerst zur Einrichtung. Für alle anderen freiwillig unter Einstellungen → Anmeldung & Sicherheit. Die
+  zurück. Die Freischaltung Kranken/BU/Leben (`stimmeAvvZu`) geht seit 19.12.2026 ohne Zwei-Faktor-Login (Ole): § 5 der
+  AVV-Ergänzung verlangt ihn für den Zugriff auf die Unterlagen, und der bleibt gesperrt (Wächter:
+  `tests/unit/policen-sicherheit.test.ts`). Für alle anderen freiwillig unter Einstellungen → Anmeldung & Sicherheit. Die
   Anmeldung fragt den Code auf jedem neuen Gerät (auch bei Google/Microsoft), „Gerät merken“ wie bisher. Admin-Vorschau:
   ausgenommen (sieht ohnehin weder Inhalt noch Dateinamen).
 - **Virenprüfung:** jede Datei vor der Ablage mit ClamAV (`lib/sicherheit/virenpruefung.ts`, `docs/virenpruefung.md`).

@@ -134,7 +134,7 @@ describe("Policen per WhatsApp", () => {
     customerId = c.id;
     ownerId = (await makeBuyer(customerId, "owner")).id;
     advisorId = (await makeBuyer(customerId, "advisor")).id;
-    // Zwei-Faktor-Login (Pflicht zum Öffnen und Freischalten, AVV § 5); ohne siehe policen-sicherheit.test.ts
+    // Zwei-Faktor-Login (Pflicht zum Öffnen, AVV § 5; Freischalten geht ohne); ohne siehe policen-sicherheit.test.ts
     await prisma.user.updateMany({ where: { id: { in: [ownerId, advisorId] } }, data: { totpEnabledAt: new Date(), totpSecretEnc: encryptSecret("JBSWY3DPEHPK3PXP") } });
     // Virenprüfung: Attrappe von clamd (tests/fixtures/clamd.ts)
     clamd = await starteClamd();
