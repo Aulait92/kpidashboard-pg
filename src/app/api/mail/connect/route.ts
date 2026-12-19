@@ -2,7 +2,7 @@ import { getBuyerContext } from "@/lib/buyer-context";
 import { googleMailAuthUrl, microsoftMailAuthUrl } from "@/lib/mail/postfach";
 import { mailBackCookie } from "@/lib/mail/oauth-routes";
 import { postfachEinrichtungZiel } from "@/lib/postfach-ablauf";
-import { prisma } from "@/lib/prisma";
+import { ohnePostfachMerken } from "@/lib/mail/ohne-postfach";
 
 // Eigenes Postfach verbinden (Kundenbereich): weiter zur Anmeldung bei Google bzw. Microsoft.
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export async function GET(req: Request): Promise<Response> {
     // Aus der Einrichtung: kein rohes JSON, sondern ohne Postfach weiter (wie ein Fehler bei der Anmeldung)
     if (params.get("von") === "einrichtung") {
       console.error("[mail connect]", err instanceof Error ? err.message.slice(0, 160) : err);
-      await prisma.customer.update({ where: { id: ctx.customerId }, data: { mailFeaturesOff: true } }).catch(() => {});
+      await ohnePostfachMerken(ctx.customerId).catch(() => {});
       return new Response(null, { status: 302, headers: { Location: postfachEinrichtungZiel("error") } });
     }
     return Response.json({ error: err instanceof Error ? err.message : "Fehler" }, { status: 500 });

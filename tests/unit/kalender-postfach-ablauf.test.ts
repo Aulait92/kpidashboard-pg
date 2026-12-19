@@ -16,6 +16,7 @@ import {
 import {
   gespeichertesProgramm,
   istSignalIdunaVertreter,
+  mitOhnePostfach,
   postfachBildschirm,
   postfachEinrichtungZiel,
   postfachEntfaellt,
@@ -184,6 +185,15 @@ describe("Postfach: Pfade und Fehler", () => {
     expect(mailBackCookie("einrichtung")).toMatch(/^pg_mail_back=einrichtung;.*HttpOnly/);
     expect(mailBackCookie(null)).toBeNull();
     expect(mailBackCookie("https://boese.example")).toBeNull();
+  });
+
+  it("ohne Postfach: nur der Schritt mailbox gilt als erledigt, andere Einträge bleiben", () => {
+    const at = new Date("2026-12-19T10:00:00Z");
+    expect(mitOhnePostfach({ calendar: { at: "x", reason: "gesellschaft" } }, at)).toEqual({
+      calendar: { at: "x", reason: "gesellschaft" },
+      mailbox: { at: "2026-12-19T10:00:00.000Z", reason: "ohne_postfach" },
+    });
+    expect(mitOhnePostfach(null, at)).toEqual({ mailbox: { at: "2026-12-19T10:00:00.000Z", reason: "ohne_postfach" } });
   });
 
   it("gespeicherte Antwort lesen", () => {

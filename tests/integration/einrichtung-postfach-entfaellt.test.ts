@@ -3,6 +3,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { customerSetupProgress, loadOnboarding, onboardingChecklist } from "@/lib/onboarding";
+import { ohnePostfachMerken } from "@/lib/mail/ohne-postfach";
+import { mailFeaturesOffFor } from "@/lib/mail/postfach";
 import { cleanupCustomer, makeBuyer, makeCustomer, requireTestDb } from "./db";
 
 const ids: string[] = [];
@@ -34,6 +36,18 @@ describe("Einrichtung: Postfach entfällt für Konzernvertreter", () => {
     const id = await kunde({ vermittlerTyp: "vertreter", name: `Allianz Agentur Test ${Date.now()}` });
     expect(await schluessel(id)).not.toContain("mailbox");
     expect((await prisma.customer.findUnique({ where: { id }, select: { mailFeaturesOff: true } }))?.mailFeaturesOff).toBe(false);
+  });
+
+  it("ohne Postfach (Fehler, „Etwas anderes“): Schritt erledigt, E-Mail-Funktionen bleiben an", async () => {
+    const id = await kunde({ vermittlerTyp: "makler" });
+    const item = async () => onboardingChecklist((await loadOnboarding({ customerId: id }))!, null).find((i) => i.key === "mailbox");
+    expect(await item()).toMatchObject({ done: false });
+    await prisma.onboarding.update({ where: { customerId: id }, data: { stepSkips: { calendar: { at: "2026-12-19", reason: "gesellschaft" } } } });
+    await ohnePostfachMerken(id);
+    expect(await item()).toMatchObject({ done: true });
+    expect(await mailFeaturesOffFor(id)).toBe(false);
+    const ob = await loadOnboarding({ customerId: id });
+    expect(ob!.stepSkips).toMatchObject({ calendar: { reason: "gesellschaft" }, mailbox: { reason: "ohne_postfach" } });
   });
 
   it("Makler und andere Vertreter behalten den Schritt", async () => {

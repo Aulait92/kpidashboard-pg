@@ -1,11 +1,11 @@
 // Anmelde-Routen fürs eigene Postfach. Start: /api/mail/connect?anbieter=google|microsoft.
 // Rücksprung über die Kalender-Callbacks (state „mail:…“) → mailCallback.
 // Start aus der Einrichtung (?von=einrichtung, Ole 19.12.2026): kurzlebiger Merker (Cookie), Rücksprung in den
-// Postfach-Schritt der Einrichtung. Klappt die Anmeldung nicht, geht es dort ohne Postfach weiter (E-Mail-Funktionen aus,
-// wie „Ohne E-Mail-Postfach arbeiten“); klappt sie, sind die E-Mail-Funktionen wieder an. Sonst wie bisher /buyer/postfach.
+// Postfach-Schritt der Einrichtung. Klappt die Anmeldung nicht, geht es dort ohne Postfach weiter (nur der Schritt gilt
+// als erledigt, Service-Mails laufen weiter, lib/mail/ohne-postfach.ts). Sonst wie bisher /buyer/postfach.
 
 import { getCurrentSession } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { ohnePostfachMerken } from "@/lib/mail/ohne-postfach";
 import { publicOrigin } from "@/lib/calendar/oauth-routes";
 import { googleMailExchange, microsoftMailExchange, userFromMailState } from "@/lib/mail/postfach";
 import { postfachEinrichtungZiel } from "@/lib/postfach-ablauf";
@@ -30,11 +30,9 @@ export async function mailCallback(req: Request, provider: "google" | "microsoft
   const back = async (status: string) => {
     const dest = new URL(einrichtung ? postfachEinrichtungZiel(status) : BACK, publicOrigin(req));
     if (!einrichtung) dest.searchParams.set("postfach", status);
-    if (einrichtung && session?.role === "BUYER" && session.customerId) {
-      // Fehler: ohne Postfach weiterarbeiten (Schritt erledigt); Erfolg: E-Mail-Funktionen (wieder) an
-      await prisma.customer
-        .update({ where: { id: session.customerId }, data: { mailFeaturesOff: status !== "connected" } })
-        .catch((err) => console.error("[mail callback] mailFeaturesOff", err));
+    if (einrichtung && status !== "connected" && session?.role === "BUYER" && session.customerId) {
+      // Fehler: ohne Postfach weiterarbeiten (Schritt erledigt), E-Mail-Funktionen bleiben, wie sie sind
+      await ohnePostfachMerken(session.customerId).catch((err) => console.error("[mail callback] ohne Postfach", err));
     }
     const headers = new Headers({ Location: dest.toString() });
     if (einrichtung) headers.append("Set-Cookie", `${MAIL_BACK_COOKIE}=; Path=/api; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);

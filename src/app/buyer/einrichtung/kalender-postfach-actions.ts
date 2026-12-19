@@ -12,6 +12,7 @@ import { schrittHref } from "@/lib/einrichtung-ablauf";
 import { asKalenderTeil, asKalenderWeg } from "@/lib/kalender-ablauf";
 import { asPostfachProgramm, programmVerbindbar } from "@/lib/postfach-ablauf";
 import { googleMailFreigegeben, microsoftMailAvailable } from "@/lib/mail/postfach";
+import { ohnePostfachMerken } from "@/lib/mail/ohne-postfach";
 
 export type AblaufState = { error?: string };
 
@@ -70,11 +71,11 @@ export async function postfachProgrammAction(_prev: AblaufState, fd: FormData): 
   redirect(schrittHref("mailbox", verbindbar ? "verbinden" : "ohne"));
 }
 
-/** Ohne Postfach weiterarbeiten (wie „mailbox_off“): E-Mail-Funktionen aus, Schritt erledigt, zurück zur Übersicht. */
+/** Ohne Postfach weiterarbeiten: nur der Schritt gilt als erledigt, Service-Mails laufen weiter (lib/mail/ohne-postfach.ts). */
 export async function ohnePostfachAction(): Promise<AblaufState> {
   try {
     const ob = await onboardingFuerAntwort();
-    await prisma.customer.update({ where: { id: ob.customerId }, data: { mailFeaturesOff: true } });
+    await ohnePostfachMerken(ob.customerId);
   } catch (e) {
     return fehler(e);
   }

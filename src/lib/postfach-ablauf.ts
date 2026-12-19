@@ -143,5 +143,14 @@ export function postfachRueckmeldung(status: string | null | undefined): { ok: b
   return null;
 }
 
+/** Grund im stepSkips-Eintrag „mailbox“: ohne eigenes Postfach weiter (Service-Mails laufen weiter). */
+export const OHNE_POSTFACH_GRUND = "ohne_postfach";
+
+/** stepSkips um „mailbox: ohne Postfach“ ergänzen, vorhandene Einträge bleiben. (rein) */
+export function mitOhnePostfach(stepSkips: unknown, at: Date): Record<string, unknown> {
+  const prev = stepSkips && typeof stepSkips === "object" && !Array.isArray(stepSkips) ? (stepSkips as Record<string, unknown>) : {};
+  return { ...prev, mailbox: { at: at.toISOString(), reason: OHNE_POSTFACH_GRUND } };
+}
+
 /** Zieladresse in der Einrichtung nach der Anmeldung (Merker „einrichtung“ beim Start, Cookie pg_mail_back). */
 export const postfachEinrichtungZiel = (status: string) => `/buyer/einrichtung?schritt=mailbox&teil=fertig&postfach=${encodeURIComponent(status)}`;

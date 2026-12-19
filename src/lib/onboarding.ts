@@ -583,8 +583,9 @@ export function onboardingChecklist(ob: OnboardingFull, offer: { paymentStatus: 
               key: "mailbox",
               label: "E-Mail-Postfach verbunden",
               owner: "kunde" as const,
-              // Verbunden (ein Login reicht) oder ohne Postfach (E-Mail-Funktionen aus)
-              done: ob.customer.mailFeaturesOff || ob.customer.users.some((u) => !!u.mailConnection),
+              // Verbunden (ein Login reicht), ohne Postfach weiter (stepSkips.mailbox, Service-Mails laufen weiter) oder
+              // E-Mail-Funktionen aus (mailFeaturesOff, Ausweg in den Einstellungen)
+              done: ob.customer.mailFeaturesOff || !!skip("mailbox") || ob.customer.users.some((u) => !!u.mailConnection),
               at: null,
             },
           ]),
@@ -712,7 +713,7 @@ export const CUSTOMER_SETUP_KEYS = ["questionnaire", "provision", "erstinfo", "m
 
 /** Übersprungene Schritte (Onboarding.stepSkips): Grund und Zeitpunkt je Schritt. */
 export type StepSkip = { at: string; reason: string };
-export const STEP_SKIP_KEYS = ["calendar", "whatsapp", "bestandImport", "reviewLink", "team", "policenGesundheit"] as const;
+export const STEP_SKIP_KEYS = ["calendar", "whatsapp", "bestandImport", "reviewLink", "team", "policenGesundheit", "mailbox"] as const;
 export type StepSkipKey = (typeof STEP_SKIP_KEYS)[number];
 export function stepSkipOf(raw: unknown, key: string): StepSkip | null {
   if (!raw || typeof raw !== "object") return null;

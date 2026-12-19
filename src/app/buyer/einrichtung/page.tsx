@@ -341,7 +341,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           rueckgabe: postfach,
           programm: gespeichertesProgramm(ob.questionnaire),
           verbunden: ob.customer.users.some((u) => !!u.mailConnection),
-          ohnePostfach: ob.customer.mailFeaturesOff,
+          ohnePostfach: ob.customer.mailFeaturesOff || !!stepSkipOf(ob.stepSkips, "mailbox"),
           readOnly,
           googleMoeglich: googleMailFreigegeben(),
           microsoftMoeglich: microsoftMailAvailable(),
