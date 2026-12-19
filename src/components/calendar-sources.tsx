@@ -1078,6 +1078,7 @@ export function VideoRaumForm({
   initial,
   weg,
   teamsLinkFehlt = false,
+  hauptaktion = false,
 }: {
   action: FormAction;
   readOnly: boolean;
@@ -1085,21 +1086,25 @@ export function VideoRaumForm({
   /** Woher der Videoraum kommt (lib/video-raum.ts): Hinweis erst dringend, wenn ein Weg ohne Google/Microsoft gewählt ist */
   weg: VideoWeg;
   teamsLinkFehlt?: boolean;
+  /** Eigener Bildschirm in der geführten Einrichtung: Titel steht darüber (Beschriftung nur für Bildschirmleser), Speichern blau */
+  hauptaktion?: boolean;
 }) {
   const [state, formAction, pending] = useActionState<SourceResult, FormData>(action, {});
   const hinweis = videoLinkHinweis(weg, !!initial, teamsLinkFehlt);
   return (
     <form action={formAction} className="space-y-2" data-video-raum data-video-weg={weg}>
-      <label className="block text-[15px] font-medium" htmlFor="videoRoomUrl">
+      <label className={hauptaktion ? "sr-only" : "block text-[15px] font-medium"} htmlFor="videoRoomUrl">
         Ihr Link für Videotermine (z. B. Teams, Google Meet oder Webex)
       </label>
-      <p className={hinweis.dringend ? "text-sm font-medium text-amber-700" : "text-sm text-[color:var(--muted)]"} data-video-hinweis>
-        {hinweis.text}
-      </p>
+      {hauptaktion && !hinweis.dringend ? null : (
+        <p className={hinweis.dringend ? "text-sm font-medium text-amber-700" : "text-sm text-[color:var(--muted)]"} data-video-hinweis>
+          {hinweis.text}
+        </p>
+      )}
       <div className="flex flex-col gap-2 sm:flex-row">
         <input id="videoRoomUrl" name="videoRoomUrl" inputMode="url" defaultValue={initial ?? ""} className={input} placeholder="https://allianz.webex.com/meet/vorname.nachname" autoComplete="off" />
         {/* Nebenaktion im Kalender-Schritt: blau ist dort nur „Kalender verbinden“ bzw. „Zeiten speichern“ */}
-        <Submit pending={pending} disabled={readOnly} variant="secondary">
+        <Submit pending={pending} disabled={readOnly} variant={hauptaktion ? "primary" : "secondary"}>
           Speichern
         </Submit>
       </div>
