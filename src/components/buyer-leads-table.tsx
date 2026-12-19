@@ -3,8 +3,10 @@
 import { terminArtKurz } from "@/lib/termin-art";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Ban } from "lucide-react";
+import { Ban, Phone } from "lucide-react";
+import { ButtonLink } from "@/components/ui";
 import {
   StornoDialog,
   type StornogrundOption,
@@ -100,15 +102,15 @@ function naechsterSchritt(l: BuyerLeadRow, termin: (d: Date) => string): { text:
   if (isLostStatus(l.status) || l.closedAt != null) return null;
   if (l.botActive && !l.noNextStep) return { text: "Assistent schreibt", cls: "text-[color:var(--muted)]" };
   // Frisch und noch unberührt: sichtbar machen statt leerer Zelle (Reaktionszeit)
-  if (!l.noNextStep && frischUnberuehrt(l)) return { text: "Noch kein Kontakt", cls: "font-semibold text-rose-600" };
+  if (!l.noNextStep && frischUnberuehrt(l)) return { text: "Noch kein Kontakt", cls: "font-semibold text-amber-700" };
   return null;
 }
 
-/** Eingang: „vor 4 Min.“ in Rot, solange ein frischer Lead noch unberührt ist und der Assistent nicht schreibt (Reaktionszeit). */
+/** Eingang: „vor 4 Min.“ in Orange (Rot nur für „Antwort wartet“ und „überfällig“, UX-Entwurf 19.12.2026), solange ein frischer Lead noch unberührt ist und der Assistent nicht schreibt (Reaktionszeit). */
 function Eingang({ l }: { l: BuyerLeadRow }) {
   const frisch = frischUnberuehrt(l) && !l.botActive;
   return (
-    <span suppressHydrationWarning className={cn("tabular-nums", frisch && "font-semibold text-rose-600")} data-eingang={frisch ? "frisch" : undefined}>
+    <span suppressHydrationWarning className={cn("tabular-nums", frisch && "font-semibold text-amber-700")} data-eingang={frisch ? "frisch" : undefined}>
       {eingangKurz(new Date(l.createdAt))}
     </span>
   );
@@ -170,8 +172,12 @@ export function BuyerLeadsTable({
             const schritt = naechsterSchritt(l, formatAppt);
             // Pay-per-Lead in früher Phase: Rückmeldung statt „Nächsten Schritt festlegen“ (eine Aktion je Zeile)
             const rueckmeldung = !!l.ppl && !cancelled && !!sichtbareRueckmeldung(l.status);
+            // Anruf dran: Rückruf nötig, Wiedervorlage bis heute oder frisch und unberührt; nicht bei „Antwort wartet“ und Ergebnis fehlt
+            const anrufen =
+              !!l.phone && !cancelled && !l.closedAt && !l.waiting && !l.resultMissing && !l.falscheNummer && !l.noWhatsApp &&
+              (!!l.callback || (!!l.followUpAt && berlinTodayIso(new Date(l.followUpAt)) <= berlinTodayIso()) || frischUnberuehrt(l));
             return (
-              <li key={l.id} className={l.falscheNummer ? "bg-rose-50" : undefined} data-falsche-nummer={l.falscheNummer ? "" : undefined}>
+              <li key={l.id} data-falsche-nummer={l.falscheNummer ? "" : undefined}>
                 <button
                   type="button"
                   onClick={() => router.push(`${detailBase}${l.id}${detailSuffix}`)}
@@ -181,7 +187,7 @@ export function BuyerLeadsTable({
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="truncate font-medium">{l.name ?? "Ohne Namen"}</span>
                       {l.isTest ? <TestLeadBadge /> : null}
-                      {l.falscheNummer ? <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">Falsche Nr.</span> : null}
+                      {l.falscheNummer ? <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">Falsche Nr.</span> : null}
                     </div>
                     <div className="mt-0.5 text-[13px] text-[color:var(--muted)]">
                       <Eingang l={l} />
@@ -193,9 +199,15 @@ export function BuyerLeadsTable({
                     {label}
                   </span>
                 </button>
-                {(l.noNextStep && !schritt) || (l.noWhatsApp && l.phone) || rueckmeldung ? (
+                {(l.noNextStep && !schritt) || (l.noWhatsApp && l.phone) || rueckmeldung || anrufen ? (
                   <div className="-mt-1 flex flex-wrap items-center gap-2 px-4 pb-3">
                     {rueckmeldung ? <PplRueckmeldung leadId={l.id} name={l.name ?? "Lead"} status={l.status} /> : null}
+                    {/* Eine Handlung je Zeile passend zum nächsten Schritt (UX-Entwurf 19.12.2026): Anrufen, wenn ein Anruf dran ist */}
+                    {anrufen && !rueckmeldung ? (
+                      <ButtonLink href={`tel:+${l.phone}`} icon={Phone}>
+                        Anrufen
+                      </ButtonLink>
+                    ) : null}
                     {l.noWhatsApp && l.phone ? <KeinWhatsAppBadge phone={l.phone} /> : null}
                     {l.noNextStep && !schritt && !rueckmeldung ? (
                       <NextStepButton leadId={l.id} name={l.name ?? "Lead"} source={l.source} resultMissing={!!l.resultMissing} appointmentId={l.pastAppointmentId ?? null} label={l.resultMissing ? "Ergebnis eintragen" : "Nächsten Schritt festlegen"} />
@@ -237,7 +249,7 @@ export function BuyerLeadsTable({
                     }}
                     className={cn(
                       "cursor-pointer border-b border-[color:var(--border)] transition last:border-b-0",
-                      l.falscheNummer ? "bg-rose-50 hover:bg-rose-100" : "hover:bg-[color:var(--brand-soft)]/40",
+                      "hover:bg-[color:var(--brand-soft)]/40",
                     )}
                     data-falsche-nummer={l.falscheNummer ? "" : undefined}
                   >
@@ -245,13 +257,14 @@ export function BuyerLeadsTable({
                       <Eingang l={l} />
                     </td>
                     <td className="px-3 py-2.5 font-medium text-[color:var(--foreground)]">
-                      {l.name ?? (
-                        <span className="text-[color:var(--muted)]">Ohne Namen</span>
-                      )}
+                      {/* Name als Link: mit Tab erreichbar und in neuem Tab zu öffnen (UX-Entwurf 19.12.2026) */}
+                      <Link href={href} className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]">
+                        {l.name ?? <span className="text-[color:var(--muted)]">Ohne Namen</span>}
+                      </Link>
                       {l.isTest ? <TestLeadBadge className="ml-2 align-middle" /> : null}
                       {l.noWhatsApp && l.phone ? <KeinWhatsAppBadge phone={l.phone} className="ml-2 align-middle" /> : null}
                       {l.falscheNummer ? (
-                        <span className="ml-2 inline-flex rounded-full bg-rose-100 px-2 py-0.5 align-middle text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">Falsche Nr.</span>
+                        <span className="ml-2 inline-flex rounded-full bg-amber-50 px-2 py-0.5 align-middle text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">Falsche Nr.</span>
                       ) : null}
                     </td>
                     {singleProduct ? null : (

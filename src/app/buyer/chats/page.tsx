@@ -1,6 +1,6 @@
 import { splitHealthAnswers } from "@/lib/gesundheitsdaten";
 import Link from "next/link";
-import { ArrowLeft, Bot, Check, ChevronDown, ChevronRight, MessageCircle, Phone, Search, SendHorizontal } from "lucide-react";
+import { ArrowLeft, Bot, Check, ChevronDown, ChevronRight, Mail, MessageCircle, Phone, Search, SendHorizontal } from "lucide-react";
 import { redirect } from "next/navigation";
 import { NewMessageHint, StickToBottom } from "@/components/live-refresh";
 import { lastInboundAt } from "@/lib/live";
@@ -201,7 +201,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
           windowExpiresAt: true,
           optedOutAt: true,
           lead: {
-            select: { id: true, name: true, source: true, status: true, formData: true, createdAt: true, followUpAt: true, followUpNote: true },
+            select: { id: true, name: true, email: true, source: true, status: true, formData: true, createdAt: true, followUpAt: true, followUpNote: true },
           },
           messages: {
             orderBy: { createdAt: "asc" },
@@ -213,6 +213,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
               sentBy: true,
               sentByUserId: true,
               status: true,
+              errorCode: true,
               purpose: true,
               createdAt: true,
               // Dateien im Chat (lib/chat-dateien.ts dateiFuerVermittler): Name, Art, Größe, Abruf
@@ -268,6 +269,9 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
       })
     : new Map<string, VermittlerDatei>();
   const erneut = active ? erneutGesendet(active.messages) : new Set<string>();
+  // Letzte eigene Nachricht kam nicht an (UX-Entwurf 19.12.2026): eine Zeile mit dem nächsten Weg (Anrufen, E-Mail)
+  const letzteRaus = active ? [...active.messages].reverse().find((m) => m.direction === "outbound") : undefined;
+  const nichtAngekommen = letzteRaus?.status === "failed" && !erneut.has(letzteRaus.id) ? letzteRaus : null;
   // Handy-Kopfzeile: „Termin heute 11:00“ und „Vorbereiten“ (24 Stunden vorher bzw. während des Termins)
   const kopfTermin = chatKopfTermin(appointments[0] ?? null, now);
   // Hinweis „Wenn Sie schreiben, pausiert …“: am Handy weg, sobald der Vermittler hier schon selbst geschrieben hat
@@ -840,6 +844,24 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                     return d ? <VermittlerDateiKarte d={d} /> : null;
                   }}
                 />
+                {nichtAngekommen ? (
+                  <div className="mx-auto mt-3 max-w-md rounded-[var(--radius-md)] border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900" data-nicht-angekommen>
+                    <p>
+                      <b>Kam nicht an.</b>{" "}
+                      {nichtAngekommen.errorCode === 131049 ? "WhatsApp lässt gerade keine weitere Nachricht zu." : "Bitte auf einem anderen Weg melden."}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <AnrufLink lead={anrufLead} href={`tel:+${active.contactPhone}`} className={buttonClass("secondary", "md")} data-nicht-angekommen-anrufen>
+                        <Phone className="h-4 w-4" /> Anrufen
+                      </AnrufLink>
+                      {active.lead?.email ? (
+                        <Link href={`/buyer/leads/${active.lead.id}#email-schreiben`} className={buttonClass("secondary", "md")} data-nicht-angekommen-mail>
+                          <Mail className="h-4 w-4" /> E-Mail schreiben
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
                 <StickToBottom count={active.messages.length} chatId={active.id} />
               </div>
 

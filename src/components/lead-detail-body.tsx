@@ -8,6 +8,8 @@ import { nextStepStateOf } from "@/lib/lead-next-step-server";
 import { EmpfehlungConsentRow, EmpfehlungLeadCard } from "@/components/empfehlung/server";
 import { MaklervollmachtCard } from "@/components/maklervollmacht-card";
 import { Card, CardHeader } from "@/components/ui";
+import { TerminErgebnisKarte } from "@/components/termin-ergebnis-karte";
+import { terminArtLabel } from "@/lib/termin-art";
 import { TerminKarte } from "@/components/termin-karte";
 import { EinwilligungEtikett } from "@/components/einwilligung-kontakt";
 import { einwilligungStand } from "@/lib/einwilligung-stand";
@@ -370,7 +372,10 @@ export async function LeadDetailBody({
   const botRecall = recallSeq?.nextAt ? { at: recallSeq.nextAt.toISOString(), note: recallNote } : null;
   const resultMissingAppt = stepState === "result_missing" ? (pastAppt?.id ?? null) : null;
   // Terminkarte unter den Aktionen (lib/termin-karte.ts): kommender bzw. laufender Termin, sonst der vergangene ohne Ergebnis
-  const kartenTermin = nextAppt ?? (resultMissingAppt ? pastAppt : null);
+  // Ergebnis fehlt (UX-Entwurf 19.12.2026): Karte „Wie lief der Termin am …?“ mit drei Antworten ganz oben statt
+  // Terminkarte mit „Ergebnis eintragen“ und statt des Fensters, das sich von selbst öffnete
+  const ergebnisFrage = !nextAppt && resultMissingAppt && pastAppt && team.userId && !lead.erasedAt ? pastAppt : null;
+  const kartenTermin = nextAppt ?? (resultMissingAppt && !ergebnisFrage ? pastAppt : null);
   // Beratungsdokumentation (Paket B, nur mit Schalter): Stand je Termin. Steht das Ergebnis schon, bleibt die Karte noch
   // BD_KARTE_TAGE Tage nach dem Termin mit „Beratungsdokumentation erstellen“, solange sie offen ist.
   const bdAn = !lead.erasedAt && (await beratungsdokuAn(customerId));
@@ -557,6 +562,17 @@ export async function LeadDetailBody({
         anrufenNeutral={!!kartenTermin}
         mailAus={mailAus}
         uebertragung={uebertragungAufgabe}
+        vorAktionen={
+          ergebnisFrage ? (
+            <TerminErgebnisKarte
+              appointmentId={ergebnisFrage.id}
+              leadId={lead.id}
+              name={lead.name ?? "Lead"}
+              tag={new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "numeric", month: "numeric" }).format(ergebnisFrage.startsAt)}
+              detail={`${terminArtLabel(ergebnisFrage.mode)}, ${new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(ergebnisFrage.startsAt)} Uhr`}
+            />
+          ) : null
+        }
       />
       {/* UX-Runde 19.11.2026: Was jetzt auf Sie wartet, steht direkt unter den Aktionen (Reaktionszeit) */}
       {conv?.needsAttention ? (
@@ -652,7 +668,7 @@ export async function LeadDetailBody({
         />
       ) : null}
       {/* „Ergebnis fehlt“ übernimmt die Terminkarte („Ergebnis eintragen“) */}
-      {(stepState === "missing" && !conv?.needsAttention) || (stepState === "result_missing" && !kartenTermin) ? (
+      {(stepState === "missing" && !conv?.needsAttention) || (stepState === "result_missing" && !kartenTermin && !ergebnisFrage) ? (
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" data-next-step-hint>
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1">
@@ -663,7 +679,7 @@ export async function LeadDetailBody({
           {team.userId ? <NextStepButton leadId={lead.id} name={lead.name ?? "Lead"} source={lead.source} appointmentId={resultMissingAppt} resultMissing={stepState === "result_missing"} /> : null}
         </div>
       ) : null}
-      {team.userId ? <NextStepPrompt leadId={lead.id} name={lead.name ?? "Lead"} source={lead.source} resultMissingAppointmentId={resultMissingAppt} /> : null}
+      {team.userId ? <NextStepPrompt leadId={lead.id} name={lead.name ?? "Lead"} source={lead.source} resultMissingAppointmentId={ergebnisFrage ? null : resultMissingAppt} /> : null}
       {lead.erasedAt ? null : (
         <LeadMailComposer
           key={lead.id}

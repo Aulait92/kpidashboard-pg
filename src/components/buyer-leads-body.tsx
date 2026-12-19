@@ -11,6 +11,8 @@ import { loadRetainerConfig } from "@/lib/customer-spend";
 import { prisma } from "@/lib/prisma";
 import { findPhaseIn, PIPELINE_PHASES, pipelinePhasesFor, WHATSAPP_STATUS_LABELS } from "@/lib/products";
 import { FilterChips } from "@/components/ui/filter-chips";
+import { KontakteFilter } from "@/components/kontakte-filter";
+import type { RangeKey } from "@/lib/date-ranges";
 import { pastOpenAppointmentWhere, upcomingAppointmentWhere, withoutNextStepWhere, type NextStepState } from "@/lib/lead-next-step";
 import { countWithoutNextStep, loadNextStepFlags, stateFor } from "@/lib/lead-next-step-server";
 import { getCallbackLeads } from "@/lib/whatsapp/outreach";
@@ -42,7 +44,10 @@ export async function BuyerLeadsBody({
   basePath = "/buyer/leads",
   detailBase,
   detailSuffix,
+  filterKnopf,
 }: {
+  /** Kontakte (UX-Entwurf 19.12.2026): Zeitraum und Verlorene hinter einem Knopf „Filter“ statt sichtbar über der Liste */
+  filterKnopf?: { range: RangeKey };
   /** Seite, auf der die Liste steht (für die Ansichts-Links). */
   basePath?: string;
   /** Ziel für Klick auf einen Lead (Standard: Lead-Detail als Modal). */
@@ -208,6 +213,7 @@ export async function BuyerLeadsBody({
     appointment: apptByLead.get(l.id) ?? null,
     callback: callbackIds.has(l.id),
     followUpAt: l.followUpAt ? l.followUpAt.toISOString() : null,
+    phone: l.phone,
     ...(noWhatsApp.has(l.id) ? { phone: l.phone, noWhatsApp: true } : {}),
     ...(l.isTest ? { isTest: true } : {}),
     // Falsche Nummer (Ole/Lisa, 15.12.2026): rot markieren, solange die Nummer-Mail läuft oder der Grund „falsche Daten“ ist
@@ -248,7 +254,8 @@ export async function BuyerLeadsBody({
   const shown = byPhase.filter(activeView.match);
   if (activeView.key === "zu-tun") shown.sort((a, b) => zuTunRang(a, now) - zuTunRang(b, now));
   // Fällige Anrufe: offene Kontakte mit Nummer und Wiedervorlage bis heute (Einstieg Anrufliste)
-  const faelligeAnrufe = shown.filter((l) => l.phone && !l.closedAt && l.followUpAt && Date.parse(String(l.followUpAt)) <= endOfToday.getTime()).length;
+  // Nummer zählt hier wie bisher nur bei „Kein WhatsApp“ (Feinschliff 19.12.2026: Knopf nicht neu einblenden)
+  const faelligeAnrufe = shown.filter((l) => l.noWhatsApp && l.phone && !l.closedAt && l.followUpAt && Date.parse(String(l.followUpAt)) <= endOfToday.getTime()).length;
   const hrefFor = (key: string) => {
     const next = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && k !== "ansicht") as [string, string][]);
     // „Zu erledigen“ ist der Standard und braucht keinen Parameter
@@ -331,7 +338,7 @@ export async function BuyerLeadsBody({
           // Verlorene (Ole, 08.12.2026): ohne Parameter ausgeblendet und als aktiver Chip „Ohne Verlorene ד sichtbar;
           // × blendet sie ein.
           // Nicht beim Filter aus „Warum Leads verloren gehen“ (zeigt nur Verlorene).
-          ...(!verloreneChip
+          ...(!verloreneChip || filterKnopf
             ? []
             : [
                 {
@@ -347,7 +354,11 @@ export async function BuyerLeadsBody({
                 },
               ]),
         ]}
-      />
+      >
+        {filterKnopf ? (
+          <KontakteFilter range={filterKnopf.range} verlorene={verlorene} verloreneStandard={verloreneStandard(kontext)} verloreneWahl={verloreneChip && !verlust} />
+        ) : null}
+      </FilterChips>
       <nav className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" aria-label="Ansichten">
         {VIEWS.filter((v) => !v.nurOffen || v.key === activeView.key).map((v) => {
           // „Ohne nächsten Schritt“ zählt über alle Zeiträume (wie der Zähler an „Kontakte“).

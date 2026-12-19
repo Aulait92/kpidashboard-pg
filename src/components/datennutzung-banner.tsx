@@ -5,7 +5,7 @@
 // einem Tipp bestätigen. Steht nur auf „Heute“ unter der Überschrift, in der Breite der Seitenspalte (Usability-Check
 // 25.11.2026, U2: vorher über jeder Seite, am Handy 300 px hoch), bis „Verstanden“ gespeichert ist (für den ganzen
 // Kunden, nicht nur für diesen Browser). Eingebunden über DatennutzungHeute (datennutzung-heute.tsx).
-// Eine Hauptaktion („Verstanden“), „Mehr erfahren“ führt zur Detailseite mit Widerspruch. Solange das Banner steht,
+// „Verstanden“ als Zweitknopf (UX-Entwurf 19.12.2026: die Hauptaktion auf „Heute“ ist die Arbeit an den Kontakten), „Mehr erfahren“ führt zur Detailseite mit Widerspruch. Solange das Banner steht,
 // treten der Hinweis auf Mitteilungen und die Frage zur Nutzungsanalyse zurück (ein Hinweis zur Zeit).
 // Regel für die Seite: lib/datennutzung.ts bannerAufSeite.
 
@@ -56,7 +56,7 @@ export function DatennutzungBanner({ angezeigt }: { /** Erste Anzeige für diese
         {REST}
       </p>
       <div className="ml-2 inline-flex items-center gap-1 align-middle">
-        <button type="button" onClick={verstanden} disabled={pending} className={buttonClass("primary", "sm")} data-datennutzung-verstanden>
+        <button type="button" onClick={verstanden} disabled={pending} className={buttonClass("secondary", "sm")} data-datennutzung-verstanden>
           {BANNER_TEXT.verstanden}
         </button>
         <Link href={DATENNUTZUNG_PFAD} className={buttonClass("ghost", "sm", "text-[color:var(--brand)]")} data-datennutzung-mehr>

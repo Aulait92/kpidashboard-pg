@@ -87,7 +87,7 @@ export type InboxOutcome = {
 export type InboxAngebot = { id: string; startsAt: string; mode: string; leadId: string; name: string };
 /** Angerufen, Ergebnis fehlt (lib/telefonat.ts): Assistent pausiert, bis das Ergebnis eingetragen ist. */
 export type InboxOpenCall = { leadId: string; name: string; source: string | null; at: string };
-export type InboxChat = { conversationId: string; name: string; reason: string | null; at: string | null };
+export type InboxChat = { conversationId: string; leadId?: string | null; name: string; reason: string | null; at: string | null };
 export type InboxCallback = {
   leadId: string;
   name: string;
@@ -236,7 +236,7 @@ export async function loadInbox(ctx: TeamCtx & { preview?: boolean; demo?: boole
     prisma.conversation.findMany({
       where: { ...chatListeScope(ctx), needsAttention: true },
       orderBy: { attentionAt: "desc" },
-      select: { id: true, contactName: true, contactPhone: true, attentionReason: true, attentionAt: true },
+      select: { id: true, leadId: true, contactName: true, contactPhone: true, attentionReason: true, attentionAt: true },
     }),
     callbackLeadsFor(ctx),
     prisma.calendarConnection.findUnique({ where: { customerId }, select: { status: true } }),
@@ -385,6 +385,7 @@ export async function loadInbox(ctx: TeamCtx & { preview?: boolean; demo?: boole
     openCalls: openCalls.map((l) => ({ leadId: l.id, name: l.name ?? "Lead", source: l.source, at: l.callStartedAt!.toISOString() })),
     chats: chats.map((c) => ({
       conversationId: c.id,
+      leadId: c.leadId ?? null,
       name: c.contactName ?? `+${c.contactPhone}`,
       reason: c.attentionReason,
       at: c.attentionAt?.toISOString() ?? null,
