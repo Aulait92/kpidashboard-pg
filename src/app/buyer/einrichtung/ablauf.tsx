@@ -17,7 +17,7 @@ const FELD = inputClass("h-12 text-base sm:h-12 sm:text-base");
 const TEXTFELD = inputClass("h-auto resize-none py-3 text-base leading-snug sm:h-auto sm:text-base");
 const HAUPT = buttonClass("primary", "md", "h-auto min-h-[52px] w-full whitespace-normal py-3 text-base font-semibold");
 const OPTION =
-  "flex min-h-[56px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--border-strong)] bg-white px-4 py-3 text-left text-base transition hover:border-[color:var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2 disabled:opacity-60 aria-pressed:border-[color:var(--brand)] aria-pressed:bg-[color:var(--brand-soft)]";
+  "flex min-h-[56px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--border-strong)] bg-white/70 px-4 py-3 text-left text-base transition hover:border-[color:var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2 disabled:opacity-60 aria-pressed:border-[color:var(--brand)] aria-pressed:bg-white aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-[color:var(--brand)] aria-pressed:shadow-md";
 
 /** Fehlerzeile direkt unter der Frage (Bildschirmleser lesen sie vor). */
 function Fehler({ text, id }: { text?: string; id: string }) {
@@ -139,7 +139,7 @@ export function AngabeFrage({
                   ["keine", "Ohne"],
                 ] as const
               ).map(([k, l]) => (
-                <label key={k} className={`${OPTION} min-h-12 justify-center text-center font-medium has-[:checked]:border-[color:var(--brand)] has-[:checked]:bg-[color:var(--brand-soft)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--brand)]`}>
+                <label key={k} className={`${OPTION} min-h-12 justify-center text-center font-medium has-[:checked]:border-[color:var(--brand)] has-[:checked]:bg-white has-[:checked]:ring-2 has-[:checked]:ring-inset has-[:checked]:ring-[color:var(--brand)] has-[:checked]:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--brand)]`}>
                   <input type="radio" name="anrede" value={k} checked={anrede === k} onChange={() => setAnrede(k)} className="sr-only" disabled={readOnly} />
                   {l}
                 </label>
@@ -252,7 +252,7 @@ export function ErstinfoTeil({
         {kopf}
         <div className="grid gap-2" role="radiogroup" aria-label="Ihr Status als Vermittler">
           {VERMITTLER_STATUS.map((s) => (
-            <label key={s.key} className={`${OPTION} cursor-pointer has-[:checked]:border-[color:var(--brand)] has-[:checked]:bg-[color:var(--brand-soft)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--brand)]`}>
+            <label key={s.key} className={`${OPTION} cursor-pointer has-[:checked]:border-[color:var(--brand)] has-[:checked]:bg-white has-[:checked]:ring-2 has-[:checked]:ring-inset has-[:checked]:ring-[color:var(--brand)] has-[:checked]:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[color:var(--brand)]`}>
               <input type="radio" name="status" value={s.key} checked={status === s.key} onChange={() => setStatus(s.key)} className="sr-only" disabled={readOnly} />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{s.label}</span>
