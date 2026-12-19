@@ -76,7 +76,11 @@ export type NoticePurpose =
   | "maklervollmacht"
   | "maklervollmacht_erinnerung"
   // Telefontermin nicht erreicht (Ole, 19.12.2026, lib/termin-strecke-texte.ts): „… hat Sie gerade angerufen“
-  | "termin_nicht_erreicht";
+  | "termin_nicht_erreicht"
+  // Erinnerungen mit Angebot und persönliche Nachricht am Termintag (Ole, 20.12.2026, lib/termin-zusage.ts)
+  | "reminder_angebot"
+  | "reminder_soon_angebot"
+  | "termin_morgen";
 
 export const PURPOSE_LABELS: Record<NoticePurpose, string> = {
   outreach: "Erstanschreiben (ohne Produkt)",
@@ -117,6 +121,9 @@ export const PURPOSE_LABELS: Record<NoticePurpose, string> = {
   maklervollmacht: "Maklervollmacht: Link zum Unterschreiben (nur Makler)",
   maklervollmacht_erinnerung: "Maklervollmacht: Erinnerung nach 2 Tagen (nur Makler)",
   termin_nicht_erreicht: "Telefontermin: gerade nicht erreicht",
+  reminder_angebot: "Termin-Erinnerung mit Angebot (Angaben vollständig)",
+  reminder_soon_angebot: "Kurz vor dem Termin mit Angebot (Angaben vollständig)",
+  termin_morgen: "Persönliche Nachricht am Termintag morgens",
 };
 
 /** Erstanschreiben je Produkt (lib/whatsapp/erstanschreiben.ts wählt anhand des Leadformulars). */
@@ -264,6 +271,12 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   maklervollmacht_erinnerung: "v6",
   // Neu (Ole, 19.12.2026): Telefontermin nicht erreicht, Berater als Platzhalter
   termin_nicht_erreicht: "v1",
+  // Neu (Ole, 20.12.2026, lib/termin-zusage.ts): Vortag und 1 Stunde vorher mit Angebot, wenn die Angaben vollständig sind
+  // (bis zur Freigabe bei Meta die bisherigen reminder bzw. reminder_soon, reminders.ts), Nachricht am Termintag morgens
+  // (bis zur Freigabe nur im offenen Fenster, kein Ersatz)
+  reminder_angebot: "v1",
+  reminder_soon_angebot: "v1",
+  termin_morgen: "v1",
 };
 
 /**
@@ -346,6 +359,10 @@ export const REST_PARAMS: Record<NoticePurpose, string[]> = {
   maklervollmacht: ["Vermittler (Nominativ)", "Vollmacht-Link"],
   maklervollmacht_erinnerung: ["Vermittler (Nominativ)", "Vollmacht-Link"],
   termin_nicht_erreicht: [],
+  // Ole, 20.12.2026 (lib/termin-zusage.ts vortagAngebotParams, kurzVorherAngebotZugang, morgenText)
+  reminder_angebot: ["Uhrzeit", "Vorbereitung (ein Satz)"],
+  reminder_soon_angebot: ["Bis zum Termin (einer Stunde bzw. 30 Minuten)", "Zugang (Videolink, Anruf bzw. Adresse)"],
+  termin_morgen: ["Uhrzeit"],
 };
 
 /** Bezeichnung des Namensplatzhalters je Fassung. */
@@ -382,6 +399,9 @@ export const BERATER_PLATZHALTER_AB: Partial<Record<NoticePurpose, number>> = {
   referral_thanks: 4,
   referral_update: 4,
   termin_nicht_erreicht: 1,
+  reminder_angebot: 1,
+  reminder_soon_angebot: 1,
+  termin_morgen: 1,
 };
 
 /** Person-Marke → Bezeichnung des Platzhalters (Beispielwerte: template-plan.ts EXAMPLES). */
@@ -613,6 +633,23 @@ export const TEMPLATE_BODY: Record<NoticePurpose, { du?: string; sie: string }> 
   termin_nicht_erreicht: {
     du: "[BeraterNom] hat dich gerade angerufen. Passt es gerade nicht?",
     sie: "[BeraterNom] hat Sie gerade angerufen. Passt es gerade nicht?",
+  },
+  // Erinnerungen mit Angebot (Ole, 20.12.2026, UTILITY, lib/termin-zusage.ts): nur wenn die Angaben vollständig sind; {{3}}
+  // ist ein Satz zur Vorbereitung („Es ist mit Ihren Angaben schon vorbereitet.“, mit Zusage „Sie haben zugesagt, …“),
+  // ggf. mit der Anrufnummer. Knöpfe wie die bisherigen Erinnerungen. Splittest erinnerung_angebot (b = bisherige Texte).
+  reminder_angebot: {
+    du: "morgen um {{2}} bekommst du dein Angebot von [BeraterDat]. {{3}} Passt der Termin weiterhin?",
+    sie: "morgen um {{2}} bekommen Sie Ihr Angebot von [BeraterDat]. {{3}} Passt der Termin weiterhin?",
+  },
+  reminder_soon_angebot: {
+    du: "in {{2}} zeigt dir [BeraterNom] dein Angebot. {{3}} Passt bei dir alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
+    sie: "in {{2}} zeigt Ihnen [BeraterNom] Ihr Angebot. {{3}} Passt bei Ihnen alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
+  },
+  // Persönliche Nachricht am Termintag morgens (Ole, 20.12.2026, UTILITY, ohne Knöpfe): im Namen des Beraters (voller
+  // Name), Freitext mit „Guten Morgen“ (lib/termin-zusage.ts morgenText). Splittest termin_morgen (b = keine Nachricht).
+  termin_morgen: {
+    du: "guten Morgen! Hier ist [Berater]. Bis später um {{2}}, ich freu mich auf unser Gespräch.",
+    sie: "hier ist [Berater]. Bis später um {{2}}, ich freue mich auf unser Gespräch.",
   },
 };
 
@@ -1292,6 +1329,8 @@ export const TEMPLATE_BUTTONS: Partial<Record<NoticePurpose, string[]>> = {
   termin_nicht_erreicht: [KNOPF.zurueckrufen, KNOPF.in15, KNOPF.neuerTerminKurz],
   reminder: [KNOPF.passt, KNOPF.verschieben],
   reminder_soon: [KNOPF.passt, KNOPF.verschieben],
+  reminder_angebot: [KNOPF.passt, KNOPF.verschieben],
+  reminder_soon_angebot: [KNOPF.passt, KNOPF.verschieben],
   reminder_start: [KNOPF.verschieben],
   appt_halbzeit: [KNOPF.passt, KNOPF.verschieben],
   reschedule: [KNOPF.passt, KNOPF.verschieben],

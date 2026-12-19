@@ -27,11 +27,12 @@ describe("Vorlagen-Plan", () => {
     // Kfz-Einstiegsfrage je Anlass (Ole, 21.11.2026): outreach_kfz, outreach_kfz_wechsel, outreach_kfz_neu
     // Nachfassen nach Absage (Ole, 23.11.2026): followup_absage
     // Terminstrecke (Ole, 19.12.2026): termin_nicht_erreicht
-    expect(purposesFor({ bestand: false })).toHaveLength(28);
+    // + reminder_angebot, reminder_soon_angebot, termin_morgen (Ole, 20.12.2026)
+    expect(purposesFor({ bestand: false })).toHaveLength(31);
     expect(purposesFor({ bestand: false })).toContain("reschedule");
     expect(purposesFor({ bestand: false })).toEqual(expect.arrayContaining(["reminder_start", "appt_waiting", "appt_halbzeit"]));
     expect(purposesFor({ bestand: false })).not.toContain("campaign_review");
-    expect(purposesFor({ bestand: true })).toHaveLength(32);
+    expect(purposesFor({ bestand: true })).toHaveLength(35);
     expect(purposesFor({ bestand: false })).toEqual(expect.arrayContaining(["outreach_tkv", "outreach_zahn", "outreach_pkv", "outreach_privatschutz", "outreach_hausrat", "outreach_kfz", "outreach_kfz_wechsel", "outreach_kfz_neu"]));
   });
 
@@ -92,7 +93,7 @@ describe("Vorlagen-Plan", () => {
     // Knöpfe überall, wo eine Antwort erwartet wird
     // Erstanschreiben ab v6: die erste Frage ist ein Platzhalter, daher ohne Knöpfe in der Vorlage. „Wartet im Videoraum“
     // erwartet keine Antwort (nur der Link), daher ohne Knöpfe.
-    for (const p of [...CORE_PURPOSES, ...CAMPAIGN_PURPOSES].filter((x) => !(OUTREACH_PURPOSES as readonly string[]).includes(x) && x !== "appt_waiting" && x !== "offer_send" && x !== "glueckwunsch")) expect(TEMPLATE_BUTTONS[p]?.length, p).toBeGreaterThan(0);
+    for (const p of [...CORE_PURPOSES, ...CAMPAIGN_PURPOSES].filter((x) => !(OUTREACH_PURPOSES as readonly string[]).includes(x) && x !== "appt_waiting" && x !== "offer_send" && x !== "glueckwunsch" && x !== "termin_morgen")) expect(TEMPLATE_BUTTONS[p]?.length, p).toBeGreaterThan(0);
     expect(TEMPLATE_BUTTONS.appt_waiting).toBeUndefined();
     expect(TEMPLATE_BUTTONS.reminder).toEqual(["Ja, passt", "Bitte verschieben"]);
     expect(TEMPLATE_BUTTONS.followup_noshow).toEqual(["Ja, neuer Termin", "Kein Bedarf mehr"]);

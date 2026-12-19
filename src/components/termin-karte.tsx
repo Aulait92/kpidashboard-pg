@@ -16,6 +16,7 @@ import { AngebotSendenSheet } from "@/components/angebot-senden";
 import { BeratungsdokuSheet } from "@/components/beratungsdoku-sheet";
 import { useToast } from "@/components/ui/toast";
 import { terminArtLabel } from "@/lib/termin-art";
+import { zusageOrtKurz } from "@/lib/termin-zusage";
 import type { TerminAktion, TerminKartenAktionen } from "@/lib/termin-karte";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,8 @@ export type TerminKartenDaten = {
   mode: string;
   meetUrl: string | null;
   zugesagt: boolean;
+  /** Wo der Lead zum Termin ist (Zusage auf der Buchungsseite, lib/termin-zusage.ts): zuhause | buero | unterwegs */
+  zusageOrt?: string | null;
   komplettcheck: boolean;
   erschienen: boolean;
   /** Termin hat schon begonnen (für „Läuft“ statt „Gleich“) */
@@ -192,7 +195,11 @@ export function TerminKarte({
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[color:var(--muted)]">
               <span>{terminArtLabel(t.mode)}</span>
               {/* Zusage des Leads (Kalenderfrage im Chat bzw. „Ja, passt“), Ole 17.11.2026 */}
-              {t.zugesagt ? <span className="font-medium text-emerald-700" data-termin-zugesagt>· zugesagt</span> : null}
+              {t.zugesagt ? (
+                <span className="font-medium text-emerald-700" data-termin-zugesagt>
+                  · zugesagt{zusageOrtKurz(t.zusageOrt) ? `, ${zusageOrtKurz(t.zusageOrt)}` : ""}
+                </span>
+              ) : null}
               {t.komplettcheck ? <span className="font-medium text-[color:var(--brand-dark)]" data-termin-komplettcheck>· Komplettcheck</span> : null}
               {t.vorbereitet ? <span className="font-medium text-emerald-700" data-termin-vorbereitet>· vorbereitet</span> : null}
             </div>

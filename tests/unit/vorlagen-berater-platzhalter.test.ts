@@ -37,6 +37,10 @@ const ERWARTET: Record<string, [number, number, number, number, number?]> = {
   booking_prep_nudge: [2, 3, 1, 2],
   // Terminstrecke (Ole, 19.12.2026): neu, von Anfang an mit dem Berater als Platzhalter
   termin_nicht_erreicht: [0, 1, 0, 1],
+  // Ole, 20.12.2026 (lib/termin-zusage.ts): neu, von Anfang an mit dem Berater als Platzhalter
+  reminder_angebot: [0, 1, 2, 3],
+  reminder_soon_angebot: [0, 1, 2, 3],
+  termin_morgen: [0, 1, 1, 2],
   reschedule: [5, 6, 3, 4],
   followup: [5, 6, 2, 3],
   followup_offer_selbst: [5, 6, 1, 2],
@@ -53,7 +57,7 @@ const ERWARTET: Record<string, [number, number, number, number, number?]> = {
   referral_thanks: [3, 4, 0, 1],
   referral_update: [3, 4, 1, 2],
 };
-const KATEGORIE_UTILITY = ["booking_confirmation", "booking_prep_nudge", "reschedule", "termin_nicht_erreicht"];
+const KATEGORIE_UTILITY = ["booking_confirmation", "booking_prep_nudge", "reschedule", "termin_nicht_erreicht", "reminder_angebot", "reminder_soon_angebot", "termin_morgen"];
 // Seit der Terminstrecke (Ole, 19.12.2026) mit neuem Text und anderer Belegung: eigene Prüfung in termin-strecke-neu.test.ts
 const SPAETER_GEAENDERT = ["booking_confirmation", "booking_prep_nudge"];
 
@@ -228,7 +232,8 @@ describe("Berater als Meta-Platzhalter", () => {
   it("je Kunde neu einzureichen: 33 Vorlagen (mit Bestand und Empfehlungen 51)", () => {
     const neu = (o: Parameters<typeof purposesFor>[0]) => plannedTemplates(purposesFor(o)).filter((t) => BERATER_PLATZHALTER_AB[t.purpose]).length;
     // + termin_nicht_erreicht (Ole, 19.12.2026) in Du, Sie, Sie ohne Namen
-    expect(neu({ bestand: false })).toBe(36);
-    expect(neu({ bestand: true, empfehlung: true, makler: true })).toBe(54);
+    // + reminder_angebot, reminder_soon_angebot, termin_morgen (Ole, 20.12.2026) je in Du, Sie, Sie ohne Namen
+    expect(neu({ bestand: false })).toBe(45);
+    expect(neu({ bestand: true, empfehlung: true, makler: true })).toBe(63);
   });
 });

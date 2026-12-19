@@ -13,7 +13,7 @@ import { MAX_SEGMENTE, smsSegmente } from "@/lib/mail-strecke/nur-sms";
 import { NO_WHATSAPP_CODES, isWhatsAppOptOutCode, type Zustellfehler } from "@/lib/whatsapp/zustellfehler";
 
 /** Erinnerungen vor einem Termin (lib/whatsapp/reminders.ts): Vortag, 1 Stunde vorher (Rückfall „reminder“), 15 Minuten vorher. */
-export const TERMIN_ERINNERUNG_ZWECKE: ReadonlySet<string> = new Set(["reminder", "reminder_soon", "reminder_start"]);
+export const TERMIN_ERINNERUNG_ZWECKE: ReadonlySet<string> = new Set(["reminder", "reminder_soon", "reminder_start", "reminder_angebot", "reminder_soon_angebot"]);
 
 export function istTerminErinnerung(purpose: string | null | undefined): boolean {
   return !!purpose && TERMIN_ERINNERUNG_ZWECKE.has(purpose);

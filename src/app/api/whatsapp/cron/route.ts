@@ -2,7 +2,7 @@ import { isCronAuthorized } from "@/lib/cron-auth";
 import { after as nextAfter } from "next/server";
 import { checkAppointmentResponses } from "@/lib/calendar";
 import { runOutreach } from "@/lib/whatsapp/outreach";
-import { runReminders, runSoonReminders, runStartReminders } from "@/lib/whatsapp/reminders";
+import { runMorgenNachricht, runReminders, runSoonReminders, runStartReminders } from "@/lib/whatsapp/reminders";
 import { pruneUsage } from "@/lib/usage";
 import { pruneAudit } from "@/lib/audit";
 import { pruneTransient } from "@/lib/erasure";
@@ -74,6 +74,11 @@ async function handle(req: Request): Promise<Response> {
   // Etwa 1 Std. vor dem Termin: „Gleich ist es so weit, passt alles?“
   const soonReminders = await runSoonReminders().catch((e: unknown) => {
     reportError(e, "cron-soon-reminders");
+    return { error: e instanceof Error ? e.message : String(e) };
+  });
+  // Am Termintag morgens: persönliche Nachricht im Namen des Beraters (Ole, 20.12.2026, lib/termin-zusage.ts)
+  const morgenNachricht = await runMorgenNachricht().catch((e: unknown) => {
+    reportError(e, "cron-morgen-nachricht");
     return { error: e instanceof Error ? e.message : String(e) };
   });
   // 15 Min. vor einem Videotermin: Link zum Videoraum (Show-up-Paket, lib/showup.ts)
@@ -625,7 +630,7 @@ async function handle(req: Request): Promise<Response> {
     reportError(e, "cron-d360-connect");
     return null;
   });
-  const failed = Object.entries({ outreach, responses, reminders, soonReminders, startReminders, onboarding, sequences })
+  const failed = Object.entries({ outreach, responses, reminders, soonReminders, morgenNachricht, startReminders, onboarding, sequences })
     .filter(([, r]) => r && typeof r === "object" && "error" in r)
     .map(([k]) => k);
   await beat("cron", failed.length === 0, failed.length ? `Fehler in: ${failed.join(", ")}` : null);
@@ -670,7 +675,7 @@ async function handle(req: Request): Promise<Response> {
       return null;
     });
   if (nachher.length) nextAfter(() => Promise.allSettled(nachher.map(async (fn) => fn())));
-  return Response.json({ ok: true, outreach, responses, reminders, soonReminders, startReminders, terminBeginn, onboarding, pruned, fees, ppl, campaigns, consentAsks, empfehlungen, spaeterFortgesetzt, sequences, angebotVorab, anrufAusloeser, strecke, partnerVorTermin, buchungsseite, vorbereitungNachfrage, einladungen, kalenderFrage, policenErinnerung, abTests, funnelReife, vertriebAbZiele, experimente, naechsterSchritt, terminErgebnisPush, antwortEskalation, abschlussFrage, vollmachtErinnerung, telefonate, vertraege, terminNachfragen, vertriebErinnerungen, zahlungserinnerung, bonusErinnerung, mahnwesen, whatsappConnect, templates, metaVerifizierung, policenFlows, botStumm, supportTemplates, status });
+  return Response.json({ ok: true, outreach, responses, reminders, soonReminders, morgenNachricht, startReminders, terminBeginn, onboarding, pruned, fees, ppl, campaigns, consentAsks, empfehlungen, spaeterFortgesetzt, sequences, angebotVorab, anrufAusloeser, strecke, partnerVorTermin, buchungsseite, vorbereitungNachfrage, einladungen, kalenderFrage, policenErinnerung, abTests, funnelReife, vertriebAbZiele, experimente, naechsterSchritt, terminErgebnisPush, antwortEskalation, abschlussFrage, vollmachtErinnerung, telefonate, vertraege, terminNachfragen, vertriebErinnerungen, zahlungserinnerung, bonusErinnerung, mahnwesen, whatsappConnect, templates, metaVerifizierung, policenFlows, botStumm, supportTemplates, status });
 }
 
 export const GET = handle;

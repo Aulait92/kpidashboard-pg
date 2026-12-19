@@ -7,6 +7,7 @@
 // volle Name.
 
 import { bestaetigungsBetreffKomplettcheck, bisTerminText } from "@/lib/termin-strecke-texte";
+import { vortagAngebotSatz, type AngebotErinnerung } from "@/lib/termin-zusage";
 import { vermittlerBeruf } from "@/lib/vermittler-nennung";
 import { a, anredeZeileMail as anredeZeile, asAnsprache, type Ansprache, type AnredeKontakt } from "@/lib/ansprache";
 import { ansprechpartner } from "@/lib/lead-anrede";
@@ -117,6 +118,11 @@ export type LeadEmailOpts = {
   vorbereitung?: Vorbereitung | null;
   /** Komplettcheck = Ja (Appointment.komplettcheck): Betreff der Bestätigung „Montag, 10 Uhr: … schaut, wo Sie sparen können“ */
   komplettcheck?: boolean;
+  /**
+   * Angaben vollständig (Ole, 20.12.2026, lib/termin-zusage-server.ts angebotFuerErinnerung): Vortags-Mail und Mail
+   * 1 Stunde vorher nennen das Angebot (mit Zusage mit Bezug darauf). null = bisherige Texte.
+   */
+  angebot?: AngebotErinnerung | null;
 };
 
 /** Vorbereitungsteil der Termin-Mails: Liste aus bereitlegenListe, Komplettcheck nur bei „Ja“. */
@@ -186,6 +192,20 @@ export function content(kind: LeadEmailKind, ev: CustomerEvent, kontakt: AnredeK
           calendar: true,
         };
       case "reminder":
+        if (opts.angebot) {
+          // „Morgen um 11 Uhr: Ihr Angebot von Herrn Schmidt“
+          const tag = istMorgen(ev.start, opts.now ?? new Date()) ? "Morgen" : tagLang(ev.start);
+          return {
+            subject: `${tag} um ${uhrzeitKurz(ev.start)}: ${dein} Angebot von ${person.dat}`,
+            lines: [
+              hi,
+              `${tag === "Morgen" ? "morgen" : `am ${tag}`} um ${uhrzeitKurz(ev.start)} ${a(an, "bekommst du dein", "bekommen Sie Ihr")} Angebot von ${person.dat} (${art}). ${vortagAngebotSatz(an, { ...opts.angebot, beraterNom: person.nom })}`,
+              ...how,
+            ],
+            calendar: true,
+            vorbereitung: vb,
+          };
+        }
         return {
           subject: erinnerungsBetreff({ start: ev.start, now: opts.now ?? new Date(), mode: ev.mode, an, person }),
           lines: [hi, `kurze Erinnerung an ${a(an, "deine", "Ihre")} ${art} mit ${person.dat}: ${w}.`, ...how],
@@ -196,6 +216,18 @@ export function content(kind: LeadEmailKind, ev: CustomerEvent, kontakt: AnredeK
         const terminArt = ev.mode === "video" ? "Videotermin" : ev.mode === "onsite" ? "Termin vor Ort" : "Telefontermin";
         // Bei weniger als 2 Std. Vorlauf 30 Minuten vorher (Ole, 19.12.2026)
         const bis = bisTerminText(ev.start, opts.now ?? new Date());
+        if (opts.angebot) {
+          return {
+            subject: `In ${bis}: ${person.nom} zeigt ${a(an, "dir dein", "Ihnen Ihr")} Angebot`,
+            lines: [
+              hi,
+              `in ${bis}, um ${uhrzeitKurz(ev.start)}, zeigt ${a(an, "dir", "Ihnen")} ${person.nom} ${a(an, "dein", "Ihr")} Angebot (${art}).${opts.angebot.zugesagt ? ` ${a(an, "Schön, dass du dabei bist.", "Schön, dass Sie dabei sind.")}` : ""}`,
+              ...how,
+              verschiebenZeile(an, ev.manageUrl),
+            ],
+            calendar: false,
+          };
+        }
         return {
           subject: `In ${bis}: ${dein} ${terminArt} mit ${person.dat} um ${uhrzeitKurz(ev.start)}`,
           lines: [hi, `in ${bis}, um ${uhrzeitKurz(ev.start)}, ist ${a(an, "deine", "Ihre")} ${art} mit ${person.dat}.`, ...how, verschiebenZeile(an, ev.manageUrl)],
@@ -334,6 +366,8 @@ async function sendLeadEmailInner(
       leadId: true,
       customer: { select: { leadAddress: true, mailAblauf: true } },
       komplettcheck: true,
+      zugesagtAt: true,
+      preparedAt: true,
     },
   });
   if (!appt) return { sent: false, reason: "not_found" };
@@ -362,7 +396,12 @@ async function sendLeadEmailInner(
   // Dazu immer der Link zur Erstinformation (Ole, 17.11.2026).
   const erstinfo = kind === "booked" ? await erstinfoAnhang(appt.customerId) : null;
   const vorbereitung = await vorbereitungFuer(kind, appt, appointmentId, now);
-  const c = content(kind, ev, who.kontakt, an, { person, now, erstinfoUrl: kind === "booked" ? k.daten.erstinfoUrl : null, erstinfoPdf: !!erstinfo, vorbereitung, komplettcheck: appt.komplettcheck === true });
+  // Erinnerungen mit Angebot (Ole, 20.12.2026): gleiche Entscheidung wie WhatsApp und SMS
+  const angebot =
+    kind === "reminder" || kind === "stunde"
+      ? await import("@/lib/termin-zusage-server").then((m) => m.angebotFuerErinnerung({ id: appointmentId, conversationId: appt.conversationId, leadId: appt.leadId, zugesagtAt: appt.zugesagtAt, preparedAt: appt.preparedAt }, now)).catch(() => null)
+      : null;
+  const c = content(kind, ev, who.kontakt, an, { person, now, erstinfoUrl: kind === "booked" ? k.daten.erstinfoUrl : null, erstinfoPdf: !!erstinfo, vorbereitung, komplettcheck: appt.komplettcheck === true, angebot });
 
   const attachments: LeadMailAnhang[] = [
     ...(c.calendar ? [{ fileName: "termin.ics", data: Buffer.from(buildIcs(ev), "utf8"), contentType: "text/calendar; charset=utf-8" }] : []),

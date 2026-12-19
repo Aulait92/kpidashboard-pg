@@ -1675,6 +1675,12 @@ model Appointment {
   confirmedAt        DateTime?
   // „Nicht erreicht“ beim laufenden Telefontermin (Ole, 19.12.2026): Nachricht an den Lead ging raus (höchstens einmal)
   nichtErreichtAt    DateTime?
+  // Zusage auf der Erfolgsseite der Buchung (Ole, 20.12.2026, src/app/book/[slug]/vorab-fragen.tsx): „Ich bin dabei“
+  // getippt und wo der Lead zum Termin ist (zuhause | buero | unterwegs, lib/termin-zusage.ts)
+  zugesagtAt         DateTime?
+  zusageOrt          String?
+  // Persönliche Nachricht am Termintag morgens (lib/termin-zusage-server.ts runMorgenNachricht): beansprucht bzw. gesendet
+  morgenNachrichtAt  DateTime?
   // Einladung mit Kalendereintrag an den Lead (Ole, 17.11.2026, lib/calendar/einladung.ts): genau einmal, gesendet am
   // und an welche Adresse; Änderungen danach als Aktualisierung (gleiche UID, einladungSeq + 1). Bei Buchung im
   // WhatsApp-Assistenten ausstehend (einladungAusstehend = Buchungszeit), bis Adresse und Komplettcheck feststehen bzw.
