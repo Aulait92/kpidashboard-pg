@@ -13,6 +13,8 @@ import type { AngabenTeil } from "@/lib/einrichtung-ablauf";
 import { saveAngabeTeilAction, saveErstinfoAction, saveErstinfoTeilAction, saveImpressumWeiterAction, savePflichtWertAction, type ErstinfoState, type SetupState } from "./actions";
 
 const FELD = inputClass("h-12 text-base sm:h-12 sm:text-base");
+/** Mehrzeilige Felder: Höhe aus rows, nicht die feste h-12 von FELD (sonst abgeschnitten, Ole 19.12.2026). */
+const TEXTFELD = inputClass("h-auto resize-none py-3 text-base leading-snug sm:h-auto sm:text-base");
 const HAUPT = buttonClass("primary", "md", "h-auto min-h-[52px] w-full whitespace-normal py-3 text-base font-semibold");
 const OPTION =
   "flex min-h-[56px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--border-strong)] bg-white px-4 py-3 text-left text-base transition hover:border-[color:var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2 disabled:opacity-60 aria-pressed:border-[color:var(--brand)] aria-pressed:bg-[color:var(--brand-soft)]";
@@ -169,7 +171,7 @@ export function AngabeFrage({
             defaultValue={werte.anschrift}
             autoComplete="street-address"
             required
-            className={`${FELD} h-auto py-3 leading-snug`}
+            className={TEXTFELD}
             placeholder={"Straße Nr.\nPLZ Ort"}
             disabled={readOnly}
             {...aria}
@@ -281,7 +283,7 @@ export function ErstinfoTeil({
           {mehrere ? "Versicherer, einer je Zeile" : "Versicherer"}
         </label>
         {mehrere ? (
-          <textarea id="ei-versicherer" name="versicherer" rows={3} defaultValue={daten.versicherer.join("\n")} className={`${FELD} h-auto py-3`} placeholder={"z. B. Gothaer Allgemeine Versicherung AG\nHallesche Krankenversicherung a. G."} disabled={readOnly} />
+          <textarea id="ei-versicherer" name="versicherer" rows={3} defaultValue={daten.versicherer.join("\n")} className={TEXTFELD} placeholder={"z. B. Gothaer Allgemeine Versicherung AG\nHallesche Krankenversicherung a. G."} disabled={readOnly} />
         ) : (
           <input id="ei-versicherer" name="versicherer" defaultValue={daten.versicherer[0] ?? ""} className={FELD} placeholder="z. B. Allianz Versicherungs-AG" disabled={readOnly} />
         )}
@@ -421,7 +423,7 @@ function PflichtUebersicht({
               value={entwurf.text}
               onChange={(e) => setEntwurf((x) => ({ ...x, text: e.target.value }))}
               aria-label="Beteiligungen beschreiben"
-              className={`${FELD} mt-2 h-auto py-3`}
+              className={`${TEXTFELD} mt-2`}
               placeholder="z. B. Muster Versicherung AG mit 25 % am Kapital"
             />
             <button type="button" disabled={speichert} onClick={() => speichern("beteiligungen", { ja: true, text: entwurf.text }, { beteiligungen: entwurf.text.trim() || "Es bestehen Beteiligungen von über 10 %." })} className={`${buttonClass("secondary", "md", "mt-2 w-full")}`}>
