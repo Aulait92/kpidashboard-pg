@@ -851,7 +851,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                       {nichtAngekommen.errorCode === 131049 ? "WhatsApp lässt gerade keine weitere Nachricht zu." : "Bitte auf einem anderen Weg melden."}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <AnrufLink lead={anrufLead} href={`tel:+${active.contactPhone}`} className={buttonClass("primary", "md")} data-nicht-angekommen-anrufen>
+                      <AnrufLink lead={anrufLead} href={`tel:+${active.contactPhone}`} className={buttonClass("secondary", "md")} data-nicht-angekommen-anrufen>
                         <Phone className="h-4 w-4" /> Anrufen
                       </AnrufLink>
                       {active.lead?.email ? (

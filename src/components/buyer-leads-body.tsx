@@ -254,7 +254,8 @@ export async function BuyerLeadsBody({
   const shown = byPhase.filter(activeView.match);
   if (activeView.key === "zu-tun") shown.sort((a, b) => zuTunRang(a, now) - zuTunRang(b, now));
   // Fällige Anrufe: offene Kontakte mit Nummer und Wiedervorlage bis heute (Einstieg Anrufliste)
-  const faelligeAnrufe = shown.filter((l) => l.phone && !l.closedAt && l.followUpAt && Date.parse(String(l.followUpAt)) <= endOfToday.getTime()).length;
+  // Nummer zählt hier wie bisher nur bei „Kein WhatsApp“ (Feinschliff 19.12.2026: Knopf nicht neu einblenden)
+  const faelligeAnrufe = shown.filter((l) => l.noWhatsApp && l.phone && !l.closedAt && l.followUpAt && Date.parse(String(l.followUpAt)) <= endOfToday.getTime()).length;
   const hrefFor = (key: string) => {
     const next = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && k !== "ansicht") as [string, string][]);
     // „Zu erledigen“ ist der Standard und braucht keinen Parameter

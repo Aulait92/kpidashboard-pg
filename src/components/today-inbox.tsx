@@ -546,7 +546,8 @@ export function TodayInbox({
         <Card className="ring-1 ring-rose-200">
           <div id="neue-leads" className="scroll-mt-20" data-neue-leads />
           <CardHeader icon={Phone} title="Neue Leads: jetzt anrufen" count={neueLeads.length} />
-          <ul className="divide-y divide-[color:var(--border)]">{neueLeads.map((c) => callRow(c, true))}</ul>
+          {/* Nur die oberste Karte hat blaue Knöpfe (Feinschliff 19.12.2026): steht „Wartet auf Sie“ darüber, sind sie hier ruhig */}
+          <ul className="divide-y divide-[color:var(--border)]">{neueLeads.map((c) => callRow(c, chats.length === 0))}</ul>
         </Card>
       ) : null}
       {outcomes.length + openCalls.length > 0 ? (
@@ -666,7 +667,8 @@ export function TodayInbox({
               <TapRow key={c.key} className={sel(c.leadId)} onTap={() => openDetailOnDesktop(c.leadId) || callSheet(c)}>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{c.name}</div>
-                  <p className="truncate text-xs text-[color:var(--muted)]">
+                  {/* Handy: Grund zweizeilig statt abgeschnitten (Feinschliff 19.12.2026) */}
+                  <p className="line-clamp-2 text-xs text-[color:var(--muted)]">
                     {c.overdue ? (
                       <span className="font-medium text-rose-600" data-ueberfaellig>
                         Überfällig {c.dueAt ? since(c.dueAt) : ""} ·{" "}
