@@ -52,6 +52,9 @@ import { ERROR_HELP, parseConnectPath } from "@/lib/whatsapp/connect-guide";
 import { WhatsAppGuide } from "@/components/whatsapp-guide";
 import { WaCheckButton, WaPendingRefresh, WaResetButton } from "./wa-check";
 import { WaInvited } from "./wa-invited";
+import { metaFensterFuerKunde } from "@/lib/whatsapp/meta-signup";
+import type { MetaFensterConfig, MetaSignupFehler } from "@/lib/whatsapp/meta-signup-shared";
+import { FEHLER_TEXT } from "@/lib/whatsapp/meta-signup-shared";
 import { MetaVerifizierungSchritt } from "@/components/meta-verifizierung";
 import { ladeMetaVerifizierung } from "@/lib/whatsapp/meta-verifizierung";
 import { loadTerminFormate } from "@/lib/termin-formate-server";
@@ -122,8 +125,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   // WhatsApp selbst verbinden (360dialog), nur mit Software und wenn der Partner-Zugang eingerichtet ist.
   const waEnabled = software && selfConnectEnabled();
   const waAccount = waEnabled
-    ? await prisma.whatsAppAccount.findUnique({ where: { customerId: ctx.customerId }, select: { status: true, phoneNumber: true, dialog360ChannelId: true, dialog360InviteEmail: true } })
+    ? await prisma.whatsAppAccount.findUnique({ where: { customerId: ctx.customerId }, select: { status: true, phoneNumber: true, dialog360ChannelId: true, dialog360InviteEmail: true, wabaId: true } })
     : null;
+  // Meta-Fenster bei uns statt Einladung von 360dialog (nur mit Umgebungsvariablen und Schalter im Admin, lib/whatsapp/meta-signup.ts)
+  const metaFenster = waEnabled ? await metaFensterFuerKunde(ctx.customerId).catch(() => null) : null;
   // Unternehmensverifizierung bei Meta (gespeicherter Stand, kein Live-Abruf): im WhatsApp-Schritt, nicht blockierend
   const metaStand = waEnabled ? await ladeMetaVerifizierung(ctx.customerId).catch(() => null) : null;
   // Adresse der Einladung: die des Inhabers (in der Vorschau eines Admins nicht dessen eigene, Ole 20.11.2026)
@@ -352,7 +357,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const whatsappInhalt = (
     <>
             <VideoHint url={video("whatsapp")} />
-            <WhatsAppStep wa={wa} weg={weg} account={waAccount} done={done("whatsapp")} readOnly={readOnly} email={waAccount?.dialog360InviteEmail ?? waInhaberEmail} hilfeSchritt={kampagnen ? "metaAccess" : "whatsapp"} />
+            <WhatsAppStep wa={wa} weg={weg} account={waAccount} done={done("whatsapp")} readOnly={readOnly} email={waAccount?.dialog360InviteEmail ?? waInhaberEmail} hilfeSchritt={kampagnen ? "metaAccess" : "whatsapp"} metaFenster={metaFenster} />
             {done("whatsapp") ? <MetaVerifizierungSchritt stand={metaStand} /> : null}
             {kampagnen ? null : hilfeBox}
             {!done("whatsapp") ? (
@@ -1122,20 +1127,26 @@ function WhatsAppStep({
   readOnly,
   email,
   hilfeSchritt = "metaAccess",
+  metaFenster = null,
 }: {
+  /** Meta-Fenster bei uns (Embedded Signup); null = Einladung von 360dialog */
+  metaFenster?: MetaFensterConfig | null;
   email: string;
   /** Schritt mit dem Hilfetermin (Pay-per-Lead + Software: ohne Schritt „Meta freigeben“) */
   hilfeSchritt?: string;
   wa?: string;
   weg?: string;
-  account: { status: string; phoneNumber: string | null; dialog360ChannelId: string | null } | null;
+  account: { status: string; phoneNumber: string | null; dialog360ChannelId: string | null; wabaId?: string | null } | null;
   done: boolean;
   readOnly: boolean;
 }) {
+  // Fehler aus dem Meta-Fenster (?wa=meta_…): zeigt der Knopf selbst mit nächster Handlung
+  const metaFehler = wa?.startsWith("meta_") && wa.slice(5) in FEHLER_TEXT ? (wa.slice(5) as MetaSignupFehler) : null;
   const invitedNow = !done && account?.status === "invited";
   // Bei offener Einladung erklärt der Schritt selbst alles, die grüne Meldung wäre doppelt.
   const msg = wa && !(wa === "invited" && invitedNow) ? WA_MESSAGES[wa] : undefined;
-  const pending = !done && account?.status === "pending" && !!account.dialog360ChannelId;
+  // Meta-Fenster: Nummer ist bei 360dialog übergeben (WABA-ID), der Kanal kommt per Partner-Webhook bzw. Cron
+  const pending = !done && account?.status === "pending" && (!!account.dialog360ChannelId || !!account.wabaId);
   const invited = invitedNow;
   return (
     <>
@@ -1172,11 +1183,19 @@ function WhatsAppStep({
       ) : (
         <>
           <p className="mb-4 text-sm text-[color:var(--muted)]">
-            Über diese Nummer schreibt Ihr Assistent neuen Leads in Ihrem Namen. Das Verbinden machen Sie einmal, es dauert etwa 10 Minuten.
+            Über diese Nummer schreibt Ihr Assistent neuen Leads in Ihrem Namen. Das Verbinden machen Sie einmal, es dauert etwa {metaFenster ? 5 : 10} Minuten.
           </p>
           {/* Erst die Nummer wählen, dann die passende Liste (WhatsAppGuide, Usability-Check 25.11.2026) */}
-          <WhatsAppGuide initialPath={parseConnectPath(weg)} readOnly={readOnly} inviteEmail={email || undefined} helpHref={`/buyer/einrichtung?schritt=${hilfeSchritt}#hilfetermin`} />
-          <WaCheckButton readOnly={readOnly} />
+          <WhatsAppGuide
+            initialPath={parseConnectPath(weg)}
+            readOnly={readOnly}
+            inviteEmail={email || undefined}
+            helpHref={`/buyer/einrichtung?schritt=${hilfeSchritt}#hilfetermin`}
+            metaFenster={metaFenster}
+            metaFehler={metaFehler}
+          />
+          {/* Beim Meta-Fenster kommt das Ergebnis direkt zurück, „Verbindung prüfen“ braucht es erst im Zustand „Fast geschafft“ */}
+          {metaFenster ? null : <WaCheckButton readOnly={readOnly} />}
         </>
       )}
       {pending ? (

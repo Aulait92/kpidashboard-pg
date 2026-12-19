@@ -404,7 +404,8 @@ describe("Funnel-Adresse", () => {
     expect(funnel).toHaveLength(2);
     for (const r of funnel) expect(r.headers[0].value).toContain("https://connect.facebook.net");
     expect(funnel[1].has).toEqual([{ type: "host", value: "beitrag\\.pkv-tarife\\.com" }]);
-    const andere = rules.filter((r) => !funnel.includes(r)).flatMap((r) => r.headers.map((h) => h.value));
+    // Ausnahme: Facebook-SDK in der Einrichtung fürs Meta-Fenster (WhatsApp verbinden, META_SDK_PATHS)
+    const andere = rules.filter((r) => !funnel.includes(r) && !r.source.startsWith("/buyer/einrichtung")).flatMap((r) => r.headers.map((h) => h.value));
     expect(andere.join(" ")).not.toContain("facebook");
   });
 });

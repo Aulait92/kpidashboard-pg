@@ -37,24 +37,31 @@ export const CSP_REPORT_PATH = "/api/csp-report";
 /** Eigene Funnels (lib/funnel): Meta-Pixel erlaubt (Skript und Messung bei Meta), nur dort. */
 export const FUNNEL_PATHS = ["/f/:path*"] as const;
 const META_PIXEL = { script: ["https://connect.facebook.net"], connect: ["https://connect.facebook.net", "https://www.facebook.com"] };
+/** WhatsApp über das Meta-Fenster verbinden (Embedded Signup, lib/whatsapp/meta-signup.ts): Facebook-SDK nur in der Einrichtung. */
+export const META_SDK_PATHS = ["/buyer/einrichtung", "/buyer/einrichtung/:path*"] as const;
+const META_SDK = {
+  script: ["https://connect.facebook.net"],
+  connect: ["https://connect.facebook.net", "https://www.facebook.com", "https://graph.facebook.com"],
+  frame: ["https://www.facebook.com", "https://web.facebook.com", "https://staticxx.facebook.com"],
+};
 
-export function contentSecurityPolicy(opts: { dev?: boolean; frameAncestors?: string; metaPixel?: boolean } = {}): string {
+export function contentSecurityPolicy(opts: { dev?: boolean; frameAncestors?: string; metaPixel?: boolean; metaSdk?: boolean } = {}): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     // Next.js setzt Inline-Skripte (Hydration, Flight-Daten). Eine Nonce würde
     // jede Seite dynamisch machen – daher vorerst 'unsafe-inline' ohne Fremd-Hosts.
-    "script-src": ["'self'", "'unsafe-inline'", ...(opts.dev ? ["'unsafe-eval'"] : []), ...(opts.metaPixel ? META_PIXEL.script : [])],
+    "script-src": ["'self'", "'unsafe-inline'", ...(opts.dev ? ["'unsafe-eval'"] : []), ...(opts.metaPixel ? META_PIXEL.script : []), ...(opts.metaSdk ? META_SDK.script : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     // Bilder: eigene, R2, Meta-/Werbe-Vorschauen (verschiedene CDNs) → nur https
     "img-src": ["'self'", "data:", "blob:", "https:"],
     "font-src": ["'self'", "data:"],
     "media-src": ["'self'", "blob:", "https:"],
     // Sentry läuft über den Tunnel /monitoring (= 'self'); Ingest als Rückfall
-    "connect-src": ["'self'", "https://*.ingest.sentry.io", "https://*.ingest.de.sentry.io", ...(opts.dev ? ["ws:"] : []), ...(opts.metaPixel ? META_PIXEL.connect : [])],
+    "connect-src": ["'self'", "https://*.ingest.sentry.io", "https://*.ingest.de.sentry.io", ...(opts.dev ? ["ws:"] : []), ...(opts.metaPixel ? META_PIXEL.connect : []), ...(opts.metaSdk ? META_SDK.connect : [])],
     // Sentry Session Replay nutzt einen Worker aus blob:
     "worker-src": ["'self'", "blob:"],
     // Erklärvideos in der Einrichtung (Loom/YouTube ohne Cookies)
-    "frame-src": ["'self'", "https://www.loom.com", "https://www.youtube-nocookie.com"],
+    "frame-src": ["'self'", "https://www.loom.com", "https://www.youtube-nocookie.com", ...(opts.metaSdk ? META_SDK.frame : [])],
     "frame-ancestors": [opts.frameAncestors ?? "'none'"],
     // Formular-Weiterleitungen: Stripe Checkout/Portal, Google-/Microsoft-Login
     "form-action": [
@@ -122,6 +129,8 @@ export function securityHeaderRules(env: { dev?: boolean; enforceCsp?: boolean; 
   }
   // Eigene Funnels: Meta-Pixel (lädt erst nach Einwilligung). Auf der App-Adresse unter /f/…, auf der Funnel-Adresse
   // (beitrag.pkv-tarife.com, FUNNEL_HOSTS) für alle Pfade. Später gesetzte Regeln überschreiben die CSP von oben.
+  // Einrichtung: Facebook-SDK für das Meta-Fenster (WhatsApp verbinden). Später gesetzt, überschreibt die CSP von oben.
+  for (const source of META_SDK_PATHS) rules.push({ source, headers: [{ key: cspKey, value: contentSecurityPolicy({ dev: env.dev, metaSdk: true }) }] });
   const pixelCsp: Header = { key: cspKey, value: contentSecurityPolicy({ dev: env.dev, metaPixel: true }) };
   for (const source of FUNNEL_PATHS) rules.push({ source, headers: [pixelCsp] });
   for (const host of parseFunnelHosts(env.funnelHosts).keys()) {

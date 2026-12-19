@@ -15,6 +15,8 @@ import {
   ersterSatz,
   NUR_IN_DETAILS,
   GUIDES,
+  metaFensterSteps,
+  NUR_EINLADUNG,
   PATH_OPTIONS,
   PROVIDER_QUESTION,
   PROVIDER_UNSURE,
@@ -23,6 +25,8 @@ import {
   type GuideStep,
   type ProviderAnswer,
 } from "@/lib/whatsapp/connect-guide";
+import { WhatsAppMetaSignup } from "@/components/whatsapp-meta-signup";
+import type { MetaFensterConfig, MetaSignupFehler } from "@/lib/whatsapp/meta-signup-shared";
 
 /** Gewählter Weg: einer der drei Verbindungswege oder „Nummer läuft bei einem anderen Anbieter“ (erst freigeben). */
 type Wahl = ConnectPath | "anbieter";
@@ -62,7 +66,13 @@ export function WhatsAppGuide({
   showMoreLink = true,
   showVideo = true,
   inviteEmail,
+  metaFenster = null,
+  metaFehler = null,
 }: {
+  /** Meta-Fenster bei uns statt Einladung von 360dialog (lib/whatsapp/meta-signup.ts); null = Einladungs-Weg */
+  metaFenster?: MetaFensterConfig | null;
+  /** Fehler aus der URL (?wa=meta_…) für den Knopf */
+  metaFehler?: MetaSignupFehler | null;
   /** Adresse für die Einladung von 360dialog (Login); vor dem Start änderbar (Ole, 20.11.2026). */
   inviteEmail?: string;
   initialPath: ConnectPath | null;
@@ -92,7 +102,8 @@ export function WhatsAppGuide({
     return qs ? `${connectHref}?${qs}` : connectHref;
   })();
   const [provider, setProvider] = useState<ProviderAnswer | null>(null);
-  const guide = path ? GUIDES[path] : null;
+  const meta = !!metaFenster;
+  const guide = path ? (meta ? { ...GUIDES[path], checklist: GUIDES[path].checklist.filter((c) => !NUR_EINLADUNG.includes(c) && !/^Etwa \d+ Minuten Zeit/.test(c)), steps: metaFensterSteps(path), minutes: 5 } : GUIDES[path]) : null;
   // Beim Business-Weg erst klären, ob die Nummer schon bei einem anderen Anbieter hängt.
   const isBusiness = path === "business";
   const canStart = !guide ? false : isBusiness ? businessCanStart(provider) : guide.canStart;
@@ -216,7 +227,7 @@ export function WhatsAppGuide({
               </ul>
             </div>
           ) : null}
-          {canStart && inviteEmail ? (
+          {canStart && inviteEmail && !meta ? (
             <div className="text-sm" data-wa-einladung-email>
               {emailAendern ? (
                 <label className="block">
@@ -252,6 +263,9 @@ export function WhatsAppGuide({
               </p>
             </div>
           ) : null}
+          {canStart && metaFenster ? (
+            <WhatsAppMetaSignup config={metaFenster} path={path} readOnly={readOnly} helpHref={helpHref} initialFehler={metaFehler} />
+          ) : (
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {canStart ? (
               <a
@@ -264,7 +278,8 @@ export function WhatsAppGuide({
             ) : null}
             {hilfeKnopf}
           </div>
-          {canStart ? (
+          )}
+          {canStart && !meta ? (
             <p className="text-sm text-[color:var(--muted)]">Dauer: etwa {guide.minutes} Minuten. Sie können jederzeit abbrechen und später weitermachen.</p>
           ) : null}
 
@@ -272,7 +287,7 @@ export function WhatsAppGuide({
           {showSteps ? (
             <details className="group/mehr rounded-[var(--radius-md)] border border-[color:var(--border)] [&>summary::-webkit-details-marker]:hidden" data-whatsapp-mehr>
               <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-[15px] font-medium text-[color:var(--brand)]">
-                <span className="group-open/mehr:hidden">Mehr anzeigen: Video, Details und alle Schritte</span>
+                <span className="group-open/mehr:hidden">{meta ? "Mehr anzeigen: Details und alle Schritte" : "Mehr anzeigen: Video, Details und alle Schritte"}</span>
                 <span className="hidden group-open/mehr:inline">Weniger anzeigen</span>
                 <ChevronDown className="h-4 w-4 shrink-0 transition group-open/mehr:rotate-180" />
               </summary>
@@ -282,7 +297,7 @@ export function WhatsAppGuide({
                     <li key={c}>{c}</li>
                   ))}
                 </ul>
-                {canStart && showVideo ? (
+                {canStart && showVideo && !meta ? (
                   <div data-whatsapp-video>
                     <h3 className="mb-2 flex items-center gap-2 text-[15px] font-semibold">
                       <PlayCircle className="h-4 w-4 text-[color:var(--brand)]" /> So läuft es ab: {VIDEOS.whatsapp.title}
@@ -308,7 +323,7 @@ export function WhatsAppGuide({
         <p className="text-sm text-[color:var(--muted)]">Wählen Sie oben Ihre Nummer. Dann zeigen wir Ihnen genau, was Sie brauchen.</p>
       )}
 
-      {showMoreLink ? (
+      {showMoreLink && !meta ? (
         <p className="text-sm">
           <Link href={`/buyer/hilfe/whatsapp${path ? `?weg=${path}` : ""}`} className="font-medium text-[color:var(--brand)] underline">
             Ausführliche Anleitung mit Bildern
