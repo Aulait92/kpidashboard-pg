@@ -31,7 +31,7 @@ LANG=[
  ("nachrichten","Nachrichten","Unter ‚Nachrichten‘ finden Sie alle WhatsApp-Gespräche mit Ihren Leads."),
  ("chat","Ihr WhatsApp-Assistent","Ihr Assistent schreibt jeden neuen Lead in wenigen Minuten an, in Ihrem Namen. Er stellt die wichtigsten Fragen und bucht den Termin in eine freie Zeit Ihres Kalenders. Bestätigung und Erinnerung schickt er automatisch."),
  ("selbst","Selbst schreiben","Möchten Sie selbst antworten, schreiben Sie einfach los. Dann hält sich der Assistent in diesem Chat zurück."),
- ("kontakte","Kontakte","Unter ‚Kontakte‘ sehen Sie zuerst, was zu erledigen ist, jeweils mit Phase und nächstem Schritt. Fehlt ein nächster Schritt, legen Sie ihn mit ‚Festlegen‘ fest."),
+ ("kontakte","Kontakte","Unter ‚Kontakte‘ sehen Sie zuerst, was zu erledigen ist, jeweils mit Phase und nächstem Schritt. Fehlt ein nächster Schritt, klicken Sie auf ‚Nächsten Schritt festlegen‘."),
  ("pipeline","Pipeline","In der Pipeline sehen Sie jeden Lead nach Phase. Am Computer ziehen Sie Karten einfach in die nächste Spalte. Leads ohne Interesse stehen gesammelt unter ‚Verloren‘."),
  ("wachstum","Wachstum: Rechnet sich das?","Unter ‚Wachstum‘ sehen Sie zuerst, ob sich Ihre Werbung rechnet. Darunter zeigt ‚Vom Lead zum Kunden‘, wie viele Leads Sie erreichen, wie viele einen Termin bekommen und wie viele Kunden werden."),
  ("budget","Werbebudget, Produkte und Pause","Weiter unten stellen Sie Ihr Werbebudget ein, sehen Ihre Produkte und tragen eine Pause ein, zum Beispiel für den Urlaub."),
