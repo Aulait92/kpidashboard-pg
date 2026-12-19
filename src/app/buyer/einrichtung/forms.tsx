@@ -360,7 +360,7 @@ function DatasetRow({ ds }: { ds: NonNullable<MetaCheck["dataset"]> }) {
       : ds.state === "found_not_shared"
         ? { label: `Datensatz${named} gefunden, aber noch nicht freigegeben`, detail: ds.error }
         : ds.state === "none"
-          ? { label: "Kein Datensatz vorhanden (empfohlen: anlegen und freigeben)", detail: "Anleitung oben unter „Noch keinen Datensatz?“. Starten können wir auch ohne Datensatz." }
+          ? { label: "Kein Datensatz vorhanden (empfohlen: anlegen und freigeben)", detail: "Starten können wir auch ohne Datensatz." }
           : { label: "Datensatz", detail: ds.error };
   return (
     <li className="flex items-start gap-2 text-[15px]" data-meta-dataset={ds.state}>

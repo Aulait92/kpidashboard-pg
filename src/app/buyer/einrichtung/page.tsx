@@ -17,8 +17,10 @@ import { TestEinladung } from "./test-einladung";
 import { prisma } from "@/lib/prisma";
 import { supportConfig } from "@/lib/support";
 import { PROVIDER } from "@/lib/legal-texts";
-import { HelpCallPicker, MetaAccessForm, QuestionnaireForm, StepExits, WeiterButton, type AngabenInitial } from "./forms";
+import { HelpCallPicker, QuestionnaireForm, StepExits, WeiterButton, type AngabenInitial } from "./forms";
 import { AngabeFrage, ErstinfoBestaetigen, ErstinfoTeil, ImpressumBestaetigen, type AngabenWerte } from "./ablauf";
+import { MetaSchritt } from "./meta-ablauf";
+import { asMetaTeil, leseMetaAblauf, META_TEXT, metaNachbarn, metaStart, type MetaTeil } from "@/lib/meta-ablauf";
 import { angabenNachbarn, angabenStart, asAngabenTeil, bestaetigteTeile, einrichtungGruppen, erstinfoTeile, istGemeinsam, provisionKurz, SCHRITT_TITEL, schrittHref, schrittStelle, type AngabenTeil, type Schritt } from "@/lib/einrichtung-ablauf";
 import { customerProductKeys } from "@/lib/provision-server";
 import { PROVISION_PRODUCTS, type ProductKey, type RateSpec } from "@/lib/provision";
@@ -51,7 +53,7 @@ import { loadCustomerProvision } from "@/lib/provision-server";
 import Link from "next/link";
 import { MONATSBERICHTE_AKTIV } from "@/lib/monatsbericht/aktiv";
 import { selfConnectEnabled } from "@/lib/whatsapp/dialog360-partner";
-import { ERROR_HELP, FIRMENGERAET, parseConnectPath } from "@/lib/whatsapp/connect-guide";
+import { ERROR_HELP, parseConnectPath } from "@/lib/whatsapp/connect-guide";
 import { WhatsAppGuide } from "@/components/whatsapp-guide";
 import { WaCheckButton, WaPendingRefresh, WaResetButton } from "./wa-check";
 import { WaInvited } from "./wa-invited";
@@ -471,122 +473,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             )}
     </>
   );
-  const metaInhalt = (
-    <>
-          <p className="text-sm text-[color:var(--muted)]">So schalten wir die Anzeigen in Ihrem Werbekonto und Leads kommen direkt bei Ihnen an. Das Budget bleibt bei Ihnen.</p>
-          <VideoHint url={video("metaAccess")} />
-          {/* Vorprüfung (Ole, 20.11.2026, Einrichtung Herr Lohmann): ohne zweistufige Anmeldung bzw. ohne Bestätigung des zweiten
-              Admins bleibt die Partnerfreigabe hängen. Gleiches Muster wie „Vorher kurz prüfen“ bei WhatsApp. */}
-          <div className="mt-4 rounded-[var(--radius-md)] border border-[color:var(--border)] bg-[color:var(--surface-sunken,#f8fafc)] px-4 py-3" data-meta-vorpruefung>
-            <p className="text-[15px] font-medium">Vorher kurz prüfen:</p>
-            <ul className="mt-2 space-y-2.5 text-[15px]">
-              <li className="flex gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--muted)]" />
-                <span>
-                  <b>Zweistufige Authentifizierung</b> bei Ihrem Facebook-Konto an? Sonst lässt Meta keine Freigabe zu: einschalten unter{" "}
-                  <a href="https://accountscenter.facebook.com/password_and_security" target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
-                    Kontenübersicht → Passwort und Sicherheit
-                  </a>
-                  .
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--muted)]" />
-                <span>
-                  <b>Zweiter Admin</b> in Ihrem Business-Konto? Dann muss er die Freigabe bestätigen: Sagen Sie ihm vorher Bescheid, damit er die Anfrage im
-                  Business Manager gleich bestätigt.
-                </span>
-              </li>
-              <li className="flex gap-2" data-meta-firmengeraet>
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--muted)]" />
-                <span>
-                  <b>Privater Computer:</b> {FIRMENGERAET}
-                </span>
-              </li>
-            </ul>
-          </div>
-          <p className="mt-4 text-[15px] font-medium">So geben Sie uns Zugriff (ca. 3 Minuten)</p>
-          <details className="my-4 rounded-[var(--radius-md)] border border-[color:var(--border)] bg-[color:var(--surface-sunken,#f8fafc)] px-4 py-3 text-[15px]">
-            <summary className="cursor-pointer font-medium">Noch kein Business Manager? So legen Sie ihn an</summary>
-            <ol className="mt-3 list-decimal space-y-1.5 pl-5">
-              <li>
-                <a href="https://business.facebook.com/overview" target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
-                  business.facebook.com
-                </a>{" "}
-                öffnen und mit Ihrem privaten Facebook-Profil anmelden (es bleibt unsichtbar für Kunden).
-              </li>
-              <li>
-                <b>Business-Portfolio erstellen</b>: Name Ihrer Agentur, Ihr Name und Ihre geschäftliche E-Mail, dann die
-                E-Mail bestätigen.
-              </li>
-              <li>
-                Unter <b>Einstellungen → Konten → Seiten</b> Ihre Facebook-Seite hinzufügen (gibt es noch keine Seite, dort
-                direkt eine neue anlegen).
-              </li>
-              <li>
-                Unter <b>Einstellungen → Konten → Werbekonten</b> ein Werbekonto hinzufügen oder neu erstellen (Währung EUR,
-                Zeitzone Berlin).
-              </li>
-              <li>
-                Im Werbekonto unter <b>Abrechnung</b> eine Zahlungsmethode (z. B. Kreditkarte) hinterlegen. Darüber zahlen
-                Sie das Werbebudget direkt an Meta.
-              </li>
-              <li>Danach weiter mit den Schritten unten.</li>
-            </ol>
-          </details>
-          <ol className="my-4 list-decimal space-y-1.5 pl-5 text-[15px]">
-            <li>
-              <a href="https://business.facebook.com/settings/partners" target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
-                Meta Business-Einstellungen → Partner
-              </a>{" "}
-              öffnen.
-            </li>
-            <li>
-              <b>Hinzufügen</b> → „Einem Partner Zugriff auf deine Assets gewähren“ (so heißt der Knopf bei Meta).
-            </li>
-            <li>
-              Unsere Business-ID eingeben: <b className="select-all">{businessId}</b>
-            </li>
-            <li>
-              Ihr <b>Werbekonto</b> (Kampagnen verwalten), Ihre <b>Facebook-Seite</b> mit <b>„Volle Kontrolle“</b> (nötig, damit Leads direkt
-              bei Ihnen ankommen) und Ihren <b>Datensatz (Pixel)</b> mit voller Kontrolle bzw. <b>„Verwalten“</b> auswählen, ggf. auch Instagram,
-              und speichern.
-            </li>
-          </ol>
-          <p className="text-sm text-[color:var(--muted)]">
-            Über den Datensatz erfährt Meta, welche Ihrer Leads zu Terminen und Verträgen werden, und kann die Anzeigen danach ausrichten.
-          </p>
-          <details className="my-4 rounded-[var(--radius-md)] border border-[color:var(--border)] bg-[color:var(--surface-sunken,#f8fafc)] px-4 py-3 text-[15px]" data-dataset-help>
-            <summary className="cursor-pointer font-medium">Noch keinen Datensatz? So legen Sie ihn an</summary>
-            <ol className="mt-3 list-decimal space-y-1.5 pl-5">
-              <li>
-                <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
-                  Meta Events Manager
-                </a>{" "}
-                öffnen.
-              </li>
-              <li>
-                Links auf <b>Datenquellen verbinden</b> (bzw. <b>„+“ → Neue Datenquelle hinzufügen</b>) tippen und <b>Web</b> wählen.
-              </li>
-              <li>Einen Namen eingeben, z. B. den Namen Ihrer Agentur, und den Datensatz erstellen. Eine Webseite brauchen Sie dafür nicht.</li>
-              <li>
-                Den Datensatz Ihrem <b>Werbekonto</b> zuordnen (in den Einstellungen des Datensatzes oder unter{" "}
-                <b>Business-Einstellungen → Datenquellen → Datensätze → Assets verbinden</b>).
-              </li>
-              <li>Danach wie oben unter Partner für unser Business freigeben (Schritt 4).</li>
-            </ol>
-          </details>
-          <div className="my-4">
-            <p className="mb-3 text-[15px] font-medium">Dann Werbekonto und Seite eintragen und prüfen</p>
-            <MetaAccessForm
-              initial={{ adAccount: metaInit.adAccount, page: metaInit.page }}
-              lastCheck={(ob.metaCheck ?? null) as MetaCheck | null}
-              readOnly={readOnly}
-            />
-          </div>
-          {hilfeBox}
-    </>
-  );
   const whatsappInhalt = (
     <>
             <VideoHint url={video("whatsapp")} />
@@ -613,7 +499,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     // Titel und ein Satz Nutzen je Bildschirm (bei Unterfragen: die Frage selbst)
     let titel = SCHRITT_TITEL[schritt] ?? "Einrichtung";
     let satz: React.ReactNode = null;
-    let unter: { nummer: number; gesamt: number; name: string } | null = null;
+    let unter: { nummer: number; gesamt: number; name: string; wort?: string } | null = null;
     let inhalt: React.ReactNode = null;
     // Hauptaktion „Weiter“ unten, wenn der Schritt erledigt ist und der Inhalt selbst keine hat
     let weiterKnopf = fertigHier;
@@ -621,6 +507,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     let stelleZurueck: string | null = null;
     // Schritt hat eigene Ausgänge („Später“, „Brauche ich nicht“): unten kein zweites „Später“
     let eigeneAuswege = false;
+    // Hinweis „Das erledigen wir gemeinsam im Einrichtungstermin“ (gemeinsame Schritte)
+    let gemeinsamHinweis = gemeinsam && !fertigHier;
 
     if (schritt === "questionnaire") {
       if (software && angaben) {
@@ -918,8 +806,39 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       inhalt = postfachInhalt;
       weiterKnopf = false;
     } else if (schritt === "metaAccess") {
-      titel = "Meta-Konto freigeben";
-      inhalt = metaInhalt;
+      // Geführt, je nach Ausgangslage (Ole, 19.12.2026, lib/meta-ablauf.ts): eine Frage bzw. ein Handgriff je Bildschirm
+      const ablauf = leseMetaAblauf(ob.metaAblauf);
+      const t: MetaTeil = asMetaTeil(teil, ablauf) ?? (fertigHier ? "eintragen" : metaStart(ablauf));
+      const n = metaNachbarn(ablauf, t);
+      titel = fertigHier && t === "eintragen" ? "Meta-Konto ist freigegeben" : META_TEXT[t].titel;
+      satz = fertigHier && t === "eintragen" ? null : (META_TEXT[t].satz ?? null);
+      unter = { nummer: n.nummer, gesamt: n.gesamt, name: "Meta freigeben", wort: "Schritt" };
+      if (n.zurueck) stelleZurueck = schrittHref("metaAccess", n.zurueck);
+      // Hinweis „gemeinsam im Termin“ und „privater Computer“ nur auf dem ersten Bildschirm
+      gemeinsamHinweis = n.nummer === 1 && !fertigHier;
+      inhalt = (
+        <MetaSchritt
+          key={t}
+          teil={t}
+          ablauf={ablauf}
+          businessId={businessId}
+          init={metaInit}
+          lastCheck={(ob.metaCheck ?? null) as MetaCheck | null}
+          fertig={fertigHier}
+          readOnly={readOnly}
+          kopf={
+            n.nummer === 1 ? (
+              <>
+                <VideoHint url={video("metaAccess")} />
+                <p className="mb-4 text-sm text-[color:var(--muted)]" data-meta-firmengeraet>
+                  Am besten am privaten Computer, auf Firmengeräten ist Facebook oft gesperrt.
+                </p>
+              </>
+            ) : null
+          }
+          hilfe={hilfeBox}
+        />
+      );
       weiterKnopf = false;
     } else if (schritt === "whatsapp") {
       titel = "WhatsApp verbinden";
@@ -945,7 +864,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         <section key={`${schritt}-${teil ?? ""}`} className="schritt-in mt-5 rounded-[var(--radius-lg)] bg-[color:var(--brand-soft)] p-5 sm:p-7" aria-labelledby="schritt-titel">
           {unter ? (
             <p className="text-sm font-medium text-[color:var(--brand-dark)]" data-unterfrage>
-              {unter.name}, Frage {unter.nummer} von {unter.gesamt}
+              {unter.name}, {unter.wort ?? "Frage"} {unter.nummer} von {unter.gesamt}
             </p>
           ) : fertigHier && !gemeinsam ? (
             <p className="flex items-center gap-1.5 text-sm font-medium text-[color:var(--success)]">
@@ -956,7 +875,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             {titel}
           </h1>
           {satz ? <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--foreground)]/80">{satz}</p> : null}
-          {gemeinsam && !fertigHier ? (
+          {gemeinsamHinweis ? (
             <p className="mt-3 flex gap-2 rounded-[var(--radius-md)] bg-white px-4 py-3 text-[15px] shadow-[var(--shadow-sm)]" data-gemeinsam-hinweis>
               <Video className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--brand)]" aria-hidden />
               <span>

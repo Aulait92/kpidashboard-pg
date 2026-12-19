@@ -2700,6 +2700,8 @@ model Onboarding {
   metaCheck          Json?
   metaCheckedAt      DateTime?
   metaRequestedAt    DateTime?
+  // Geführter Ablauf „Meta-Konto freigeben“ (Ole, 19.12.2026, lib/meta-ablauf.ts): Antworten und erledigte Bildschirme
+  metaAblauf         Json?
   // Einwilligung zur Kontaktaufnahme (WhatsApp/Telefon) im eigenen Leadformular: Kunde bzw. Admin bestätigt
   consentAt          DateTime?
   consentConfirmedAt DateTime?
