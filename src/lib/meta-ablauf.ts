@@ -94,10 +94,8 @@ export function metaPfad(a: MetaAblauf): MetaTeil[] {
   p.push("werbekonto");
   if (a.werbekonto === "unklar" || erl.has("werbekonto-pruefen")) p.push("werbekonto-pruefen");
   if (a.werbekonto === "nein") p.push("werbekonto-anlegen", "zahlung");
-  p.push("datensatz");
-  if (a.datensatz === "nein" || a.datensatz === "unklar" || a.datensatz === "spaeter") p.push("datensatz-anlegen");
+  // Kein Datensatz (Pixel) mehr (Ole, 19.12.2026: „Pixel brauchen wir nicht, wir machen Lead Ads“)
   p.push("partner-oeffnen", "partner-id", "partner-werbekonto", "partner-seite");
-  if (a.datensatz !== "spaeter") p.push("partner-datensatz");
   // Wer das Business-Konto gerade selbst angelegt hat, ist dort allein Admin
   if (a.business !== "nein") {
     p.push("admins");

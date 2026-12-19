@@ -17,12 +17,10 @@ describe("metaPfad", () => {
       "business",
       "seite",
       "werbekonto",
-      "datensatz",
       "partner-oeffnen",
       "partner-id",
       "partner-werbekonto",
       "partner-seite",
-      "partner-datensatz",
       "admins",
       "eintragen",
     ]);
@@ -31,7 +29,9 @@ describe("metaPfad", () => {
   it("ohne alles: Konto, Sicherheit, Business, Seite, Werbekonto mit Zahlung und Datensatz anlegen, keine Admin-Frage", () => {
     const a: MetaAblauf = { konto: "nein", zweiFaktor: "nein", business: "nein", seite: "nein", werbekonto: "nein", datensatz: "nein" };
     const p = metaPfad(a);
-    for (const t of ["konto-anlegen", "zweiFaktor-an", "business-anlegen", "seite-anlegen", "werbekonto-anlegen", "zahlung", "datensatz-anlegen"]) expect(p).toContain(t);
+    for (const t of ["konto-anlegen", "zweiFaktor-an", "business-anlegen", "seite-anlegen", "werbekonto-anlegen", "zahlung"]) expect(p).toContain(t);
+    expect(p).not.toContain("datensatz");
+    expect(p).not.toContain("datensatz-anlegen");
     expect(p).not.toContain("admins");
     expect(p).not.toContain("seite-verbinden");
     expect(p.at(-1)).toBe("eintragen");
@@ -51,9 +51,13 @@ describe("metaPfad", () => {
     expect(p).not.toContain("business-anlegen");
   });
 
-  it("ohne Datensatz weiter: kein Datensatz bei der Partnerfreigabe", () => {
-    expect(metaPfad({ datensatz: "spaeter" })).not.toContain("partner-datensatz");
-    expect(metaPfad({ datensatz: "spaeter" })).toContain("datensatz-anlegen");
+  it("kein Datensatz (Pixel) im Ablauf, Lead Ads brauchen keinen (Ole, 19.12.2026)", () => {
+    for (const d of ["ja", "nein", "unklar", "spaeter"] as const) {
+      const p = metaPfad({ datensatz: d });
+      expect(p).not.toContain("datensatz");
+      expect(p).not.toContain("datensatz-anlegen");
+      expect(p).not.toContain("partner-datensatz");
+    }
   });
 });
 
@@ -82,13 +86,6 @@ describe("metaSpeichern und Wiedereinstieg", () => {
     expect(metaPfad(a)).not.toContain("business-pruefen");
   });
 
-  it("Datensatz später: speichert und überspringt die Freigabe des Datensatzes", () => {
-    let a = speichern({}, "datensatz", "nein");
-    a = speichern(a, "datensatz-anlegen", "spaeter");
-    expect(a.datensatz).toBe("spaeter");
-    expect(metaNachbarn(a, "datensatz-anlegen").weiter).toBe("partner-oeffnen");
-  });
-
   it("alles erledigt: Wiedereinstieg bei Eintragen und prüfen", () => {
     let a: MetaAblauf = {};
     for (let i = 0; i < 30; i++) {
@@ -97,7 +94,7 @@ describe("metaSpeichern und Wiedereinstieg", () => {
       a = speichern(a, t, t in { konto: 1, zweiFaktor: 1, business: 1, seite: 1, werbekonto: 1, datensatz: 1, admins: 1 } ? (t === "admins" ? "nein" : "ja") : null);
     }
     expect(metaStart(a)).toBe("eintragen");
-    expect(metaNachbarn(a, "eintragen")).toMatchObject({ nummer: 13, gesamt: 13, weiter: null, zurueck: "admins" });
+    expect(metaNachbarn(a, "eintragen")).toMatchObject({ nummer: 11, gesamt: 11, weiter: null, zurueck: "admins" });
   });
 
   it("lehnt Unbekanntes ab und liest nur gültige Werte", () => {
