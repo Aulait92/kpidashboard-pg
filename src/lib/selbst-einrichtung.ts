@@ -294,26 +294,56 @@ async function beiUnsFreigegeben(kind: Asset, id: string, businessId: string, t:
   return false;
 }
 
-/** Freigegebenes Asset unserem Systemnutzer (Inhaber des Tokens) zuweisen. */
-async function demSystemnutzerZuweisen(kind: Asset, id: string, businessId: string, t: string): Promise<boolean> {
+/** Freigegebenes Asset unserem Systemnutzer (Inhaber des Tokens) zuweisen. melden = Fehler an Monitoring geben. */
+async function demSystemnutzerZuweisen(kind: Asset, id: string, businessId: string, t: string, melden = true): Promise<boolean> {
   const me = await graph<{ id?: string }>("me", { fields: "id" }, t);
-  if (!me.ok || !me.data.id) return false;
+  if (!me.ok || !me.data.id) {
+    console.warn(`[meta-zuweisung] ${kind} ${id}: /me nicht lesbar: ${redactTokens(me.ok ? "ohne id" : me.error)}`);
+    return false;
+  }
   const r = await graph(
     kind === "adAccount" ? `act_${id}/assigned_users` : `${id}/assigned_users`,
     { user: me.data.id, tasks: JSON.stringify(SYSTEMNUTZER_AUFGABEN[kind]), business: businessId },
     t,
     "POST",
   );
-  if (!r.ok) reportError(new Error(`Meta-Zuweisung ${kind} ${id}: ${r.error}`), "setup-meta-zuweisung");
+  // Auch ins Log (Ole, 19.12.2026: Zuweisung musste trotzdem von Hand passieren, Ursache war nirgends sichtbar)
+  console.warn(`[meta-zuweisung] ${kind} ${id}: ${r.ok ? "zugewiesen" : redactTokens(r.error)}`);
+  if (!r.ok && melden) reportError(new Error(`Meta-Zuweisung ${kind} ${id}: ${r.error}`), "setup-meta-zuweisung");
   return r.ok;
 }
 
-/** Nach einem Berechtigungsfehler: angekommen? Dann zuweisen. geteilt = Freigabe liegt bei uns, zugewiesen = Zuweisung geklappt. */
+/**
+ * Nach einem Berechtigungsfehler: angekommen? Dann zuweisen. geteilt = Freigabe liegt bei uns, zugewiesen = Zuweisung
+ * geklappt. Lässt sich die Liste der Kunden-Assets nicht lesen oder steht das Asset (noch) nicht darin, trotzdem einmal
+ * zuweisen (Ole, 19.12.2026: Werbekonto und Seite mussten bei jeder Prüfung von Hand dem Systemnutzer zugewiesen werden).
+ * Klappt die Zuweisung, war die Freigabe also da.
+ */
 async function freigabeNachziehen(kind: Asset, id: string, t: string): Promise<{ geteilt: boolean; zugewiesen: boolean }> {
   const { businessId } = await loadSetupSettings();
   const geteilt = await beiUnsFreigegeben(kind, id, businessId, t);
-  if (!geteilt) return { geteilt: false, zugewiesen: false };
-  return { geteilt: true, zugewiesen: await demSystemnutzerZuweisen(kind, id, businessId, t) };
+  if (geteilt !== true) console.warn(`[meta-zuweisung] ${kind} ${id}: in der Liste der Kunden-Assets ${geteilt === null ? "nicht lesbar" : "nicht gefunden"}, versuche Zuweisung`);
+  const zugewiesen = await demSystemnutzerZuweisen(kind, id, businessId, t, geteilt === true);
+  return { geteilt: geteilt === true || zugewiesen, zugewiesen };
+}
+
+/** Diagnose (nur lesen): Wer ist der Token-Inhaber, welche Rolle hat er in unserem Business, sind Kunden-Assets lesbar? */
+export async function metaZuweisungDiagnose(): Promise<Record<string, unknown>> {
+  const t = token();
+  if (!t) return { fehler: "META_ACCESS_TOKEN fehlt" };
+  const { businessId } = await loadSetupSettings();
+  const me = await graph<{ id?: string; name?: string }>("me", { fields: "id,name" }, t);
+  const su = await graph<{ data?: { id?: string; name?: string; role?: string }[] }>(`${businessId}/system_users`, { fields: "id,name,role", limit: "50" }, t);
+  const ads = await graph<{ data?: unknown[] }>(`${businessId}/client_ad_accounts`, { fields: "id", limit: "1" }, t);
+  const pages = await graph<{ data?: unknown[] }>(`${businessId}/client_pages`, { fields: "id", limit: "1" }, t);
+  const ich = me.ok ? me.data.id : null;
+  return {
+    businessId,
+    tokenInhaber: me.ok ? { id: me.data.id, name: me.data.name } : { fehler: redactTokens(me.error) },
+    systemnutzer: su.ok ? (su.data.data ?? []).map((u) => ({ name: u.name, role: u.role, istTokenInhaber: u.id === ich })) : { fehler: redactTokens(su.error) },
+    kundenWerbekontenLesbar: ads.ok ? true : redactTokens(ads.error),
+    kundenSeitenLesbar: pages.ok ? true : redactTokens(pages.error),
+  };
 }
 
 /** Diagnose (nur ja/nein und Fehlertexte): liefert Meta für die Seite Name, Seiten-Token und Leadformulare? */
