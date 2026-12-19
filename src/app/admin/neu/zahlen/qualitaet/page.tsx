@@ -285,6 +285,38 @@ async function VorabAnsicht() {
           </Card>
         ))}
       </div>
+      {wege.abschluss && (wege.abschluss.wa || wege.abschluss.kalender) ? (
+        <Card className="p-4 text-sm" data-vorab-abschluss>
+          <h3 className="font-semibold">Ende der Erfolgsseite</h3>
+          <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+            <dt>Termin-Updates per WhatsApp aktiviert</dt>
+            <dd>{wege.abschluss.wa.toLocaleString("de-DE")}</dd>
+            <dt>In den Kalender eingetragen</dt>
+            <dd>{wege.abschluss.kalender.toLocaleString("de-DE")}</dd>
+          </dl>
+        </Card>
+      ) : null}
+      {wege.worum && wege.worum.gezeigt ? (
+        <Card className="p-4 text-sm" data-vorab-worum>
+          <h3 className="font-semibold">„Worum geht es?“ (Buchung ohne Produkt)</h3>
+          <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+            <dt>Gezeigt</dt>
+            <dd>{wege.worum.gezeigt.toLocaleString("de-DE")}</dd>
+            <dt>Produkt gewählt</dt>
+            <dd>{p(quote(wege.worum.produkt, wege.worum.gezeigt))}</dd>
+            <dt>Etwas anderes</dt>
+            <dd>{p(quote(wege.worum.anderes, wege.worum.gezeigt))}</dd>
+          </dl>
+          {Object.keys(wege.worum.jeProdukt).length ? (
+            <p className="mt-2 text-xs text-[color:var(--muted)]">
+              {Object.entries(wege.worum.jeProdukt)
+                .sort((x, y) => y[1] - x[1])
+                .map(([n, c]) => `${n}: ${c.toLocaleString("de-DE")}`)
+                .join(", ")}
+            </p>
+          ) : null}
+        </Card>
+      ) : null}
     </section>
   );
 }

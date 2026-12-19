@@ -93,18 +93,28 @@ describe("wa_weiter_knopf", () => {
     expect(kontrast("#25D366")).toBeLessThan(4.5);
   });
 
-  it("Seite (Terminstrecke, Ole 19.12.2026): erst Termin und Kalender, dann Bestätigung, dann Fragen bzw. Komplettcheck, „Weiter auf WhatsApp“ nur ohne Fragen", () => {
+  it("Seite ganz auf die Fragen (Ole, 19.12.2026): oben nur „Termin steht“, dann die Fragen, am Ende WhatsApp, Kalender, Bestätigung, Komplettcheck, „Weiter auf WhatsApp“ nur ohne Fragen", () => {
     const page = readFileSync("src/app/book/[slug]/page.tsx", "utf8");
+    // Abschluss: WhatsApp (Hauptaktion) vor Kalender vor Bestätigung vor Komplettcheck vor „Weiter auf WhatsApp“
+    const wa = page.indexOf("data-abschluss-wa");
     const kalender = page.indexOf("<KalenderKnopf");
     const satz = page.indexOf("data-bestaetigung-kanaele");
-    const fragen = page.indexOf("<VorabFragen");
-    const wa = page.indexOf("{waBlock}");
-    expect(kalender).toBeGreaterThan(0);
+    const kc = page.indexOf("{kcBlock}");
+    const waBlock = page.indexOf("{waBlock}");
+    expect(wa).toBeGreaterThan(0);
+    expect(wa).toBeLessThan(kalender);
     expect(kalender).toBeLessThan(satz);
-    expect(satz).toBeLessThan(fragen);
-    expect(fragen).toBeLessThan(wa);
+    expect(satz).toBeLessThan(kc);
+    expect(kc).toBeLessThan(waBlock);
+    // Seite: eine Zeile „Termin steht“, direkt danach die Fragen; der Abschluss kommt nach den Fragen bzw. ohne Fragen sofort
+    const steht = page.indexOf("data-termin-steht");
+    const fragen = page.indexOf("<VorabFragen");
+    expect(steht).toBeGreaterThan(waBlock);
+    expect(fragen).toBeGreaterThan(steht);
+    expect(page.slice(steht, fragen)).not.toMatch(/<KalenderKnopf|<a |<Link /);
+    expect(page).toContain("abschluss={abschluss}");
     expect(page).toContain("kommend && !kcOffen && !vorab ?");
-    // Videolink nur noch sekundär (Hauptaktion: In meinen Kalender)
-    expect(page).toContain('buttonClass("secondary", "md", "mt-4 w-full")');
+    // Kalender am Ende nur sekundär, wenn WhatsApp die Hauptaktion ist
+    expect(page).toContain('art={waUpdates || waBlock ? "secondary" : "primary"}');
   });
 });

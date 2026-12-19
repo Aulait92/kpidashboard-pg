@@ -253,6 +253,36 @@ export function seitenFragenIntro(an: Ansprache, beraterNom: string, n: number):
   return `Damit ${beraterNom} im Termin schon konkrete Zahlen für ${a(an, "dich", "Sie")} hat: ${fragen}, ${dauer}.`;
 }
 
+// ─── Erfolgsseite ganz auf die Fragen (Ole, 19.12.2026): Nutzen als Überschrift, am Ende WhatsApp und Kalender ─────────
+
+/** Überschrift über den Fragen: „Damit Peter im Termin schon dein Angebot dabei hat“. */
+export function fragenTitel(an: Ansprache, beraterNom: string): string {
+  return `Damit ${beraterNom} im Termin schon ${a(an, "dein", "Ihr")} Angebot dabei hat`;
+}
+
+/** Fortschritt: „Frage 1 von 5, etwa 1 Minute“ (Dauer für alle Fragen). */
+export function fragenFortschritt(schritt: number, gesamt: number): string {
+  const dauer = gesamt <= 4 ? "etwa 1 Minute" : `etwa ${Math.ceil(gesamt / 3)} Minuten`;
+  return `Frage ${schritt} von ${gesamt}, ${dauer}`;
+}
+
+/** Begründung für [Termin-Updates per WhatsApp aktivieren] am Ende (kein Versprechen, nur wofür). */
+export function abschlussWaGrund(an: Ansprache, beraterNom: string, mode: string): string {
+  const kurz =
+    mode === "video"
+      ? a(an, `${beraterNom} dir kurz vorher den Videolink schicken kann`, `${beraterNom} Ihnen kurz vorher den Videolink schicken kann`)
+      : a(an, `${beraterNom} dich bei Änderungen schnell erreicht`, `${beraterNom} Sie bei Änderungen schnell erreicht`);
+  return a(an, `Damit du Erinnerungen und dein Angebot direkt aufs Handy bekommst und ${kurz}.`, `Damit Sie Erinnerungen und Ihr Angebot direkt aufs Handy bekommen und ${kurz}.`);
+}
+export const ABSCHLUSS_WA_KNOPF = "Termin-Updates per WhatsApp aktivieren";
+export const ABSCHLUSS_KALENDER_GRUND = "Damit der Termin nicht untergeht:";
+
+/** „Worum geht es?“ (Buchung ohne bekanntes Produkt, Ole 19.12.2026): Frage und Knopf für alles andere. */
+export function worumFrage(an: Ansprache): string {
+  return a(an, "Worum geht es bei deinem Termin?", "Worum geht es bei Ihrem Termin?");
+}
+export const WORUM_ANDERES = "Etwas anderes";
+
 /** Ende der Fragen: „Danke, Herr Schmidt rechnet bis Montag schon für Sie.“ */
 export function seitenDankText(an: Ansprache, o: { beraterNom: string; startsAt: Date; now: Date }): string {
   const tag = wochentagKurz(o.startsAt, o.now);

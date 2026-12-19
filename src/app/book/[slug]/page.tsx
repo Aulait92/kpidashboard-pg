@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LeadLegalFooter } from "@/components/lead-legal-footer";
 import { a, asAnsprache, type Ansprache } from "@/lib/ansprache";
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Video } from "lucide-react";
+import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Video } from "lucide-react";
 import { agenturOrt, loadTerminFormate } from "@/lib/termin-formate-server";
 import { TERMIN_FORMATE_STANDARD } from "@/lib/termin-formate";
 import { kontaktWege, vermittlerKontakt, type VermittlerKontakt } from "@/lib/buchung-ohne-kalender";
@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { KalenderKnopf } from "@/components/add-to-calendar";
 import { headers } from "next/headers";
 import { VorabFragen } from "./vorab-fragen";
-import { bestaetigungAnText, fettTeile, seitenFragenIntro, terminStehtText } from "@/lib/termin-strecke-texte";
+import { ABSCHLUSS_KALENDER_GRUND, ABSCHLUSS_WA_KNOPF, abschlussWaGrund, bestaetigungAnText, fettTeile, fragenTitel, terminStehtText } from "@/lib/termin-strecke-texte";
 import { PhoneField } from "@/components/phone-field";
 import { SubmitButton } from "@/components/submit-button";
 import { bookingDurationMin, suggestSlots, type Slot } from "@/lib/calendar";
@@ -218,15 +218,25 @@ export default async function BookingPage({ params, searchParams }: Props) {
       }
       // Fragen zur Angebotsberechnung (Ole, 19.12.2026, Auftrag 2): gleiche Fragen wie im Chat, nur was fehlt. Ersetzt
       // „Weiter auf WhatsApp“ als Hauptweg; ohne Fragen für das Produkt (z. B. Tierkranken, Zahn, PKV) bleibt der Block.
+      // Ohne Chat (Lead ohne WhatsApp, Ole 19.12.2026): gleiche Fragen, gespeichert am Lead und am Termin (conv leer).
+      // Ohne bekanntes Produkt (allgemeiner Terminlink): zuerst „Worum geht es?“ mit den Produkten der Agentur.
+      const conv = appt.conversationId ?? "";
       const vorab =
-        kommend && appt.conversationId
+        kommend && (conv || appt.leadId)
           ? await import("@/lib/whatsapp/termin-strecke")
               .then(async (m) => {
-                const st = await m.seitenStand(appt.conversationId!, appt.id);
-                if (!st || st.rest || !st.fragen.length) return null;
-                if ((await m.vorbereitungStand(appt.conversationId!, appt.id)).antwort) return null;
-                await m.seitenGezeigt(appt.conversationId!, appt.id, st.offenHaupt);
-                return { st, dank: m.seitenDank(st.k, appt.startsAt) };
+                if ((await m.vorbereitungStand(conv, appt.id)).antwort) return null;
+                const st = await m.seitenStand(conv, appt.id);
+                if (st && !st.rest && st.fragen.length) {
+                  await m.seitenGezeigt(conv, appt.id, st.offenHaupt);
+                  return { st, dank: m.seitenDank(st.k, appt.startsAt), worum: null };
+                }
+                if (st?.rest || !(await m.worumOffen(conv, appt.id))) return null;
+                const k = await m.seitenKontext(conv, appt.id);
+                const produkte = k ? await import("@/lib/worum-produkte").then((w) => w.worumProdukte(conn.customerId)) : [];
+                if (!k || !produkte.length) return null;
+                await m.worumGezeigt(conv, appt.id, produkte.length);
+                return { st: { fragen: [], offenHaupt: 0 }, dank: m.seitenDank(k, appt.startsAt), worum: { produkte } };
               })
               .catch(() => null)
           : null;
@@ -248,8 +258,8 @@ export default async function BookingPage({ params, searchParams }: Props) {
               .catch(() => null)
           : null;
       const waBlock = waZeigen ? <WaWeiterBlock an={an} variante={waV} person={person.nom} href={waHref} komplettcheck={appt.komplettcheck === true} qr={waQr} /> : null;
-      // Termin-Updates und Police per WhatsApp nach den Fragen (nur mit WhatsApp-Nummer des Vermittlers)
-      const waNummer = vorab ? await import("@/lib/whatsapp/buchung-whatsapp").then((m) => m.vermittlerWaNummer(conn.customerId)).catch(() => null) : null;
+      // Termin-Updates und Police per WhatsApp am Ende (nur mit WhatsApp-Nummer des Vermittlers, nicht für den Vermittler selbst)
+      const waNummer = kommend ? await import("@/lib/whatsapp/buchung-whatsapp").then((m) => m.vermittlerWaNummer(conn.customerId)).catch(() => null) : null;
       const steht = terminStehtText(an, { startsAt: appt.startsAt, beraterDat: person.dat });
       const android = /android/i.test((await headers()).get("user-agent") ?? "");
       // „Die Bestätigung geht an +49 … und an …“: nur Kanäle, die wirklich gehen (Ersatzkette); Nur-Handynummer-Buchung ohne Adresse
@@ -282,43 +292,35 @@ export default async function BookingPage({ params, searchParams }: Props) {
           {a(an, "Super, im Termin wird auch geschaut, ob du irgendwo doppelt zahlst.", "Super, im Termin wird auch geschaut, ob Sie irgendwo doppelt zahlen.")}
         </p>
       ) : null;
-      return (
-        <Shell customerId={conn?.customerId}>
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
-          {sp.dup ? (
-            <p className="mt-4 text-sm font-medium text-[color:var(--muted)]">{a(an, "Du hast bereits einen Termin.", "Sie haben bereits einen Termin.")}</p>
+      // Erfolgsseite ganz auf die Fragen (Ole, 19.12.2026): oben eine Zeile „Termin steht“, sofort die erste Frage; am Ende
+      // mit Begründung WhatsApp (Hauptaktion) und Kalender, darunter klein die Bestätigung, Komplettcheck, Verwaltung.
+      // „Weiter auf WhatsApp“ (Splittest wa_weiter_knopf) bleibt, wo er erscheint; dann ohne zweiten WhatsApp-Knopf.
+      const waUpdates = waNummer && !waBlock ? `${waHref}?art=updates` : null;
+      const abschluss = (
+        <div data-abschluss>
+          {waUpdates ? (
+            <div className="mt-5" data-abschluss-wa>
+              <p className="text-[15px] leading-snug">{abschlussWaGrund(an, person.nom, appt.mode)}</p>
+              <a href={waUpdates} className={buttonClass("primary", "md", "mt-3 h-auto min-h-12 w-full whitespace-normal py-3 text-base")} data-vorab-updates>
+                <MessageCircle className="h-5 w-5 shrink-0" /> {ABSCHLUSS_WA_KNOPF}
+              </a>
+            </div>
           ) : null}
-          {/* Terminstrecke (Ole, 19.12.2026): zuerst der Termin und der Kalender, dann die Bestätigung, dann der Rest */}
-          <h1 className="mt-4 text-xl font-semibold leading-snug tracking-tight" data-termin-steht>
-            {steht.titel}
-          </h1>
-          <p className="mt-1.5 text-[15px] leading-relaxed">{steht.satz}</p>
-          {appt.manageToken ? <KalenderKnopf token={appt.manageToken} android={android} /> : null}
+          {appt.manageToken ? (
+            <div className="mt-5" data-abschluss-kalender>
+              <p className="text-[15px] leading-snug">{ABSCHLUSS_KALENDER_GRUND}</p>
+              <KalenderKnopf token={appt.manageToken} android={android} art={waUpdates || waBlock ? "secondary" : "primary"} text="In meinen Kalender eintragen" messen className="mt-2" />
+            </div>
+          ) : null}
           <p className="mt-3 text-sm leading-relaxed text-[color:var(--muted)]" data-bestaetigung-kanaele>
             {appt.mode === "phone" ? `${a(an, `${person.nom} ruft dich zur vereinbarten Zeit an.`, `${person.nom} ruft Sie zur vereinbarten Zeit an.`)} ` : ""}
             {appt.mode === "onsite" && appt.ort ? `Adresse: ${appt.ort}. ` : ""}
             {bestaetigungAn}
           </p>
-          {vorab && appt.manageToken ? (
-            <VorabFragen
-              token={appt.manageToken}
-              intro={seitenFragenIntro(an, person.nom, Math.max(1, vorab.st.offenHaupt))}
-              dank={vorab.dank}
-              fragen={vorab.st.fragen}
-              offenHaupt={vorab.st.offenHaupt}
-              updatesHref={waNummer ? `${waHref}?art=updates` : null}
-              policeHref={waNummer && !/unfall/i.test(lead?.source ?? "") ? `${waHref}?art=police` : null}
-              du={an === "du"}
-              nachher={kcBlock}
-            />
-          ) : (
-            kcBlock
-          )}
+          {kcBlock}
           {waBlock}
           {appt.mode === "video" && appt.meetUrl ? (
-            <a href={appt.meetUrl} className={buttonClass("secondary", "md", "mt-4 w-full")}>
+            <a href={appt.meetUrl} className={buttonClass("ghost", "md", "mt-4 w-full")}>
               <Video className="h-4 w-4" /> Link zum Videocall
             </a>
           ) : null}
@@ -327,6 +329,32 @@ export default async function BookingPage({ params, searchParams }: Props) {
               Termin verschieben oder absagen
             </Link>
           ) : null}
+        </div>
+      );
+      return (
+        <Shell customerId={conn?.customerId}>
+          {sp.dup ? (
+            <p className="mb-2 text-sm font-medium text-[color:var(--muted)]">{a(an, "Du hast bereits einen Termin.", "Sie haben bereits einen Termin.")}</p>
+          ) : null}
+          <p className="flex items-start gap-2 text-[15px] font-semibold leading-snug" data-termin-steht>
+            <CheckCircle2 className="mt-px h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
+            <span>{steht.titel}</span>
+          </p>
+          {vorab && appt.manageToken ? (
+            <VorabFragen
+              token={appt.manageToken}
+              titel={fragenTitel(an, person.nom)}
+              dank={vorab.dank}
+              fragen={vorab.st.fragen}
+              offenHaupt={vorab.st.offenHaupt}
+              policeHref={waNummer && !/unfall/i.test(lead?.source ?? "") ? `${waHref}?art=police` : null}
+              du={an === "du"}
+              abschluss={abschluss}
+              worum={vorab.worum}
+            />
+          ) : (
+            abschluss
+          )}
         </Shell>
       );
     }

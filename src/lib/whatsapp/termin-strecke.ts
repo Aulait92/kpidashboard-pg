@@ -29,6 +29,7 @@
 
 import { dabeiDankText, istDabeiFrage, anrufnummerSatz, vorbereitungFertigText, seitenDankText } from "@/lib/termin-strecke-texte";
 import { istVorabNachricht } from "@/lib/whatsapp/vorab";
+import { WORUM_MERKER } from "@/lib/vorab-auswertung";
 import Anthropic from "@anthropic-ai/sdk";
 import { jsonAusAntwort, jsonAusgabe } from "@/lib/ki-json";
 import type { Prisma } from "@/generated/prisma/client";
@@ -80,6 +81,8 @@ import {
   anzahlHauptfragen,
   feldWert,
   FERTIG,
+  frageId,
+  GEMEINSAM,
   frageNachricht,
   fragenPlan,
   mehrfachFertig,
@@ -367,9 +370,28 @@ export async function streckenKontext(conversationId: string, now = new Date()):
   };
 }
 
-/** Merker setzen (interne Nachricht). */
+/**
+ * Merker setzen (interne Nachricht). Ohne Chat (conversationId leer, Fragen auf der Buchungsseite bei Terminen ohne
+ * WhatsApp-Chat, Ole 19.12.2026): am Termin (TerminMerker, payload.appointmentId), gleiche Art und gleicher Inhalt.
+ */
 export async function merke(conversationId: string, kind: string, payload: Record<string, unknown>): Promise<void> {
+  if (!conversationId) {
+    if (typeof payload.appointmentId === "string") await prisma.terminMerker.create({ data: { appointmentId: payload.appointmentId, kind, body: JSON.stringify(payload) } });
+    return;
+  }
   await prisma.message.create({ data: { conversationId, direction: "internal", kind, body: JSON.stringify(payload), sentBy: "bot" } });
+}
+
+/** Merker eines Termins lesen: interne Nachrichten des Chats bzw. ohne Chat die TerminMerker (älteste zuerst). */
+async function merkerZeilen(conversationId: string, appointmentId: string, kinds: string[]): Promise<{ kind: string; createdAt: Date; body: string | null }[]> {
+  if (!conversationId) {
+    return prisma.terminMerker.findMany({ where: { appointmentId, kind: { in: kinds } }, orderBy: { createdAt: "asc" }, select: { kind: true, createdAt: true, body: true } });
+  }
+  return prisma.message.findMany({
+    where: { conversationId, direction: "internal", kind: { in: kinds }, body: { contains: appointmentId } },
+    orderBy: { createdAt: "asc" },
+    select: { kind: true, createdAt: true, body: true },
+  });
 }
 
 export type StreckenStand = {
@@ -1900,11 +1922,7 @@ export type VorbereitungStand = {
 
 /** Stand der Frage nach der Vorbereitung für einen Termin. */
 export async function vorbereitungStand(conversationId: string, appointmentId: string): Promise<VorbereitungStand> {
-  const rows = await prisma.message.findMany({
-    where: { conversationId, direction: "internal", kind: { in: [STRECKE.vorbereitungFrage, STRECKE.vorbereitungNachfrage, STRECKE.vorbereitungAntwort, STRECKE.restNachhaken] }, body: { contains: appointmentId } },
-    orderBy: { createdAt: "asc" },
-    select: { kind: true, createdAt: true, body: true },
-  });
+  const rows = await merkerZeilen(conversationId, appointmentId, [STRECKE.vorbereitungFrage, STRECKE.vorbereitungNachfrage, STRECKE.vorbereitungAntwort, STRECKE.restNachhaken]);
   const erste = (k: string) => rows.find((r) => r.kind === k) ?? null;
   // letzte Antwort gilt („Ja, gern“, danach „Rest im Termin“)
   const antwort = rows.filter((r) => r.kind === STRECKE.vorbereitungAntwort).at(-1) ?? null;
@@ -2139,16 +2157,7 @@ export type AngabenStand = {
 
 /** Stand der Fragen-Engine für einen Termin (aus den Merkern). */
 export async function angabenStand(conversationId: string, appointmentId: string): Promise<AngabenStand> {
-  const rows = await prisma.message.findMany({
-    where: {
-      conversationId,
-      direction: "internal",
-      kind: { in: [STRECKE.angabeFrage, STRECKE.angabeAntwort, STRECKE.angabeNachfrage, STRECKE.angabenRest, STRECKE.angabeTeil, STRECKE.restNachhaken] },
-      body: { contains: appointmentId },
-    },
-    orderBy: { createdAt: "asc" },
-    select: { kind: true, createdAt: true, body: true },
-  });
+  const rows = await merkerZeilen(conversationId, appointmentId, [STRECKE.angabeFrage, STRECKE.angabeAntwort, STRECKE.angabeNachfrage, STRECKE.angabenRest, STRECKE.angabeTeil, STRECKE.restNachhaken]);
   const f = rows.filter((r) => r.kind === STRECKE.angabeFrage).at(-1);
   const letzteFrage = f ? { id: String(daten(f.body).id ?? ""), at: f.createdAt } : null;
   const ids = (kind: string) => rows.filter((r) => r.kind === kind).map((r) => String(daten(r.body).id ?? ""));
@@ -2265,8 +2274,13 @@ async function angabeSpeichern(k: StreckenKontext, f: GeplanteFrage, r: { wert: 
   if (!k.termin) return;
   const vorher = cleanQualificationData(k.angaben)[f.feld];
   const neu = mergeQualificationData(k.angaben, { [f.feld]: feldWert(f, r.wert, vorher) });
-  await prisma.conversation.update({ where: { id: k.conversationId }, data: { qualificationData: (neu ?? undefined) as Prisma.InputJsonValue | undefined } });
-  await prisma.message.create({ data: { conversationId: k.conversationId, direction: "internal", kind: "qualification", body: JSON.stringify({ angaben: { [f.feld]: r.wert }, via: "vorbereitung_fragen" }), sentBy: "system" } });
+  if (k.conversationId) {
+    await prisma.conversation.update({ where: { id: k.conversationId }, data: { qualificationData: (neu ?? undefined) as Prisma.InputJsonValue | undefined } });
+    await prisma.message.create({ data: { conversationId: k.conversationId, direction: "internal", kind: "qualification", body: JSON.stringify({ angaben: { [f.feld]: r.wert }, via: "vorbereitung_fragen" }), sentBy: "system" } });
+  } else if (k.leadId) {
+    // Ohne Chat: Angaben am Lead (Lead.needData, wie die Mail-Strecke; Terminvorbereitung ohne Chat liest sie dort)
+    await prisma.lead.update({ where: { id: k.leadId }, data: { needData: (neu ?? undefined) as Prisma.InputJsonValue | undefined } });
+  }
   k.angaben = neu;
   await leadAngabenSpeichern(k.leadId, (x) => {
     x.werte[f.id] = { sparte: f.sparte, label: f.label, wert: r.wert };
@@ -2608,6 +2622,12 @@ export type SeitenFrage = {
   zahl: boolean;
 };
 
+/**
+ * Auf der Seite nie gefragt (Ole, 19.12.2026): die Adresse (Straße, Hausnummer) geben die Leads schon im Leadformular
+ * ein. Zählt nicht in Fragenzahl und Fortschritt; fehlt sie doch, bleibt sie für den Termin offen.
+ */
+export const NICHT_AUF_SEITE: ReadonlySet<string> = new Set([frageId(GEMEINSAM, "adresse")]);
+
 export type SeitenStand = { fragen: SeitenFrage[]; offenHaupt: number; rest: boolean; beantwortet: number };
 
 function seitenFrage(f: GeplanteFrage, an: Ansprache): SeitenFrage {
@@ -2631,12 +2651,19 @@ function seitenFrage(f: GeplanteFrage, an: Ansprache): SeitenFrage {
  * Engine für das Produkt (z. B. Tierkranken mit eigener Strecke, Zahn, PKV, BU: bleibt im Termin).
  */
 export async function seitenStand(conversationId: string, appointmentId: string, now = new Date()): Promise<(SeitenStand & { k: StreckenKontext }) | null> {
-  const k = await streckenKontext(conversationId, now);
+  const k = await seitenKontext(conversationId, appointmentId, now);
   if (!k?.termin || k.termin.id !== appointmentId) return null;
   if (!angabenSparten(k).length) return null;
   const st = await angabenStand(conversationId, appointmentId);
   const { plan, quelle } = angabenPlan(k, st);
-  const offen = offeneFragen(plan, quelle);
+  // Einfachste zuerst (Ole, 19.12.2026: „dass sie auf jeden Fall anfangen“): Auswahlfragen (ein Tipp) vor Eingaben,
+  // sonst die Reihenfolge der Engine (Folgefragen erscheinen ohnehin erst nach ihrer Frage)
+  const ein = (f: GeplanteFrage) => (f.typ === "knoepfe" || f.typ === "liste" ? 0 : 1);
+  const offen = offeneFragen(plan, quelle)
+    .filter((f) => !NICHT_AUF_SEITE.has(f.id))
+    .map((f, i) => ({ f, i }))
+    .sort((x, y) => ein(x.f) - ein(y.f) || x.i - y.i)
+    .map((x) => x.f);
   const beantwortet = Object.values(st.antworten).length;
   return { k, fragen: offen.map((f) => seitenFrage(f, k.an)), offenHaupt: anzahlHauptfragen(offen), rest: st.rest, beantwortet };
 }
@@ -2654,7 +2681,7 @@ export async function seitenAntwort(
   e: SeitenEingabe,
   now = new Date(),
 ): Promise<{ ok: true; stand: SeitenStand } | { ok: false; nachfrage: string } | null> {
-  const k = await streckenKontext(conversationId, now);
+  const k = await seitenKontext(conversationId, appointmentId, now);
   if (!k?.termin || k.termin.id !== appointmentId) return null;
   const st = await angabenStand(conversationId, appointmentId);
   const { plan, quelle } = angabenPlan(k, st);
@@ -2688,8 +2715,7 @@ export async function seitenAntwort(
 
 /** Alle Fragen auf der Seite beantwortet: Merker (Messung), Verlauf und, falls das Fenster offen ist, kein Nachfassen nötig. */
 async function seitenFertig(conversationId: string, appointmentId: string, k: StreckenKontext, now: Date): Promise<void> {
-  const schon = await prisma.message.count({ where: { conversationId, direction: "internal", kind: STRECKE.seiteFertig, body: { contains: appointmentId } } });
-  if (schon) return;
+  if ((await merkerZeilen(conversationId, appointmentId, [STRECKE.seiteFertig])).length) return;
   await merke(conversationId, STRECKE.seiteFertig, { appointmentId });
   // Gilt wie „Ja, gern“: die WhatsApp-Frage nach der Vorbereitung bzw. die Nachfrage entfällt (Angaben sind da)
   await merke(conversationId, STRECKE.vorbereitungAntwort, { appointmentId, art: "ja", via: "seite" });
@@ -2702,7 +2728,7 @@ async function seitenFertig(conversationId: string, appointmentId: string, k: St
 
 /** „Lieber im Termin besprechen“ auf der Seite: offene Punkte vermerken, keine Nachricht im Chat. */
 export async function seitenRest(conversationId: string, appointmentId: string, now = new Date()): Promise<void> {
-  const k = await streckenKontext(conversationId, now);
+  const k = await seitenKontext(conversationId, appointmentId, now);
   if (!k?.termin || k.termin.id !== appointmentId) return;
   const st = await angabenStand(conversationId, appointmentId);
   if (st.rest) return;
@@ -2721,8 +2747,103 @@ export async function seitenRest(conversationId: string, appointmentId: string, 
 
 /** Fragen auf der Seite gezeigt (Messung, einmal je Termin). */
 export async function seitenGezeigt(conversationId: string, appointmentId: string, n: number): Promise<void> {
-  const schon = await prisma.message.count({ where: { conversationId, direction: "internal", kind: STRECKE.seiteGezeigt, body: { contains: appointmentId } } });
-  if (!schon) await merke(conversationId, STRECKE.seiteGezeigt, { appointmentId, n });
+  if (!(await merkerZeilen(conversationId, appointmentId, [STRECKE.seiteGezeigt])).length) await merke(conversationId, STRECKE.seiteGezeigt, { appointmentId, n });
+}
+
+/**
+ * Kontext der Fragen auf der Seite: mit Chat wie im Chat (streckenKontext), ohne Chat (conversationId leer) aus Termin
+ * und Lead (Ole, 19.12.2026: z. B. persönlicher Buchungslink aus der E-Mail, Lead ohne WhatsApp). Ohne Chat liegen die
+ * Angaben am Lead (needData) und die Merker am Termin (TerminMerker). Ohne Chat und ohne Lead: null (nichts zu speichern).
+ */
+export async function seitenKontext(conversationId: string, appointmentId: string, now = new Date()): Promise<StreckenKontext | null> {
+  if (conversationId) return streckenKontext(conversationId, now);
+  return streckenKontextOhneChat(appointmentId, now);
+}
+
+/** Kontext für einen kommenden Termin ohne Chat, aber mit Lead (Angaben aus Lead.needData). */
+export async function streckenKontextOhneChat(appointmentId: string, now = new Date()): Promise<StreckenKontext | null> {
+  const t = await prisma.appointment.findUnique({
+    where: { id: appointmentId },
+    select: { id: true, customerId: true, leadId: true, conversationId: true, status: true, startsAt: true, confirmedAt: true, komplettcheck: true },
+  });
+  if (!t?.leadId || t.conversationId || t.status !== "booked" || t.startsAt.getTime() <= now.getTime()) return null;
+  const [lead, customer] = await Promise.all([
+    prisma.lead.findUnique({ where: { id: t.leadId }, select: { source: true, formData: true, email: true, name: true, phone: true, needData: true, erasedAt: true } }),
+    prisma.customer.findUnique({ where: { id: t.customerId }, select: { name: true, leadAddress: true } }),
+  ]);
+  if (!lead || lead.erasedAt) return null;
+  const an = asAnsprache(customer?.leadAddress);
+  const who = await ansprechpartner({ customerId: t.customerId, leadId: t.leadId, phone: lead.phone, name: lead.name });
+  const advisorName = who.advisor || advisorDisplayName(customer?.name) || a(an, "deinem Berater", "Ihrem Berater");
+  const formular = splitHealthAnswers(formAnswers(lead.formData)).normal;
+  return {
+    conversationId: "",
+    customerId: t.customerId,
+    phone: lead.phone ?? "",
+    email: lead.email,
+    leadId: t.leadId,
+    source: lead.source,
+    formular,
+    angaben: lead.needData,
+    an,
+    person: vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: advisorName }),
+    familie: istFamilie(formular, lead.needData),
+    termin: { id: t.id, startsAt: t.startsAt, confirmedAt: t.confirmedAt, komplettcheck: t.komplettcheck },
+  };
+}
+
+// ─── „Worum geht es?“ (Ole, 19.12.2026): Buchung ohne bekanntes Produkt, z. B. allgemeiner Terminlink der Agentur ──────
+
+/** Merker: Auswahl gezeigt bzw. gewählt (body.produkt = Produktname, leer bei „Etwas anderes“), Messung wie die Fragen. */
+export const WORUM = WORUM_MERKER;
+
+/** Hat das Produkt (als Interesse) Fragen auf der Seite? Gleicher Weg wie zur Laufzeit (Angaben ohne Lead-Produkt). */
+export function produktHatSeitenFragen(produkt: string, customerId: string): boolean {
+  const k = { source: null, formular: [], angaben: { interesse: produkt }, customerId };
+  if (!angabenSparten(k).length) return false;
+  const { plan, quelle } = angabenPlan(k, { erledigt: [], antworten: {} });
+  return offeneFragen(plan, quelle).length > 0;
+}
+
+/**
+ * Kein Produkt bekannt (kein Produkt am Lead, kein Interesse in den Angaben) und die Auswahl noch nicht beantwortet:
+ * „Worum geht es?“ zeigen. Nur mit Ort zum Speichern (Chat oder Lead).
+ */
+export async function worumOffen(conversationId: string, appointmentId: string, now = new Date()): Promise<boolean> {
+  const k = await seitenKontext(conversationId, appointmentId, now);
+  if (!k?.termin || k.termin.id !== appointmentId) return false;
+  if ((k.source ?? "").trim() || cleanQualificationData(k.angaben).interesse) return false;
+  return !(await merkerZeilen(conversationId, appointmentId, [WORUM.wahl])).length;
+}
+
+/** Auswahl gezeigt (Messung, einmal je Termin). */
+export async function worumGezeigt(conversationId: string, appointmentId: string, n: number): Promise<void> {
+  if (!(await merkerZeilen(conversationId, appointmentId, [WORUM.gezeigt])).length) await merke(conversationId, WORUM.gezeigt, { appointmentId, n });
+}
+
+/**
+ * Auswahl speichern: Produkt als Interesse in die Angaben (Chat bzw. Lead), Vermerk im Verlauf, Merker. null =
+ * „Etwas anderes“ (nur der Merker). Danach greifen die normalen Fragen über das Interesse (spartenDesLeads).
+ */
+export async function worumWahl(conversationId: string, appointmentId: string, produkt: string | null, now = new Date()): Promise<boolean> {
+  const k = await seitenKontext(conversationId, appointmentId, now);
+  if (!k?.termin || k.termin.id !== appointmentId) return false;
+  if ((await merkerZeilen(conversationId, appointmentId, [WORUM.wahl])).length) return true;
+  // art: produkt | anderes („Etwas anderes“)
+  await merke(conversationId, WORUM.wahl, { appointmentId, produkt: produkt ?? "", art: produkt ? "produkt" : "anderes" });
+  if (!produkt) return true;
+  const neu = mergeQualificationData(k.angaben, { interesse: produkt });
+  if (conversationId) {
+    await prisma.conversation.update({ where: { id: conversationId }, data: { qualificationData: (neu ?? undefined) as Prisma.InputJsonValue | undefined } });
+    await prisma.message.create({ data: { conversationId, direction: "internal", kind: "qualification", body: JSON.stringify({ angaben: { interesse: produkt }, via: "buchungsseite_worum" }), sentBy: "system" } });
+  } else if (k.leadId) {
+    await prisma.lead.update({ where: { id: k.leadId }, data: { needData: (neu ?? undefined) as Prisma.InputJsonValue | undefined } });
+  }
+  if (k.leadId) {
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(k.leadId, "notiz", `Thema des Termins (Buchungsseite): ${produkt}`, { customerId: k.customerId, userId: null }).catch(() => null);
+  }
+  return true;
 }
 
 /** Dank am Ende der Fragen auf der Seite. */
@@ -2732,9 +2853,9 @@ export function seitenDank(k: Pick<StreckenKontext, "an" | "person">, startsAt: 
 
 /** Fragen auf der Seite gezeigt, aber weder fertig noch „im Termin“: die Seite ist dran, der Chat wartet. */
 export async function seiteLaeuft(conversationId: string, appointmentId: string): Promise<boolean> {
-  const rows = await prisma.message.findMany({
-    where: { conversationId, direction: "internal", kind: { in: [STRECKE.seiteGezeigt, STRECKE.seiteFertig, STRECKE.angabenRest] }, body: { contains: appointmentId } },
-    select: { kind: true },
-  });
-  return rows.some((r) => r.kind === STRECKE.seiteGezeigt) && !rows.some((r) => r.kind !== STRECKE.seiteGezeigt);
+  const rows = await merkerZeilen(conversationId, appointmentId, [STRECKE.seiteGezeigt, STRECKE.seiteFertig, STRECKE.angabenRest, WORUM.gezeigt, WORUM.wahl]);
+  const hat = (kind: string) => rows.some((r) => r.kind === kind);
+  // „Worum geht es?“ gezeigt, aber noch nicht gewählt: die Seite ist dran
+  if (hat(WORUM.gezeigt) && !hat(WORUM.wahl)) return true;
+  return hat(STRECKE.seiteGezeigt) && !hat(STRECKE.seiteFertig) && !hat(STRECKE.angabenRest);
 }

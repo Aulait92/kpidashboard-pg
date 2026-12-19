@@ -461,10 +461,12 @@ type VorabErgebnis =
   | { ok: true; fragen: import("@/lib/whatsapp/termin-strecke").SeitenFrage[]; offenHaupt: number; rest: boolean }
   | { ok: false; nachfrage?: string; fehler?: string };
 
-async function vorabTermin(token: string): Promise<{ id: string; conversationId: string } | null> {
+// Ohne Chat (Lead ohne WhatsApp, Ole 19.12.2026): conversationId leer, Speicherung am Lead und Termin (termin-strecke seitenKontext)
+async function vorabTermin(token: string): Promise<{ id: string; conversationId: string; customerId: string } | null> {
   if (!token || !/^[A-Za-z0-9_-]{10,200}$/.test(token)) return null;
-  const t = await prisma.appointment.findFirst({ where: { manageToken: token, status: "booked", startsAt: { gt: new Date() } }, select: { id: true, conversationId: true } });
-  return t?.conversationId ? { id: t.id, conversationId: t.conversationId } : null;
+  const t = await prisma.appointment.findFirst({ where: { manageToken: token, status: "booked", startsAt: { gt: new Date() } }, select: { id: true, conversationId: true, leadId: true, customerId: true } });
+  if (!t || (!t.conversationId && !t.leadId)) return null;
+  return { id: t.id, conversationId: t.conversationId ?? "", customerId: t.customerId };
 }
 
 /** Antwort auf eine Frage: sofort speichern (wie im Chat), danach der neue Stand. */
@@ -488,12 +490,29 @@ export async function vorabAntwortAction(token: string, frageId: string, eingabe
   return { ok: true, fragen: r.stand.fragen, offenHaupt: r.stand.offenHaupt, rest: r.stand.rest };
 }
 
-/** „Lieber im Termin besprechen“: offene Fragen für den Termin vermerken. */
-export async function vorabRestAction(token: string): Promise<{ ok: boolean }> {
-  if (!checkLimit("publicBooking", `vorab:${await requestIp()}`).ok) return { ok: false };
+/**
+ * „Worum geht es?“ (Ole, 19.12.2026): Produkt gewählt (nur aus der Auswahl der Agentur) bzw. „Etwas anderes“ (null).
+ * Danach die normalen Fragen für das Produkt; bei „Etwas anderes“ keine Fragen.
+ */
+export async function vorabWorumAction(token: string, produkt: string | null): Promise<VorabErgebnis> {
+  if (!checkLimit("publicBooking", `vorab:${await requestIp()}`).ok) return { ok: false, fehler: "Bitte einen Moment warten und dann noch einmal tippen." };
   const t = await vorabTermin(token);
-  if (!t) return { ok: false };
-  const { seitenRest } = await import("@/lib/whatsapp/termin-strecke");
-  await seitenRest(t.conversationId, t.id).catch(() => null);
-  return { ok: true };
+  if (!t) return { ok: false, fehler: "Der Termin ist nicht mehr offen." };
+  const m = await import("@/lib/whatsapp/termin-strecke");
+  let wahl: string | null = null;
+  if (typeof produkt === "string" && produkt) {
+    const { worumProdukte } = await import("@/lib/worum-produkte");
+    wahl = (await worumProdukte(t.customerId).catch(() => [] as string[])).find((p) => p === produkt) ?? null;
+    if (!wahl) return { ok: false, fehler: "Das hat nicht geklappt. Bitte noch einmal tippen." };
+  }
+  const gespeichert = await m.worumWahl(t.conversationId, t.id, wahl).catch((err) => {
+    console.error("[vorab worum]", err instanceof Error ? err.message.slice(0, 160) : err);
+    return false;
+  });
+  if (!gespeichert) return { ok: false, fehler: "Das hat nicht geklappt. Bitte noch einmal tippen." };
+  if (!wahl) return { ok: true, fragen: [], offenHaupt: 0, rest: false };
+  const st = await m.seitenStand(t.conversationId, t.id).catch(() => null);
+  if (!st || st.rest || !st.fragen.length) return { ok: true, fragen: [], offenHaupt: 0, rest: false };
+  await m.seitenGezeigt(t.conversationId, t.id, st.offenHaupt).catch(() => null);
+  return { ok: true, fragen: st.fragen, offenHaupt: st.offenHaupt, rest: false };
 }

@@ -45,6 +45,8 @@ export type Kontext = {
   /** id einer Frage derselben Sparte (ohne i: dieselbe Wiederholung) */
   id: (key: string, i?: number) => string;
   formular: (re: RegExp) => string | null;
+  /** Alle ausgefüllten Formularfelder, deren Bezeichnung passt (Reihenfolge des Formulars) */
+  formularAlle: (re: RegExp) => { label: string; value: string }[];
   angabe: (feld: QualificationKey) => string | null;
 };
 
@@ -240,6 +242,7 @@ export function fragenPlan(sparten: readonly string[], defs: readonly SparteDef[
     zahl: (id) => ersteZahl(antworten[id]?.wert),
     id: (key, j) => frageId(d.sparte, key, j ?? i),
     formular: (re) => q.formular.find((x) => re.test(x.label) && x.value.trim())?.value.replace(/\s+/g, " ").trim() ?? null,
+    formularAlle: (re) => q.formular.filter((x) => re.test(x.label) && x.value.trim()).map((x) => ({ label: x.label, value: x.value.replace(/\s+/g, " ").trim() })),
     angabe: (feld) => q.angaben[feld]?.trim() || null,
   });
 

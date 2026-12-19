@@ -50,11 +50,7 @@ export async function waWeiterKlick(token: string, now = new Date(), art: "vorab
     const n = await vermittlerWaNummer(t.customerId);
     if (!n) return null;
     const { UPDATES_TEXT, POLICE_TEXT } = await import("@/lib/termin-strecke-texte");
-    if (t.conversationId) {
-      const kind = art === "updates" ? "wa_updates_klick" : "wa_police_klick";
-      const schon = await prisma.message.count({ where: { conversationId: t.conversationId, direction: "internal", kind, body: { contains: t.id } } });
-      if (!schon) await prisma.message.create({ data: { conversationId: t.conversationId, direction: "internal", kind, body: JSON.stringify({ appointmentId: t.id }), sentBy: "system" } });
-    }
+    await klickMerken(t, art === "updates" ? "wa_updates_klick" : "wa_police_klick");
     return `https://wa.me/${n}?text=${encodeURIComponent(art === "updates" ? UPDATES_TEXT : POLICE_TEXT)}`;
   }
   const link = waVorabLink(await vermittlerWaNummer(t.customerId));
@@ -67,4 +63,22 @@ export async function waWeiterKlick(token: string, now = new Date(), art: "vorab
     }
   }
   return link;
+}
+
+/** Klick am Ende der Erfolgsseite merken (einmal je Termin): im Chat als interne Nachricht, ohne Chat am Termin. */
+async function klickMerken(t: { id: string; conversationId: string | null }, kind: string): Promise<void> {
+  if (t.conversationId) {
+    const schon = await prisma.message.count({ where: { conversationId: t.conversationId, direction: "internal", kind, body: { contains: t.id } } });
+    if (!schon) await prisma.message.create({ data: { conversationId: t.conversationId, direction: "internal", kind, body: JSON.stringify({ appointmentId: t.id }), sentBy: "system" } });
+    return;
+  }
+  const schon = await prisma.terminMerker.count({ where: { appointmentId: t.id, kind } });
+  if (!schon) await prisma.terminMerker.create({ data: { appointmentId: t.id, kind, body: JSON.stringify({ appointmentId: t.id }) } });
+}
+
+/** „In meinen Kalender eintragen“ am Ende der Erfolgsseite (Ole, 19.12.2026): Klick merken (Messung). */
+export async function kalenderKlick(token: string, now = new Date()): Promise<void> {
+  if (!token) return;
+  const t = await prisma.appointment.findFirst({ where: { manageToken: token, status: "booked", startsAt: { gt: now } }, select: { id: true, conversationId: true } });
+  if (t) await klickMerken(t, "kalender_klick");
 }

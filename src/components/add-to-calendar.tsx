@@ -28,20 +28,36 @@ export async function AddToCalendar({ token }: { token: string }) {
  * Großer Knopf „In meinen Kalender“ (Ole, 19.12.2026, Erfolgsseite der Buchung): ein Ziel je Gerät (Android: Google, sonst
  * ICS für Apple und Outlook), darunter klein der andere Weg.
  */
-export async function KalenderKnopf({ token, android }: { token: string; android: boolean }) {
+export async function KalenderKnopf({
+  token,
+  android,
+  art = "primary",
+  text = "In meinen Kalender",
+  messen = false,
+  className = "mt-4",
+}: {
+  token: string;
+  android: boolean;
+  /** Ende der Erfolgsseite: zweite Aktion nach WhatsApp (secondary) */
+  art?: "primary" | "secondary";
+  text?: string;
+  /** Klick messen (Route /book/manage/<token>/kalender) */
+  messen?: boolean;
+  className?: string;
+}) {
   const ev = await customerEventByToken(token);
   if (!ev) return null;
-  const ics = `/book/manage/${token}/ics`;
-  const google = googleCalendarUrl(ev);
+  const ics = messen ? `/book/manage/${token}/kalender` : `/book/manage/${token}/ics`;
+  const google = messen ? `/book/manage/${token}/kalender?ziel=google` : googleCalendarUrl(ev);
   const haupt = android ? { href: google, extern: true } : { href: ics, extern: false };
   return (
-    <div className="mt-4" data-kalender-knopf>
+    <div className={className} data-kalender-knopf>
       <a
         href={haupt.href}
         {...(haupt.extern ? { target: "_blank", rel: "noreferrer" } : {})}
-        className={buttonClass("primary", "md", "h-12 w-full text-base")}
+        className={buttonClass(art, "md", "h-12 w-full text-base")}
       >
-        <CalendarPlus className="h-5 w-5" /> In meinen Kalender
+        <CalendarPlus className="h-5 w-5" /> {text}
       </a>
       <p className="mt-1.5 text-center text-xs text-[color:var(--muted)]">
         {android ? (

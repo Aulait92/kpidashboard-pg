@@ -171,6 +171,24 @@ function schadenAnzahl(sparte: string, was: Text, label: string, null_: string, 
   };
 }
 
+/** Formularfelder mit Anschrift: Straße, „Straße und Hausnummer“, Str., Adresse, Anschrift, Hausnummer, street, address. */
+export const ADRESS_LABEL = /stra(ß|ss)e|\bstr\b\.?|adresse|anschrift|hausn(umme)?r|street|address/i;
+/** Keine Anschrift, obwohl „Adresse“ im Namen steht (E-Mail-Adresse, Webadresse, IP-Adresse). */
+const KEINE_ANSCHRIFT = /e-?mail|\bmail|web|internet|homepage|\bip\b/i;
+
+/**
+ * Steht die Straße mit Hausnummer im Formular (Ole, 19.12.2026: „Adresse geben sie schon über das Leadformular ein“)?
+ * Alle passenden Felder zusammen, damit getrennte Felder („Straße“ + „Hausnummer“) zählen und ein früheres Feld
+ * „E-Mail-Adresse“ die Straße nicht verdeckt. Ohne Hausnummer bzw. nur PLZ und Ort: nicht bekannt.
+ */
+export function strasseImFormular(felder: { label: string; value: string }[]): boolean {
+  const text = felder
+    .filter((f) => ADRESS_LABEL.test(f.label) && !KEINE_ANSCHRIFT.test(f.label) && !f.value.includes("@"))
+    .map((f) => f.value.trim())
+    .join(" ");
+  return /[a-zäöüß]{3,}.*\d/i.test(text);
+}
+
 const GEMEINSAME_FRAGEN: FrageDef[] = [
   {
     key: "geburt",
@@ -463,7 +481,7 @@ const GEMEINSAME_FRAGEN: FrageDef[] = [
       c.gebucht("wohngebaeude")
         ? T("Wie lautet die Adresse des Hauses? Straße und Hausnummer reichen.")
         : T("Wie lautet die Adresse Ihrer Wohnung? Straße und Hausnummer reichen.", "Wie lautet die Adresse deiner Wohnung? Straße und Hausnummer reichen."),
-    schonBekannt: (c) => /[a-zäöüß]{3,}.*\d/i.test(c.formular(/stra(ß|ss)e|adresse|anschrift|street|address/i) ?? "") || /[a-zäöüß]{3,}\s*\d+\s*[a-z]?\s*,/i.test(c.angabe("plz") ?? ""),
+    schonBekannt: (c) => strasseImFormular(c.formularAlle(ADRESS_LABEL)) || /[a-zäöüß]{3,}\s*\d+\s*[a-z]?\s*,/i.test(c.angabe("plz") ?? ""),
     auswerten: (t) => (/[a-zäöüß]{3,}.*\d/i.test(t) ? { art: "wert", wert: t.slice(0, 120) } : { art: "unklar" }),
     nachfrage: "Straße und Hausnummer",
   },
