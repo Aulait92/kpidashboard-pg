@@ -14,7 +14,7 @@
 // Kein Link „Lieber im Termin besprechen“ (Ole, 19.12.2026).
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Building2, CheckCircle2, House, MessageCircle, Smartphone } from "lucide-react";
+import { Building2, CalendarClock, CheckCircle2, House, MessageCircle, Smartphone } from "lucide-react";
 import { buttonClass } from "@/components/ui";
 import { fettTeile, fragenFortschritt, POLICE_SPAETER, policeKnopf, WORUM_ANDERES, worumFrage } from "@/lib/termin-strecke-texte";
 import type { SeitenFrage } from "@/lib/whatsapp/termin-strecke";
@@ -26,6 +26,8 @@ export type ZusageSchritt = {
   titel: string;
   text: string;
   freut: string;
+  /** Hinweis, wie wichtig das Erscheinen ist (Ole, 20.12.2026) */
+  wichtig: string;
   initialen: string;
   ortFrage: string;
   ortBestaetigt: string;
@@ -218,7 +220,7 @@ export function VorabFragen(p: VorabFragenProps) {
   const fortschritt = (
     <div>
       <div className="h-1.5 overflow-hidden rounded-full bg-white" role="progressbar" aria-label={`Schritt ${schritt} von ${gesamt}`} aria-valuemin={0} aria-valuemax={gesamt} aria-valuenow={schritt - 1}>
-        <div className="h-full rounded-full bg-[color:var(--brand)] transition-[width] duration-500 ease-out" style={{ width: `${Math.max(4, Math.round(((schritt - 1) / Math.max(gesamt, 1)) * 100))}%` }} />
+        <div className="h-full rounded-full bg-[color:var(--brand)] transition-[width] duration-500 ease-out" style={{ width: `${phase === "zusage" || phase === "ort" ? 85 : phase === "police" ? 92 : Math.max(4, Math.round(((schritt - 1) / Math.max(gesamt, 1)) * 100))}%` }} />
       </div>
       <p className="mt-2 text-xs tabular-nums text-[color:var(--muted)]" data-vorab-schritt>
         {/* Zusage ist keine Frage: „Fast geschafft“ bzw. „Letzter Schritt“ statt „Frage 2 von 3“ */}
@@ -329,7 +331,11 @@ export function VorabFragen(p: VorabFragenProps) {
           {/* „11 Uhr“ nie getrennt */}
           {p.zusage.titel.replace(/(\d) Uhr/g, "$1\u00a0Uhr")}
         </h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--foreground)]/80">{p.zusage.text.replace(/(\d) Minuten/g, "$1\u00a0Minuten")}</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--foreground)]/80">{p.zusage.text}</p>
+        <p className="mt-4 flex gap-2.5 rounded-[var(--radius-md)] bg-white px-4 py-3 text-[15px] font-medium leading-snug shadow-[var(--shadow-sm)] ring-1 ring-amber-200" data-zusage-wichtig>
+          <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden />
+          <span>{p.zusage.wichtig.replace(/(\d) Minuten/g, "$1\u00a0Minuten")}</span>
+        </p>
         {fehlerZeile}
         <button type="button" disabled={pending} onClick={zusagen} className={`${HAUPT} mt-5`} data-zusage-ja>
           {ZUSAGE_KNOPF}

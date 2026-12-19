@@ -26,7 +26,7 @@ export function zusageOrtKurz(ort: string | null | undefined): string | null {
   return istZusageOrt(ort) ? { zuhause: "zuhause", buero: "im Büro", unterwegs: "unterwegs" }[ort] : null;
 }
 
-export const ZUSAGE_KNOPF = "Ich bin dabei";
+export const ZUSAGE_KNOPF = "Ja, ich bin sicher dabei";
 export const ZUSAGE_VERSCHIEBEN = "Passt doch nicht? Jetzt verschieben";
 
 /** „Heute um 11 Uhr“, „Morgen um 11 Uhr“, „Am Montag um 11 Uhr“, „Am Montag, 4.1., um 11 Uhr“. */
@@ -45,14 +45,22 @@ export function amWannText(startsAt: Date, now: Date): string {
 export function zusageTexte(
   an: Ansprache,
   o: { startsAt: Date; now: Date; beraterNom: string; dauerMin: number; angebot: boolean },
-): { titel: string; text: string; freut: string } {
+): { titel: string; text: string; wichtig: string; freut: string } {
   const wann = amWannText(o.startsAt, o.now);
-  const frei = a(an, `hält sich ${o.dauerMin} Minuten nur für dich frei.`, `hält sich ${o.dauerMin} Minuten nur für Sie frei.`);
+  // Ole, 20.12.2026: „noch klarer machen, wie wichtig es ist, dass er den Termin wirklich wahrnimmt“
+  const reserviert = a(
+    an,
+    `Bitte sei pünktlich dabei: ${o.beraterNom} hat die ${o.dauerMin} Minuten fest nur für dich reserviert.`,
+    `Bitte seien Sie pünktlich dabei: ${o.beraterNom} hat die ${o.dauerMin} Minuten fest nur für Sie reserviert.`,
+  );
   return {
     titel: o.angebot ? a(an, `${wann} bekommst du dein Angebot.`, `${wann} bekommen Sie Ihr Angebot.`) : a(an, `${wann} ist dein Termin.`, `${wann} ist Ihr Termin.`),
     text: o.angebot
-      ? a(an, `${o.beraterNom} rechnet es vorher mit deinen Angaben aus und ${frei}`, `${o.beraterNom} rechnet es vorher mit Ihren Angaben aus und ${frei}`)
-      : `${o.beraterNom} ${frei}`,
+      ? a(an, `${o.beraterNom} rechnet es vorher mit deinen Angaben aus und geht es im Termin Punkt für Punkt mit dir durch.`, `${o.beraterNom} rechnet es vorher mit Ihren Angaben aus und geht es im Termin Punkt für Punkt mit Ihnen durch.`)
+      : a(an, `${o.beraterNom} nimmt sich die Zeit ganz für dich.`, `${o.beraterNom} nimmt sich die Zeit ganz für Sie.`),
+    wichtig: o.angebot
+      ? `${reserviert} ${a(an, "Dein Angebot bekommst du in diesem Termin.", "Ihr Angebot bekommen Sie in diesem Termin.")}`
+      : reserviert,
     freut: a(an, `${o.beraterNom} freut sich auf dich`, `${o.beraterNom} freut sich auf Sie`),
   };
 }

@@ -38,11 +38,13 @@ describe("Schritt „Zusage“", () => {
   it("mit Angebot: Wochentag, Uhrzeit, Dauer, Berater (Sie und Du)", () => {
     const du = zusageTexte("du", { startsAt: MONTAG_11, now: JETZT, beraterNom: "Peter", dauerMin: 30, angebot: true });
     expect(du.titel).toBe("Am Montag um 11 Uhr bekommst du dein Angebot.");
-    expect(du.text).toBe("Peter rechnet es vorher mit deinen Angaben aus und hält sich 30 Minuten nur für dich frei.");
+    expect(du.text).toBe("Peter rechnet es vorher mit deinen Angaben aus und geht es im Termin Punkt für Punkt mit dir durch.");
+    expect(du.wichtig).toBe("Bitte sei pünktlich dabei: Peter hat die 30 Minuten fest nur für dich reserviert. Dein Angebot bekommst du in diesem Termin.");
     expect(du.freut).toBe("Peter freut sich auf dich");
     const sie = zusageTexte("sie", { startsAt: MONTAG_11, now: JETZT, beraterNom: "Herr Schmidt", dauerMin: 45, angebot: true });
     expect(sie.titel).toBe("Am Montag um 11 Uhr bekommen Sie Ihr Angebot.");
-    expect(sie.text).toBe("Herr Schmidt rechnet es vorher mit Ihren Angaben aus und hält sich 45 Minuten nur für Sie frei.");
+    expect(sie.text).toBe("Herr Schmidt rechnet es vorher mit Ihren Angaben aus und geht es im Termin Punkt für Punkt mit Ihnen durch.");
+    expect(sie.wichtig).toBe("Bitte seien Sie pünktlich dabei: Herr Schmidt hat die 45 Minuten fest nur für Sie reserviert. Ihr Angebot bekommen Sie in diesem Termin.");
     expect(sie.freut).toBe("Herr Schmidt freut sich auf Sie");
     for (const t of [...Object.values(du), ...Object.values(sie)]) ohneStrich(t);
   });
@@ -50,7 +52,9 @@ describe("Schritt „Zusage“", () => {
   it("ohne Fragen zum Produkt neutral „dein Termin“, kein Angebot", () => {
     const du = zusageTexte("du", { startsAt: MONTAG_11, now: JETZT, beraterNom: "Peter", dauerMin: 30, angebot: false });
     expect(du.titel).toBe("Am Montag um 11 Uhr ist dein Termin.");
-    expect(du.text).toBe("Peter hält sich 30 Minuten nur für dich frei.");
+    expect(du.text).toBe("Peter nimmt sich die Zeit ganz für dich.");
+    expect(du.wichtig).toBe("Bitte sei pünktlich dabei: Peter hat die 30 Minuten fest nur für dich reserviert.");
+    expect(du.wichtig).not.toMatch(/Angebot/);
     const sie = zusageTexte("sie", { startsAt: MONTAG_11, now: JETZT, beraterNom: "Frau Lang", dauerMin: 30, angebot: false });
     expect(sie.titel).toBe("Am Montag um 11 Uhr ist Ihr Termin.");
     expect(`${sie.titel} ${sie.text}`).not.toMatch(/Angebot/);
