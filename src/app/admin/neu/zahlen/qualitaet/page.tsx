@@ -12,6 +12,7 @@ import { Kennzahlen, type Kennzahl } from "@/components/admin-neu/ui/kennzahlen"
 import { Aufklapp } from "@/components/admin-neu/zahlen/aufklapp";
 import { ModuleCandidatesCard } from "@/app/admin/nutzung/module-card";
 import { NpsCard } from "@/app/admin/nutzung/nps-card";
+import { StartFeedbackCard, startFeedback } from "@/app/admin/nutzung/start-feedback-card";
 import { loadHelpQuestions } from "@/lib/hilfe-report";
 import { loadSupportRequests } from "@/lib/support-server";
 import { computeUsageReport } from "@/lib/usage-report";
@@ -39,7 +40,7 @@ const ANSICHTEN = {
   storno: "Stornoquote der Verträge",
   whatsapp: "WhatsApp-Zustellung",
   verlust: "Verlustgründe",
-  nps: "Weiterempfehlung",
+  nps: "Feedback der Kunden",
   nutzung: "Nutzung der App",
   modul: "Zusatzmodul: Kandidaten",
 } as const;
@@ -75,9 +76,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
           ) : ansicht === "verlust" ? (
             <VerlustgruendeCard />
           ) : ansicht === "nps" ? (
-            <div data-funktion="nps-card--weiterempfehlung-nps">
-              <NpsCard />
-            </div>
+            <>
+              <StartFeedbackCard />
+              <div data-funktion="nps-card--weiterempfehlung-nps">
+                <NpsCard />
+              </div>
+            </>
           ) : ansicht === "nutzung" ? (
             <Nutzung tage={sp.tage} />
           ) : (
@@ -91,7 +95,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
   }
 
   const seit365 = new Date(nowMs() - 365 * TAG);
-  const [storno, wa30, alarme, antworten, nutzung] = await Promise.all([
+  const [storno, wa30, alarme, antworten, nutzung, start] = await Promise.all([
     allStornoStats(),
     keinWhatsAppQuote({ from: new Date(nowMs() - 30 * TAG) }),
     prisma.whatsAppErrorAlert.findMany({
@@ -103,6 +107,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
       select: { score: true },
     }),
     computeUsageReport(14),
+    startFeedback(),
   ]);
   const nps = npsOf(antworten.map((a) => a.score!));
   const fehler = alarme.reduce((a, x) => a + x.count, 0);
@@ -152,7 +157,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
 
   const liste: { ansicht: Ansicht; text: string }[] = [
     ...(alsKachel.has("storno") ? [] : [{ ansicht: "storno" as const, text: "noch zu wenige Verträge" }]),
-    ...(alsKachel.has("nps") ? [] : [{ ansicht: "nps" as const, text: "noch keine Antworten" }]),
+    // Feedback (nach 7 Tagen und Weiterempfehlung) immer in der Liste, mit Stand der Antworten nach 7 Tagen
+    {
+      ansicht: "nps" as const,
+      text: start.length
+        ? `${start.length} ${start.length === 1 ? "Antwort" : "Antworten"} nach 7 Tagen, Schnitt ${(start.reduce((a, x) => a + x.score!, 0) / start.length).toLocaleString("de-DE", { maximumFractionDigits: 1 })} von 5${start.some((x) => x.comment) ? ", mit Kommentaren" : ""}${nps ? `; NPS ${nps.nps > 0 ? "+" : ""}${nps.nps}` : ""}`
+        : nps
+          ? `Weiterempfehlung: NPS ${nps.nps > 0 ? "+" : ""}${nps.nps} aus ${nps.total} Antworten`
+          : "noch keine Antworten",
+    },
     { ansicht: "verlust", text: "Warum Leads verloren gehen, je Kunde" },
     { ansicht: "nutzung", text: "Hilfe-Anfragen, KI-Hilfe, Nutzung je Kunde" },
     { ansicht: "modul", text: "Kunden fürs Gespräch über Zusatzmodule" },
