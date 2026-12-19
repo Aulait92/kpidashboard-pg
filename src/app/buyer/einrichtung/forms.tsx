@@ -2,7 +2,7 @@
 import { WebexAnleitung } from "@/components/webex-anleitung";
 
 import { useActionState, useState, useTransition } from "react";
-import { AlertTriangle, CheckCircle2, ChevronDown, Copy, Loader2, ShieldCheck, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronDown, Copy, Loader2, ShieldCheck, XCircle } from "lucide-react";
 import type { MetaCheck } from "@/lib/selbst-einrichtung";
 import type { TerminFormate } from "@/lib/termin-formate";
 import { TerminFormateFelder } from "@/components/termin-formate";
@@ -347,29 +347,8 @@ export function MetaCheckResult({ check }: { check: MetaCheck }) {
       <CheckRow label="Facebook-Seite" ok={check.page.ok} wartet={check.page.geteilt} detail={check.page.ok ? check.page.name : check.page.error} />
       <CheckRow label="Zugriff auf Leads" ok={check.leads.ok} detail={check.leads.ok ? "Leads kommen direkt bei Ihnen an." : check.leads.error} />
       {/* Datensatz: nicht nötig für den Schritt, daher Hinweis statt Fehler. Ältere Prüfungen haben das Feld nicht. */}
-      {check.dataset ? <DatasetRow ds={check.dataset} /> : null}
+      {/* Datensatz (Pixel) für Kunden nicht mehr gezeigt (Ole, 19.12.2026: Lead Ads, kein Pixel nötig) */}
     </ul>
-  );
-}
-
-function DatasetRow({ ds }: { ds: NonNullable<MetaCheck["dataset"]> }) {
-  const named = ds.name ? ` „${ds.name}“` : "";
-  const row =
-    ds.state === "ok"
-      ? { label: "Datensatz freigegeben", detail: ds.name ? `${ds.name} (Rückmeldung an Meta möglich)` : "Rückmeldung an Meta möglich." }
-      : ds.state === "found_not_shared"
-        ? { label: `Datensatz${named} gefunden, aber noch nicht freigegeben`, detail: ds.error }
-        : ds.state === "none"
-          ? { label: "Kein Datensatz vorhanden (empfohlen: anlegen und freigeben)", detail: "Starten können wir auch ohne Datensatz." }
-          : { label: "Datensatz", detail: ds.error };
-  return (
-    <li className="flex items-start gap-2 text-[15px]" data-meta-dataset={ds.state}>
-      {ds.state === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />}
-      <span>
-        <b>{row.label}</b>
-        {row.detail ? <span className="block text-sm text-[color:var(--muted)]">{row.detail}</span> : null}
-      </span>
-    </li>
   );
 }
 

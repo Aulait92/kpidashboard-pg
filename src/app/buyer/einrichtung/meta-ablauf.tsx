@@ -161,9 +161,9 @@ function anleitung(teil: MetaTeil, a: MetaAblauf): Anleitung | null {
           <>Links {b("Seiten")} wählen und Ihre Facebook-Seite anhaken.</>,
           <>Rechts {b("Volle Kontrolle")} einschalten.</>,
           <>Wird Instagram angezeigt, das Konto ebenfalls auswählen.</>,
-          ...(a.datensatz === "spaeter" ? [<>Unten auf {b("Speichern")} tippen.</>] : []),
+          <>Unten auf {b("Speichern")} tippen.</>,
         ],
-        knopf: a.datensatz === "spaeter" ? "Ist gespeichert" : "Seite ist ausgewählt",
+        knopf: "Ist gespeichert",
       };
     case "partner-datensatz":
       return {
@@ -399,11 +399,6 @@ function MetaEintragen({ init, lastCheck, fertig, readOnly }: { init: { adAccoun
           <Link href={hier("partner-oeffnen")} className="inline-flex min-h-11 items-center font-semibold text-[color:var(--brand)]" data-meta-nochmal>
             Freigabe noch einmal Schritt für Schritt
           </Link>
-          {check?.dataset?.state === "none" ? (
-            <Link href={hier("datensatz-anlegen")} className="inline-flex min-h-11 items-center font-semibold text-[color:var(--brand)]">
-              Datensatz anlegen
-            </Link>
-          ) : null}
         </div>
       ) : null}
     </form>
