@@ -536,9 +536,9 @@ export async function vorabKomplettcheckAction(token: string, ja: boolean, polic
   return { ok: true };
 }
 
-/** Schritt gezeigt bzw. übersprungen (Messung): Komplettcheck gezeigt, Police gezeigt, Police „Später“. */
-export async function vorabSchrittAction(token: string, art: "kc_gezeigt" | "police_gezeigt" | "police_spaeter"): Promise<void> {
-  if (!["kc_gezeigt", "police_gezeigt", "police_spaeter"].includes(art)) return;
+/** Schritt gezeigt bzw. übersprungen (Messung): Komplettcheck gezeigt, Zusage gezeigt, Police gezeigt, Police „Später“. */
+export async function vorabSchrittAction(token: string, art: "kc_gezeigt" | "zusage_gezeigt" | "police_gezeigt" | "police_spaeter"): Promise<void> {
+  if (!["kc_gezeigt", "zusage_gezeigt", "police_gezeigt", "police_spaeter"].includes(art)) return;
   if (!checkLimit("publicBooking", `schritt:${await requestIp()}`).ok) return;
   const t = await vorabTermin(token);
   if (!t) return;
@@ -546,4 +546,30 @@ export async function vorabSchrittAction(token: string, art: "kc_gezeigt" | "pol
   await m.schrittMerken(t.conversationId, t.id, `seite_${art}`).catch(() => null);
   // „Später“: der Chat darf jetzt weitermachen (wartete, solange der Schritt offen war)
   if (art === "police_spaeter" && t.conversationId) await m.weiterNachBuchungsseite(t.conversationId, t.id).catch(() => null);
+}
+
+// ─── Zusage nach dem Komplettcheck (Ole, 20.12.2026, lib/termin-zusage.ts) ────────────────────────────────────────────
+
+/** [Ich bin dabei]: Zusage am Termin speichern (Appointment.zugesagtAt). */
+export async function vorabZusageAction(token: string): Promise<{ ok: boolean }> {
+  if (!checkLimit("publicBooking", `zusage:${await requestIp()}`).ok) return { ok: false };
+  const { zusageSpeichern } = await import("@/lib/termin-zusage-server");
+  const ok = await zusageSpeichern(token).catch((e) => {
+    console.error("[vorab zusage]", e instanceof Error ? e.message.slice(0, 160) : e);
+    return false;
+  });
+  return { ok };
+}
+
+/** „Wo sind Sie zum Termin?“: Zuhause, Im Büro, Unterwegs (Appointment.zusageOrt). */
+export async function vorabZusageOrtAction(token: string, ort: string): Promise<{ ok: boolean }> {
+  if (!checkLimit("publicBooking", `zusage:${await requestIp()}`).ok) return { ok: false };
+  const { istZusageOrt } = await import("@/lib/termin-zusage");
+  if (!istZusageOrt(ort)) return { ok: false };
+  const { zusageOrtSpeichern } = await import("@/lib/termin-zusage-server");
+  const ok = await zusageOrtSpeichern(token, ort).catch((e) => {
+    console.error("[vorab zusage ort]", e instanceof Error ? e.message.slice(0, 160) : e);
+    return false;
+  });
+  return { ok };
 }

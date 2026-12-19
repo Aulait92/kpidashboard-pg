@@ -172,7 +172,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
     { ansicht: "verlust", text: "Warum Leads verloren gehen, je Kunde" },
     { ansicht: "nutzung", text: "Hilfe-Anfragen, KI-Hilfe, Nutzung je Kunde" },
     { ansicht: "modul", text: "Kunden fürs Gespräch über Zusatzmodule" },
-    { ansicht: "vorab", text: "Vollständige Angaben, Abbruch je Frage, Erscheinensquote" },
+    { ansicht: "vorab", text: "Vollständige Angaben, Abbruch je Frage, Zusage, Erscheinensquote" },
   ];
 
   return (
@@ -300,6 +300,28 @@ async function VorabAnsicht() {
             <dt>In den Kalender</dt>
             <dd>{wege.abschluss.kalender.toLocaleString("de-DE")}</dd>
           </dl>
+        </Card>
+      ) : null}
+      {wege.zusage && wege.zusage.gezeigt ? (
+        <Card className="p-4 text-sm" data-vorab-zusage>
+          <h3 className="font-semibold">Zusage nach dem Komplettcheck („Ich bin dabei“)</h3>
+          <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+            <dt>Gezeigt</dt>
+            <dd>{wege.zusage.gezeigt.toLocaleString("de-DE")}</dd>
+            <dt>„Ich bin dabei“</dt>
+            <dd>
+              {wege.zusage.ja.toLocaleString("de-DE")} ({p(quote(wege.zusage.ja, wege.zusage.gezeigt))})
+            </dd>
+            <dt>Ort: Zuhause / Im Büro / Unterwegs</dt>
+            <dd>
+              {(wege.zusage.ort.zuhause ?? 0).toLocaleString("de-DE")} / {(wege.zusage.ort.buero ?? 0).toLocaleString("de-DE")} / {(wege.zusage.ort.unterwegs ?? 0).toLocaleString("de-DE")}
+            </dd>
+            <dt>Erschienen mit Zusage</dt>
+            <dd>{p(quote(wege.zusage.mitZusage.erschienen, wege.zusage.mitZusage.erschienen + wege.zusage.mitZusage.nichtErschienen))}</dd>
+            <dt>Erschienen ohne Zusage</dt>
+            <dd>{p(quote(wege.zusage.ohneZusage.erschienen, wege.zusage.ohneZusage.erschienen + wege.zusage.ohneZusage.nichtErschienen))}</dd>
+          </dl>
+          <p className="mt-2 text-xs text-[color:var(--muted)]">Ohne Zusage: Schritt gezeigt, aber nicht „Ich bin dabei“ getippt. Nur vergangene Termine mit eingetragener Anwesenheit.</p>
         </Card>
       ) : null}
       {wege.worum && wege.worum.gezeigt ? (

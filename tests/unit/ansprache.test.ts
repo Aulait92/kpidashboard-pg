@@ -114,7 +114,8 @@ describe("Meta-Vorlagen: Fassungen, Namen, Regeln", () => {
     // Fassung mit KI-Fußzeile für die erste Nachricht (Ole, 24.11.2026): Terminbestätigung und Erinnerung, je 3 Fassungen
     // Nachfrage zur Vorbereitung am Folgetag (Ole, 26.11.2026): booking_prep_nudge in Du, Sie, Sie ohne Namen
     // Terminstrecke (Ole, 19.12.2026): Telefontermin nicht erreicht in Du, Sie, Sie ohne Namen
-    expect(names).toHaveLength(120);
+    // + 9 (Ole, 20.12.2026): reminder_angebot, reminder_soon_angebot, termin_morgen je Du, Sie, Sie ohne Namen
+    expect(names).toHaveLength(129);
     expect(names).toContain("pg_termin_nicht_erreicht_v2_sie");
     expect(names).toContain("pg_booking_prep_nudge_v2_sie");
     expect(names).toContain("pg_booking_confirmation_v2_ki_sie");

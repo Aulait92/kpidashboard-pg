@@ -57,7 +57,7 @@ export type ExperimentDef = {
    * die keinen kommenden bzw. noch nicht 1 Tag alten gebuchten Termin haben. Sonst würde der stündliche Cron künftige
    * Termine als „nicht erschienen“ werten (termin_zusage, Ole 20.11.2026).
    */
-  nurReif?: "termin_vorbei";
+  nurReif?: "termin_vorbei" | "termin_nach_zuteilung";
   /**
    * Reife-Filter (eigener Funnel, lib/funnel): Es zählen nur Einheiten, deren Zuteilung mindestens so viele Tage alt
    * ist (z. B. 14 bei „ppl_umsatz“: Lead verkauft und 14 Tage nach Eingang nicht storniert). Jüngere Einheiten können
@@ -131,6 +131,29 @@ export const EXPERIMENTE = {
     b: "Neu: Bestätigung plus fett „Kann Herr Kannapinn fest mit Ihnen rechnen?“ [Ja, sicher] [Lieber andere Zeit], Komplettcheck erst danach",
     min: 150,
     nurReif: "termin_vorbei",
+  },
+  // Erinnerungen mit Angebot (Ole, 20.12.2026 freigegeben, sofort Standard; Lernbuch docs/firma/ab-tests.md, Hypothese
+  // lib/ab-hypothesen.ts). Nur Leads mit vollständigen Angaben (lib/termin-zusage-server.ts angebotFuerErinnerung),
+  // Einheit Lead-ID, zugeteilt bei der Vortags- bzw. 1-Stunden-Erinnerung (nach der Buchung, daher Reife
+  // „termin_nach_zuteilung“). Fassung b = bisherige Erinnerungen ohne Angebot (Gegenprobe der neuen Standardfassung).
+  erinnerung_angebot: {
+    titel: "Erinnerungen am Vortag und 1 Stunde vorher: Angebot nennen",
+    ziel: "erschienen",
+    a: "Standard (Ole): „Morgen um 11 Uhr bekommen Sie Ihr Angebot von Herrn Schmidt. Es ist mit Ihren Angaben schon vorbereitet.“ bzw. „In einer Stunde zeigt Ihnen Herr Schmidt Ihr Angebot.“ (WhatsApp, E-Mail, SMS-Ersatz)",
+    b: "Bisherige Erinnerungen ohne Angebot („morgen um 11 Uhr schaut Herr Schmidt mit Ihnen, …“ bzw. „in einer Stunde ist Ihr Videotermin mit Herrn Schmidt“)",
+    min: 150,
+    nurReif: "termin_nach_zuteilung",
+  },
+  // Persönliche Nachricht am Termintag morgens (Ole, 20.12.2026 freigegeben, sofort Standard; Lernbuch
+  // docs/firma/ab-tests.md). Einheit Lead-ID, zugeteilt nur, wenn die Nachricht gehen kann (Vorlage freigegeben bzw.
+  // Fenster offen, lib/whatsapp/reminders.ts runMorgenNachricht). Fassung b = keine Nachricht (Gegenprobe).
+  termin_morgen: {
+    titel: "Persönliche Nachricht am Termintag morgens",
+    ziel: "erschienen",
+    a: "Standard (Ole): „Guten Morgen Herr Müller, hier ist Thomas Schmidt. Bis später um 11 Uhr, ich freue mich auf unser Gespräch.“ (WhatsApp, kein SMS-Ersatz)",
+    b: "Keine Nachricht am Morgen (wie bisher)",
+    min: 150,
+    nurReif: "termin_nach_zuteilung",
   },
   // Buchungslink nach dem 2. „Andere Zeit“ im WhatsApp-Assistenten (Ole, 20.11.2026 beauftragt: Fassung a sofort
   // Standard; Lernbuch docs/firma/ab-tests.md, Hypothese lib/ab-hypothesen.ts). Einheit Lead-ID (sonst Chat-ID),
@@ -349,8 +372,22 @@ export async function zielErreicht(einheiten: (string | null | undefined)[], zie
  * abgeschlossene und als nicht erschienen eingetragene Termine zählen damit sofort, gebuchte erst 1 Tag nach Beginn.
  */
 export function reifeBedingung(nurReif: ExperimentDef["nurReif"], now: Date): Prisma.Sql {
-  if (nurReif !== "termin_vorbei") return Prisma.sql`TRUE`;
+  if (nurReif !== "termin_vorbei" && nurReif !== "termin_nach_zuteilung") return Prisma.sql`TRUE`;
   const grenze = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  // Zuteilung erst kurz vor dem Termin (Erinnerungen, Ole 20.12.2026): ein Termin, der nach der Zuteilung beginnt, und
+  // keiner der gebuchten Termine beginnt später als 1 Tag vor now
+  if (nurReif === "termin_nach_zuteilung") {
+    return Prisma.sql`(
+        EXISTS (
+          SELECT 1 FROM "Appointment" a
+          WHERE a."leadId" = z."einheit" AND a."startsAt" >= z."createdAt"
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM "Appointment" a
+          WHERE a."leadId" = z."einheit" AND a."status" = 'booked' AND a."startsAt" > ${grenze}
+        )
+      )`;
+  }
   return Prisma.sql`(
         EXISTS (
           SELECT 1 FROM "Appointment" a

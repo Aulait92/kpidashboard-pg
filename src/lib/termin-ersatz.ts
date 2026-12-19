@@ -12,6 +12,7 @@
 
 import { a, type Ansprache } from "@/lib/ansprache";
 import { ohneGedankenstriche } from "@/lib/gedankenstriche";
+import { angebotErsatzSatz } from "@/lib/termin-zusage";
 
 // nicht_erreicht (Ole, 19.12.2026, lib/termin-strecke-server.ts): Telefontermin, Berater hat gerade vergeblich angerufen
 export type ErsatzArt = "bestaetigung" | "verschiebung" | "vortag" | "stunde" | "gleich" | "wartet" | "nicht_erreicht";
@@ -41,7 +42,10 @@ export function ersatzArtVonZweck(purpose: string | null | undefined, o: { gesen
     case "reschedule":
       return "verschiebung";
     case "reminder_soon":
+    case "reminder_soon_angebot":
       return "stunde";
+    case "reminder_angebot":
+      return "vortag";
     case "reminder_start":
       return "gleich";
     case "appt_waiting":
@@ -56,7 +60,7 @@ export function ersatzArtVonZweck(purpose: string | null | undefined, o: { gesen
 }
 
 /** Zwecke, deren Zustellfehler den Ersatz auslösen. */
-export const ERSATZ_ZWECKE: ReadonlySet<string> = new Set(["booking_confirmation", "reschedule", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "termin_nicht_erreicht"]);
+export const ERSATZ_ZWECKE: ReadonlySet<string> = new Set(["booking_confirmation", "reschedule", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "termin_nicht_erreicht", "reminder_angebot", "reminder_soon_angebot"]);
 
 const TZ = "Europe/Berlin";
 const berlinTag = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
@@ -137,6 +141,8 @@ export type ErsatzSmsInput = {
   manageUrl?: string | null;
   /** Anrufnummer des Beraters (nicht_erreicht: zum Zurückrufen) */
   anrufnummer?: string | null;
+  /** Angaben vollständig (Ole, 20.12.2026, lib/termin-zusage-server.ts angebotFuerErinnerung): Vortag und 1 Stunde nennen das Angebot */
+  angebot?: boolean;
 };
 
 /** SMS-Text der Ersatzkette (rein): Zeit, wer, Zugang (Videolink bzw. „ruft Sie an“), Link zum Verschieben. */
@@ -165,11 +171,11 @@ export function ersatzSmsText(o: ErsatzSmsInput): string {
       t = `${dein} Termin mit ${o.person.dat} wurde verschoben. Neue Zeit: ${wann} ${art}. ${zugangSatz}${verschieben}`;
       break;
     case "vortag":
-      t = `Erinnerung: ${dein} Termin mit ${o.person.dat} ist ${wann} ${art}. ${zugangSatz}${verschieben}`;
+      t = `Erinnerung: ${dein} Termin mit ${o.person.dat} ist ${wann} ${art}. ${o.angebot ? `${angebotErsatzSatz(an, "vortag", o.person.nom)} ` : ""}${zugangSatz}${verschieben}`;
       break;
     case "stunde":
       // Bei weniger als 2 Std. Vorlauf kommt sie 30 Minuten vorher (Ole, 19.12.2026)
-      t = `${o.startsAt.getTime() - o.now.getTime() <= 45 * 60_000 ? "In 30 Minuten" : "In einer Stunde"}, um ${uhr}, ist ${a(an, "dein", "Ihr")} Termin mit ${o.person.dat} ${art}. ${zugangSatz}${verschieben}`;
+      t = `${o.startsAt.getTime() - o.now.getTime() <= 45 * 60_000 ? "In 30 Minuten" : "In einer Stunde"}, um ${uhr}, ist ${a(an, "dein", "Ihr")} Termin mit ${o.person.dat} ${art}. ${o.angebot ? `${angebotErsatzSatz(an, "stunde", o.person.nom)} ` : ""}${zugangSatz}${verschieben}`;
       break;
     case "nicht_erreicht":
       t = `${o.person.nom} hat ${a(an, "dich", "Sie")} gerade angerufen. Passt es gerade nicht? ${

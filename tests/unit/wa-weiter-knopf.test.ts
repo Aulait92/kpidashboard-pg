@@ -99,7 +99,8 @@ describe("wa_weiter_knopf", () => {
     // Abschluss: WhatsApp (Hauptaktion) vor Kalender vor Bestätigung vor Verwaltung; „Weiter auf WhatsApp“ statt WhatsApp-Knopf
     const wa = page.indexOf("data-abschluss-wa");
     const waBlock = page.indexOf("{waBlock}");
-    const kalender = page.indexOf("<KalenderKnopf");
+    // der letzte KalenderKnopf (der erste steht im Schritt „Zusage“, Ole 20.12.2026)
+    const kalender = page.lastIndexOf("<KalenderKnopf");
     const satz = page.indexOf("data-bestaetigung-kanaele");
     const verwalten = page.indexOf("Termin verschieben oder absagen");
     expect(wa).toBeGreaterThan(0);
@@ -113,8 +114,9 @@ describe("wa_weiter_knopf", () => {
     expect(page.slice(steht, fragen)).not.toMatch(/<KalenderKnopf|<a |<Link /);
     expect(page).toContain("kommend && !kcOffen && !vorab ?");
     expect(page).toContain('art={waUpdates || waBlock ? "secondary" : "primary"}');
-    // Reihenfolge der Schritte: Fragen, dann Komplettcheck, dann Police, dann Abschluss
-    expect(schritte).toContain('setPhase(p.komplettcheck ? "kc" : p.police ? "police" : "ende")');
+    // Reihenfolge der Schritte: Fragen, dann Komplettcheck, dann Zusage (Ole, 20.12.2026), dann Police, dann Abschluss
+    expect(schritte).toContain('setPhase(p.komplettcheck ? "kc" : p.zusage ? "zusage" : p.police ? "police" : "ende")');
+    expect(schritte).toContain('setPhase(p.zusage ? "zusage" : p.police ? "police" : "ende")');
     expect(schritte).toContain('setPhase(p.police ? "police" : "ende")');
     // Komplettcheck und Police je allein (eigene Phase, eigene Karte), kein Videoknopf mehr
     expect(schritte).toMatch(/phase === "kc"/);

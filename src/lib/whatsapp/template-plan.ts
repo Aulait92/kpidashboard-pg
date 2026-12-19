@@ -95,6 +95,10 @@ export const CORE_PURPOSES: NoticePurpose[] = [
   "offer_bedenkzeit",
   // Terminstrecke (Ole, 19.12.2026 freigegeben): Telefontermin nicht erreicht (UTILITY)
   "termin_nicht_erreicht",
+  // Ole, 20.12.2026 freigegeben (UTILITY): Erinnerungen mit Angebot, persönliche Nachricht am Termintag morgens
+  "reminder_angebot",
+  "reminder_soon_angebot",
+  "termin_morgen",
 ];
 /**
  * Neue Zwecke, die nur VORBEREITET sind: Sie stehen NICHT in CORE_PURPOSES und werden deshalb nicht bei Meta eingereicht,
@@ -186,7 +190,7 @@ export function templateNameFor(purpose: NoticePurpose, version = TEMPLATE_VERSI
  * alles andere ist Ansprache (MARKETING). Meta prüft und stuft ggf. selbst um.
  */
 export function categoryFor(purpose: NoticePurpose): "UTILITY" | "MARKETING" {
-  return ["booking_confirmation", "booking_prep_nudge", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "appt_halbzeit", "reschedule", "offer_send", "maklervollmacht", "maklervollmacht_erinnerung", "termin_nicht_erreicht"].includes(purpose)
+  return ["booking_confirmation", "booking_prep_nudge", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "appt_halbzeit", "reschedule", "offer_send", "maklervollmacht", "maklervollmacht_erinnerung", "termin_nicht_erreicht", "reminder_angebot", "reminder_soon_angebot", "termin_morgen"].includes(purpose)
     ? "UTILITY"
     : "MARKETING";
 }
@@ -262,6 +266,8 @@ const EXAMPLES: Record<string, string> = {
   // Terminstrecke (Ole, 19.12.2026): Bestätigung ab v8, Vortag und kurz vorher ab v6
   "Dauer in Minuten": "30",
   "Nutzen als Nebensatz": "wo Sie bei Ihren Versicherungen sparen können.",
+  // Erinnerung mit Angebot (Ole, 20.12.2026, lib/termin-zusage.ts vortagAngebotSatz)
+  "Vorbereitung (ein Satz)": "Es ist mit Ihren Angaben schon vorbereitet.",
   "Bis zum Termin (einer Stunde bzw. 30 Minuten)": "einer Stunde",
   "Termin mit Vermittler": "Telefontermin mit Herrn Schmidt",
   "Zugang (Videolink, Anruf bzw. Adresse)": "Herr Schmidt ruft Sie von +49 171 2345678 an. Speichern Sie die Nummer gern, dann erkennen Sie den Anruf.",
@@ -269,6 +275,7 @@ const EXAMPLES: Record<string, string> = {
 
 /** Beispielwerte der Du-Fassung, wo sie sich von der Sie-Fassung unterscheiden. */
 const EXAMPLES_DU: Record<string, string> = {
+  "Vorbereitung (ein Satz)": "Es ist mit deinen Angaben schon vorbereitet.",
   "Anfrage mit Sparte (z. B. Ihrer Anfrage zur Kfz-Versicherung)": "deiner Anfrage zur Kfz-Versicherung",
   "Link/Hinweis": "Wir rufen dich unter deiner Nummer an.",
   "Vermittler (Nominativ)": "Thomas",
@@ -480,6 +487,9 @@ export const CUSTOMER_TITLES: Record<NoticePurpose, { title: string; when: strin
   maklervollmacht: { title: "Maklervollmacht zum Unterschreiben", when: "Wenn Sie im Kontakt unter Maklervollmacht „Per WhatsApp senden“ antippen." },
   maklervollmacht_erinnerung: { title: "Erinnerung an die Maklervollmacht", when: "Einmal, 2 Tage nach dem Senden, falls noch nicht unterschrieben." },
   termin_nicht_erreicht: { title: "Telefontermin: gerade nicht erreicht", when: "Sofort, wenn Sie beim laufenden Telefontermin „Nicht erreicht“ tippen, mit Rückruf, 15 Minuten später oder neuem Termin." },
+  reminder_angebot: { title: "Terminerinnerung mit Angebot", when: "Etwa 24 Stunden vor dem Termin, wenn der Lead alle Fragen zum Angebot beantwortet hat." },
+  reminder_soon_angebot: { title: "Kurz vor dem Termin mit Angebot", when: "Etwa eine Stunde vor dem Termin, wenn der Lead alle Fragen zum Angebot beantwortet hat." },
+  termin_morgen: { title: "Gruß am Morgen des Termins", when: "Am Termintag morgens (meist 8:30 Uhr), kurz in Ihrem Namen: bis später." },
 };
 
 export type LocalStatus = "pending" | "approved" | "rejected" | "paused";

@@ -97,16 +97,48 @@ export function abschlussAuswertung(merker: VorabMerker[]): AbschlussZahlen {
   return Object.fromEntries(Object.entries(ABSCHLUSS_MERKER).map(([k, kind]) => [k, je(kind)])) as AbschlussZahlen;
 }
 
+/**
+ * Schritt „Zusage“ nach dem Komplettcheck (Ole, 20.12.2026, lib/termin-zusage.ts): gezeigt, „Ich bin dabei“, Ort je Antwort
+ * (art: zuhause | buero | unterwegs) und Erscheinensquote der Termine mit Zusage gegen gezeigt, aber ohne Zusage.
+ */
+export const ZUSAGE_MERKER = { gezeigt: "seite_zusage_gezeigt", ja: "seite_zusage_ja", ort: "seite_zusage_ort" } as const;
+export type ErschienenZahl = { erschienen: number; nichtErschienen: number };
+export type ZusageZahlen = { gezeigt: number; ja: number; ort: Record<string, number>; mitZusage: ErschienenZahl; ohneZusage: ErschienenZahl };
+
+export function zusageAuswertung(merker: VorabMerker[], termine: VorabTermin[], now: Date): ZusageZahlen {
+  const ids = (kind: string) => new Set(merker.filter((m) => m.kind === kind).map((m) => m.appointmentId));
+  const gezeigt = ids(ZUSAGE_MERKER.gezeigt);
+  const ja = ids(ZUSAGE_MERKER.ja);
+  // Ort: letzte Wahl je Termin
+  const ortJe = new Map<string, string>();
+  for (const m of merker) if (m.kind === ZUSAGE_MERKER.ort && m.art) ortJe.set(m.appointmentId, m.art);
+  const ort: Record<string, number> = {};
+  for (const o of ortJe.values()) ort[o] = (ort[o] ?? 0) + 1;
+  const tById = new Map(termine.map((t) => [t.id, t]));
+  const mitZusage: ErschienenZahl = { erschienen: 0, nichtErschienen: 0 };
+  const ohneZusage: ErschienenZahl = { erschienen: 0, nichtErschienen: 0 };
+  for (const id of new Set([...gezeigt, ...ja])) {
+    const t = tById.get(id);
+    if (!t || t.startsAt.getTime() >= now.getTime()) continue;
+    const e = erschienen(t);
+    if (e === null) continue;
+    const z = ja.has(id) ? mitZusage : ohneZusage;
+    if (e) z.erschienen++;
+    else z.nichtErschienen++;
+  }
+  return { gezeigt: gezeigt.size, ja: ja.size, ort, mitZusage, ohneZusage };
+}
+
 export const quote = (a: number, b: number): number | null => (b > 0 ? a / b : null);
 
 /**
  * Laden: Merker der letzten `tage` Tage (ohne Testkunden) und die Termine dazu. Merker aus dem Chat (interne Nachrichten)
  * und von Terminen ohne Chat (TerminMerker).
  */
-export async function loadVorabAuswertung(tage = 60, now = new Date()): Promise<VorabWeg[] & { worum?: WorumZahlen; abschluss?: AbschlussZahlen }> {
+export async function loadVorabAuswertung(tage = 60, now = new Date()): Promise<VorabWeg[] & { worum?: WorumZahlen; abschluss?: AbschlussZahlen; zusage?: ZusageZahlen }> {
   const { prisma } = await import("@/lib/prisma");
   const seit = new Date(now.getTime() - tage * 86_400_000);
-  const kinds = [...Object.values(MERKER), ...Object.values(WORUM_MERKER), ...Object.values(ABSCHLUSS_MERKER)];
+  const kinds = [...Object.values(MERKER), ...Object.values(WORUM_MERKER), ...Object.values(ABSCHLUSS_MERKER), ...Object.values(ZUSAGE_MERKER)];
   const [rows, ohneChat] = await Promise.all([
     prisma.message.findMany({
       where: { direction: "internal", createdAt: { gte: seit }, kind: { in: kinds }, conversation: { customer: { isTest: false } } },
@@ -129,5 +161,5 @@ export async function loadVorabAuswertung(tage = 60, now = new Date()): Promise<
   });
   const ids = [...new Set(merker.map((m) => m.appointmentId))];
   const termine = ids.length ? await prisma.appointment.findMany({ where: { id: { in: ids } }, select: { id: true, status: true, attendance: true, startsAt: true } }) : [];
-  return Object.assign(vorabAuswertung(merker, termine, now), { worum: worumAuswertung(merker), abschluss: abschlussAuswertung(merker) });
+  return Object.assign(vorabAuswertung(merker, termine, now), { worum: worumAuswertung(merker), abschluss: abschlussAuswertung(merker), zusage: zusageAuswertung(merker, termine, now) });
 }

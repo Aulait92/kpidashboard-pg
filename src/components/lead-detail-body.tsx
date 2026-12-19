@@ -646,7 +646,8 @@ export async function LeadDetailBody({
             wann: apptFmt(karte.startsAt),
             mode: karte.mode,
             meetUrl: karte.meetUrl,
-            zugesagt: !!karte.confirmedAt,
+            zugesagt: !!karte.confirmedAt || !!karte.zugesagtAt,
+            zusageOrt: karte.zusageOrt,
             komplettcheck: !!karte.komplettcheck,
             erschienen: karte.attendance === "erschienen",
             begonnen: karte.startsAt.getTime() <= nowMs(),
@@ -1005,7 +1006,7 @@ function statusTone(status: string): "emerald" | "amber" | "rose" | "blue" | "zi
 }
 
 
-const TERMIN_SELECT = { id: true, startsAt: true, endsAt: true, mode: true, meetUrl: true, confirmedAt: true, komplettcheck: true, attendance: true, preparedAt: true } as const;
+const TERMIN_SELECT = { id: true, startsAt: true, endsAt: true, mode: true, meetUrl: true, confirmedAt: true, zugesagtAt: true, zusageOrt: true, komplettcheck: true, attendance: true, preparedAt: true } as const;
 
 /** Termine ab 2 Stunden vor jetzt (laufende Termine bleiben sichtbar). */
 function twoHoursAgo(): Date {

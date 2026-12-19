@@ -194,7 +194,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   if (sp.ok && sp.a) {
     const appt = await prisma.appointment.findFirst({
       where: { id: sp.a, customerId: conn.customerId },
-      select: { id: true, leadId: true, conversationId: true, status: true, startsAt: true, mode: true, ort: true, meetUrl: true, manageToken: true, komplettcheck: true, createdAt: true, einladungAt: true },
+      select: { id: true, leadId: true, conversationId: true, status: true, startsAt: true, endsAt: true, mode: true, ort: true, meetUrl: true, manageToken: true, komplettcheck: true, createdAt: true, einladungAt: true, zugesagtAt: true },
     });
     if (appt) {
       // Kanäle der Bestätigung, die wirklich gehen, und abweichende Handynummer (Ole, 19.12.2026, Fall Barg)
@@ -286,7 +286,33 @@ export default async function BookingPage({ params, searchParams }: Props) {
         : null;
       // „Weiter auf WhatsApp“ (Splittest wa_weiter_knopf) bleibt, wo er erscheint; dann ohne zweiten WhatsApp-Knopf
       const waUpdates = waNummer && !waBlock ? `${waHref}?art=updates` : null;
-      const abschluss = (
+      // Zusage nach dem Komplettcheck (Ole, 20.12.2026, lib/termin-zusage.ts): nur einmal (schon zugesagt: weglassen).
+      // „Dein Angebot“ nur, wenn es für das Produkt Fragen zur Angebotsberechnung gibt, sonst „dein Termin“. Kalender hier
+      // ruhig anbieten, solange der Lead ihn nicht eingetragen hat (Klick gemessen); im Abschluss dann nicht noch einmal.
+      const zusage =
+        kommend && appt.manageToken && !appt.zugesagtAt
+          ? await (async () => {
+              const z = await import("@/lib/termin-zusage");
+              const angebot = conv || appt.leadId ? await import("@/lib/termin-zusage-server").then((m) => m.angebotUeblich(conv, appt.id)).catch(() => false) : false;
+              const eingetragen =
+                conv || appt.leadId ? await import("@/lib/whatsapp/termin-strecke").then((m) => m.schrittErledigt(conv, appt.id, ["kalender_klick"])).catch(() => false) : false;
+              const { terminDauerMin } = await import("@/lib/termin-strecke-server");
+              const now = new Date(nowMs());
+              const t = z.zusageTexte(an, { startsAt: appt.startsAt, now, beraterNom: person.nom, dauerMin: terminDauerMin(appt), angebot });
+              const o = z.zusageOrtTexte(an);
+              return {
+                ...t,
+                initialen: z.initialen(who.vermittler.name || who.advisor || person.nom) || "?",
+                ortFrage: o.frage,
+                ortBestaetigt: o.bestaetigt,
+                verschiebenHref: `/book/manage/${appt.manageToken}`,
+                kalender: eingetragen ? null : <KalenderKnopf token={appt.manageToken!} android={android} art="secondary" text="In meinen Kalender" messen ohneAlternative className="mt-2" />,
+                mode: appt.mode,
+                dank: z.abschlussNachZusage(appt.startsAt, now),
+              };
+            })().catch(() => null)
+          : null;
+      const abschlussMit = (kalender: boolean) => (
         <div data-abschluss>
           {waUpdates ? (
             <div data-abschluss-wa>
@@ -297,7 +323,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
             </div>
           ) : null}
           {waBlock}
-          {appt.manageToken ? (
+          {appt.manageToken && kalender ? (
             <KalenderKnopf token={appt.manageToken} android={android} art={waUpdates || waBlock ? "secondary" : "primary"} text="In meinen Kalender" messen ohneAlternative className="mt-3" />
           ) : null}
           <div className="mt-6 border-t border-[color:var(--border)] pt-4 text-center text-xs leading-relaxed text-[color:var(--muted)]">
@@ -319,6 +345,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
           </div>
         </div>
       );
+      const abschluss = abschlussMit(true);
       return (
         <Shell customerId={conn?.customerId}>
           {sp.dup ? (
@@ -340,7 +367,9 @@ export default async function BookingPage({ params, searchParams }: Props) {
               worum={vorab?.worum ?? null}
               komplettcheck={kcFrage}
               police={policeTexte}
+              zusage={zusage}
               abschluss={abschluss}
+              abschlussOhneKalender={zusage?.kalender ? abschlussMit(false) : undefined}
             />
           ) : (
             <div className="mt-6">{abschluss}</div>

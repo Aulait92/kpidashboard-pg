@@ -53,6 +53,12 @@ export const SPLITTEST_HYPOTHESE: Record<string, string> = {
   absage_nachfassen:
     "Wer nach einer Absage gleich zwei konkrete neue Zeiten sieht, muss nichts überlegen und bucht öfter neu als nach der offenen Frage nach einem neuen Termin.",
   termin_zusage: "Endet die Buchungsbestätigung mit der Zusage-Frage „Kann Herr Kannapinn fest mit Ihnen rechnen?“ [Ja, sicher] [Lieber andere Zeit], erscheinen mehr Leads zum Termin.",
+  // Ole 20.12.2026 (lib/experimente.ts erinnerung_angebot, Texte lib/termin-zusage.ts): a ist der neue Standard, b die Gegenprobe
+  erinnerung_angebot:
+    "Nennen Vortags- und 1-Stunden-Erinnerung das Angebot, das der Berater mit den Angaben des Leads vorbereitet (das, was der Lead eigentlich will), erscheinen mehr Leads als mit der bisherigen Erinnerung an „den Termin“.",
+  // Ole 20.12.2026 (lib/experimente.ts termin_morgen, lib/whatsapp/reminders.ts runMorgenNachricht): b = keine Nachricht
+  termin_morgen:
+    "Eine kurze, persönliche Nachricht des Beraters am Morgen des Termins („Bis später um 11 Uhr, ich freue mich auf unser Gespräch“) macht aus dem Termin eine Verabredung mit einem Menschen: Es erscheinen mehr Leads als ohne diese Nachricht.",
   // Ole 26.11.2026 (lib/experimente.ts wa_weiter_knopf, Block src/app/book/[slug]/wa-weiter.tsx)
   wa_weiter_knopf:
     "Sieht der Knopf aus wie WhatsApp, nennt er die Aufgabe mit Zeitaufwand („Jetzt Fragen beantworten (1 Minute)“) und steht er mit einem fast fertigen Fortschritt direkt unter der Terminkarte im ersten Bildschirm, klicken mehr Leads nach der Buchung weiter auf WhatsApp.",

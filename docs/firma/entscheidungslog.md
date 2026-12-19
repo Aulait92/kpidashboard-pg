@@ -2,6 +2,18 @@
 
 Neueste oben. Je Eintrag: Datum, Beschluss, Stufe, wer, Begründung, Quelle. Freigaben von Ole wörtlich oder sinngemäß.
 
+## 20.12.2026
+- **BESCHLOSSEN (Ole, 20.12.2026: „1, 3 und 4 bitte bauen“): Zusage nach dem Komplettcheck, Erinnerungen mit Angebot,
+  persönliche Nachricht am Termintag.** Erfolgsseite der Buchung: nach dem Komplettcheck allein „Am Montag um 11 Uhr
+  bekommen Sie Ihr Angebot. … hält sich 30 Minuten nur für Sie frei.“ mit [Ich bin dabei] (Appointment.zugesagtAt),
+  danach „Wo sind Sie zum Termin?“ (zusageOrt; unterwegs beim Video Tipp Kopfhörer), Kalender ruhig, solange nicht
+  eingetragen, „Passt doch nicht? Jetzt verschieben“. Der Berater sieht „zugesagt, unterwegs“ in der Terminkarte.
+  Vortag und 1 Stunde vorher nennen bei vollständigen Angaben das Angebot (neue Utility-Vorlagen `reminder_angebot`,
+  `reminder_soon_angebot`, bis zur Freigabe die bisherigen; E-Mail und SMS-Ersatz entsprechend), Splittest
+  `erinnerung_angebot` (b = bisherige Texte). Am Termintag 8:30 Uhr (vor 10 Uhr 7:30 Uhr) „Guten Morgen …, hier ist
+  [Berater]. Bis später um 11 Uhr …“ nur per WhatsApp (`termin_morgen`), Splittest `termin_morgen` (b = ohne). Branch
+  `termin-zusage`, Livegang entscheidet Ole.
+
 ## 19.12.2026
 - **BESCHLOSSEN (Ole, 19.12.2026: „ja, beides bauen, SMS nur am Termintag“): Ersatzkette für Termin-Nachrichten und
   „kein WhatsApp“ je Nummer.** Anlass Fall Barg (Buchung 09:17 für 11:00 mit abweichender Handynummer, nur die

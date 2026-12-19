@@ -193,8 +193,19 @@ async function smsErsatz(o: {
     const who = await ansprechpartner({ customerId: t.customerId, leadId: lead?.id ?? null, phone, name: lead?.name ?? conv?.contactName ?? null });
     const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
     const verwalten = t.manageToken ? manageUrlFor(t.manageToken) : null;
+    // Angaben vollständig (Ole, 20.12.2026): Vortag und 1 Stunde nennen das Angebot (wie WhatsApp und E-Mail)
+    const angebot =
+      o.art === "vortag" || o.art === "stunde"
+        ? !!(await import("@/lib/termin-zusage-server")
+            .then(async (m) => {
+              const z = await prisma.appointment.findUnique({ where: { id: t.id }, select: { id: true, conversationId: true, leadId: true, zugesagtAt: true, preparedAt: true } });
+              return z ? m.angebotFuerErinnerung(z, o.now) : null;
+            })
+            .catch(() => null))
+        : false;
     const anrufnummer = o.art === "nicht_erreicht" ? await import("@/lib/termin-strecke-server").then((m) => m.anrufnummerFuer({ customerId: t.customerId, leadId: lead?.id ?? null, calendarKey: null })).catch(() => null) : null;
     const text = ersatzSmsText({
+      angebot,
       anrufnummer,
       art: o.art,
       an,

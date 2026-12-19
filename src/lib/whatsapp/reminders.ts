@@ -15,6 +15,7 @@ import { WhatsAppKeinLeadError } from "@/lib/whatsapp/nur-leads";
 import { terminNutzenSatz, vermittlerName, zeitKurz } from "@/lib/whatsapp/gespraech";
 import { ERINNERUNG, erinnerungFaellig, gleichText, terminArtWort, uhrKurz, vortagParams, zugangText } from "@/lib/showup";
 import { ersatzGrund, type ErsatzArt } from "@/lib/termin-ersatz";
+import { kurzVorherAngebotText, kurzVorherAngebotZugang, morgenFaellig, morgenText, MORGEN, vortagAngebotParams, vortagAngebotText, type AngebotErinnerung } from "@/lib/termin-zusage";
 
 /**
  * WhatsApp ging nicht (Fehler beim Senden bzw. kein Chat): Ersatzkette per E-Mail und am Termintag per SMS (Ole, 19.12.2026,
@@ -295,6 +296,8 @@ type TerminZeile = {
   status: string;
   erinnerungenUebersprungen: string[];
   calendarKey: string | null;
+  zugesagtAt: Date | null;
+  preparedAt: Date | null;
 };
 
 const terminSelect = {
@@ -313,7 +316,34 @@ const terminSelect = {
   status: true,
   erinnerungenUebersprungen: true,
   calendarKey: true,
+  zugesagtAt: true,
+  preparedAt: true,
 } as const;
+
+/**
+ * Erinnerungen mit Angebot (Ole, 20.12.2026, lib/termin-zusage.ts): Angaben vollständig und Fassung a des Splittests
+ * erinnerung_angebot. null = bisherige Texte.
+ */
+async function angebotFuer(appt: TerminZeile, now: Date): Promise<AngebotErinnerung | null> {
+  return import("@/lib/termin-zusage-server").then((m) => m.angebotFuerErinnerung(appt, now)).catch(() => null);
+}
+
+/**
+ * Neue Fassung mit Angebot senden; ist ihre Vorlage bei Meta noch nicht freigegeben (Fenster zu), die bisherige Nachricht.
+ * Gibt zurück, ob die Fassung mit Angebot rausging.
+ */
+async function mitAngebotSonstBisher(neu: (() => Promise<unknown>) | null, bisher: () => Promise<unknown>): Promise<boolean> {
+  if (neu) {
+    try {
+      await neu();
+      return true;
+    } catch (err) {
+      if (!(err instanceof NoTemplateError)) throw err;
+    }
+  }
+  await bisher();
+  return false;
+}
 
 /**
  * Nächste Nachrichten (Paket P6): nicht alle genannten Erinnerungen übersprungen und der Kontakt nicht pausiert („Alle
@@ -418,6 +448,23 @@ export async function runSoonReminders(now = new Date()): Promise<ReminderResult
       const nutzen = terminNutzenSatz({ source: k.source, formular: k.formular, angaben: k.angaben, an: k.an, person: k.person, video: appt.mode === "video", tkvUmfang: k.tkvUmfang });
       return [alt[0], ...vortagParams({ an: k.an, hi: k.hi, wann: zeitKurz(appt.startsAt, now), nutzen, komplettcheck: appt.komplettcheck === true, mode: appt.mode, meetUrl: appt.meetUrl, ort: appt.ort, person: k.person })];
     };
+    // Angaben vollständig (Ole, 20.12.2026): „In einer Stunde zeigt Ihnen Herr Schmidt Ihr Angebot.“
+    const angebot = await angebotFuer(appt, now);
+    const zugangA = angebot ? kurzVorherAngebotZugang(k.an, { zugesagt: angebot.zugesagt, zugang }) : "";
+    const sendAngebot = angebot
+      ? () =>
+          sendWhatsAppNotice({
+            customerId: appt.customerId,
+            to: k.conv.contactPhone,
+            purpose: "reminder_soon_angebot",
+            params: [alt[0], v6.bis, zugangA],
+            text: kurzVorherAngebotText(k.an, k.hi, { bis: v6.bis, beraterNom: k.person.nom, zugang: zugangA }),
+            berater: k.who,
+            leadId: appt.leadId,
+            contactName: k.conv.contactName,
+            anrede: k.who.kontakt,
+          })
+      : null;
     const send = (purpose: "reminder_soon" | "reminder") =>
       sendWhatsAppNotice({
         customerId: appt.customerId,
@@ -438,16 +485,19 @@ export async function runSoonReminders(now = new Date()): Promise<ReminderResult
         anrede: k.who.kontakt,
       });
     try {
-      // Solange „Kurz vor dem Termin“ bei Meta nicht freigegeben ist: die normale Erinnerungs-Vorlage
-      try {
-        await send("reminder_soon");
-      } catch (err) {
-        if (!(err instanceof NoTemplateError)) throw err;
-        // Vortags-Vorlage ab v6 sagt „morgen“: dann nicht als Rückfall (Ersatz per E-Mail und SMS greift)
-        const rem = await pickTemplate(appt.customerId, "reminder", k.who.kontakt).catch(() => null);
-        if (rem && templateVersionOfName(rem.tpl.name) >= 6) throw err;
-        await send("reminder");
-      }
+      // Mit Angebot, solange dessen Vorlage nicht freigegeben ist die bisherige; solange „Kurz vor dem Termin“ bei Meta
+      // nicht freigegeben ist: die normale Erinnerungs-Vorlage
+      await mitAngebotSonstBisher(sendAngebot, async () => {
+        try {
+          await send("reminder_soon");
+        } catch (err) {
+          if (!(err instanceof NoTemplateError)) throw err;
+          // Vortags-Vorlage ab v6 sagt „morgen“: dann nicht als Rückfall (Ersatz per E-Mail und SMS greift)
+          const rem = await pickTemplate(appt.customerId, "reminder", k.who.kontakt).catch(() => null);
+          if (rem && templateVersionOfName(rem.tpl.name) >= 6) throw err;
+          await send("reminder");
+        }
+      });
       await prisma.appointment.update({ where: { id: appt.id }, data: { soonReminderSentAt: new Date() } });
       result.sent++;
     } catch (err) {
@@ -561,6 +611,11 @@ export async function runReminders(now = new Date()): Promise<ReminderResult> {
     // Bisherige Vorlage v4: Datum/Uhrzeit, Art, Link bzw. Hinweis (ältere mit Satz im Parameter)
     const params = [firstNameOf(k.conv.contactName), formatWhenDE(appt.startsAt), modeLabel(appt.mode), linkOrHint(appt.mode, appt.meetUrl, k.an, appt.ort)];
     const legacyParams = [...params.slice(0, 3), `${params[3]} ${chatHint(k.an)}`];
+    // Angaben vollständig (Ole, 20.12.2026): „morgen um 11 Uhr bekommen Sie Ihr Angebot von Herrn Schmidt. …“ (ohne
+    // Policen-Satz: die Angaben sind da), Anrufnummer beim Telefontermin wie bisher
+    const angebot = await angebotFuer(appt, now);
+    const pa = angebot ? vortagAngebotParams(k.an, { ...angebot, startsAt: appt.startsAt, beraterNom: k.person.nom, zusatz: [appt.mode === "phone" ? anrufnummerSatz(k.an, k.person.nom, anrufnummer) : null] }) : null;
+    let mitAngebot = false;
     // WhatsApp + E-Mail; als erledigt gilt die Erinnerung, sobald EIN Kanal
     // zugestellt hat (sonst nächster Cron-Lauf erneut, ohne Doppel-Mails).
     let delivered = false;
@@ -571,18 +626,35 @@ export async function runReminders(now = new Date()): Promise<ReminderResult> {
     let keinLead = false;
     try {
       if (waAus) throw new UebersprungenError();
-      await sendWhatsAppNotice({
-        customerId: appt.customerId,
-        to: k.conv.contactPhone,
-        purpose: "reminder",
-        params,
-        legacyParams,
-        paramsFor: ({ version }) => erinnerungsParams(version, { v6: () => [params[0], ...p6], v5: () => [params[0], ...vortagParams(eingabe)], v4: params, aelter: legacyParams }),
-        text: vortagV6Text(k.an, k.hi, p6),
-        leadId: appt.leadId,
-        contactName: k.conv.contactName,
-        anrede: k.who.kontakt,
-      });
+      mitAngebot = await mitAngebotSonstBisher(
+        pa
+          ? () =>
+              sendWhatsAppNotice({
+                customerId: appt.customerId,
+                to: k.conv.contactPhone,
+                purpose: "reminder_angebot",
+                params: [params[0], ...pa],
+                text: vortagAngebotText(k.an, k.hi, { uhr: pa[0], beraterDat: k.person.dat, satz: pa[1] }),
+                berater: k.who,
+                leadId: appt.leadId,
+                contactName: k.conv.contactName,
+                anrede: k.who.kontakt,
+              })
+          : null,
+        () =>
+          sendWhatsAppNotice({
+            customerId: appt.customerId,
+            to: k.conv.contactPhone,
+            purpose: "reminder",
+            params,
+            legacyParams,
+            paramsFor: ({ version }) => erinnerungsParams(version, { v6: () => [params[0], ...p6], v5: () => [params[0], ...vortagParams(eingabe)], v4: params, aelter: legacyParams }),
+            text: vortagV6Text(k.an, k.hi, p6),
+            leadId: appt.leadId,
+            contactName: k.conv.contactName,
+            anrede: k.who.kontakt,
+          }),
+      );
       delivered = true;
     } catch (err) {
       if (err instanceof WhatsAppKeinLeadError || err instanceof UebersprungenError) keinLead = true;
@@ -599,11 +671,95 @@ export async function runReminders(now = new Date()): Promise<ReminderResult> {
         where: { id: appt.id },
         data: { reminderSentAt: new Date() },
       });
-      if (policen && delivered && appt.conversationId) {
+      if (policen && delivered && !mitAngebot && appt.conversationId) {
         const { merke, STRECKE } = await import("@/lib/whatsapp/termin-strecke");
         await merke(appt.conversationId, STRECKE.policenErinnerung, { appointmentId: appt.id, art: "vortag" }).catch(() => null);
       }
       result.sent++;
+    }
+  }
+  return result;
+}
+
+/** Termin-Nachrichten (Message.purpose): Sperre von 2 Stunden vor der Morgen-Nachricht. */
+const TERMIN_NACHRICHT_ZWECKE = ["booking_confirmation", "booking_prep_nudge", "reschedule", "reminder", "reminder_soon", "reminder_angebot", "reminder_soon_angebot", "reminder_start", "appt_halbzeit", "termin_morgen"];
+
+/**
+ * Persönliche Nachricht am Termintag morgens (Ole, 20.12.2026, lib/termin-zusage.ts): „Guten Morgen Herr Müller, hier ist
+ * Thomas Schmidt. Bis später um 11 Uhr, ich freue mich auf unser Gespräch.“ Um 8:30 Uhr (Termine vor 10 Uhr: 7:30 Uhr,
+ * spätestens 75 Minuten vor Beginn, sonst entfällt sie), nur per WhatsApp (Vorlage termin_morgen, im offenen Fenster
+ * Freitext), kein SMS- oder Mail-Ersatz. Nicht bei abgesagten bzw. verschobenen Terminen, nicht nach einer Termin-Nachricht
+ * in den letzten 2 Stunden, nicht bei am Termintag gebuchten Terminen. Einmal je Termin (Appointment.morgenNachrichtAt,
+ * vor dem Versand beansprucht). Splittest termin_morgen (b = keine Nachricht), zugeteilt nur, wenn sie gehen kann.
+ */
+export async function runMorgenNachricht(now = new Date()): Promise<ReminderResult & { ohneVorlage: number; ohneNachricht: number }> {
+  const due = await prisma.appointment.findMany({
+    where: {
+      status: "booked",
+      morgenNachrichtAt: null,
+      rescheduleRequestedAt: null,
+      conversationId: { not: null },
+      customer: { dormantSince: null },
+      startsAt: { gt: new Date(now.getTime() + MORGEN.abstandVorBeginnMs), lte: new Date(now.getTime() + 16 * 3600_000) },
+      ...nichtAngehalten(["morgen"]),
+    },
+    select: { ...terminSelect, morgenNachrichtAt: true },
+    orderBy: { startsAt: "asc" },
+    take: 200,
+  });
+  const result = { candidates: due.length, sent: 0, errors: [] as string[], ohneVorlage: 0, ohneNachricht: 0 };
+  for (const appt of due) {
+    if (morgenFaellig(appt, now, null) !== "senden") continue;
+    // Letzte Termin-Nachricht im Chat (bzw. Erinnerung laut Termin) in den letzten 2 Stunden: noch warten
+    const seit = new Date(now.getTime() - MORGEN.sperreMs);
+    const letzte = await prisma.message.findFirst({
+      where: { conversationId: appt.conversationId!, direction: "outbound", purpose: { in: TERMIN_NACHRICHT_ZWECKE }, createdAt: { gte: seit } },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    });
+    const zuletzt = [letzte?.createdAt, appt.reminderSentAt].filter((d): d is Date => !!d).sort((x, y) => y.getTime() - x.getTime())[0] ?? null;
+    if (morgenFaellig(appt, now, zuletzt) !== "senden") continue;
+    const k = await erinnerungsKontext(appt);
+    if (!k || k.optedOut) {
+      await prisma.appointment.updateMany({ where: { id: appt.id, morgenNachrichtAt: null }, data: { morgenNachrichtAt: now } });
+      continue;
+    }
+    // Kann sie gehen? Fenster offen oder Vorlage freigegeben; sonst ohne Zuteilung erledigt (kein Ersatz)
+    const fenster = await prisma.conversation.findUnique({ where: { id: appt.conversationId! }, select: { windowExpiresAt: true } });
+    const offen = !!fenster?.windowExpiresAt && fenster.windowExpiresAt.getTime() > now.getTime();
+    if (!offen && !(await pickTemplate(appt.customerId, "termin_morgen", k.who.kontakt).catch(() => null))) {
+      await prisma.appointment.updateMany({ where: { id: appt.id, morgenNachrichtAt: null }, data: { morgenNachrichtAt: now } });
+      result.ohneVorlage++;
+      continue;
+    }
+    // Beanspruchen (nie doppelt, auch bei parallelen Läufen)
+    const claimed = await prisma.appointment.updateMany({ where: { id: appt.id, morgenNachrichtAt: null }, data: { morgenNachrichtAt: now } });
+    if (!claimed.count) continue;
+    if (appt.leadId) {
+      const { variante } = await import("@/lib/experimente");
+      if ((await variante("termin_morgen", appt.leadId)) === "b") {
+        result.ohneNachricht++;
+        continue;
+      }
+    }
+    const voll = k.who.advisor || k.person.nom;
+    try {
+      await sendWhatsAppNotice({
+        customerId: appt.customerId,
+        to: k.conv.contactPhone,
+        purpose: "termin_morgen",
+        params: [firstNameOf(k.conv.contactName), uhrKurz(appt.startsAt)],
+        text: morgenText(k.an, k.hi, { beraterVoll: voll, startsAt: appt.startsAt, now }),
+        berater: k.who,
+        leadId: appt.leadId,
+        contactName: k.conv.contactName,
+        anrede: k.who.kontakt,
+        textButtons: [],
+      });
+      result.sent++;
+    } catch (err) {
+      if (err instanceof NoTemplateError) result.ohneVorlage++;
+      else if (!(err instanceof WhatsAppKeinLeadError)) result.errors.push(`${appt.id} (Morgen): ${err instanceof Error ? err.message : String(err)}`);
     }
   }
   return result;
