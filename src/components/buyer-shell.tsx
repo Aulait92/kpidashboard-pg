@@ -599,6 +599,8 @@ function BuyerShellA({
             <div className="mt-auto border-t border-[color:var(--border)] px-3 pt-3 text-sm text-[color:var(--muted)]">{displayName}</div>
           ) : (
             <div className="mt-auto space-y-2 border-t border-[color:var(--border)] pt-3">
+              {/* Benachrichtigungen in der Seitenleiste statt oben über der Seite (Ole, 20.12.2026) */}
+              {hinweisOffen || pathname.startsWith("/buyer/einrichtung") ? null : <PushHint variant="sidebar" />}
               <HilfeChat greeting={hilfeGruss} owner={owner} variant="nav" />
               <ProfileMenu name={displayName} owner={owner} hasTeam={hasTeam} newUi setupOpen={setupOpen} variant="sidebar" absence={absence} updatesUnread={updatesUnread} empfehlungReady={empfehlungReady} />
             </div>
@@ -627,7 +629,12 @@ function BuyerShellA({
 
         <div className="pb-20 md:pb-0">
           {absence ? <AbsenceControl data={absence} /> : null}
-          {demo || hinweisOffen || pathname.startsWith("/buyer/einrichtung") ? null : <PushHint />}
+          {/* Oben nur noch am Handy (dort gibt es keine Seitenleiste) */}
+          {demo || hinweisOffen || pathname.startsWith("/buyer/einrichtung") ? null : (
+            <div className="md:hidden">
+              <PushHint />
+            </div>
+          )}
           {demo ? null : <AppPushFrage />}
           {children}
         </div>

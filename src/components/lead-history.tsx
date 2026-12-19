@@ -158,7 +158,7 @@ export function LeadHistory({
         </div>
       ) : null}
       {history.length === 0 && !legacyNote ? (
-        <p className="px-5 py-4 text-sm text-[color:var(--muted)]">Noch keine Einträge. Anrufe, Wiedervorlagen und Abschlüsse erscheinen hier von selbst.</p>
+        null
       ) : (
         <ol className="divide-y divide-[color:var(--border)]">
           {history.filter((h) => !ausgeblendet.includes(h.id)).map((h) => {

@@ -21,7 +21,7 @@ function dismissedRecently(): boolean {
   }
 }
 
-export function PushHint() {
+export function PushHint({ variant = "banner" }: { variant?: "banner" | "sidebar" } = {}) {
   const { status, busy, message, needsInstall, enable } = usePush();
   const [hidden, setHidden] = useState(true);
   const [howTo, setHowTo] = useState(false);
@@ -42,6 +42,42 @@ export function PushHint() {
     }
     setHidden(true);
   };
+
+  // In der Seitenleiste statt oben über der Seite (Ole, 20.12.2026): kleine Karte über Hilfe und Profil
+  if (variant === "sidebar") {
+    return (
+      <div className="rounded-[var(--radius-md)] border border-[color:var(--border)] bg-[color:var(--surface)] p-2.5 text-sm" data-push-hint="sidebar">
+        <div className="flex items-start gap-2">
+          <Bell className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--brand)]" aria-hidden />
+          <span className="min-w-0 flex-1 leading-snug">
+            <span className="font-medium">Benachrichtigungen aus</span>
+            <span className="block text-xs text-[color:var(--muted)]">Neue Leads sofort aufs Handy</span>
+          </span>
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label="Hinweis ausblenden"
+            className="-m-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)] hover:text-[color:var(--foreground)]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        {status === "off" ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void enable()}
+            className="mt-2 inline-flex min-h-9 w-full items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--brand-soft)] px-3 font-semibold text-[color:var(--brand)] hover:bg-[color:var(--brand-soft)]/80 disabled:opacity-50"
+          >
+            Einschalten
+          </button>
+        ) : (
+          <p className="mt-2 text-xs text-[color:var(--muted)]">Am Handy: App zum Home-Bildschirm hinzufügen und dort einschalten.</p>
+        )}
+        {message ? <p className="mt-1 text-xs text-[color:var(--muted)]">{message}</p> : null}
+      </div>
+    );
+  }
 
   // Eine schmale Zeile statt Karte mit großem blauem Knopf (Ole, 19.11.2026: konkurrierte mit der Hauptaktion der Seite)
   return (

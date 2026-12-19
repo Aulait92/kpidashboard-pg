@@ -66,7 +66,6 @@ export const metadata = {
   title: "Wachstum | performancegrowth",
 };
 
-const SPRUNG = "-my-1.5 py-2 text-[color:var(--muted)] hover:text-[color:var(--foreground)] hover:underline";
 
 export default async function BuyerPage({
   searchParams,
@@ -129,25 +128,7 @@ export default async function BuyerPage({
           }
         />
 
-        {/* Eine Seite für Zahlen, Werbebudget, Produkte und Pause (UX, Ole 15.11.2026): Sprungmarken, seit 18.11.2026 dezent */}
-        <nav className="-mt-2 mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Auf dieser Seite">
-          {kampagnen ? (
-            <>
-              <a href="#budget" className={SPRUNG}>Werbebudget</a>
-              <a href="#produkte" className={SPRUNG}>Produkte</a>
-              <a href="#pause" className={SPRUNG}>Pause</a>
-            </>
-          ) : null}
-          {MONATSBERICHTE_AKTIV ? (
-            <a href="#monatsberichte" className={SPRUNG} data-sprung-monatsberichte>Monatsberichte</a>
-          ) : null}
-          {bestandAn ? (
-            <a href="/buyer/bestand" className={SPRUNG}>Bestand</a>
-          ) : null}
-          {bestellbar ? (
-            <a href="/buyer/bestellen" className={SPRUNG}>Leads bestellen</a>
-          ) : null}
-        </nav>
+        {/* Sprungmarken oben entfernt (Ole, 20.12.2026: „das Menü kann ganz raus“) */}
 
         <Suspense
           fallback={<div className="mt-6"><PageSkeleton /></div>}
