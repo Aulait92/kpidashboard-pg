@@ -567,7 +567,12 @@ export async function nutzungWoche(params: URLSearchParams, opts: { now?: Date; 
  */
 export async function nutzungWocheGetrennt(params: URLSearchParams, opts: { now?: Date } = {}) {
   const basis: Prisma.CustomerWhereInput = { isTest: false, archived: false, plan: { not: "internal" }, id: { notIn: AUSGESCHLOSSEN } };
-  const ppl = (await prisma.customer.findMany({ where: { AND: [basis, NUR_PPL_WHERE] }, select: { id: true } })).map((k) => k.id);
+  // &ohneProdukt=PKV-Tarifoptimierung (Ole, 19.12.2026): Pay-per-Lead-Kunden, die nur dieses Produkt beziehen, weglassen
+  const ohneProdukt = params.get("ohneProdukt")?.trim() || null;
+  const nurDiesesProdukt: Prisma.CustomerWhereInput | null = ohneProdukt
+    ? { leadSubscriptions: { some: { productKey: ohneProdukt }, none: { productKey: { not: ohneProdukt } } } }
+    : null;
+  const ppl = (await prisma.customer.findMany({ where: { AND: [basis, NUR_PPL_WHERE, ...(nurDiesesProdukt ? [{ NOT: nurDiesesProdukt }] : [])] }, select: { id: true } })).map((k) => k.id);
   const pplSet = new Set(ppl);
   const software = (await prisma.customer.findMany({ where: basis, select: { id: true } })).map((k) => k.id).filter((id) => !pplSet.has(id));
   const gruppe = params.get("gruppe");
