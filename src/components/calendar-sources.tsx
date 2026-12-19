@@ -1079,7 +1079,10 @@ export function VideoRaumForm({
   weg,
   teamsLinkFehlt = false,
   hauptaktion = false,
+  allianz,
 }: {
+  /** Allianz-Vertreter: Webex-Beispiel und Webex-Anleitung; sonst neutral (Ole, 19.12.2026). Ohne Angabe wie bisher. */
+  allianz?: boolean;
   action: FormAction;
   readOnly: boolean;
   initial: string | null;
@@ -1102,13 +1105,13 @@ export function VideoRaumForm({
         </p>
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <input id="videoRoomUrl" name="videoRoomUrl" inputMode="url" defaultValue={initial ?? ""} className={input} placeholder="https://allianz.webex.com/meet/vorname.nachname" autoComplete="off" />
+        <input id="videoRoomUrl" name="videoRoomUrl" inputMode="url" defaultValue={initial ?? ""} className={input} placeholder={allianz === false ? "https://zoom.us/j/… oder Teams-Link" : "https://allianz.webex.com/meet/vorname.nachname"} autoComplete="off" />
         {/* Nebenaktion im Kalender-Schritt: blau ist dort nur „Kalender verbinden“ bzw. „Zeiten speichern“ */}
         <Submit pending={pending} disabled={readOnly} variant={hauptaktion ? "primary" : "secondary"}>
           Speichern
         </Submit>
       </div>
-      <WebexAnleitung />
+      {allianz === false ? null : <WebexAnleitung />}
       <Result state={state} />
     </form>
   );

@@ -356,18 +356,25 @@ function MetaEintragen({ init, lastCheck, fertig, readOnly }: { init: { adAccoun
         Werbekonto-ID
       </label>
       <input id="adAccount" name="adAccount" className={`${FELD} mt-1.5`} placeholder="act_123456789012345" value={ad} onChange={(e) => setAd(e.target.value)} autoComplete="off" spellCheck={false} />
+      {/* IDs am einfachsten aus dem Business Manager (Ole, 19.12.2026) */}
       <p className="mt-1.5 text-sm text-[color:var(--muted)]">
-        Im{" "}
-        <a href="https://adsmanager.facebook.com/adsmanager/manage/campaigns" target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
-          Werbeanzeigenmanager
+        In den{" "}
+        <a href="https://business.facebook.com/settings/ad-accounts" target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
+          Business-Einstellungen → Werbekonten
         </a>{" "}
-        oben links unter dem Kontonamen. Den ganzen Link einfügen geht auch.
+        Ihr Konto antippen. Die ID steht direkt unter dem Namen.
       </p>
       <label className="mt-5 block text-[15px] font-medium" htmlFor="page">
         Facebook-Seite
       </label>
-      <input id="page" name="page" className={`${FELD} mt-1.5`} placeholder="facebook.com/ihre-agentur" value={seite} onChange={(e) => setSeite(e.target.value)} autoComplete="off" spellCheck={false} />
-      <p className="mt-1.5 text-sm text-[color:var(--muted)]">Die Adresse Ihrer Seite aus dem Browser, oder die Seiten-ID.</p>
+      <input id="page" name="page" className={`${FELD} mt-1.5`} placeholder="Seiten-ID oder facebook.com/ihre-agentur" value={seite} onChange={(e) => setSeite(e.target.value)} autoComplete="off" spellCheck={false} />
+      <p className="mt-1.5 text-sm text-[color:var(--muted)]">
+        In den{" "}
+        <a href="https://business.facebook.com/settings/pages" target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
+          Business-Einstellungen → Seiten
+        </a>{" "}
+        Ihre Seite antippen und die ID kopieren. Die Adresse der Seite geht auch.
+      </p>
       <button type="submit" disabled={pending || readOnly} className={`${ok ? NEBEN : HAUPT} mt-6 gap-2`} data-meta-pruefen>
         {pending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <ShieldCheck className="h-5 w-5" aria-hidden />}
         {ok ? "Noch einmal prüfen" : "Zugriff prüfen"}

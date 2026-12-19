@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CheckCircle2, ChevronDown, Clock, Forward, Mail } from "lucide-react";
+import { CheckCircle2, ChevronDown, Forward, Mail } from "lucide-react";
 import { buttonClass } from "@/components/ui";
 import { MicrosoftAdminConsent } from "@/components/microsoft-admin-consent";
 import { microsoftAdminConsentUrl } from "@/lib/microsoft-admin-consent";
@@ -250,25 +250,18 @@ export function kalenderBildschirm(o: {
   }
 
   if (teil === "zeiten") {
-    const dauer = calendar.leadTimes.durationMin ?? 30;
     return {
       ...basis,
       satz: "Unser Assistent schlägt nur diese Zeiten vor, und nur, wenn Sie dann frei sind.",
       inhalt: (
         <>
-          <div className="space-y-2 rounded-[var(--radius-md)] bg-white p-4 text-[15px] shadow-[var(--shadow-sm)]" data-zeiten-kurz>
-            <p className="flex items-start gap-3">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--brand)]" aria-hidden />
-              <span className="min-w-0 font-semibold">{calendar.beratungszeiten ?? "Noch keine Zeiten"}</span>
-            </p>
-            <p className="pl-8 text-sm text-[color:var(--muted)]">Termine je {dauer} Minuten</p>
+          {/* Zeiten direkt hier ändern (Ole, 19.12.2026), ohne Aufklappen; „Stimmt so“ bleibt die Hauptaktion */}
+          <div className="rounded-[var(--radius-md)] bg-white p-4 shadow-[var(--shadow-sm)]" data-zeiten-direkt>
+            <LeadTimesForm initial={calendar.leadTimes} action={saveLeadTimesAction} readOnly={readOnly} source={calendar.source} zweitrangig />
           </div>
           <div className="mt-5">
             <ZeitenStimmen weiter={n.weiter} readOnly={readOnly} />
           </div>
-          <Aufklapper titel="Zeiten ändern" data="zeiten">
-            <LeadTimesForm initial={calendar.leadTimes} action={saveLeadTimesAction} readOnly={readOnly} source={calendar.source} zweitrangig />
-          </Aufklapper>
           {spaeter}
         </>
       ),
@@ -278,11 +271,11 @@ export function kalenderBildschirm(o: {
   if (teil === "video") {
     return {
       ...basis,
-      satz: "Diesen Link bekommen Ihre Kunden für jeden Videotermin, z. B. Webex, Teams oder Zoom.",
+      satz: o.allianzVertreter ? "Ihr persönlicher Webex-Raum. Diesen Link bekommen Ihre Kunden für jeden Videotermin." : "Ohne Google- oder Outlook-Kalender entsteht kein Link automatisch. Diesen Link bekommen Ihre Kunden für jeden Videotermin, z. B. Zoom oder Teams.",
       inhalt: (
         <>
           <div className="rounded-[var(--radius-md)] bg-white p-4 shadow-[var(--shadow-sm)]">
-            <VideoRaumForm action={saveVideoRaumAction} readOnly={readOnly} initial={calendar.videoRoomUrl} weg={o.videoWeg} teamsLinkFehlt={calendar.teamsLinkFehlt} hauptaktion={!lage.videoDa} />
+            <VideoRaumForm action={saveVideoRaumAction} readOnly={readOnly} initial={calendar.videoRoomUrl} weg={o.videoWeg} teamsLinkFehlt={calendar.teamsLinkFehlt} hauptaktion={!lage.videoDa} allianz={o.allianzVertreter} />
           </div>
           {lage.videoDa ? <Weiter href={weiterHref} label={weiterLabel} /> : spaeter}
         </>
