@@ -597,25 +597,8 @@ export function onboardingChecklist(ob: OnboardingFull, offer: { paymentStatus: 
         done: erstinfoOk,
         at: ob.customer.erstinformation?.bestaetigtAt ?? null,
       },
-      // P8/M9 (Ole, 17.11.2026): „So arbeitet Ihr Assistent“ (mit „Weiter“ gesehen) und „Service-Mails in Ihrem Namen“
-      // (bestätigt bzw. E-Mail-Funktionen aus). Nach dem Livegang gelten beide als erledigt (dauerhaft unter
-      // Einstellungen → Assistent erreichbar), damit bestehende Kunden keine neuen offenen Schritte bekommen.
-      {
-        key: "assistent",
-        label: "So arbeitet Ihr Assistent angesehen",
-        owner: "kunde",
-        done: !!skip("assistent") || !!ob.liveAt,
-        at: null,
-      },
-      // Ole, 21.11.2026: Merkblatt „Einwände im Termin“ lesen (mit „Gelesen“ bestätigt). Nach dem Livegang erledigt,
-      // damit bestehende Kunden keinen neuen offenen Schritt bekommen (Merkblatt bleibt auf der Präsentationsseite).
-      {
-        key: "einwaende",
-        label: "Merkblatt Einwände gelesen",
-        owner: "kunde",
-        done: !!skip("einwaende") || !!ob.liveAt,
-        at: null,
-      },
+      // „So arbeitet Ihr Assistent“ und „Einwände im Termin“ sind seit 19.12.2026 keine Einrichtungsschritte mehr (Ole:
+      // „erstmal rausnehmen“); beide bleiben unter Einstellungen → Assistent bzw. auf der Präsentationsseite erreichbar.
       {
         key: "serviceMails",
         label: "Service-Mails in Ihrem Namen bestätigt",
@@ -623,6 +606,27 @@ export function onboardingChecklist(ob: OnboardingFull, offer: { paymentStatus: 
         done: ob.customer.mailFeaturesOff || !!leseMailAblauf(ob.customer.mailAblauf).bestaetigtAt || !!ob.liveAt,
         at: null,
       },
+      // Beratungsdokumentation (Ole, 19.12.2026: eigener, klar erklärter Einrichtungsschritt): erledigt mit Ja oder Nein
+      // auf die Frage (Customer.beratungsdokuGefragtAt) bzw. eingeschaltet; nach dem Livegang erledigt.
+      {
+        key: "beratungsdoku",
+        label: "Beratungsdokumentation entschieden",
+        owner: "kunde",
+        done: !!ob.customer.beratungsdokuAn || !!ob.customer.beratungsdokuGefragtAt || !!ob.liveAt,
+        at: ob.customer.beratungsdokuGefragtAt ?? null,
+      },
+      // Maklervollmacht (nur Makler, Ole 18.11.2026): Versandweg gewählt; nach dem Livegang erledigt.
+      ...(ob.customer.vermittlerTyp === "makler"
+        ? [
+            {
+              key: "maklervollmacht",
+              label: "Maklervollmacht: Versandweg gewählt",
+              owner: "kunde",
+              done: !!ob.customer.vollmachtVersand || !!ob.liveAt,
+              at: null,
+            } satisfies ChecklistItem,
+          ]
+        : []),
       // Kranken, BU und Leben (Ole, 21.11.2026): AVV-Ergänzung zustimmen (Datenschutz-URL setzt die App), sonst nimmt der
       // Assistent nur Sachversicherungen an. „Brauche ich nicht“ überspringt den Schritt. Nur, wenn Policen per WhatsApp
       // eingerichtet sind (Ablage, kein Notschalter).
@@ -697,7 +701,8 @@ export function checklistProgress(items: ChecklistItem[]) {
 }
 
 /** Schritte, die der Kunde in der Einrichtung selbst erledigt (Reihenfolge wie auf der Einrichtungsseite). */
-export const CUSTOMER_SETUP_KEYS = ["questionnaire", "calendar", "mailbox", "provision", "erstinfo", "assistent", "einwaende", "serviceMails", "policenGesundheit", "metaAccess", "whatsapp", "bestandImport", "reviewLink", "team", "app"] as const;
+// Reihenfolge wie im geführten Ablauf (lib/einrichtung-ablauf.ts): erst die Selbst-Schritte, dann die gemeinsamen.
+export const CUSTOMER_SETUP_KEYS = ["questionnaire", "provision", "erstinfo", "maklervollmacht", "serviceMails", "policenGesundheit", "beratungsdoku", "bestandImport", "reviewLink", "team", "app", "metaAccess", "whatsapp", "calendar", "mailbox"] as const;
 
 /** Übersprungene Schritte (Onboarding.stepSkips): Grund und Zeitpunkt je Schritt. */
 export type StepSkip = { at: string; reason: string };

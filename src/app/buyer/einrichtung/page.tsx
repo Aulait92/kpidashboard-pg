@@ -4,11 +4,11 @@ import { gesundheitFreigegeben } from "@/lib/policen/regeln";
 import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
 import { isNewUi } from "@/lib/new-ui";
 import { HilfeChatButton } from "@/components/hilfe-chat";
-import { CalendarDays, CheckCircle2, ShieldCheck, ChevronDown, ClipboardCheck, ClipboardList, FileSignature, FileText, KeyRound, Mail, MessageCircle, MessageCircleQuestion, Percent, Phone, PlayCircle, Rocket, Route, Smartphone, Star, Upload, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, KeyRound, Mail, MessageCircle, Phone, PlayCircle, Rocket, Video } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { MicrosoftAdminConsent } from "@/components/microsoft-admin-consent";
 import { microsoftAdminConsentUrl } from "@/lib/microsoft-admin-consent";
-import { buttonClass, Card } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import { einstellungenKontext } from "@/lib/buyer-context";
 import { customerSetupProgress, EINLADUNG_TEST_KEY, loadOnboarding, onboardingChecklist, stepSkipOf, vonUnsAbgehakt } from "@/lib/onboarding";
 import { einladungAbsender } from "@/lib/calendar/app-kalender";
@@ -16,26 +16,24 @@ import { TestEinladung } from "./test-einladung";
 import { prisma } from "@/lib/prisma";
 import { supportConfig } from "@/lib/support";
 import { PROVIDER } from "@/lib/legal-texts";
-import { DatenschutzUrlForm, HelpCallPicker, ImpressumUrlForm, MetaAccessForm, QuestionnaireForm, SkipButton, StepExits, WeiterButton, type AngabenInitial } from "./forms";
+import { DatenschutzUrlForm, HelpCallPicker, MetaAccessForm, QuestionnaireForm, StepExits, WeiterButton, type AngabenInitial } from "./forms";
+import { AngabeFrage, ErstinfoBestaetigen, ErstinfoTeil, ImpressumBestaetigen, type AngabenWerte } from "./ablauf";
+import { angabenNachbarn, angabenStart, asAngabenTeil, bestaetigteTeile, einrichtungGruppen, erstinfoTeile, istGemeinsam, provisionKurz, SCHRITT_TITEL, schrittHref, schrittStelle, type AngabenTeil, type Schritt } from "@/lib/einrichtung-ablauf";
+import { customerProductKeys } from "@/lib/provision-server";
+import { PROVISION_PRODUCTS, type ProductKey } from "@/lib/provision";
 import { istAllianzVertreter } from "@/lib/vertreter-seite";
 import { schrittAuswege, zeigePostfachVersichererHinweis } from "@/lib/einrichtung-auswege";
 import { anredeAusVorname } from "@/lib/vorname-anrede";
 import { grussName } from "@/lib/vermittler-nennung";
 import { leoWillkommen } from "@/lib/leo";
 import { Leo } from "@/components/leo";
-import { SoArbeitet } from "@/components/so-arbeitet";
-import { ladeSoArbeitet } from "@/lib/so-arbeitet-server";
 import { ServiceMails } from "@/app/buyer/einstellungen/assistent/service-mails";
-import { BeratungsdokuSchalter } from "@/components/beratungsdoku-schalter";
 import { VollmachtVersandWahl } from "@/components/vollmacht-versand-wahl";
-import { asVollmachtVersand, VERSAND_FRAGE } from "@/lib/maklervollmacht/regeln";
 import { BeratungsdokuEinrichtungFrage } from "@/components/beratungsdoku-frage";
-import { BD_FRAGE_TEXT, BD_FRAGE_TITEL } from "@/lib/beratungsdoku";
+import { BeratungsdokuSchalter } from "@/components/beratungsdoku-schalter";
 import { serviceMailsDaten } from "@/lib/mail/service-mails-daten";
 import { impressumUrlAus } from "@/lib/impressum-fehlt";
-import { ErstinfoForm } from "./erstinfo-form";
 import { loadErstinfo } from "@/lib/erstinformation";
-import { vermittlerStatusLabel } from "@/lib/erstinformation-shared";
 import { SmtpForm } from "@/app/buyer/postfach/forms";
 import { googleMailFreigegeben, microsoftMailAvailable } from "@/lib/mail/postfach";
 import { PostfachVerbindenKnoepfe } from "@/components/postfach-verbinden";
@@ -48,8 +46,6 @@ import { appAngemeldetFuerKunde } from "@/lib/app-store-server";
 import { headers } from "next/headers";
 import { getAppUrl } from "@/lib/email";
 import { loadCustomerProvision } from "@/lib/provision-server";
-import { provisionSetupHint } from "@/lib/provision";
-import { META_LERNT } from "@/lib/zahlen-tipps";
 import Link from "next/link";
 import { MONATSBERICHTE_AKTIV } from "@/lib/monatsbericht/aktiv";
 import { selfConnectEnabled } from "@/lib/whatsapp/dialog360-partner";
@@ -75,6 +71,8 @@ import {
 } from "@/app/buyer/kalender/source-actions";
 
 import { GesellschaftenWahl, LogoZeile, TestleadSelbst } from "./selbst";
+import { asVollmachtVersand, VERSAND_FRAGE } from "@/lib/maklervollmacht/regeln";
+import { normalizeRegisterNummer } from "@/lib/erstinformation-shared";
 import { loadLogoStand } from "@/lib/branding-logo-server";
 import { vertriebFuer } from "@/lib/tarifauswahl-server";
 import { einrichtungUntertitel, startNochVorne } from "@/lib/einrichtung-untertitel";
@@ -87,7 +85,7 @@ export const metadata = { title: "Einrichtung | performancegrowth" };
 const dateFmt = (d: Date) =>
   new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(d);
 
-export default async function SetupPage({ searchParams }: { searchParams: Promise<{ gcal?: string; wa?: string; schritt?: string; weg?: string; produkt?: string }> }) {
+export default async function SetupPage({ searchParams }: { searchParams: Promise<{ gcal?: string; wa?: string; schritt?: string; weg?: string; teil?: string }> }) {
   const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   if (ctx.teamRole === "advisor") redirect("/buyer");
@@ -96,7 +94,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   // „Nur Leads“ braucht keine Einrichtung (Ole, 30.11.2026, Kuhn sah Kalender, Postfach, Assistent …): auch hier umleiten,
   // nicht nur im Layout (das bei manchen Navigationen nicht neu rendert), und auch, wenn nur das Onboarding-Paket es sagt
   if (ob.package === PPL_NUR_LEADS || (await istNurLeadsKonto(ctx.customerId))) redirect("/buyer/leads");
-  const { gcal, wa, schritt, weg, produkt } = await searchParams;
+  const { gcal, wa, schritt: schrittParam, weg, teil } = await searchParams;
   const offer = ob.offerId
     ? await prisma.offer.findUnique({ where: { id: ob.offerId }, select: { paymentStatus: true, paidAt: true, isTest: true } })
     : null;
@@ -140,34 +138,28 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       ? ((await prisma.user.findFirst({ where: { customerId: ctx.customerId, teamRole: "owner" }, orderBy: { createdAt: "asc" }, select: { email: true } }))?.email ?? ctx.email)
       : ctx.email;
   const has = (k: string) => items.some((i) => i.key === k);
-  // Gleiche Reihenfolge wie die Liste oben, die Startseite und die Erinnerungen (SETUP_STEPS)
-  const order = [
-    "questionnaire",
-    ...(software ? ["calendar", "mailbox"] : []),
-    "provision",
-    ...(software ? ["erstinfo", "assistent"] : []),
-    "einwaende",
-    ...(software ? ["serviceMails"] : []),
-    ...(has("policenGesundheit") ? ["policenGesundheit"] : []),
+  const isDone = (k: string) => (k === "app" ? appDone : k === "provision" ? provision.confirmed : done(k));
+  // Zwei Gruppen (Ole, 19.12.2026, lib/einrichtung-ablauf.ts): gemeinsam im Einrichtungstermin bzw. selbst, Schritt für Schritt
+  const vorhanden = [
     ...(kampagnen ? ["metaAccess"] : []),
     ...(waEnabled ? ["whatsapp"] : []),
-    ...["bestandImport", "reviewLink", "team"].filter(has),
+    ...(software ? ["calendar", "mailbox"] : []),
+    "questionnaire",
+    "provision",
+    ...(software && has("erstinfo") ? ["erstinfo"] : []),
+    ...["maklervollmacht", "serviceMails", "policenGesundheit", "beratungsdoku", "bestandImport", "reviewLink", "team"].filter(has),
     "app",
   ];
-  const isDone = (k: string) => (k === "app" ? appDone : k === "provision" ? provision.confirmed : done(k));
-  // „Später“: zum nächsten offenen Schritt nach diesem
-  const laterHref = (k: string) => {
-    const next = order.slice(order.indexOf(k) + 1).find((x) => !isDone(x));
-    return next ? `/buyer/einrichtung?schritt=${next}#${next}` : "/buyer";
-  };
+  const gruppen = einrichtungGruppen(vorhanden.map((key) => ({ key, done: isDone(key) })));
+  // Rücksprünge von außen: Kalender (Google/Microsoft), WhatsApp (360dialog) öffnen ihren Schritt
+  const schritt = schrittParam && vorhanden.includes(schrittParam) ? schrittParam : gcal ? "calendar" : wa || weg ? (waEnabled ? "whatsapp" : null) : null;
+  // „Später“ bzw. nach dem Erledigen: zum nächsten offenen Selbst-Schritt (gemeinsame Schritte: zurück zur Übersicht)
+  const laterHref = (k: string) => (istGemeinsam(k) ? schrittHref(null) : schrittHref(schrittStelle(gruppen.selbst, k).weiter));
   const showGoogleMail = googleMailFreigegeben();
-  let stepNo = 0;
-  const nextNo = () => ++stepNo;
-  const current = order.find((k) => !isDone(k)) ?? "start";
-  // Direkt-Link von der Startseite (?schritt=calendar) klappt diesen Schritt auf.
-  const isOpen = (k: string) => current === k || schritt === k;
   const helpUpcoming = ob.helpCallAt && ob.helpCallAt > new Date();
   const slots = !helpUpcoming && !ob.liveAt ? await helpCallSlots().catch(() => []) : [];
+  // Einrichtungstermin (60 Minuten): gemeinsam Meta, WhatsApp, Kalender, Postfach
+  const slots60 = !helpUpcoming && !ob.liveAt && !gruppen.gemeinsamFertig && !schritt ? await helpCallSlots(60).catch(() => []) : [];
   const calendar = await loadCalendarSetup(ctx.customerId, ctx.customerId);
   // „Ich habe keinen Online-Kalender“ (25.11.2026): persönliche Termin-Adresse gleich im Kalenderschritt zeigen
   const terminAdresse =
@@ -192,15 +184,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
           })(),
         )
       : null;
-  // Impressum-Adresse: Pflichtangabe auf den Seiten für Endkunden, geprüft, aber nicht blockierend (Rechtsvorprüfung 16.11.2026)
-  const impressumFehlt = !impressumUrlAus(ob.websiteInfo);
-  // P8 „So arbeitet Ihr Assistent“ und M9 „Service-Mails in Ihrem Namen“ (beide nur mit Software)
-  const soArbeitet = software ? await ladeSoArbeitet(ctx.customerId, produkt) : null;
   // Beratungsdokumentation (Paket B): kein Pflichtschritt, zählt nicht in den Fortschritt. Nie beantwortet: sichtbare
   // Ja/Nein-Frage (Ole, 18.11.2026, „Ja“ empfohlen); danach der Schalter eingeklappt.
   const bdKunde = software ? await prisma.customer.findUnique({ where: { id: ctx.customerId }, select: { beratungsdokuAn: true, beratungsdokuGefragtAt: true } }) : null;
   const bdAn = software ? (bdKunde?.beratungsdokuAn ?? false) : null;
-  const bdFragen = software && !bdKunde?.beratungsdokuAn && !bdKunde?.beratungsdokuGefragtAt;
   const mails = software && !done("serviceMails") ? await serviceMailsDaten(ctx.customerId, ctx.userId, ctx.email) : null;
   // Einrichtung ohne Ole (18.11.2026): Logo, Gesellschaften, Testlead selbst
   const [logo, vertrieb, waVerbunden, eiTel] = software
@@ -315,62 +302,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       </div>
   );
 
-  return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader back="/buyer"
-        title="Einrichtung"
-        subtitle={einrichtungUntertitel(ob, new Date(nowMs()))}
-      />
-
-      <Card className="mb-5">
-        <div className="p-5">
-          {leoGruss ? (
-            <div className="mb-4 flex items-center gap-4" data-leo-willkommen>
-              <Leo pose="hallo" size={120} wippen className="max-[359px]:h-24 max-[359px]:w-24" />
-              <div className="min-w-0">
-                <p className="text-lg font-semibold leading-snug">{leoGruss.titel}</p>
-                <p className="mt-1 text-[15px] text-[color:var(--muted)]">{leoGruss.text}</p>
-              </div>
-            </div>
-          ) : null}
-          <div className="flex items-center justify-between text-sm" data-setup-progress>
-            <span className="font-medium">
-              {fertig ? "Alles eingerichtet, Sie sind live." : `Einrichtung: ${overall.done} von ${overall.total} erledigt`}
-            </span>
-            <span className="text-[color:var(--muted)]">{fertig ? "100" : overall.percent} %</span>
-          </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color:var(--surface-sunken,#f1f5f9)]">
-            <div className="h-full rounded-full bg-[color:var(--brand)]" style={{ width: `${fertig ? 100 : overall.percent}%` }} />
-          </div>
-          {/* Keine zweite Liste der Schritte mehr (UX-Runde 19.11.2026): Die Schritte darunter zeigen Stand und Inhalt,
-              der nächste offene ist aufgeklappt und markiert. Am Handy steht er so auf dem ersten Bildschirm. */}
-          <p className="mt-3 text-sm text-[color:var(--muted)]">
-            {progress.complete ? "Den Rest erledigen wir." : "Ca. 20 bis 30 Minuten für Sie, jederzeit unterbrechbar. Den Rest erledigen wir."}
-          </p>
-          {!ob.liveAt ? <OurPart ours={progress.ours} startDate={startNochVorne(ob.startDate, new Date(nowMs())) ? ob.startDate : null} /> : null}
-        </div>
-      </Card>
-
-      <div className="space-y-5">
-        {/* Ihre Angaben (Ole, 20.11.2026, bisher „Kurzer Fragebogen“): Name, Telefon, Anschrift, Registernummer einmal am Anfang */}
-        <Step n={nextNo()} title="Ihre Angaben" icon={ClipboardList} done={done("questionnaire")} open={isOpen("questionnaire")} id="questionnaire" current={current === "questionnaire"}>
-          <p className="mb-4 text-sm text-[color:var(--muted)]">
-            {angaben ? "Einmal eintragen, wir übernehmen alles in Erstinformation, Signatur und Nachrichten." : "Nur noch, wie Sie arbeiten möchten:"}
-          </p>
-          <QuestionnaireForm
-            software={software}
-            // Ansprache immer aus der echten Einstellung (Ole, 18.11.2026: Fragebogen zeigte „Sie“, gespeichert war „du“)
-            initial={{ ...((ob.questionnaire ?? {}) as Record<string, unknown>), ansprache: kundeBasis?.leadAddress === "du" ? "du" : "sie" } as unknown as Record<string, never>}
-            formate={await loadTerminFormate(ctx.customerId)}
-            readOnly={readOnly}
-            angaben={angaben}
-            allianz={allianz}
-            videoRoomUrl={calendar.videoRoomUrl}
-          />
-        </Step>
-
-        {software ? (
-          <Step n={nextNo()} title="Kalender und freie Zeiten" icon={CalendarDays} done={done("calendar")} open={isOpen("calendar")} id="calendar" current={current === "calendar"}>
+  // ─── Inhalte der gemeinsamen Schritte (wie bisher, jetzt je ein eigener Bildschirm) ──────────────────────────────
+  const kalenderInhalt = (
+    <>
             <p className="mb-4 text-sm text-[color:var(--muted)]">
               Damit Leads nur Termine bekommen, wenn Sie wirklich Zeit haben.
             </p>
@@ -492,11 +426,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 skips={schrittAuswege("calendar", { makler, allianz, uebersprungen: kalenderUebersprungen })}
               />
             ) : null}
-          </Step>
-        ) : null}
-
-        {software ? (
-          <Step n={nextNo()} title="E-Mail-Postfach verbinden" icon={Mail} done={done("mailbox")} open={isOpen("mailbox")} id="mailbox" current={current === "mailbox"}>
+    </>
+  );
+  const postfachInhalt = (
+    <>
             <p className="mb-3 text-sm text-[color:var(--muted)]">
               Damit schreiben Sie Leads direkt aus der App an, mit Vorlagen und auf Wunsch mit dem Angebot im Anhang. Die E-Mails gehen über Ihr eigenes Postfach,
               Antworten landen dort. Wir senden nur E-Mails, die Sie selbst auslösen, und lesen Ihr Postfach nicht.
@@ -529,203 +462,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 <StepExits laterHref={laterHref("mailbox")} readOnly={readOnly} skips={schrittAuswege("mailbox", { makler })} />
               </>
             )}
-          </Step>
-        ) : null}
-
-        <Step n={nextNo()} title="Provisionen prüfen (1 Minute)" icon={Percent} done={provision.confirmed} open={isOpen("provision")} id="provision" current={current === "provision"}>
-          {/* Typ aus dem angenommenen Angebot bekannt → nicht mehr danach fragen. */}
-          <p className="text-sm text-[color:var(--muted)]">{provisionSetupHint(provision.typ, !!ob.offerId)}</p>
-          {/* Rückmeldung an Meta (lib/capi) */}
-          <p className="mt-2 text-sm text-[color:var(--muted)]">{META_LERNT}</p>
-          <VideoHint url={video("provision")} />
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Link href="/buyer/provisionen" className={buttonClass("secondary", "md")}>
-              Provisionen ansehen
-            </Link>
-            {!provision.confirmed ? <SkipButton kind="provision" readOnly={readOnly} label="Passt so" primary /> : null}
-          </div>
-          {software && vertrieb ? <GesellschaftenWahl alle={alleGesellschaften} gewaehlt={vertrieb.vertrieb.gesellschaften} readOnly={!!ctx.demo} vermittlerTyp={vermittlerTyp} /> : null}
-        </Step>
-
-        {software && erstinfo ? (
-          <Step n={nextNo()} title="Erstinformation für Ihre Leads" icon={FileText} done={done("erstinfo")} open={isOpen("erstinfo")} id="erstinfo" current={current === "erstinfo"}>
-            <p className="mb-3 text-sm text-[color:var(--muted)]">
-              Pflicht beim ersten Kontakt (§ 15 VersVermV): Ihr Assistent schickt sie jedem neuen Lead als PDF, Sie bestätigen die Angaben nur einmal.
-            </p>
-            {erstinfo.vollstaendig ? (
-              <div className="mb-3 rounded-[var(--radius-md)] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" data-erstinfo-fertig>
-                Ihre Erstinformation ist fertig: {vermittlerStatusLabel(erstinfo.status)}
-                {erstinfo.registerNummer ? `, Registernummer ${erstinfo.registerNummer}` : ""}
-                {erstinfo.fileName ? ", eigenes PDF hinterlegt" : ", aus Ihren Angaben erstellt"}.{impressumFehlt ? "" : " Sie müssen nichts tun."}
-              </div>
-            ) : (
-              <p className="mb-4 rounded-[var(--radius-md)] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-erstinfo-warnung>
-                Es fehlt noch: {erstinfo.fehlt.join(", ")}.
-              </p>
-            )}
-            {impressumFehlt ? (
-              <div className="mb-4 rounded-[var(--radius-md)] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" data-impressum-fehlt>
-                <p className="mb-3">Tragen Sie Ihr Impressum ein, sonst zeigen Ihre Seiten für Kunden nur die Erstinformation als Anbieterangaben.</p>
-                <ImpressumUrlForm readOnly={readOnly} />
-              </div>
-            ) : null}
-            {erstinfo.vollstaendig ? (
-              <details className="text-sm">
-                <summary className="cursor-pointer font-medium text-[color:var(--brand)]">Angaben ändern</summary>
-                <div className="mt-3">
-                  <ErstinfoForm
-                    initial={{ status: erstinfo.status, registerNummer: erstinfo.registerNummer, fileName: erstinfo.fileName, daten: erstinfo.daten, anrede: erstinfo.anrede }}
-                    impressum={erstinfo.impressum}
-                    confirmed
-                    readOnly={readOnly}
-                  />
-                </div>
-              </details>
-            ) : (
-              <ErstinfoForm
-                initial={{ status: erstinfo.status, registerNummer: erstinfo.registerNummer, fileName: erstinfo.fileName, daten: erstinfo.daten, anrede: erstinfo.anrede }}
-                impressum={erstinfo.impressum}
-                confirmed={!!erstinfo.bestaetigtAt}
-                readOnly={readOnly}
-              />
-            )}
-            {erstinfo.token ? (
-              <p className="mt-4 text-sm text-[color:var(--muted)]">
-                So sehen Ihre Leads sie:{" "}
-                <a href={`/erstinformation/${erstinfo.token}/pdf`} target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
-                  PDF öffnen
-                </a>
-              </p>
-            ) : null}
-            <div className="mt-3">
-              <DatenschutzUrlForm readOnly={readOnly} initial={((ob.websiteInfo as { privacyUrl?: string | null } | null)?.privacyUrl ?? null) || null} />
-            </div>
-            {logo ? <LogoZeile dataUri={logo.dataUri} bestaetigt={logo.bestaetigt} readOnly={readOnly} /> : null}
-          </Step>
-        ) : null}
-
-        {soArbeitet ? (
-          <Step n={nextNo()} title="So arbeitet Ihr Assistent" icon={Route} done={done("assistent")} open={isOpen("assistent")} id="assistent" current={current === "assistent"}>
-            <SoArbeitet d={soArbeitet} produktHref={(p) => `/buyer/einrichtung?schritt=assistent&produkt=${encodeURIComponent(p)}#assistent`} />
-            {!done("assistent") ? <WeiterButton kind="gesehen:assistent" next={laterHref("assistent")} readOnly={readOnly} /> : null}
-          </Step>
-        ) : null}
-
-        <Step n={nextNo()} title="Einwände im Termin (3 Minuten)" icon={MessageCircleQuestion} done={done("einwaende")} open={isOpen("einwaende")} id="einwaende" current={current === "einwaende"}>
-          <p className="text-sm text-[color:var(--muted)]">Eine Seite mit vier Schritten und den Sätzen dazu. Bitte vor dem ersten Termin lesen und einprägen.</p>
-          <a href="/anleitung/einwand-merkblatt.pdf" target="_blank" rel="noopener noreferrer" className={`mt-3 ${buttonClass("secondary", "md")}`}>
-            <FileText className="h-4 w-4" /> Merkblatt öffnen
-          </a>
-          {!done("einwaende") ? <WeiterButton kind="gesehen:einwaende" next={laterHref("einwaende")} readOnly={readOnly} /> : null}
-        </Step>
-
-        {software ? (
-          <Step n={nextNo()} title="Service-Mails in Ihrem Namen" icon={Mail} done={done("serviceMails")} open={isOpen("serviceMails")} id="serviceMails" current={current === "serviceMails"}>
-            {mails ? (
-              <ServiceMails {...mails} canEdit={!readOnly} weiterHref={laterHref("serviceMails")} />
-            ) : (
-              <p className="text-sm text-[color:var(--muted)]" data-service-mails-fertig>
-                {ob.customer.mailFeaturesOff ? "E-Mail-Funktionen sind aus: Sie kopieren die Texte im Kontakt oder öffnen sie im eigenen Mailprogramm." : "Eingerichtet: Terminbestätigung und Erinnerungen gehen in Ihrem Namen raus."}{" "}
-                <Link href="/buyer/einstellungen/assistent#mails" className="font-medium text-[color:var(--brand)] underline">
-                  Ändern unter Einstellungen → Assistent
-                </Link>
-              </p>
-            )}
-          </Step>
-        ) : null}
-
-        {has("policenGesundheit") ? (
-          <Step n={nextNo()} title="Kranken, BU und Leben" icon={ShieldCheck} done={done("policenGesundheit")} open={isOpen("policenGesundheit")} id="policenGesundheit" current={current === "policenGesundheit"}>
-            {done("policenGesundheit") && !gesundheitAn ? (
-              <p className="text-sm text-[color:var(--muted)]">Übersprungen. Freischalten können Sie jederzeit unter Einstellungen.</p>
-            ) : (
-              <PolicenFreischaltungKarte
-                ctx={ctx}
-                ort="einstellungen"
-                className="-mx-5 -my-4"
-                ohneKopf
-                leer={
-                  <p className="text-sm text-[color:var(--muted)]" data-policen-gesundheit-leer>
-                    {ctx.preview
-                      ? "Das schaltet der Inhaber mit seinem eigenen Login frei (mit Zwei-Faktor-Anmeldung), nicht in der Kundenansicht."
-                      : "Policen aus Kranken, BU und Leben schalten wir für Sie frei, sobald die geschützte Ablage bereit ist. Sie müssen jetzt nichts tun."}
-                  </p>
-                }
-              />
-            )}
-            {!done("policenGesundheit") ? <StepExits laterHref={laterHref("policenGesundheit")} readOnly={readOnly} skips={[{ kind: "skip:policenGesundheit:nicht_noetig", label: "Brauche ich nicht" }]} /> : null}
-          </Step>
-        ) : null}
-
-        {bdFragen ? (
-          <section
-            id="beratungsdoku"
-            className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-[color:var(--surface)] shadow-[var(--shadow-md)]"
-            data-einrichtung-frage="beratungsdoku"
-          >
-            <div className="flex items-start gap-2.5 px-5 pb-3 pt-3.5">
-              <ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--brand)]" />
-              <div className="min-w-0 flex-1">
-                <h2 className="text-[15px] font-semibold tracking-tight">{BD_FRAGE_TITEL}</h2>
-                <p className="mt-0.5 text-sm text-[color:var(--muted)]">{BD_FRAGE_TEXT}</p>
-              </div>
-            </div>
-            <BeratungsdokuEinrichtungFrage darf={!readOnly} />
-          </section>
-        ) : bdAn !== null ? (
-          <details
-            id="beratungsdoku"
-            open={schritt === "beratungsdoku"}
-            className="group overflow-hidden rounded-[var(--radius-lg)] border border-dashed border-[color:var(--border)] bg-[color:var(--surface)] [&>summary::-webkit-details-marker]:hidden"
-            data-einrichtung-optional="beratungsdoku"
-          >
-            <summary className="flex cursor-pointer items-center gap-2.5 px-5 py-3.5 group-open:border-b group-open:border-[color:var(--border)]">
-              <ClipboardCheck className="h-4 w-4 shrink-0 text-[color:var(--muted)]" />
-              <span className="flex-1 text-[15px] font-semibold tracking-tight">Beratungsdokumentation</span>
-              <span className="text-xs font-medium text-[color:var(--muted)]">{bdAn ? "an" : "aus"}</span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-[color:var(--muted)] transition group-open:rotate-180" />
-            </summary>
-            <BeratungsdokuSchalter an={bdAn} darf={!readOnly} />
-          </details>
-        ) : null}
-
-        {makler && software ? (
-          vvVersand ? (
-            <details
-              id="maklervollmacht"
-              open={schritt === "maklervollmacht"}
-              className="group overflow-hidden rounded-[var(--radius-lg)] border border-dashed border-[color:var(--border)] bg-[color:var(--surface)] [&>summary::-webkit-details-marker]:hidden"
-              data-einrichtung-optional="maklervollmacht"
-            >
-              <summary className="flex cursor-pointer items-center gap-2.5 px-5 py-3.5 group-open:border-b group-open:border-[color:var(--border)]">
-                <FileSignature className="h-4 w-4 shrink-0 text-[color:var(--muted)]" />
-                <span className="flex-1 text-[15px] font-semibold tracking-tight">Maklervollmacht</span>
-                <span className="text-xs font-medium text-[color:var(--muted)]">{vvVersand === "app" ? "die App schickt sie" : "eigene Vollmacht"}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-[color:var(--muted)] transition group-open:rotate-180" />
-              </summary>
-              <div className="p-5">
-                <VollmachtVersandWahl wert={vvVersand} darf={!readOnly} />
-              </div>
-            </details>
-          ) : (
-            <section
-              id="maklervollmacht"
-              className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-[color:var(--surface)] shadow-[var(--shadow-md)]"
-              data-einrichtung-frage="maklervollmacht"
-            >
-              <div className="flex items-start gap-2.5 px-5 pb-3 pt-3.5">
-                <FileSignature className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--brand)]" />
-                <h2 className="min-w-0 flex-1 text-[15px] font-semibold tracking-tight">{VERSAND_FRAGE}</h2>
-              </div>
-              <div className="px-5 pb-4">
-                <VollmachtVersandWahl wert={null} darf={!readOnly} />
-              </div>
-            </section>
-          )
-        ) : null}
-
-        {kampagnen ? (
-        <Step n={nextNo()} title="Meta freigeben (Werbekonto und Seite)" icon={KeyRound} done={done("metaAccess")} open={isOpen("metaAccess")} id="metaAccess" current={current === "metaAccess"}>
+    </>
+  );
+  const metaInhalt = (
+    <>
           <p className="text-sm text-[color:var(--muted)]">So schalten wir die Anzeigen in Ihrem Werbekonto und Leads kommen direkt bei Ihnen an. Das Budget bleibt bei Ihnen.</p>
           <VideoHint url={video("metaAccess")} />
           {/* Vorprüfung (Ole, 20.11.2026, Einrichtung Herr Lohmann): ohne zweistufige Anmeldung bzw. ohne Bestätigung des zweiten
@@ -838,11 +578,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             />
           </div>
           {hilfeBox}
-        </Step>
-        ) : null}
-
-        {waEnabled ? (
-          <Step n={nextNo()} title="WhatsApp verbinden" icon={MessageCircle} done={done("whatsapp")} open={isOpen("whatsapp") || !!wa || !!weg || (metaStand === "offen" && current === "start")} id="whatsapp" current={current === "whatsapp"}>
+    </>
+  );
+  const whatsappInhalt = (
+    <>
             <VideoHint url={video("whatsapp")} />
             <WhatsAppStep wa={wa} weg={weg} account={waAccount} done={done("whatsapp")} readOnly={readOnly} email={waAccount?.dialog360InviteEmail ?? waInhaberEmail} hilfeSchritt={kampagnen ? "metaAccess" : "whatsapp"} />
             {done("whatsapp") ? <MetaVerifizierungSchritt stand={metaStand} /> : null}
@@ -854,111 +593,675 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                 skips={schrittAuswege("whatsapp", { makler })}
               />
             ) : null}
-          </Step>
-        ) : null}
+    </>
+  );
 
-        {has("bestandImport") ? (
-          <Step n={nextNo()} title="Kundenliste hochladen" icon={Upload} done={done("bestandImport")} open={isOpen("bestandImport")} id="bestandImport" current={current === "bestandImport"}>
-            <p className="text-sm text-[color:var(--muted)]">
-              Für Ihre Bestandskunden-Kampagnen: Laden Sie Ihre Kundenliste als Excel oder CSV hoch. Die App erkennt die Spalten und zeigt vorher eine Vorschau.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Link href="/buyer/bestand/import" className={buttonClass("primary", "md")}>
-                Kundenliste hochladen
-              </Link>
+  // ─── Ein Schritt auf einem eigenen Bildschirm ──────────────────────────────────────────────────────────────────
+  if (schritt) {
+    const gemeinsam = istGemeinsam(schritt);
+    const stelle = schrittStelle(gruppen.selbst, schritt);
+    const fertigHier = isDone(schritt);
+    const weiterHref = gemeinsam ? schrittHref(null) : schrittHref(stelle.weiter);
+    const zurueckHref = gemeinsam ? schrittHref(null) : schrittHref(stelle.zurueck);
+    // Titel und ein Satz Nutzen je Bildschirm (bei Unterfragen: die Frage selbst)
+    let titel = SCHRITT_TITEL[schritt] ?? "Einrichtung";
+    let satz: React.ReactNode = null;
+    let unter: { nummer: number; gesamt: number; name: string } | null = null;
+    let inhalt: React.ReactNode = null;
+    // Hauptaktion „Weiter“ unten, wenn der Schritt erledigt ist und der Inhalt selbst keine hat
+    let weiterKnopf = fertigHier;
+    // Zurück innerhalb eines Schritts (Unterfragen); sonst zum vorherigen Schritt
+    let stelleZurueck: string | null = null;
+    // Schritt hat eigene Ausgänge („Später“, „Brauche ich nicht“): unten kein zweites „Später“
+    let eigeneAuswege = false;
+
+    if (schritt === "questionnaire") {
+      if (software && angaben) {
+        const bestaetigt = bestaetigteTeile(ob.questionnaire);
+        const t: AngabenTeil = asAngabenTeil(teil) ?? angabenStart(fertigHier ? [] : bestaetigt);
+        const n = angabenNachbarn(t);
+        unter = { nummer: n.nummer, gesamt: n.gesamt, name: "Ihre Angaben" };
+        const web = (ob.websiteInfo ?? null) as { registerNumber?: string | null; address?: string | null; phone?: string | null } | null;
+        const formate = await loadTerminFormate(ctx.customerId);
+        const werte: AngabenWerte = {
+          anrede: angaben.anrede,
+          name: angaben.name,
+          firma: erstinfo?.daten.firma ?? "",
+          telefon: angaben.telefon,
+          anschrift: angaben.anschrift,
+          registerNummer: angaben.registerNummer,
+          vorOrt: formate.vorOrt,
+          ansprache: kundeBasis?.leadAddress === "du" ? "du" : "sie",
+        };
+        // Herkunft vorausgefüllter Werte (nur bestätigen lassen)
+        const vonWeb = (wert: string, webWert: string | null | undefined) => !!wert && !!webWert && wert.replace(/\s+/g, " ").trim() === webWert.replace(/\s+/g, " ").trim();
+        const quelle =
+          t === "register"
+            ? werte.registerNummer
+              ? normalizeRegisterNummer(web?.registerNumber) === normalizeRegisterNummer(werte.registerNummer)
+                ? "Ihrem Impressum"
+                : "Ihren Angaben"
+              : null
+            : t === "anschrift"
+              ? werte.anschrift
+                ? vonWeb(werte.anschrift, web?.address)
+                  ? "Ihrem Impressum"
+                  : "Ihren Angaben"
+                : null
+              : t === "telefon"
+                ? werte.telefon
+                  ? vonWeb(werte.telefon, web?.phone)
+                    ? "Ihrem Impressum"
+                    : "Ihren Angaben"
+                  : null
+                : t === "name" && werte.name
+                  ? vonWeb(werte.name, (ob.websiteInfo as { representative?: string | null } | null)?.representative)
+                    ? "Ihrem Impressum"
+                    : "Ihrem Konto"
+                  : null;
+        const fragen: Record<AngabenTeil, [string, string]> = {
+          name: ["Wie heißen Sie?", "So nennt Sie Ihr Assistent gegenüber Ihren Leads."],
+          telefon: ["Unter welcher Nummer erreichen Kunden Sie?", "Steht in Ihrer Erstinformation und Ihrer E-Mail-Signatur."],
+          anschrift: ["Wo ist Ihre Agentur?", "Ihre Geschäftsanschrift für Erstinformation und Signatur."],
+          register: [werte.registerNummer ? "Ist das Ihre Registernummer?" : "Wie lautet Ihre Registernummer?", "Aus dem IHK-Vermittlerregister, Pflichtangabe in der Erstinformation."],
+          vorort: ["Sollen Termine auch vor Ort in Ihrer Agentur stattfinden?", "Telefon und Video bietet Ihr Assistent immer an."],
+          ansprache: ["Wie sollen Ihre Leads angesprochen werden?", "Gilt für WhatsApp, Terminnachrichten und E-Mail-Vorlagen."],
+        };
+        titel = fragen[t][0];
+        satz = fragen[t][1];
+        inhalt = <AngabeFrage key={t} teil={t} werte={werte} quelle={quelle} readOnly={readOnly} danach={laterHref("questionnaire")} />;
+        weiterKnopf = false;
+        if (n.zurueck) stelleZurueck = schrittHref("questionnaire", n.zurueck);
+      } else {
+        satz = "Nur noch, wie Sie arbeiten möchten.";
+        inhalt = (
+          <QuestionnaireForm
+            software={software}
+            initial={{ ...((ob.questionnaire ?? {}) as Record<string, unknown>), ansprache: kundeBasis?.leadAddress === "du" ? "du" : "sie" } as unknown as Record<string, never>}
+            formate={await loadTerminFormate(ctx.customerId)}
+            readOnly={readOnly}
+          />
+        );
+      }
+    } else if (schritt === "provision") {
+      titel = "Stimmen Ihre Provisionen?";
+      satz = "Damit schätzt die App bei jedem Abschluss Ihre Provision.";
+      const gebuchtRoh = (await customerProductKeys(ctx.customerId).catch(() => [] as ProductKey[])).filter((k) => provision.rates[k]);
+      const label = (k: ProductKey) => PROVISION_PRODUCTS.find((p) => p.key === k)?.label ?? k;
+      const alleSaetze = PROVISION_PRODUCTS.filter((p) => p.key !== "sonstiges" && provision.rates[p.key]).map((p) => p.key);
+      // Gebuchte Produkte zuerst; ohne Buchung die ersten drei, der Rest hinter „Weitere Produkte“
+      const gebucht = gebuchtRoh.length ? gebuchtRoh : alleSaetze.slice(0, 3);
+      const weitere = PROVISION_PRODUCTS.filter((p) => alleSaetze.includes(p.key) && !gebucht.includes(p.key));
+      const zeile = (k: ProductKey) => (
+        <li key={k} className="flex items-baseline justify-between gap-4 px-4 py-3">
+          <span className="font-medium">{label(k)}</span>
+          <span className="text-right text-[15px] tabular-nums text-[color:var(--muted)]">{provisionKurz(provision.rates[k]!)}</span>
+        </li>
+      );
+      inhalt = (
+        <div data-provision-schritt>
+          <p className="mb-2 text-sm font-medium">{provision.typ === "makler" ? "Übliche Sätze für Makler" : "Übliche Sätze für Vertreter"}</p>
+          <ul className="divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white text-[15px]" data-provision-gebucht>
+            {gebucht.map(zeile)}
+          </ul>
+          {weitere.length ? (
+            <details className="group/weitere mt-2" data-provision-weitere>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm font-medium text-[color:var(--brand)] [&::-webkit-details-marker]:hidden">
+                Weitere Produkte ({weitere.length})
+                <ChevronDown className="h-4 w-4 transition group-open/weitere:rotate-180" aria-hidden />
+              </summary>
+              <ul className="mt-1 divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white text-[15px]">
+                {weitere.map((p) => zeile(p.key))}
+              </ul>
+            </details>
+          ) : null}
+          {!provision.confirmed ? (
+            <WeiterButton kind="provision" next={laterHref("provision")} readOnly={readOnly} label="Stimmt so" className="mt-6" />
+          ) : null}
+          <Link href="/buyer/provisionen" className="mt-2 flex min-h-11 items-center justify-center text-sm font-medium text-[color:var(--brand)] underline-offset-4 hover:underline">
+            Sätze ändern
+          </Link>
+          {software && vertrieb ? (
+            <details className="mt-4 border-t border-[color:var(--border)] pt-3 text-sm">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-medium [&::-webkit-details-marker]:hidden">
+                Ihre Versicherer für Tarifvorschläge (freiwillig)
+                <ChevronDown className="h-4 w-4 shrink-0 text-[color:var(--muted)]" aria-hidden />
+              </summary>
+              <GesellschaftenWahl alle={alleGesellschaften} gewaehlt={vertrieb.vertrieb.gesellschaften} readOnly={!!ctx.demo} vermittlerTyp={vermittlerTyp} />
+            </details>
+          ) : null}
+        </div>
+      );
+    } else if (schritt === "erstinfo" && erstinfo) {
+      const teile = erstinfoTeile(erstinfo.status);
+      const d = erstinfo.daten;
+      // Wiedereinstieg: alles da, nur noch bestätigen; sonst ab dem ersten Bildschirm mit fehlender Angabe
+      const fehltNurBestaetigung = erstinfo.fehlt.every((f) => f === "Bestätigung der Angaben");
+      const t = teil && teile.includes(teil) ? teil : erstinfo.vollstaendig || fehltNurBestaetigung ? "bestaetigen" : "status";
+      const i = teile.indexOf(t);
+      const naechster = schrittHref("erstinfo", teile[i + 1] ?? "bestaetigen");
+      unter = t === "bestaetigen" ? null : { nummer: i + 1, gesamt: teile.length, name: "Erstinformation" };
+      if (i > 0) stelleZurueck = schrittHref("erstinfo", teile[i - 1]);
+      const impressumUrl = impressumUrlAus(ob.websiteInfo);
+      const titelJe: Record<string, [string, string]> = {
+        status: ["Wie sind Sie registriert?", "So steht es im Vermittlerregister. Der Status bestimmt auch Ihre Provisionssätze."],
+        versicherer: [erstinfo.status === "mehrfachvertreter" ? "Für welche Versicherer sind Sie tätig?" : "Für welchen Versicherer sind Sie tätig?", "Pflichtangabe für Vertreter."],
+        impressum: [impressumUrl ? "Ist das Ihr Impressum?" : "Wo steht Ihr Impressum?", "Ihre Seiten für Kunden verlinken es als Anbieterangaben."],
+        ihk: ["Bei welcher IHK sind Sie registriert?", "Pflichtangabe in der Erstinformation."],
+        pflicht: ["Stimmen diese Angaben?", "Übliche Werte, bitte nur ändern, wenn es bei Ihnen anders ist."],
+        bestaetigen: [
+          erstinfo.vollstaendig ? "Ihre Erstinformation ist fertig" : "Bitte einmal prüfen und bestätigen",
+          "Ihr Assistent schickt sie jedem neuen Lead beim ersten Kontakt, das ist Pflicht (§ 15 VersVermV).",
+        ],
+      };
+      titel = titelJe[t][0];
+      satz = titelJe[t][1];
+      weiterKnopf = t === "bestaetigen" && erstinfo.vollstaendig;
+      inhalt =
+        t === "impressum" ? (
+          <ImpressumBestaetigen url={impressumUrl} weiter={naechster} readOnly={readOnly} />
+        ) : t === "bestaetigen" ? (
+          erstinfo.vollstaendig ? (
+            <div data-erstinfo-fertig>
+              <p className="flex items-center gap-2 text-[15px] font-medium text-[color:var(--success)]">
+                <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden /> Bestätigt, Sie müssen nichts tun.
+              </p>
+              {erstinfo.token ? (
+                <a href={`/erstinformation/${erstinfo.token}/pdf`} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-[color:var(--brand)] underline-offset-4 hover:underline">
+                  So sehen Ihre Leads sie (PDF)
+                </a>
+              ) : null}
+              <p className="text-sm">
+                <a href={schrittHref("erstinfo", "status")} className="inline-flex min-h-11 items-center font-medium text-[color:var(--brand)] underline-offset-4 hover:underline">
+                  Angaben ändern
+                </a>
+              </p>
+              <div className="mt-2">
+                <DatenschutzUrlForm readOnly={readOnly} initial={((ob.websiteInfo as { privacyUrl?: string | null } | null)?.privacyUrl ?? null) || null} />
+              </div>
+              {logo ? <LogoZeile dataUri={logo.dataUri} bestaetigt={logo.bestaetigt} readOnly={readOnly} /> : null}
             </div>
-            {!done("bestandImport") ? <StepExits laterHref={laterHref("bestandImport")} readOnly={readOnly} skips={[{ kind: "skip:bestandImport:spaeter", label: "Mache ich später selbst" }]} /> : null}
-          </Step>
-        ) : null}
-
-        {has("reviewLink") ? (
-          <Step n={nextNo()} title="Google-Bewertungslink hinterlegen" icon={Star} done={done("reviewLink")} open={isOpen("reviewLink")} id="reviewLink" current={current === "reviewLink"}>
-            <p className="text-sm text-[color:var(--muted)]">
-              Für Empfehlungen und Bewertungen: Mit Ihrem Link „Bewertung schreiben“ aus dem Google-Unternehmensprofil bittet die App zufriedene Kunden um eine Bewertung.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Link href="/buyer/empfehlungen" className={buttonClass("primary", "md")}>
-                Link hinterlegen
-              </Link>
+          ) : (
+            <ErstinfoBestaetigen
+              daten={d}
+              anrede={erstinfo.anrede}
+              registerNummer={erstinfo.registerNummer ?? d.registerNummer}
+              fileName={erstinfo.fileName}
+              vorschauHref={erstinfo.token ? `/erstinformation/${erstinfo.token}/pdf` : null}
+              weiter={laterHref("erstinfo")}
+              readOnly={readOnly}
+              bearbeiten={{
+                status: schrittHref("erstinfo", "status"),
+                versicherer: teile.includes("versicherer") ? schrittHref("erstinfo", "versicherer") : null,
+                register: schrittHref("questionnaire", "register"),
+                adresse: schrittHref("questionnaire", "anschrift"),
+                ihk: schrittHref("erstinfo", "ihk"),
+                pflicht: schrittHref("erstinfo", "pflicht"),
+                impressum: schrittHref("erstinfo", "impressum"),
+              }}
+              impressum={impressumUrl}
+            />
+          )
+        ) : (
+          <ErstinfoTeil
+            key={t}
+            teil={t as "status" | "versicherer" | "ihk" | "pflicht"}
+            daten={d}
+            weiter={naechster}
+            readOnly={readOnly}
+            ausImpressum={t === "status" && !!erstinfo.impressum?.status}
+          />
+        );
+    } else if (schritt === "maklervollmacht") {
+      titel = VERSAND_FRAGE;
+      satz = "Für Ihre Kunden, die Sie als Makler beauftragen.";
+      inhalt = <VollmachtVersandWahl wert={vvVersand ?? null} darf={!readOnly} />;
+    } else if (schritt === "serviceMails") {
+      titel = "Service-Mails in Ihrem Namen";
+      inhalt = mails ? (
+        <ServiceMails {...mails} canEdit={!readOnly} weiterHref={laterHref("serviceMails")} />
+      ) : (
+        <p className="text-[15px]" data-service-mails-fertig>
+          {ob.customer.mailFeaturesOff ? "E-Mail-Funktionen sind aus: Sie kopieren die Texte im Kontakt oder öffnen sie im eigenen Mailprogramm." : "Eingerichtet: Terminbestätigung und Erinnerungen gehen in Ihrem Namen raus."}{" "}
+          <Link href="/buyer/einstellungen/assistent#mails" className="font-medium text-[color:var(--brand)] underline">
+            Ändern unter Einstellungen
+          </Link>
+        </p>
+      );
+      weiterKnopf = !mails;
+    } else if (schritt === "policenGesundheit") {
+      // Zwei-Faktor-Anmeldung bleibt Voraussetzung (AVV-Ergänzung § 5, docs/datenschutz.md TOM: Gesundheitsdaten, Art. 9
+      // DSGVO). Der Schritt erklärt nur noch in einem Satz, die Karte führt mit einer Hauptaktion durch.
+      titel = "Kranken, BU und Leben einschalten";
+      eigeneAuswege = true;
+      inhalt = (
+        <>
+          {fertigHier && !gesundheitAn ? (
+            <p className="text-[15px] text-[color:var(--muted)]">Übersprungen. Einschalten können Sie es jederzeit unter Einstellungen.</p>
+          ) : (
+            <PolicenFreischaltungKarte
+              ctx={ctx}
+              ort="einstellungen"
+              className="-mx-5"
+              ohneKopf
+              leer={
+                <p className="text-[15px] text-[color:var(--muted)]" data-policen-gesundheit-leer>
+                  {ctx.preview
+                    ? "Das schaltet der Inhaber mit seinem eigenen Login frei (mit Zwei-Faktor-Anmeldung), nicht in der Kundenansicht."
+                    : "Wir schalten es für Sie frei, sobald die geschützte Ablage bereit ist. Sie müssen jetzt nichts tun."}
+                </p>
+              }
+            />
+          )}
+          {!fertigHier ? <StepExits laterHref={laterHref("policenGesundheit")} readOnly={readOnly} skips={[{ kind: "skip:policenGesundheit:nicht_noetig", label: "Brauche ich nicht" }]} /> : null}
+        </>
+      );
+    } else if (schritt === "beratungsdoku") {
+      titel = "Beratungsdokumentation vorbereiten lassen?";
+      satz = "Spart Ihnen nach jedem Termin die Schreibarbeit.";
+      inhalt = (
+        <div data-beratungsdoku-schritt>
+          <ol className="space-y-3 text-[15px]">
+            {[
+              "Nach jedem Termin füllt die App die Dokumentation aus Ihren Notizen und dem Chat vor.",
+              "Sie prüfen sie an der Terminkarte und ergänzen, was fehlt.",
+              "Mit einem Tipp geht sie an Ihren Kunden zur Bestätigung.",
+            ].map((x, i) => (
+              <li key={x} className="flex gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold tabular-nums text-[color:var(--brand-dark)] ring-1 ring-[color:var(--brand)]/20" aria-hidden>
+                  {i + 1}
+                </span>
+                <span>{x}</span>
+              </li>
+            ))}
+          </ol>
+          {fertigHier ? (
+            <div className="mt-5 rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white">
+              <BeratungsdokuSchalter an={bdAn ?? false} darf={!readOnly} />
             </div>
-            {!done("reviewLink") ? (
-              <StepExits laterHref={laterHref("reviewLink")} readOnly={readOnly} skips={[{ kind: "skip:reviewLink:nicht_noetig", label: "Ich habe kein Google-Profil" }]} />
-            ) : null}
-          </Step>
-        ) : null}
-
-        {has("team") ? (
-          <Step n={nextNo()} title="Team einladen" icon={Users} done={done("team")} open={isOpen("team")} id="team" current={current === "team"}>
-            <p className="text-sm text-[color:var(--muted)]">Laden Sie Ihre Berater ein. Jeder bekommt einen eigenen Login und sieht nur seine Leads.</p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Link href="/buyer/team" className={buttonClass("primary", "md")}>
-                Berater einladen
-              </Link>
+          ) : (
+            <div className="-mx-5 mt-5">
+              <BeratungsdokuEinrichtungFrage darf={!readOnly} />
             </div>
-            {!done("team") ? <StepExits laterHref={laterHref("team")} readOnly={readOnly} skips={[{ kind: "skip:team:spaeter", label: "Mache ich später" }]} /> : null}
-          </Step>
-        ) : null}
-
-        {/* Letzter Schritt (Ole, 24.11.2026): iPhone-App aus dem App Store, erledigt mit der ersten Anmeldung in der App
-            oder „Ich habe kein iPhone“ (components/iphone-app.tsx, lib/app-store-server.ts) */}
-        <Step n={nextNo()} title="App aufs Handy" icon={Smartphone} done={appDone} open={isOpen("app")} id="app" current={current === "app"}>
+          )}
+        </div>
+      );
+    } else if (schritt === "bestandImport" || schritt === "reviewLink" || schritt === "team") {
+      const m = {
+        bestandImport: { satz: "Für Ihre Bestandskunden-Kampagnen: Excel oder CSV hochladen, die App erkennt die Spalten.", href: "/buyer/bestand/import", knopf: "Kundenliste hochladen", skip: { kind: "skip:bestandImport:spaeter", label: "Mache ich später selbst" } },
+        reviewLink: { satz: "Mit Ihrem Link „Bewertung schreiben“ bittet die App zufriedene Kunden um eine Google-Bewertung.", href: "/buyer/empfehlungen", knopf: "Link hinterlegen", skip: { kind: "skip:reviewLink:nicht_noetig", label: "Ich habe kein Google-Profil" } },
+        team: { satz: "Jeder Berater bekommt einen eigenen Login und sieht nur seine Leads.", href: "/buyer/team", knopf: "Berater einladen", skip: { kind: "skip:team:spaeter", label: "Mache ich später" } },
+      }[schritt];
+      satz = m.satz;
+      eigeneAuswege = true;
+      inhalt = (
+        <>
+          {!fertigHier ? (
+            <Link href={m.href} className={buttonClass("primary", "md", "min-h-[52px] w-full text-base font-semibold")}>
+              {m.knopf}
+            </Link>
+          ) : null}
+          {!fertigHier ? <StepExits laterHref={laterHref(schritt)} readOnly={readOnly} skips={[m.skip]} /> : null}
+        </>
+      );
+    } else if (schritt === "app") {
+      titel = "App aufs Handy";
+      inhalt = (
+        <>
           <VideoHint url={video("app")} />
+          <ol className="mb-5 space-y-2 text-[15px]" data-app-schritte>
+            <li className="flex gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-[color:var(--brand-dark)] ring-1 ring-[color:var(--brand)]/20" aria-hidden>
+                1
+              </span>
+              App installieren und mit Ihrem Login anmelden.
+            </li>
+            <li className="flex gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-[color:var(--brand-dark)] ring-1 ring-[color:var(--brand)]/20" aria-hidden>
+                2
+              </span>
+              Bei „Mitteilungen erlauben?“ auf Erlauben tippen.
+            </li>
+          </ol>
           <IphoneAppSchritt geraet={geraet} appUrl={appHost()} readOnly={readOnly} angemeldet={appAngemeldet} />
-        </Step>
+        </>
+      );
+    } else if (schritt === "calendar") {
+      titel = "Kalender verbinden";
+      inhalt = kalenderInhalt;
+      weiterKnopf = false;
+    } else if (schritt === "mailbox") {
+      titel = "E-Mail-Postfach verbinden";
+      inhalt = postfachInhalt;
+      weiterKnopf = false;
+    } else if (schritt === "metaAccess") {
+      titel = "Meta-Konto freigeben";
+      inhalt = metaInhalt;
+      weiterKnopf = false;
+    } else if (schritt === "whatsapp") {
+      titel = "WhatsApp verbinden";
+      inhalt = whatsappInhalt;
+      weiterKnopf = false;
+    }
 
-        {/* „Start“ ohne Nummer: kein eigener Schritt des Kunden, die Zählung oben („x von y“) passt so zu den Nummern */}
-        <Step title="Start" icon={Rocket} done={!!ob.liveAt} open={current === "start"} current={current === "start" && !ob.liveAt}>
-          {software && waVerbunden && !ob.liveAt ? (
-            <div className="mb-4">
-              <TestleadSelbst phone={eiTel} readOnly={readOnly} schonGetestet={!!ob.testLeadAt} />
+    return (
+      <main className="mx-auto w-full max-w-xl flex-1 px-4 py-4 sm:px-6 sm:py-8" data-einrichtung-schritt={schritt}>
+        <nav className="flex min-h-11 items-center justify-between gap-3" aria-label="Einrichtung">
+          <Link href={schrittHref(null)} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-sm font-medium text-[color:var(--muted)] hover:text-[color:var(--brand)]">
+            <ArrowLeft className="h-4 w-4" aria-hidden /> Übersicht
+          </Link>
+          {!gemeinsam ? (
+            <span className="text-sm tabular-nums text-[color:var(--muted)]" data-schritt-zaehler>
+              Schritt {stelle.nummer} von {stelle.gesamt}
+            </span>
+          ) : (
+            <span className="text-sm text-[color:var(--muted)]">Gemeinsamer Schritt</span>
+          )}
+        </nav>
+        {!gemeinsam ? <Segmente schritte={gruppen.selbst} aktuell={schritt} /> : null}
+        <section key={`${schritt}-${teil ?? ""}`} className="schritt-in mt-5 rounded-[var(--radius-lg)] bg-[color:var(--brand-soft)] p-5 sm:p-7" aria-labelledby="schritt-titel">
+          {unter ? (
+            <p className="text-sm font-medium text-[color:var(--brand-dark)]" data-unterfrage>
+              {unter.name}, Frage {unter.nummer} von {unter.gesamt}
+            </p>
+          ) : fertigHier && !gemeinsam ? (
+            <p className="flex items-center gap-1.5 text-sm font-medium text-[color:var(--success)]">
+              <CheckCircle2 className="h-4 w-4" aria-hidden /> Erledigt
+            </p>
+          ) : null}
+          <h1 id="schritt-titel" className="mt-1 text-[22px] font-semibold leading-tight tracking-tight text-pretty sm:text-2xl">
+            {titel}
+          </h1>
+          {satz ? <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--foreground)]/80">{satz}</p> : null}
+          {gemeinsam && !fertigHier ? (
+            <p className="mt-3 flex gap-2 rounded-[var(--radius-md)] bg-white px-4 py-3 text-[15px] shadow-[var(--shadow-sm)]" data-gemeinsam-hinweis>
+              <Video className="mt-0.5 h-5 w-5 shrink-0 text-[color:var(--brand)]" aria-hidden />
+              <span>
+                Das erledigen wir gemeinsam im Einrichtungstermin. Sie können auch jetzt schon selbst starten.
+              </span>
+            </p>
+          ) : null}
+          <div className="mt-6">{inhalt}</div>
+          {weiterKnopf ? (
+            <Link href={weiterHref} className={buttonClass("primary", "md", "mt-6 min-h-[52px] w-full text-base font-semibold")} data-schritt-weiter>
+              {stelle.weiter || gemeinsam ? "Weiter" : "Zur Übersicht"}
+            </Link>
+          ) : null}
+        </section>
+        <div className="mt-3 flex min-h-11 items-center justify-between gap-3 text-sm">
+          {stelleZurueck ?? (stelle.zurueck && !gemeinsam) ? (
+            <Link href={stelleZurueck ?? zurueckHref} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-sm)] px-2 font-medium text-[color:var(--muted)] hover:text-[color:var(--brand)]">
+              <ArrowLeft className="h-4 w-4" aria-hidden /> Zurück
+            </Link>
+          ) : (
+            <span />
+          )}
+          {!fertigHier && !gemeinsam && !eigeneAuswege ? (
+            <Link href={laterHref(schritt)} className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-2 font-medium text-[color:var(--muted)] hover:text-[color:var(--brand)]" data-schritt-spaeter>
+              Später
+            </Link>
+          ) : null}
+        </div>
+      </main>
+    );
+  }
+
+  // ─── Übersicht: was erledigt ist, was offen, „Weiter machen“ als Hauptaktion ─────────────────────────────────────
+  const selbstErledigt = gruppen.selbst.filter((s) => s.done).length;
+  const gemeinsamErledigt = gruppen.gemeinsam.filter((s) => s.done).length;
+  const start = !ob.liveAt && selbstErledigt === 0;
+  return (
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <PageHeader back="/buyer" title="Einrichtung" subtitle={einrichtungUntertitel(ob, new Date(nowMs()))} />
+
+      {/* Ihr Teil: Fortschritt in Segmenten (je Schritt eins) und EINE Hauptaktion */}
+      <section className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-[color:var(--surface)] shadow-[var(--shadow-md)]" aria-labelledby="selbst-titel" data-setup-progress>
+        <div className="p-5 sm:p-6">
+          {gruppen.selbstFertig ? (
+            <div className="text-center" data-selbst-fertig>
+              <div className="haken-kreis mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200" aria-hidden>
+                <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" className="haken-strich" stroke="var(--success)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              <h2 id="selbst-titel" className="mt-4 text-[22px] font-semibold tracking-tight">
+                {fertig ? "Alles eingerichtet, Sie sind live." : "Ihr Teil ist erledigt."}
+              </h2>
+              <p className="mx-auto mt-1 max-w-sm text-[15px] text-[color:var(--muted)]">
+                {fertig ? "Neue Leads bekommen jetzt in wenigen Minuten eine Nachricht." : gruppen.gemeinsamFertig ? "Den Rest erledigen wir bis zum Start." : "Der Rest folgt gemeinsam im Einrichtungstermin."}
+              </p>
+            </div>
+          ) : (
+            <>
+              {leoGruss && start ? (
+                <div className="mb-5 flex items-center gap-4" data-leo-willkommen>
+                  <Leo pose="hallo" size={96} wippen className="max-[359px]:h-20 max-[359px]:w-20" />
+                  <div className="min-w-0">
+                    <p className="text-lg font-semibold leading-snug">{leoGruss.titel}</p>
+                    <p className="mt-1 text-[15px] text-[color:var(--muted)]">{leoGruss.text}</p>
+                  </div>
+                </div>
+              ) : null}
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id="selbst-titel" className="text-[15px] font-semibold">
+                  Erledigen Sie selbst
+                </h2>
+                <span className="text-sm tabular-nums text-[color:var(--muted)]">
+                  {selbstErledigt} von {gruppen.selbst.length}
+                </span>
+              </div>
+              <Segmente schritte={gruppen.selbst} aktuell={gruppen.naechster} />
+              <p className="mt-3 text-sm text-[color:var(--muted)]">
+                Noch ca. {gruppen.minutenOffen} Minuten, eine Frage nach der anderen. Jede Antwort wird sofort gespeichert.
+              </p>
+              <Link
+                href={schrittHref(gruppen.naechster)}
+                className={buttonClass("primary", "md", "mt-5 h-auto min-h-[52px] w-full justify-between gap-3 whitespace-normal px-5 py-3 text-left text-base font-semibold")}
+                data-weiter-machen
+              >
+                <span className="min-w-0">
+                  {start ? "Los geht’s" : "Weiter"}: {SCHRITT_TITEL[gruppen.naechster ?? ""]}
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0" aria-hidden />
+              </Link>
+            </>
+          )}
+        </div>
+        <ol className="border-t border-[color:var(--border)]" aria-label="Ihre Schritte">
+          {gruppen.selbst.map((s, i) => (
+            <SchrittZeile key={s.key} id={s.key} href={schrittHref(s.key)} titel={SCHRITT_TITEL[s.key]} done={s.done} nummer={i + 1} aktuell={s.key === gruppen.naechster} />
+          ))}
+        </ol>
+      </section>
+
+      {/* Gemeinsam im Einrichtungstermin: kompakt, mit Status; selbst starten bleibt möglich (Zeile antippen) */}
+      {gruppen.gemeinsam.length ? (
+        <section className="mt-6 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-[color:var(--surface)] shadow-[var(--shadow-sm)]" aria-labelledby="gemeinsam-titel" data-gemeinsam>
+          <div className="flex items-start gap-3 p-5 sm:p-6">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--brand-soft)] text-[color:var(--brand)]" aria-hidden>
+              <Video className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id="gemeinsam-titel" className="text-[15px] font-semibold">
+                  Machen wir gemeinsam im Einrichtungstermin
+                </h2>
+                <span className="shrink-0 text-sm tabular-nums text-[color:var(--muted)]">
+                  {gemeinsamErledigt} von {gruppen.gemeinsam.length}
+                </span>
+              </div>
+              {gruppen.gemeinsamFertig ? (
+                <p className="mt-1 text-sm text-[color:var(--muted)]">Alles verbunden.</p>
+              ) : helpUpcoming ? (
+                <p className="mt-1 text-[15px]" data-einrichtungstermin>
+                  Ihr Termin: <b className="font-semibold">{timeFmt(ob.helpCallAt!)} Uhr</b>.{" "}
+                  {ob.helpCallUrl ? (
+                    <a href={ob.helpCallUrl} target="_blank" rel="noreferrer" className="font-medium text-[color:var(--brand)] underline">
+                      Zum Video-Termin
+                    </a>
+                  ) : null}
+                </p>
+              ) : (
+                <p className="mt-1 text-sm text-[color:var(--muted)]">Wir verbinden es zusammen per Video, Sie müssen nichts vorbereiten.</p>
+              )}
+            </div>
+          </div>
+          <ul className="border-t border-[color:var(--border)]">
+            {gruppen.gemeinsam.map((s) => (
+              <SchrittZeile key={s.key} id={s.key} href={schrittHref(s.key)} titel={SCHRITT_TITEL[s.key]} done={s.done} icon={GEMEINSAM_ICON[s.key]} offenText="im Termin" />
+            ))}
+          </ul>
+          {!gruppen.gemeinsamFertig && !helpUpcoming && !ob.liveAt ? (
+            <div className="border-t border-[color:var(--border)] p-5 sm:p-6" id="hilfetermin">
+              {slots60.length ? (
+                <>
+                  <p className="mb-3 text-[15px] font-medium">Termin wählen (60 Minuten per Video)</p>
+                  <HelpCallPicker slots={slots60} readOnly={readOnly} minuten={60} knopf="Einrichtungstermin buchen" />
+                </>
+              ) : (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" data-hilfetermin-ohne-zeiten>
+                  <span className="text-[color:var(--muted)]">Noch kein Termin? Wir melden uns, oder:</span>
+                  {PROVIDER.phone ? (
+                    <a href={`tel:${PROVIDER.phone.replace(/[^\d+]/g, "")}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--brand)]">
+                      <Phone className="h-4 w-4" aria-hidden /> {PROVIDER.phone} anrufen
+                    </a>
+                  ) : null}
+                  {rueckrufHref ? (
+                    <a href={rueckrufHref} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[color:var(--brand)]">
+                      Rückruf anfragen
+                    </a>
+                  ) : null}
+                </div>
+              )}
             </div>
           ) : null}
-          {kampagnen ? (
-            <>
-              <p className="text-sm text-[color:var(--muted)]">
-                {startNochVorne(ob.startDate, new Date(nowMs())) ? `Am ${dateFmt(ob.startDate)} ` : "Zum Start "}
-                gehen die Anzeigen live.{" "}
-                {software && waVerbunden
-                  ? "Neue Leads bekommen innerhalb weniger Minuten eine WhatsApp-Nachricht und können direkt einen Termin buchen."
-                  : software
-                    ? "Jeder neue Lead steht sofort in Ihrer App. Sobald WhatsApp verbunden ist, schreibt Ihr Assistent ihn innerhalb weniger Minuten an."
-                  : "Jeder neue Lead kommt sofort per E-Mail und steht hier im Kundenbereich unter „Leads“."}
-              </p>
-              <p className="mt-2 text-sm text-[color:var(--muted)]">
-                Ihr Werbebudget können Sie jederzeit selbst anpassen:{" "}
-                <Link href="/buyer/wachstum#budget" className="font-medium text-[color:var(--brand)] underline">
-                  Budget ändern
-                </Link>
-              </p>
-            </>
-          ) : (
-            <p className="text-sm text-[color:var(--muted)]" data-start-ppl>
-              {startNochVorne(ob.startDate, new Date(nowMs())) ? `Ab ${dateFmt(ob.startDate)} ` : "Ab dem Start "}
-              bekommt jeder Lead, den Sie per Pay-per-Lead bestellen, innerhalb weniger Minuten eine WhatsApp-Nachricht und kann direkt einen Termin buchen. Leads bestellen Sie
-              unter <b>Wachstum → Leads bestellen</b>.
-            </p>
-          )}
-{MONATSBERICHTE_AKTIV ? (
+        </section>
+      ) : null}
+
+      {/* Unser Teil und Start (zählt nicht in den Fortschritt des Kunden) */}
+      <Step title="Start" icon={Rocket} done={!!ob.liveAt}>
+        {!ob.liveAt ? <OurPart ours={progress.ours} startDate={startNochVorne(ob.startDate, new Date(nowMs())) ? ob.startDate : null} /> : null}
+        {software && waVerbunden && !ob.liveAt ? (
+          <div className="mt-4">
+            <TestleadSelbst phone={eiTel} readOnly={readOnly} schonGetestet={!!ob.testLeadAt} />
+          </div>
+        ) : null}
+        {kampagnen ? (
+          <p className="mt-3 text-sm text-[color:var(--muted)]">
+            {startNochVorne(ob.startDate, new Date(nowMs())) ? `Am ${dateFmt(ob.startDate)} ` : "Zum Start "}
+            gehen die Anzeigen live. Ihr Werbebudget passen Sie jederzeit selbst an:{" "}
+            <Link href="/buyer/wachstum#budget" className="font-medium text-[color:var(--brand)] underline">
+              Budget ändern
+            </Link>
+          </p>
+        ) : (
+          <p className="mt-3 text-sm text-[color:var(--muted)]" data-start-ppl>
+            {startNochVorne(ob.startDate, new Date(nowMs())) ? `Ab ${dateFmt(ob.startDate)} ` : "Ab dem Start "}
+            bekommt jeder Lead, den Sie per Pay-per-Lead bestellen, in wenigen Minuten eine WhatsApp-Nachricht. Leads bestellen Sie unter <b>Wachstum → Leads bestellen</b>.
+          </p>
+        )}
+        {MONATSBERICHTE_AKTIV ? (
           <p className="mt-2 text-sm text-[color:var(--muted)]" data-start-monatsbericht>
-            Anfang jedes Monats bekommen Sie Ihren Monatsbericht per E-Mail: Leads, Termine, Abschlüsse und Gewinn im Vergleich zum Vormonat. Alle Berichte finden
-            Sie unter{" "}
+            Ihren Monatsbericht bekommen Sie Anfang jedes Monats per E-Mail, alle Berichte unter{" "}
             <Link href="/buyer/zahlen#monatsberichte" className="font-medium text-[color:var(--brand)] underline">
               Zahlen → Monatsberichte
             </Link>
             .
           </p>
-          ) : null}
-        </Step>
-      </div>
-      {/* Einführungsvideo unter den Schritten, damit am Handy der nächste Schritt auf den ersten Bildschirm passt (UX-Runde 19.11.2026) */}
+        ) : null}
+      </Step>
+
       {newUi && !readOnly ? (
         <p className="mt-5 text-sm">
           <Link href="/buyer/einfuehrung" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--brand)]" data-einrichtung-video>
-            <PlayCircle className="h-4 w-4" /> So arbeiten Sie mit der Software: Einführungsvideo (ca. 4 Minuten)
+            <PlayCircle className="h-4 w-4" aria-hidden /> So arbeiten Sie mit der Software: Einführungsvideo (ca. 4 Minuten)
           </Link>
         </p>
       ) : null}
     </main>
+  );
+}
+
+const GEMEINSAM_ICON: Record<string, typeof Rocket> = { metaAccess: KeyRound, whatsapp: MessageCircle, calendar: CalendarDays, mail: Mail, mailbox: Mail };
+
+/**
+ * Fortschritt in Segmenten, je Selbst-Schritt eins (der Ablauf ist wirklich eine Folge): erledigt voll, aktuell
+ * halb, offen leer. Der eine markante Moment der Seite, ruhig und ohne Bewegung.
+ */
+function Segmente({ schritte, aktuell }: { schritte: Schritt[]; aktuell: string | null }) {
+  const erledigt = schritte.filter((s) => s.done).length;
+  return (
+    <div
+      className="mt-3 flex gap-1"
+      role="progressbar"
+      aria-label="Fortschritt der Einrichtung"
+      aria-valuemin={0}
+      aria-valuemax={schritte.length}
+      aria-valuenow={erledigt}
+      aria-valuetext={`${erledigt} von ${schritte.length} Schritten erledigt`}
+      data-segmente
+    >
+      {schritte.map((s) => (
+        <span
+          key={s.key}
+          className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${
+            s.done ? "bg-[color:var(--brand)]" : s.key === aktuell ? "bg-[color:var(--brand)]/35" : "bg-[color:var(--border-strong)]"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Zeile der Übersicht: Status links, Titel, Pfeil. Ganze Zeile antippbar (mind. 56 px). */
+function SchrittZeile({
+  id,
+  href,
+  titel,
+  done,
+  nummer,
+  aktuell = false,
+  icon: Icon,
+  offenText,
+}: {
+  id: string;
+  href: string;
+  titel: string;
+  done: boolean;
+  nummer?: number;
+  aktuell?: boolean;
+  icon?: typeof Rocket;
+  offenText?: string;
+}) {
+  return (
+    <li id={id} className="scroll-mt-20 border-b border-[color:var(--border)] last:border-b-0">
+      <Link
+        href={href}
+        className={`flex min-h-14 items-center gap-3 px-5 py-2.5 transition hover:bg-[color:var(--surface-sunken)] focus-visible:bg-[color:var(--surface-sunken)] focus-visible:outline-none sm:px-6 ${aktuell ? "bg-[color:var(--brand-soft)]/50" : ""}`}
+        aria-current={aktuell ? "step" : undefined}
+        data-schritt-zeile={id}
+      >
+        {done ? (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[color:var(--success)] ring-1 ring-emerald-200">
+            <Check className="h-4 w-4" aria-hidden />
+          </span>
+        ) : Icon ? (
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--surface-sunken)] text-[color:var(--muted)] ring-1 ring-[color:var(--border)]">
+            <Icon className="h-4 w-4" aria-hidden />
+          </span>
+        ) : (
+          <span
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ring-1 ${aktuell ? "bg-[color:var(--brand)] text-white ring-[color:var(--brand)]" : "bg-white text-[color:var(--muted)] ring-[color:var(--border-strong)]"}`}
+            aria-hidden
+          >
+            {nummer}
+          </span>
+        )}
+        <span className={`min-w-0 flex-1 text-[15px] ${done ? "text-[color:var(--muted)]" : "font-medium"}`}>{titel}</span>
+        <span className="shrink-0 text-xs font-medium text-[color:var(--muted)]">{done ? <span className="sr-only">erledigt</span> : aktuell ? <span className="text-[color:var(--brand)]">Als Nächstes</span> : offenText ?? <span className="sr-only">offen</span>}</span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[color:var(--muted)]" aria-hidden />
+      </Link>
+    </li>
   );
 }
 
@@ -968,7 +1271,7 @@ function OurPart({ ours, startDate }: { ours: { key: string; done: boolean }[]; 
   const label = (k: string) =>
     k === "whatsapp" ? "WhatsApp verbinden" : k === "campaign" ? "Kampagne & Leadformular" : k === "testLead" ? "Testlead" : startDate ? `Start am ${short.format(startDate)}` : "Start";
   return (
-    <div className="mt-4 border-t border-[color:var(--border)] pt-3 text-sm">
+    <div className="mt-2 text-sm">
       <span className="font-medium">Unser Teil: </span>
       <span className="text-[color:var(--muted)]">
         {ours.map((o, i) => (
@@ -1007,46 +1310,16 @@ function appHost(): string {
   }
 }
 
-function Step({
-  n,
-  title,
-  icon: Icon,
-  done,
-  open,
-  id,
-  current = false,
-  children,
-}: {
-  /** Nächster offener Schritt: hervorgehoben mit „Als Nächstes“ (UX-Runde 19.11.2026). */
-  current?: boolean;
-  id?: string;
-  /** Nummer; ohne Nummer (z. B. „Start“) zählt der Schritt nicht zu „x von y erledigt“ */
-  n?: number;
-  title: string;
-  icon: typeof Rocket;
-  done: boolean;
-  /** Nur der nächste offene Schritt ist aufgeklappt. */
-  open: boolean;
-  children: React.ReactNode;
-}) {
-  // Erledigte Schritte sind zugeklappt (antippen zum Ansehen), offene aufgeklappt.
+/** Ruhige Infokarte (Start, unser Teil): kein Schritt des Kunden, zählt nicht mit. */
+function Step({ title, icon: Icon, done, children }: { title: string; icon: typeof Rocket; done: boolean; children: React.ReactNode }) {
   return (
-    <details
-      id={id}
-      open={open}
-      data-schritt-aktuell={current ? "" : undefined}
-      className={`group scroll-mt-20 overflow-hidden rounded-[var(--radius-lg)] border bg-[color:var(--surface)] shadow-[var(--shadow-md)] [&>summary::-webkit-details-marker]:hidden ${current ? "border-[color:var(--brand)] ring-2 ring-[color:var(--brand)]/15" : "border-[color:var(--border)]"}`}
-    >
-      <summary className="flex cursor-pointer items-center gap-2.5 px-5 py-3.5 group-open:border-b group-open:border-[color:var(--border)]">
-        {done ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" /> : <Icon className="h-4 w-4 shrink-0 text-[color:var(--muted)]" />}
-        <span className={`flex-1 text-[15px] font-semibold tracking-tight ${done ? "text-[color:var(--muted)]" : ""}`}>
-          {n ? `${n}. ` : ""}{title}
-        </span>
-        {done ? <span className="text-xs font-semibold text-emerald-700">erledigt</span> : current ? <span className="text-xs font-semibold text-[color:var(--brand)]">Als Nächstes</span> : null}
-        <ChevronDown className="h-4 w-4 shrink-0 text-[color:var(--muted)] transition group-open:rotate-180" />
-      </summary>
-      <div className="p-5">{children}</div>
-    </details>
+    <section className="mt-6 rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-[color:var(--surface)] p-5 sm:p-6" aria-labelledby="start-titel" data-einrichtung-start>
+      <h2 id="start-titel" className="flex items-center gap-2 text-[15px] font-semibold">
+        {done ? <CheckCircle2 className="h-5 w-5 text-[color:var(--success)]" aria-hidden /> : <Icon className="h-4 w-4 text-[color:var(--muted)]" aria-hidden />}
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 
