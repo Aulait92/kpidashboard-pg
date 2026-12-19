@@ -63,6 +63,8 @@ export type KnopfAktion =
   | { aktion: "tier"; key: string; wert: string; titel: string }
   | { aktion: "bedenkzeit"; wahl: "1w" | "2w" | "monatsende" }
   | { aktion: "vorbereitung"; art: "ja" | "termin" }
+  | { aktion: "dabei"; ja: boolean }
+  | { aktion: "rueckruf"; art: "jetzt" | "15" | "neu" }
   | { aktion: "angabe"; knopf: EngineKnopf };
 
 const norm = (t: string | null | undefined) => (t ?? "").trim().toLowerCase();
@@ -81,6 +83,9 @@ export function knopfAktion(kind: string | null | undefined, text: string | null
   }
   if (p === "komplettcheck:ja" || p === "komplettcheck:nein") return { aktion: "komplettcheck", ja: p.endsWith(":ja") };
   if (p === "vorbereitung:ja" || p === "vorbereitung:termin") return { aktion: "vorbereitung", art: p.endsWith(":ja") ? "ja" : "termin" };
+  // Terminstrecke (Ole, 19.12.2026): Bestätigung ab v8 und „Telefontermin nicht erreicht“
+  if (p === "dabei:ja" || p === "dabei:anders") return { aktion: "dabei", ja: p.endsWith(":ja") };
+  if (p === "rueckruf:jetzt" || p === "rueckruf:15" || p === "rueckruf:neu") return { aktion: "rueckruf", art: p.slice(9) as "jetzt" | "15" | "neu" };
   const vf = payloadLesen(p);
   if (vf) return { aktion: "angabe", knopf: vf };
   if (p === "zusage:ja" || p === "zusage:andere") return { aktion: "zusage", ja: p.endsWith(":ja") };
@@ -103,6 +108,11 @@ export function knopfAktion(kind: string | null | undefined, text: string | null
   if (is(t, KNOPF.passt)) return { aktion: "bestaetigt" };
   // Vorlage ohne Payload (z. B. von Hand angelegt): „Lieber im Termin“ gibt es nur unter der Frage nach der Vorbereitung
   if (is(t, KNOPF.imTermin)) return { aktion: "vorbereitung", art: "termin" };
+  if (is(t, KNOPF.los)) return { aktion: "vorbereitung", art: "ja" };
+  if (is(t, KNOPF.dabei)) return { aktion: "dabei", ja: true };
+  if (is(t, KNOPF.andererTermin) || is(t, KNOPF.andererTerminKurz)) return { aktion: "dabei", ja: false };
+  if (is(t, KNOPF.zurueckrufen)) return { aktion: "rueckruf", art: "jetzt" };
+  if (is(t, KNOPF.in15)) return { aktion: "rueckruf", art: "15" };
   if (is(t, KNOPF.verschieben) || is(t, KNOPF.terminVerschieben)) return { aktion: "verschieben" };
   if (is(t, KNOPF.keinBedarfMehr) || is(t, KNOPF.neinDanke)) return { aktion: "kein_bedarf" };
   if (is(t, KNOPF.neuerTermin)) return { aktion: "neuer_termin" };
@@ -348,6 +358,30 @@ export async function handleButtonReply(
   if (k.aktion === "vorbereitung") {
     const { vorbereitungAntwort } = await import("@/lib/whatsapp/termin-strecke");
     return { handled: await vorbereitungAntwort(conversationId, k.art, now) };
+  }
+  // Bestätigung ab v8 (Ole, 19.12.2026): „Ja, ich bin da“ ohne Assistent; „Lieber anderer Termin“ wie „Bitte verschieben“
+  if (k.aktion === "dabei") {
+    if (k.ja) {
+      const { dabeiAntwort } = await import("@/lib/whatsapp/termin-strecke");
+      return { handled: await dabeiAntwort(conversationId, now) };
+    }
+    await prisma.appointment.updateMany({
+      where: { status: "booked", startsAt: { gt: now }, rescheduleRequestedAt: null, OR: [{ conversationId }, ...(conv.leadId ? [{ leadId: conv.leadId }] : [])] },
+      data: { rescheduleRequestedAt: now },
+    });
+    return { handled: false, hint: knopfHinweis({ aktion: "verschieben" }, now)?.replace("„Bitte verschieben“", "„Lieber anderer Termin“") ?? null, zeit: null };
+  }
+  // Telefontermin nicht erreicht (Ole, 19.12.2026): zurückrufen bzw. in 15 Minuten ohne Assistent; „Neuer Termin“ wie „Ja, neuer Termin“
+  if (k.aktion === "rueckruf") {
+    if (k.art !== "neu") {
+      const { rueckrufKnopf } = await import("@/lib/termin-strecke-server");
+      return { handled: await rueckrufKnopf(conversationId, k.art, now) };
+    }
+    await prisma.appointment.updateMany({
+      where: { status: "booked", mode: "phone", nichtErreichtAt: { not: null }, OR: [{ conversationId }, ...(conv.leadId ? [{ leadId: conv.leadId }] : [])] },
+      data: { rescheduleRequestedAt: now },
+    });
+    return { handled: false, hint: knopfHinweis({ aktion: "neuer_termin" }, now), zeit: null };
   }
   if (k.aktion === "angabe") {
     const { angabeAntwort } = await import("@/lib/whatsapp/termin-strecke");

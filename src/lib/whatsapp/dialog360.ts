@@ -95,6 +95,30 @@ export function sendText(
 }
 
 /**
+ * Kontaktkarte (vCard) senden (Cloud API „contacts“, nur im 24-Stunden-Fenster), z. B. die Anrufnummer des Beraters vor
+ * einem Telefontermin (Ole, 19.12.2026, lib/termin-strecke-texte.ts beraterKontaktkarte).
+ */
+export function sendContact(
+  apiKey: string,
+  to: string,
+  k: { formatted: string; first: string; last: string; firma: string | null; wa: string; anzeige: string },
+): Promise<SendResult> {
+  return postMessage(apiKey, {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to,
+    type: "contacts",
+    contacts: [
+      {
+        name: { formatted_name: k.formatted, first_name: k.first, ...(k.last ? { last_name: k.last } : {}) },
+        ...(k.firma ? { org: { company: k.firma } } : {}),
+        phones: [{ phone: k.anzeige, wa_id: k.wa, type: "WORK" }],
+      },
+    ],
+  });
+}
+
+/**
  * Text mit bis zu drei Antwort-Knöpfen (interaktive Nachricht, nur im 24-Stunden-Fenster). Die Antwort kommt als
  * `interactive.button_reply` mit `id` (hier: Payload) und `title` zurück (gateway.ts → inboundBody/inboundPayload).
  */

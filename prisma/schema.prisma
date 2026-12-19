@@ -1208,6 +1208,8 @@ model User {
   leadPushScope              String?
   // Wochen-Mail „Ihr Team diese Woche“ an Inhaber mit Team (Ole, 27.11.2026, lib/team-woche.ts): abbestellt
   teamWocheMailOff           Boolean             @default(false)
+  // Anrufnummer für Telefontermine (Ole, 19.12.2026, lib/termin-strecke-texte.ts): „Herr X ruft Sie von … an“; leer = Satz entfällt
+  anrufnummer                String?
   linkedInConnection         LinkedInConnection?
 
   customer       Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
@@ -1671,6 +1673,8 @@ model Appointment {
   verlaengerungAt       DateTime?
   // Lead hat per Knopf „Ja, passt“ bestätigt (Erinnerung am Vortag bzw. kurz vorher)
   confirmedAt        DateTime?
+  // „Nicht erreicht“ beim laufenden Telefontermin (Ole, 19.12.2026): Nachricht an den Lead ging raus (höchstens einmal)
+  nichtErreichtAt    DateTime?
   // Einladung mit Kalendereintrag an den Lead (Ole, 17.11.2026, lib/calendar/einladung.ts): genau einmal, gesendet am
   // und an welche Adresse; Änderungen danach als Aktualisierung (gleiche UID, einladungSeq + 1). Bei Buchung im
   // WhatsApp-Assistenten ausstehend (einladungAusstehend = Buchungszeit), bis Adresse und Komplettcheck feststehen bzw.

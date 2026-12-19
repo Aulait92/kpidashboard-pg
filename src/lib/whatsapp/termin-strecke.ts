@@ -27,6 +27,7 @@
 //
 // Außerdem: offener Terminvorschlag (für das Nachfassen nach 2 Std., lib/lead-sequences.ts) und freie Zeiten dafür.
 
+import { dabeiDankText, istDabeiFrage, anrufnummerSatz, vorbereitungFertigText, seitenDankText } from "@/lib/termin-strecke-texte";
 import { istVorabNachricht } from "@/lib/whatsapp/vorab";
 import Anthropic from "@anthropic-ai/sdk";
 import { jsonAusAntwort, jsonAusgabe } from "@/lib/ki-json";
@@ -130,6 +131,9 @@ const SPARTE_KURZ: Partial<Record<VertragSparte, string>> = { "Private Krankenve
 /** Merker (interne Nachrichten) der Strecke. */
 export const STRECKE = {
   vorschlag: "termin_vorschlag",
+  /** Fragen auf der Buchungs-Erfolgsseite gezeigt bzw. alle beantwortet (Ole, 19.12.2026, Messung) */
+  seiteGezeigt: "seite_fragen",
+  seiteFertig: "seite_fragen_fertig",
   /** Frage nach der E-Mail-Adresse (Schluss ohne Adresse bzw. nach „Andere Adresse“, body.andere) */
   emailFrage: "email_frage",
   /** Adresse bestätigt bzw. neue genannt */
@@ -1507,6 +1511,8 @@ export async function weiterNachBuchungsseite(conversationId: string, appointmen
   if (!k?.termin || k.termin.id !== appointmentId) return false;
   const stand = await streckenStand(conversationId, appointmentId);
   if (stand.abschlussAt || stand.zusageFrageAt) return false;
+  // Fragen laufen gerade auf der Buchungsseite (Ole, 19.12.2026): im Chat nicht parallel fragen
+  if (await seiteLaeuft(conversationId, appointmentId)) return false;
   if (stand.komplettBeantwortet) {
     if (stand.angebotsfragenAt || stand.vertragsfrageAt || stand.policenBitteAt || stand.langAngebotAt || stand.partnerFrageAt) return false;
     const ja = k.termin.komplettcheck === true;
@@ -2014,7 +2020,10 @@ export async function vorbereitungFreitext(conversationId: string, text: string 
   if (v.antwort) return false;
   // nach dem Nachhaken (Ole, 27.11.2026): „Gut, machen wir“ bzw. „nein“ getippt
   if (v.nachhakenAt) return vorbereitungAntwort(conversationId, art, now);
-  const letzte = await prisma.message.findFirst({ where: { conversationId, direction: "outbound" }, orderBy: { createdAt: "desc" }, select: { purpose: true } });
+  const letzte = await prisma.message.findFirst({ where: { conversationId, direction: "outbound" }, orderBy: { createdAt: "desc" }, select: { purpose: true, body: true } });
+  // Bestätigung ab v8 (Ole, 19.12.2026): „Können Sie den Termin sicher wahrnehmen?“ getippt mit Ja beantwortet = „Ja, ich bin da“;
+  // ein Nein beantwortet der Assistent (verschieben)
+  if (letzte?.purpose === "booking_confirmation" && istDabeiFrage(letzte.body)) return art === "ja" ? dabeiAntwort(conversationId, now) : false;
   if (letzte?.purpose !== "booking_confirmation" && letzte?.purpose !== "booking_prep_nudge") return false;
   return vorbereitungAntwort(conversationId, art, now);
 }
@@ -2076,6 +2085,9 @@ export async function runVorbereitungNachfassen(now = new Date()): Promise<{ ges
       if (!t || t.status !== "booked" || t.startsAt.getTime() < now.getTime() + 2 * HOUR) continue;
       const conv = await prisma.conversation.findUnique({ where: { id: f.conversationId }, select: { customerId: true, contactPhone: true, contactName: true, optedOutAt: true, botActive: true, leadId: true } });
       if (!conv || conv.optedOutAt || !conv.botActive) continue;
+      // Terminstrecke (Ole, 19.12.2026): entfällt, wenn alle Angaben schon da sind (z. B. auf der Buchungsseite beantwortet)
+      const kx = await streckenKontext(f.conversationId, now);
+      if (kx?.termin?.id === appointmentId && !(await angabenOffen(kx))) continue;
       const { sendVorbereitungNachfrage } = await import("@/lib/whatsapp/reminders");
       try {
         await sendVorbereitungNachfrage({ customerId: conv.customerId, to: conv.contactPhone, name: conv.contactName, leadId: t.leadId ?? conv.leadId, startsAt: t.startsAt });
@@ -2343,7 +2355,8 @@ export async function angabeAntwort(conversationId: string, text: string | null 
   if (await sendeAngabeFrage(k, "Danke!")) return true;
   // nach dem Nachhaken: Angaben für den Beitrag da, die übrigen Fragen bleiben für den Termin
   if (st.nachhaken) return restImTermin(k, await offeneAngaben(k), now, { danke: true });
-  await weiterNachAngaben(k, "Danke!");
+  // Abschluss der Vorbereitung (Ole, 19.12.2026): geht die Strecke nicht weiter, „Dann rechnet … bis Montag schon für Sie.“
+  if (!(await weiterNachAngaben(k, "Danke!")) && k.termin) await sende(k, `Danke! ${vorbereitungFertigText(k.an, { beraterNom: k.person.nom, startsAt: k.termin.startsAt, now })}`);
   return true;
 }
 
@@ -2523,4 +2536,205 @@ export async function vorbereitungNachsenden(
     await sendBookingConfirmation({ customerId: lead.customerId, to: conv.contactPhone, name: lead.name, leadId, startsAt: termin.startsAt, mode: termin.mode, meetUrl: termin.meetUrl, ort: termin.ort, appointmentId: termin.id });
   }
   return { gesendet: true, vorschau: false, wuerdeSenden: true, info, termin: wann, vorlage, fensterOffen };
+}
+
+
+// ─── Terminstrecke (Ole, 19.12.2026): Zusage „Ja, ich bin da“ und Fragen auf der Buchungs-Erfolgsseite ───────────────
+
+/** Fehlen noch Angaben für das Angebot (Fragen der Engine, Tierstrecke zählt immer als offen)? */
+export async function angabenOffen(k: StreckenKontext): Promise<boolean> {
+  if (!k.termin) return false;
+  if (istTierStrecke(k.source)) return true;
+  const st = await angabenStand(k.conversationId, k.termin.id);
+  if (st.rest) return false;
+  return (await offeneAngaben(k)).length > 0;
+}
+
+/**
+ * „Ja, ich bin da“ unter der Bestätigung ab v8 (Knopf dabei:ja bzw. getippt): Termin bestätigt, Dank und, solange Angaben
+ * fehlen und die Vorbereitung noch nicht beantwortet ist, direkt die Frage nach den Angaben vorab [Ja, los] [Lieber im
+ * Termin]. Beim Telefontermin danach der Satz mit der Anrufnummer und die Kontaktkarte. Doppelt: nichts tun.
+ */
+export async function dabeiAntwort(conversationId: string, now = new Date()): Promise<boolean> {
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin) return false;
+  const claimed = await prisma.appointment.updateMany({ where: { id: k.termin.id, confirmedAt: null }, data: { confirmedAt: now, rescheduleRequestedAt: null } });
+  if (!claimed.count) return true;
+  await prisma.message.create({ data: { conversationId, direction: "internal", kind: "appointment_confirmed", body: JSON.stringify({ appointmentId: k.termin.id, via: "dabei" }), sentBy: "system" } });
+  const v = await vorbereitungStand(conversationId, k.termin.id);
+  const fragen = !v.antwort && (await angabenOffen(k));
+  await sende(
+    k,
+    dabeiDankText(k.an, { beraterNom: k.person.nom, startsAt: k.termin.startsAt, now, fragenOffen: fragen }),
+    fragen
+      ? [
+          { id: "vorbereitung:ja", title: "Ja, los" },
+          { id: "vorbereitung:termin", title: "Lieber im Termin" },
+        ]
+      : null,
+  );
+  const t = await prisma.appointment.findUnique({ where: { id: k.termin.id }, select: { mode: true, calendarKey: true } });
+  if (t?.mode === "phone") {
+    const m = await import("@/lib/termin-strecke-server");
+    const nummer = await m.anrufnummerFuer({ customerId: k.customerId, leadId: k.leadId, calendarKey: t.calendarKey });
+    const satz = anrufnummerSatz(k.an, k.person.nom, nummer);
+    if (satz) {
+      await sende(k, satz);
+      const who = await ansprechpartner({ customerId: k.customerId, leadId: k.leadId, phone: k.phone, name: null });
+      await m.kontaktkarteSenden({ customerId: k.customerId, to: k.phone, leadId: k.leadId, calendarKey: t.calendarKey, name: who.vermittler.name || who.advisor, firma: who.firm });
+    }
+  }
+  if (k.leadId) {
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(k.leadId, "notiz", "Termin per WhatsApp zugesagt („Ja, ich bin da“)", { customerId: k.customerId, userId: null }).catch(() => null);
+  }
+  return true;
+}
+
+/** Frage für die Buchungs-Erfolgsseite (serialisierbar, Text schon in der Ansprache). */
+export type SeitenFrage = {
+  id: string;
+  typ: string;
+  frage: string;
+  /** Auswahl (Knöpfe bzw. Mehrfachauswahl) */
+  optionen: { id: string; titel: string; beschreibung?: string }[];
+  mehrfach: boolean;
+  /** Zusatzknöpfe bei Freitext („Weiß ich nicht“ …) */
+  knoepfe: { id: string; titel: string }[];
+  einheit?: string;
+  /** Folgefrage: zählt im Fortschritt nicht mit */
+  folge: boolean;
+  /** Zahl statt Text (Tastatur) */
+  zahl: boolean;
+};
+
+export type SeitenStand = { fragen: SeitenFrage[]; offenHaupt: number; rest: boolean; beantwortet: number };
+
+function seitenFrage(f: GeplanteFrage, an: Ansprache): SeitenFrage {
+  const auswahl = f.typ === "knoepfe" || f.typ === "liste" || f.typ === "mehrfach";
+  return {
+    id: f.id,
+    typ: f.typ,
+    frage: a(an, f.frage.du, f.frage.sie),
+    optionen: auswahl ? (f.optionen ?? []).map((o) => ({ id: o.id, titel: o.titel, ...(o.beschreibung ? { beschreibung: o.beschreibung } : {}) })) : [],
+    mehrfach: f.typ === "mehrfach",
+    knoepfe: auswahl ? [] : (f.knoepfe ?? []).map((o) => ({ id: o.id, titel: o.titel })),
+    ...(f.einheit ? { einheit: f.einheit } : {}),
+    folge: !!f.folge,
+    zahl: f.typ === "zahl",
+  };
+}
+
+/**
+ * Stand der Fragen auf der Erfolgsseite (Ole, 19.12.2026, Auftrag 2): gleiche Engine und gleiche Merker wie die
+ * WhatsApp-Vorbereitung (lib/vorbereitung), nur was noch offen ist. null = kein kommender Termin dieses Chats bzw. keine
+ * Engine für das Produkt (z. B. Tierkranken mit eigener Strecke, Zahn, PKV, BU: bleibt im Termin).
+ */
+export async function seitenStand(conversationId: string, appointmentId: string, now = new Date()): Promise<(SeitenStand & { k: StreckenKontext }) | null> {
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin || k.termin.id !== appointmentId) return null;
+  if (!angabenSparten(k).length) return null;
+  const st = await angabenStand(conversationId, appointmentId);
+  const { plan, quelle } = angabenPlan(k, st);
+  const offen = offeneFragen(plan, quelle);
+  const beantwortet = Object.values(st.antworten).length;
+  return { k, fragen: offen.map((f) => seitenFrage(f, k.an)), offenHaupt: anzahlHauptfragen(offen), rest: st.rest, beantwortet };
+}
+
+export type SeitenEingabe = { option?: string | null; optionen?: string[] | null; text?: string | null; zweiter?: boolean };
+
+/**
+ * Antwort von der Erfolgsseite speichern (sofort, wie im Chat: Angaben, Terminvorbereitung, Lead, Merker mit art „seite“).
+ * Unklar: einmal mit dem Beispiel nachfragen, beim zweiten Mal mit Vermerk übernehmen. Gibt den neuen Stand zurück.
+ */
+export async function seitenAntwort(
+  conversationId: string,
+  appointmentId: string,
+  frageId: string,
+  e: SeitenEingabe,
+  now = new Date(),
+): Promise<{ ok: true; stand: SeitenStand } | { ok: false; nachfrage: string } | null> {
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin || k.termin.id !== appointmentId) return null;
+  const st = await angabenStand(conversationId, appointmentId);
+  const { plan, quelle } = angabenPlan(k, st);
+  const f = plan.find((x) => x.id === frageId);
+  if (f && !st.erledigt.includes(f.id) && !st.rest) {
+    let r: Auswertung = f.typ === "mehrfach" && e.optionen?.length ? mehrfachWert(f, e.optionen) : antwortAuswerten(f, e.text ?? null, e.option ?? null, now);
+    if (r.art === "rest") {
+      await seitenRest(conversationId, appointmentId, now);
+      return { ok: true, stand: { fragen: [], offenHaupt: 0, rest: true, beantwortet: 0 } };
+    }
+    let vermerk = false;
+    if (r.art === "unklar") {
+      if (!e.zweiter && !f.ohneNachfrage) return { ok: false, nachfrage: nachfrageText(f, k.an) };
+      const roh = (e.text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+      if (!roh) return { ok: false, nachfrage: nachfrageText(f, k.an) };
+      r = { art: "wert", wert: `${roh} (bitte im Termin prüfen)` };
+      vermerk = true;
+    }
+    if (r.art === "wert") await angabeSpeichern(k, f, r, vermerk ? "seite_vermerk" : "seite", vermerk);
+    else {
+      await leadAngabenSpeichern(k.leadId, (x) => x.offen.push(f.label));
+      await merke(conversationId, STRECKE.angabeAntwort, { appointmentId, id: f.id, art: r.art, via: "seite" });
+    }
+    await abgeleiteteSpeichern(k);
+  }
+  const neu = await seitenStand(conversationId, appointmentId, now);
+  const stand = neu ? { fragen: neu.fragen, offenHaupt: neu.offenHaupt, rest: neu.rest, beantwortet: neu.beantwortet } : { fragen: [], offenHaupt: 0, rest: false, beantwortet: 0 };
+  if (!stand.fragen.length && !stand.rest) await seitenFertig(conversationId, appointmentId, k, now);
+  return { ok: true, stand };
+}
+
+/** Alle Fragen auf der Seite beantwortet: Merker (Messung), Verlauf und, falls das Fenster offen ist, kein Nachfassen nötig. */
+async function seitenFertig(conversationId: string, appointmentId: string, k: StreckenKontext, now: Date): Promise<void> {
+  const schon = await prisma.message.count({ where: { conversationId, direction: "internal", kind: STRECKE.seiteFertig, body: { contains: appointmentId } } });
+  if (schon) return;
+  await merke(conversationId, STRECKE.seiteFertig, { appointmentId });
+  // Gilt wie „Ja, gern“: die WhatsApp-Frage nach der Vorbereitung bzw. die Nachfrage entfällt (Angaben sind da)
+  await merke(conversationId, STRECKE.vorbereitungAntwort, { appointmentId, art: "ja", via: "seite" });
+  if (k.leadId) {
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(k.leadId, "notiz", "Angaben vorab auf der Buchungsseite vollständig beantwortet", { customerId: k.customerId, userId: null }).catch(() => null);
+  }
+  void now;
+}
+
+/** „Lieber im Termin besprechen“ auf der Seite: offene Punkte vermerken, keine Nachricht im Chat. */
+export async function seitenRest(conversationId: string, appointmentId: string, now = new Date()): Promise<void> {
+  const k = await streckenKontext(conversationId, now);
+  if (!k?.termin || k.termin.id !== appointmentId) return;
+  const st = await angabenStand(conversationId, appointmentId);
+  if (st.rest) return;
+  const labels = (await offeneAngaben(k)).map((f) => f.label);
+  await merke(conversationId, STRECKE.angabenRest, { appointmentId, offen: labels, via: "seite" });
+  await merke(conversationId, STRECKE.vorbereitungAntwort, { appointmentId, art: "rest", via: "seite" });
+  await leadAngabenSpeichern(k.leadId, (x) => {
+    x.offen.push(...labels);
+    x.rest = true;
+  });
+  if (k.leadId && labels.length) {
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(k.leadId, "notiz", `Im Termin klären (Buchungsseite): ${labels.join(", ")}`, { customerId: k.customerId, userId: null }).catch(() => null);
+  }
+}
+
+/** Fragen auf der Seite gezeigt (Messung, einmal je Termin). */
+export async function seitenGezeigt(conversationId: string, appointmentId: string, n: number): Promise<void> {
+  const schon = await prisma.message.count({ where: { conversationId, direction: "internal", kind: STRECKE.seiteGezeigt, body: { contains: appointmentId } } });
+  if (!schon) await merke(conversationId, STRECKE.seiteGezeigt, { appointmentId, n });
+}
+
+/** Dank am Ende der Fragen auf der Seite. */
+export function seitenDank(k: Pick<StreckenKontext, "an" | "person">, startsAt: Date, now = new Date()): string {
+  return seitenDankText(k.an, { beraterNom: k.person.nom, startsAt, now });
+}
+
+/** Fragen auf der Seite gezeigt, aber weder fertig noch „im Termin“: die Seite ist dran, der Chat wartet. */
+export async function seiteLaeuft(conversationId: string, appointmentId: string): Promise<boolean> {
+  const rows = await prisma.message.findMany({
+    where: { conversationId, direction: "internal", kind: { in: [STRECKE.seiteGezeigt, STRECKE.seiteFertig, STRECKE.angabenRest] }, body: { contains: appointmentId } },
+    select: { kind: true },
+  });
+  return rows.some((r) => r.kind === STRECKE.seiteGezeigt) && !rows.some((r) => r.kind !== STRECKE.seiteGezeigt);
 }

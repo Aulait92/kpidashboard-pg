@@ -954,7 +954,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       {newUi && !readOnly ? (
         <p className="mt-5 text-sm">
           <Link href="/buyer/einfuehrung" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[color:var(--brand)]" data-einrichtung-video>
-            <PlayCircle className="h-4 w-4" /> So arbeiten Sie mit der Software: Einführungsvideo (ca. 3 Minuten)
+            <PlayCircle className="h-4 w-4" /> So arbeiten Sie mit der Software: Einführungsvideo (ca. 4 Minuten)
           </Link>
         </p>
       ) : null}

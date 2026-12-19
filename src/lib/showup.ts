@@ -31,6 +31,9 @@ export const ERINNERUNG = {
   vortagMinVorlaufMs: 26 * HOUR,
   stundeVorMs: HOUR,
   stundeMinVorlaufMs: 2 * HOUR,
+  /** Kurzer Vorlauf (unter 2 Std.): Erinnerung 30 Minuten vorher, nur wenn mindestens 1 Std. vorher gebucht */
+  halbeVorMs: 30 * MIN,
+  halbeMinVorlaufMs: HOUR,
   gleichVorMs: 15 * MIN,
   /** Direkt nach der Buchungsbestätigung keine zweite Nachricht */
   gleichMinVorlaufMs: 30 * MIN,
@@ -50,7 +53,13 @@ export function erinnerungsPlan(t: ErinnerungsTermin): ErinnerungsPlan {
   const vorlauf = start - t.createdAt.getTime();
   return {
     vortag: vorlauf >= ERINNERUNG.vortagMinVorlaufMs ? new Date(start - ERINNERUNG.vortagVorMs) : null,
-    stunde: vorlauf >= ERINNERUNG.stundeMinVorlaufMs ? new Date(start - ERINNERUNG.stundeVorMs) : null,
+    // Weniger als 2 Std. Vorlauf (Ole, 19.12.2026): 30 Minuten vorher, wenn mindestens 1 Std. vorher gebucht
+    stunde:
+      vorlauf >= ERINNERUNG.stundeMinVorlaufMs
+        ? new Date(start - ERINNERUNG.stundeVorMs)
+        : vorlauf >= ERINNERUNG.halbeMinVorlaufMs
+          ? new Date(start - ERINNERUNG.halbeVorMs)
+          : null,
     gleich: t.mode === "video" && !!t.meetUrl && vorlauf >= ERINNERUNG.gleichMinVorlaufMs ? new Date(start - ERINNERUNG.gleichVorMs) : null,
   };
 }

@@ -39,8 +39,9 @@ describe("Erinnerungsregeln", () => {
     // weniger als 26 h vorher gebucht: keine Vortags-Erinnerung
     expect(erinnerungsPlan(termin(25.9)).vortag).toBeNull();
     expect(erinnerungsPlan(termin(26)).vortag).not.toBeNull();
-    // weniger als 2 h vorher gebucht: keine 1-h-Erinnerung
-    expect(erinnerungsPlan(termin(1.9)).stunde).toBeNull();
+    // weniger als 2 h vorher gebucht (Ole, 19.12.2026): 30 Minuten vorher, unter 1 h Vorlauf keine
+    expect(erinnerungsPlan(termin(1.9)).stunde?.toISOString()).toBe(new Date(START.getTime() - 30 * MIN).toISOString());
+    expect(erinnerungsPlan(termin(0.9)).stunde).toBeNull();
     expect(erinnerungsPlan(termin(2)).stunde).not.toBeNull();
     // Telefontermin bzw. ohne Link: keine 15-Min.-Erinnerung
     expect(erinnerungsPlan(termin(48, { mode: "phone" })).gleich).toBeNull();
@@ -140,19 +141,19 @@ describe("Show-up-Vorlagen: freigegeben und eingereicht (17.11.2026)", () => {
     expect(renderBody("reminder_start", "du")).toContain("Hallo Julia, gleich geht es los: Thomas ist um 10:00 Uhr für dich im Videoraum.");
   });
 
-  it("Vortag und 1 Stunde: v5 mit Oles Text wird eingereicht, nichts mehr nur vorbereitet", () => {
+  it("Vortag und 1 Stunde: v6 (Terminstrecke, Ole 19.12.2026) wird eingereicht, nichts mehr nur vorbereitet", () => {
     // Vortag und 1 Stunde nicht mehr nur vorbereitet (vorbereitet ist nur noch das Erstanschreiben v8 aus P2)
     expect(VORBEREITETE_FASSUNG.reminder).toBeUndefined();
     expect(VORBEREITETE_FASSUNG.reminder_soon).toBeUndefined();
-    expect(templateNameFor("reminder", undefined, "sie")).toBe("pg_reminder_v5_sie");
-    expect(templateNameFor("reminder_soon", undefined, "sie_ohne_name")).toBe("pg_reminder_soon_v5_sie_ohne_name");
-    expect(templateTextFor("reminder", "sie")).toBe("Guten Tag {{1}}, kurze Erinnerung an Ihren Termin {{2}}. {{3}} So geht es los: {{4}} Passt es weiterhin?");
-    expect(templateTextFor("reminder", "du")).toBe("Hallo {{1}}, kurze Erinnerung an deinen Termin {{2}}. {{3}} So geht es los: {{4}} Passt es weiterhin?");
-    expect(templateTextFor("reminder", "sie_ohne_name")).toBe("Guten Tag, kurze Erinnerung an Ihren Termin {{1}}. {{2}} So geht es los: {{3}} Passt es weiterhin?");
+    expect(templateNameFor("reminder", undefined, "sie")).toBe("pg_reminder_v6_sie");
+    expect(templateNameFor("reminder_soon", undefined, "sie_ohne_name")).toBe("pg_reminder_soon_v6_sie_ohne_name");
+    expect(templateTextFor("reminder", "sie")).toBe("Guten Tag {{1}}, morgen um {{2}} schaut {{3}} mit Ihnen, {{4}} Legen Sie sich gern Ihre Unterlagen bereit. Passt es weiterhin?");
+    expect(templateTextFor("reminder", "du")).toBe("Hallo {{1}}, morgen um {{2}} schaut {{3}} mit dir, {{4}} Leg dir gern deine Unterlagen bereit. Passt es weiterhin?");
+    expect(templateTextFor("reminder", "sie_ohne_name")).toBe("Guten Tag, morgen um {{1}} schaut {{2}} mit Ihnen, {{3}} Legen Sie sich gern Ihre Unterlagen bereit. Passt es weiterhin?");
     expect(templateTextFor("reminder_soon", "sie")).toBe(
-      "Guten Tag {{1}}, in einer Stunde ist Ihr {{2}} mit {{3}}. Passt bei Ihnen alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
+      "Guten Tag {{1}}, in {{2}} ist Ihr {{3}}. {{4}} Passt bei Ihnen alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
     );
-    expect(paramLabelsFor("reminder_soon", "sie_ohne_name")).toEqual(["Terminart (Videotermin bzw. Telefontermin)", "Vermittler (Dativ)"]);
+    expect(paramLabelsFor("reminder_soon", "sie_ohne_name")).toEqual(["Bis zum Termin (einer Stunde bzw. 30 Minuten)", "Termin mit Vermittler", "Zugang (Videolink, Anruf bzw. Adresse)"]);
     for (const p of ["reminder", "reminder_soon"] as const) {
       expect(CORE_PURPOSES).toContain(p);
       for (const form of ["du", "sie", "sie_ohne_name"] as const) {
@@ -164,18 +165,16 @@ describe("Show-up-Vorlagen: freigegeben und eingereicht (17.11.2026)", () => {
       expect(TEMPLATE_BODY[p].du).not.toMatch(/\b(Sie|Ihnen|Ihr|Ihre)\b/);
       expect(TEMPLATE_BUTTONS[p]).toEqual([KNOPF.passt, KNOPF.verschieben]);
     }
-    expect(renderBody("reminder", "sie")).toContain("Legen Sie gern Ihre bestehenden Verträge bereit. So geht es los: https://meet.google.com/abc-defg-hij Passt es weiterhin?");
-    expect(renderBody("reminder", "du")).toContain("zeigt dir Thomas,");
-    expect(renderBody("reminder_soon", "du")).toBe(
-      "Hallo Julia, in einer Stunde ist dein Videotermin mit Thomas. Passt bei dir alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
-    );
+    expect(renderBody("reminder", "sie")).toContain("morgen um 10:00 Uhr schaut Herr Schmidt mit Ihnen, wo Sie bei Ihren Versicherungen sparen können. Legen Sie sich gern Ihre Unterlagen bereit. Passt es weiterhin?");
+    expect(renderBody("reminder_soon", "du")).toContain("Hallo Julia, in einer Stunde ist dein Telefontermin mit");
   });
 
   it("Rückfall: bis zur Freigabe von v5 die bisherige v4 mit ihrer Belegung (auch in der Vorschau)", () => {
-    expect(PLATZHALTER_AB.reminder).toEqual({ version: 5, frueher: ["Datum/Uhrzeit", "Art", "Link/Hinweis"] });
-    expect(PLATZHALTER_AB.reminder_soon).toEqual({ version: 5, frueher: ["Uhrzeit", "Art", "Link/Hinweis"] });
+    // v6 (Terminstrecke, Ole 19.12.2026): frueher = Belegung der v5; v4 belegt reminders.ts selbst (erinnerungsParams)
+    expect(PLATZHALTER_AB.reminder?.version).toBe(6);
+    expect(PLATZHALTER_AB.reminder_soon).toEqual({ version: 6, frueher: ["Terminart (Videotermin bzw. Telefontermin)", "Vermittler (Dativ)"] });
     for (const p of ["reminder", "reminder_soon"] as const) {
-      expect(neuePlatzhalter(p, 5)).toBe(true);
+      expect(neuePlatzhalter(p, 5)).toBe(false);
       expect(neuePlatzhalter(p, 6)).toBe(true);
       expect(neuePlatzhalter(p, 4)).toBe(false);
       expect(neuePlatzhalter(p, 0)).toBe(false);
@@ -183,12 +182,11 @@ describe("Show-up-Vorlagen: freigegeben und eingereicht (17.11.2026)", () => {
     expect(neuePlatzhalter("appt_waiting", 4)).toBe(true);
     // Bestätigung ab v7 (08.12.2026): Berater als Platzhalter, ältere Fassungen mit ihrer Belegung
     expect(neuePlatzhalter("booking_confirmation", 6)).toBe(false);
-    expect(neuePlatzhalter("booking_confirmation", 7)).toBe(true);
-    // Vorschau der noch gesendeten v4: alte Beispielwerte
-    expect(exampleRestFor("reminder", "sie", 4)).toEqual(["Mo., 14.12., 10:00 Uhr", "Telefon", "Wir rufen Sie unter Ihrer Nummer an."]);
-    expect(exampleRestFor("reminder_soon", "du", 4)).toEqual(["10:00 Uhr", "Telefon", "Wir rufen dich unter deiner Nummer an."]);
+    expect(neuePlatzhalter("booking_confirmation", 7)).toBe(false);
+    expect(neuePlatzhalter("booking_confirmation", 8)).toBe(true);
+    // Vorschau der noch gesendeten v5: deren Beispielwerte
     expect(exampleRestFor("reminder_soon", "sie", 5)).toEqual(["Videotermin", "Herrn Schmidt"]);
-    expect(exampleRestFor("reminder_soon", "sie")).toEqual(["Videotermin", "Herrn Schmidt"]);
+    expect(exampleRestFor("reminder_soon", "sie")[0]).toBe("einer Stunde");
   });
 });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { UNBESTAETIGT_TEXT } from "@/lib/termin-strecke-texte";
 import { anrufZiel } from "@/lib/anruf-ziel";
 import { LEAD_BOOKED_EVENT, openLeadBooking } from "@/components/lead-booking";
 import { terminArtLabel } from "@/lib/termin-art";
@@ -758,7 +759,14 @@ export function TodayInbox({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{a.name}</div>
-                    <p className="truncate text-xs text-[color:var(--muted)]">{a.summary ?? terminArtLabel(a.mode)}</p>
+                    {/* Unbestätigt (Ole, 19.12.2026): keine Antwort auf die Vortags-Erinnerung bis 9 Uhr, in der Zeile statt der Zusammenfassung */}
+                    {a.unbestaetigt && frage !== "start" && frage !== "wartet" ? (
+                      <p className="text-xs font-semibold leading-snug text-amber-700" data-termin-unbestaetigt>
+                        {UNBESTAETIGT_TEXT}
+                      </p>
+                    ) : (
+                      <p className="truncate text-xs text-[color:var(--muted)]">{a.summary ?? terminArtLabel(a.mode)}</p>
+                    )}
                     {frage === "start" || frage === "wartet" ? (
                       <div className="mt-1.5">
                         <TerminAnwesenheit appointmentId={a.id} label={a.label ?? a.name} stand={frage} phone={a.phone} wa={a.wa ?? null} />
@@ -771,7 +779,11 @@ export function TodayInbox({
                     ) : null}
                   </div>
                   <span onClick={stop}>
-                    {video && a.meetUrl ? (
+                    {a.unbestaetigt && a.phone ? (
+                      <ButtonLink href={`tel:+${a.phone}`} variant="secondary" icon={Phone}>
+                        Anrufen
+                      </ButtonLink>
+                    ) : video && a.meetUrl ? (
                       <ButtonLink href={a.meetUrl} variant="secondary" icon={Video}>
                         Starten
                       </ButtonLink>

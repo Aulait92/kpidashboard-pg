@@ -351,7 +351,8 @@ describe("C) Vermittler-Nennung", () => {
       expect(templateBodyFor(p, names, "sie")).toBe(templateBodyFor(p, templateNamesOf("Agentur Ole Kannapinn"), "sie"));
     }
     // Bestätigung ab v5 (Ole, 26.11.2026, Kundenfall Schwarzkopf): ebenfalls der Vermittler als Person
-    expect(previewBodyFor("booking_confirmation", names, "sie")).toContain("Ihr Termin bei Herrn Kannapinn ist bestätigt");
+    // ab v8 (Ole, 19.12.2026): „Herr Kannapinn hält sich …“
+    expect(previewBodyFor("booking_confirmation", names, "sie")).toContain("Herr Kannapinn hält sich");
     expect(previewBodyFor("booking_confirmation", names, "sie")).not.toContain("Ole Kannapinn");
   });
 

@@ -74,7 +74,9 @@ export type NoticePurpose =
   | "referral_update"
   // Maklervollmacht per WhatsApp (nur Makler, lib/maklervollmacht/whatsapp.ts)
   | "maklervollmacht"
-  | "maklervollmacht_erinnerung";
+  | "maklervollmacht_erinnerung"
+  // Telefontermin nicht erreicht (Ole, 19.12.2026, lib/termin-strecke-texte.ts): „… hat Sie gerade angerufen“
+  | "termin_nicht_erreicht";
 
 export const PURPOSE_LABELS: Record<NoticePurpose, string> = {
   outreach: "Erstanschreiben (ohne Produkt)",
@@ -114,6 +116,7 @@ export const PURPOSE_LABELS: Record<NoticePurpose, string> = {
   referral_update: "Empfehlungen: Rückmeldung an den Empfehlenden",
   maklervollmacht: "Maklervollmacht: Link zum Unterschreiben (nur Makler)",
   maklervollmacht_erinnerung: "Maklervollmacht: Erinnerung nach 2 Tagen (nur Makler)",
+  termin_nicht_erreicht: "Telefontermin: gerade nicht erreicht",
 };
 
 /** Erstanschreiben je Produkt (lib/whatsapp/erstanschreiben.ts wählt anhand des Leadformulars). */
@@ -207,13 +210,20 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   // v6/v2 (Ole, 26.11.2026): Nutzen der Fragen klar machen („kann … Ihr Angebot schon vorbereiten und Sie bekommen es
   // schneller“). Bis zur Freigabe die zuletzt freigegebene Fassung (v5 bzw. v4).
   // v7/v3 (Ole, 08.12.2026): Berater als Meta-Platzhalter (BERATER_PLATZHALTER_AB), Text gleich
-  booking_confirmation: "v7",
-  booking_prep_nudge: "v3",
+  // v8/v4 (Ole, 19.12.2026, Terminstrecke, freigegeben): „[BeraterNom] hält sich Montag, 21.12., 10 Uhr, 30 Minuten nur für
+  // Sie frei. Können Sie den Termin sicher wahrnehmen?“ [Ja, ich bin da] [Lieber anderer Termin] bzw. „damit [BeraterNom]
+  // im Termin schon konkrete Zahlen für Sie hat: Haben Sie eine Minute für 3 kurze Fragen?“ [Ja, los] [Lieber im Termin].
+  // Andere Platzhalter (PLATZHALTER_AB, FRUEHERER_TEXT); bis zur Freigabe bei Meta sendet die App v7 bzw. v3 wie bisher.
+  booking_confirmation: "v8",
+  booking_prep_nudge: "v4",
   // Verschoben v5 (26.11.2026): „Ihr Termin bei Herrn Schwarzkopf“ statt „bei [Firma]“; Platzhalter gleich
   // v6 (Ole, 08.12.2026): Berater als Meta-Platzhalter
   reschedule: "v6",
-  reminder: "v5",
-  reminder_soon: "v5",
+  // v6 (Ole, 19.12.2026, Terminstrecke): Vortag „morgen um 10 Uhr schaut Herr Schmidt mit Ihnen, wo Sie … sparen können“
+  // und kurz vorher „in einer Stunde“ bzw. bei kurzem Vorlauf „in 30 Minuten“ mit Zugang (Anrufnummer bei Telefonterminen).
+  // Bis zur Freigabe bei Meta die bisherige v5 mit deren Platzhaltern (reminders.ts).
+  reminder: "v6",
+  reminder_soon: "v6",
   reminder_start: "v5",
   appt_waiting: "v5",
   // Halbzeit-Erinnerung (Ole, 20.11.2026: nur einreichen, Test termin_halbzeit folgt)
@@ -252,6 +262,8 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   // freigegebene v5 bzw. v4 mit deren Belegung (nur der Link, PLATZHALTER_AB).
   maklervollmacht: "v6",
   maklervollmacht_erinnerung: "v6",
+  // Neu (Ole, 19.12.2026): Telefontermin nicht erreicht, Berater als Platzhalter
+  termin_nicht_erreicht: "v1",
 };
 
 /**
@@ -300,11 +312,13 @@ export const REST_PARAMS: Record<NoticePurpose, string[]> = {
   outreach_kfz: [],
   outreach_kfz_wechsel: [],
   outreach_kfz_neu: [],
-  booking_confirmation: ["Datum/Uhrzeit", "Art", "Link/Hinweis"],
-  booking_prep_nudge: ["Termin (Wochentag, Datum, Uhrzeit)"],
-  // Ab v5 (Show-up-Paket); ältere freigegebene Fassungen: PLATZHALTER_AB
-  reminder: ["Wann (z. B. morgen um 10 Uhr)", "Nutzen (ein Satz, ggf. mit Verträgen)", "Zugang (Videolink bzw. Anruf)"],
-  reminder_soon: ["Terminart (Videotermin bzw. Telefontermin)", "Vermittler (Dativ)"],
+  // Ab v8 (Ole, 19.12.2026): Termin und Dauer; v4 bis v7 Datum/Uhrzeit, Art, Link (PLATZHALTER_AB)
+  booking_confirmation: ["Termin (Wochentag, Datum, Uhrzeit)", "Dauer in Minuten"],
+  // Ab v4 (Ole, 19.12.2026): nur der Berater; v3 mit dem Termin (PLATZHALTER_AB)
+  booking_prep_nudge: [],
+  // Ab v6 (Ole, 19.12.2026); v5 Wann, Nutzen, Zugang; ältere: PLATZHALTER_AB bzw. reminders.ts
+  reminder: ["Uhrzeit", "Vermittler (Nominativ)", "Nutzen als Nebensatz"],
+  reminder_soon: ["Bis zum Termin (einer Stunde bzw. 30 Minuten)", "Termin mit Vermittler", "Zugang (Videolink, Anruf bzw. Adresse)"],
   reminder_start: ["Vermittler (Nominativ)", "Uhrzeit", "Videolink"],
   appt_waiting: ["Vermittler (Nominativ)", "Videolink"],
   appt_halbzeit: ["Vermittler (Nominativ)", "Termin (Wochentag, Datum, Uhrzeit)"],
@@ -331,6 +345,7 @@ export const REST_PARAMS: Record<NoticePurpose, string[]> = {
   // Ab v6 (Ole, 04.12.2026): zuständiger Berater (Sie „Frau Leinweber“, Du der Vorname), dann der Link; v4/v5 nur der Link (PLATZHALTER_AB)
   maklervollmacht: ["Vermittler (Nominativ)", "Vollmacht-Link"],
   maklervollmacht_erinnerung: ["Vermittler (Nominativ)", "Vollmacht-Link"],
+  termin_nicht_erreicht: [],
 };
 
 /** Bezeichnung des Namensplatzhalters je Fassung. */
@@ -366,6 +381,7 @@ export const BERATER_PLATZHALTER_AB: Partial<Record<NoticePurpose, number>> = {
   referral_request: 5,
   referral_thanks: 4,
   referral_update: 4,
+  termin_nicht_erreicht: 1,
 };
 
 /** Person-Marke → Bezeichnung des Platzhalters (Beispielwerte: template-plan.ts EXAMPLES). */
@@ -439,25 +455,31 @@ export const TEMPLATE_BODY: Record<NoticePurpose, { du?: string; sie: string }> 
   // Service (UTILITY), v5 (Ole, 26.11.2026): Bestätigung mit dem Vermittler als Person und der Frage nach der Vorbereitung
   // (Knöpfe [Ja, gern] [Lieber im Termin], knopf.ts vorbereitung:ja|termin). Die freigegebene v4 hatte „bei [Firma]“, den
   // Satz zum Bereitlegen der Unterlagen und den Knopf „Termin verschieben“.
+  // v8 (Ole, 19.12.2026, Terminstrecke): Zusage statt Vorbereitungsfrage, Knöpfe [Ja, ich bin da] [Lieber anderer Termin]
+  // (knopf.ts dabei:ja|anders). „Ja, ich bin da“ stellt danach die Frage nach den Angaben vorab (termin-strecke.ts dabeiAntwort).
   booking_confirmation: {
-    du: "dein Termin bei [BeraterDat] ist bestätigt: {{2}} ({{3}}). {{4}} Wenn du mir vorab ein paar kurze Fragen beantwortest, kann [BeraterNom] dein Angebot schon vorbereiten und du bekommst es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
-    sie: "Ihr Termin bei [BeraterDat] ist bestätigt: {{2}} ({{3}}). {{4}} Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann [BeraterNom] Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+    du: "[BeraterNom] hält sich {{2}}, {{3}} Minuten nur für dich frei. Kannst du den Termin sicher wahrnehmen?",
+    sie: "[BeraterNom] hält sich {{2}}, {{3}} Minuten nur für Sie frei. Können Sie den Termin sicher wahrnehmen?",
   },
-  // Einmal etwa 3 Std. später (Mo bis Sa 8 bis 20 Uhr), wenn auf die Frage in der Bestätigung keine Antwort kam (UTILITY, gleiche Knöpfe)
+  // Einmal etwa 3 Std. später (Mo bis Sa 8 bis 20 Uhr), wenn keine Antwort kam und noch Angaben fehlen (UTILITY), v4 (Ole,
+  // 19.12.2026): [Ja, los] [Lieber im Termin] (Payloads wie bisher vorbereitung:ja|termin)
   booking_prep_nudge: {
-    du: "kurze Frage zu deinem Termin am {{2}}: Wenn du mir vorab ein paar kurze Fragen beantwortest, kann [BeraterNom] dein Angebot schon vorbereiten und du bekommst es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
-    sie: "kurze Frage zu Ihrem Termin am {{2}}: Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann [BeraterNom] Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+    du: "damit [BeraterNom] im Termin schon konkrete Zahlen für dich hat: Hast du eine Minute für 3 kurze Fragen?",
+    sie: "damit [BeraterNom] im Termin schon konkrete Zahlen für Sie hat: Haben Sie eine Minute für 3 kurze Fragen?",
   },
   // Show-up-Paket v5 (Ole, freigegeben 17.11.2026; Freitext: lib/showup.ts). Vortag (ca. 24 h vorher): Wann, Nutzensatz
   // aus den Angaben (bei Komplettcheck mit dem Satz zu den Verträgen), Zugang, Frage
+  // v6 (Ole, 19.12.2026, Terminstrecke): {{4}} = Sparsatz beim Komplettcheck, sonst der bisherige Nutzensatz als Nebensatz,
+  // bei Telefonterminen mit Anrufnummer, ggf. mit der Policen-Erinnerung (lib/termin-strecke-texte.ts vortagV6Params)
   reminder: {
-    du: "kurze Erinnerung an deinen Termin {{2}}. {{3}} So geht es los: {{4}} Passt es weiterhin?",
-    sie: "kurze Erinnerung an Ihren Termin {{2}}. {{3}} So geht es los: {{4}} Passt es weiterhin?",
+    du: "morgen um {{2}} schaut {{3}} mit dir, {{4}} Leg dir gern deine Unterlagen bereit. Passt es weiterhin?",
+    sie: "morgen um {{2}} schaut {{3}} mit Ihnen, {{4}} Legen Sie sich gern Ihre Unterlagen bereit. Passt es weiterhin?",
   },
-  // 1 Stunde vorher, ohne Link: passt alles? Lieber verschieben als nicht erscheinen
+  // v6 (Ole, 19.12.2026): 1 Stunde vorher bzw. bei weniger als 2 Std. Vorlauf 30 Minuten vorher, mit Zugang (Link, Anruf mit
+  // Anrufnummer bzw. Adresse); passt alles? Lieber verschieben als nicht erscheinen
   reminder_soon: {
-    du: "in einer Stunde ist dein {{2}} mit {{3}}. Passt bei dir alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
-    sie: "in einer Stunde ist Ihr {{2}} mit {{3}}. Passt bei Ihnen alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
+    du: "in {{2}} ist dein {{3}}. {{4}} Passt bei dir alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
+    sie: "in {{2}} ist Ihr {{3}}. {{4}} Passt bei Ihnen alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
   },
   // 15 Minuten vorher mit Link (nur Videotermine) und „wartet schon im Videoraum“ nach „Fehlt noch“
   reminder_start: {
@@ -586,6 +608,32 @@ export const TEMPLATE_BODY: Record<NoticePurpose, { du?: string; sie: string }> 
     du: "kurze Erinnerung: Damit {{2}} deine bestehenden Verträge übernehmen und für dich betreuen kann, unterschreibe hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
     sie: "kurze Erinnerung: Damit {{2}} Ihre bestehenden Verträge übernehmen und für Sie betreuen kann, unterschreiben Sie hier bitte kurz digital die Maklervollmacht. Das dauert etwa 2 Minuten: {{3}} Vielen Dank!",
   },
+  // Telefontermin nicht erreicht (Ole, 19.12.2026, UTILITY): sofort nach „Nicht erreicht“ beim laufenden Telefontermin,
+  // Knöpfe [Jetzt zurückrufen] [In 15 Min.] [Neuer Termin] (knopf.ts rueckruf:jetzt|15|neu)
+  termin_nicht_erreicht: {
+    du: "[BeraterNom] hat dich gerade angerufen. Passt es gerade nicht?",
+    sie: "[BeraterNom] hat Sie gerade angerufen. Passt es gerade nicht?",
+  },
+};
+
+/**
+ * Frühere Texte von Zwecken mit dem Berater als Platzhalter, deren Text sich danach geändert hat: Reihenfolge der Werte
+ * einer noch freigegebenen älteren Vorlage (restFolge). booking_confirmation v7 und booking_prep_nudge v3 (bis zur
+ * Freigabe der v8 bzw. v4 bei Meta im Einsatz, Ole 19.12.2026).
+ */
+export const FRUEHERER_TEXT: Partial<Record<NoticePurpose, Record<number, { du?: string; sie: string }>>> = {
+  booking_confirmation: {
+    7: {
+      du: "dein Termin bei [BeraterDat] ist bestätigt: {{2}} ({{3}}). {{4}} Wenn du mir vorab ein paar kurze Fragen beantwortest, kann [BeraterNom] dein Angebot schon vorbereiten und du bekommst es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+      sie: "Ihr Termin bei [BeraterDat] ist bestätigt: {{2}} ({{3}}). {{4}} Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann [BeraterNom] Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+    },
+  },
+  booking_prep_nudge: {
+    3: {
+      du: "kurze Frage zu deinem Termin am {{2}}: Wenn du mir vorab ein paar kurze Fragen beantwortest, kann [BeraterNom] dein Angebot schon vorbereiten und du bekommst es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+      sie: "kurze Frage zu Ihrem Termin am {{2}}: Wenn Sie mir vorab ein paar kurze Fragen beantworten, kann [BeraterNom] Ihr Angebot schon vorbereiten und Sie bekommen es schneller. Dauert etwa eine Minute. Wollen wir kurz starten?",
+    },
+  },
 };
 
 /**
@@ -668,8 +716,12 @@ export const PLATZHALTER_AB: Partial<Record<NoticePurpose, { version: number; fr
   ...(Object.fromEntries(Object.entries(BERATER_PLATZHALTER_AB).map(([p, version]) => [p, { version, frueher: [...REST_PARAMS[p as NoticePurpose]] }])) as Partial<
     Record<NoticePurpose, { version: number; frueher: string[] }>
   >),
-  reminder: { version: 5, frueher: ["Datum/Uhrzeit", "Art", "Link/Hinweis"] },
-  reminder_soon: { version: 5, frueher: ["Uhrzeit", "Art", "Link/Hinweis"] },
+  // Terminstrecke (Ole, 19.12.2026): ab v8 bzw. v4 bzw. v6 andere Belegung; hier die der davor freigegebenen Fassung
+  booking_confirmation: { version: 8, frueher: ["Datum/Uhrzeit", "Art", "Link/Hinweis"] },
+  booking_prep_nudge: { version: 4, frueher: ["Termin (Wochentag, Datum, Uhrzeit)"] },
+  // v5 (Show-up-Paket): Wann, Nutzen, Zugang bzw. Terminart, Vermittler; v4: reminders.ts
+  reminder: { version: 6, frueher: ["Wann (z. B. morgen um 10 Uhr)", "Nutzen (ein Satz, ggf. mit Verträgen)", "Zugang (Videolink bzw. Anruf)"] },
+  reminder_soon: { version: 6, frueher: ["Terminart (Videotermin bzw. Telefontermin)", "Vermittler (Dativ)"] },
   // Erinnerung v5 (Ole, 24.11.2026): mit der Anfrage samt Sparte; die freigegebene v4 hat nur den Namen
   followup_nudge: { version: 5, frueher: [] },
   outreach: { version: 10, frueher: ERSTANSCHREIBEN_V9_PARAMS("outreach") },
@@ -744,10 +796,14 @@ function beraterAktuell(purpose: NoticePurpose): boolean {
   return beraterPlatzhalter(purpose, versionNo(templateVersionFor(purpose)));
 }
 
-/** Reihenfolge der Werte nach dem Namen in der Vorlage einer Fassung: REST_PARAMS-Index bzw. Person-Marke. */
-function restFolge(purpose: NoticePurpose, variant: TemplateVariant): ({ n: number } | { marke: BeraterMarke })[] {
+/**
+ * Reihenfolge der Werte nach dem Namen in der Vorlage einer Fassung: REST_PARAMS-Index bzw. Person-Marke. version: Text
+ * einer älteren freigegebenen Fassung (FRUEHERER_TEXT), sonst der aktuelle.
+ */
+function restFolge(purpose: NoticePurpose, variant: TemplateVariant, version?: number): ({ n: number } | { marke: BeraterMarke })[] {
   const seen = new Set<number>();
-  return tokensOf(bodyOf(purpose, variant).sie).filter((t) => !("n" in t) || (!seen.has(t.n) && !!seen.add(t.n)));
+  const body = (version !== undefined && FRUEHERER_TEXT[purpose]?.[version]) || bodyOf(purpose, variant);
+  return tokensOf(body.sie).filter((t) => !("n" in t) || (!seen.has(t.n) && !!seen.add(t.n)));
 }
 
 /** Platzhalter nach dem Namen (Bezeichnungen) der aktuellen Textversion einer Fassung, mit Berater-Platzhaltern. */
@@ -770,7 +826,7 @@ export function beraterWerte(names: TemplateNames | string, an: Ansprache): Bera
 export function vorlagenRest(purpose: NoticePurpose, tplName: string, rest: string[], werte: BeraterWerte | (() => BeraterWerte)): string[] {
   if (!beraterPlatzhalter(purpose, templateVersionOfName(tplName))) return rest;
   const w = typeof werte === "function" ? werte() : werte;
-  return restFolge(purpose, variantOfName(tplName)).map((t) => ("n" in t ? (rest[t.n - 2] ?? "") : w[BERATER_WERT[t.marke]]));
+  return restFolge(purpose, variantOfName(tplName), templateVersionOfName(tplName)).map((t) => ("n" in t ? (rest[t.n - 2] ?? "") : w[BERATER_WERT[t.marke]]));
 }
 
 /**
@@ -1192,7 +1248,22 @@ export const KNOPF = {
   gern: "Ja, gern",
   /** Bestätigung ab v5 und Nachfrage nach etwa 3 Stunden: Vorbereitung lieber im Termin (Ole, 26.11.2026) */
   imTermin: "Lieber im Termin",
+  /** Bestätigung ab v8 (Ole, 19.12.2026): Zusage bzw. anderer Termin (im offenen Fenster kurz, höchstens 20 Zeichen) */
+  dabei: "Ja, ich bin da",
+  andererTermin: "Lieber anderer Termin",
+  andererTerminKurz: "Anderer Termin",
+  /** Nachfrage ab v4 (Ole, 19.12.2026) */
+  los: "Ja, los",
+  /** Telefontermin nicht erreicht (Ole, 19.12.2026) */
+  zurueckrufen: "Jetzt zurückrufen",
+  in15: "In 15 Min.",
+  neuerTerminKurz: "Neuer Termin",
 } as const;
+
+/** Payloads unter der Bestätigung ab v8 (knopf.ts). */
+export const DABEI_PAYLOADS = ["dabei:ja", "dabei:anders"] as const;
+/** Payloads unter „Telefontermin nicht erreicht“ (knopf.ts). */
+export const RUECKRUF_PAYLOADS = ["rueckruf:jetzt", "rueckruf:15", "rueckruf:neu"] as const;
 
 /** Payloads der Knöpfe unter der Bestätigung ab v5 bzw. der Nachfrage nach etwa 3 Stunden (knopf.ts). */
 export const VORBEREITUNG_PAYLOADS = ["vorbereitung:ja", "vorbereitung:termin"] as const;
@@ -1215,8 +1286,10 @@ export const TEMPLATE_BUTTONS: Partial<Record<NoticePurpose, string[]>> = {
   outreach_kfz_wechsel: [...ERSTANSCHREIBEN_V10.outreach_kfz_wechsel.knoepfe],
   outreach_kfz_neu: [...ERSTANSCHREIBEN_V10.outreach_kfz_neu.knoepfe],
   // ab v5 (Ole, 26.11.2026): Frage nach der Vorbereitung; v4 trug „Termin verschieben“ (bleibt an der freigegebenen v4)
-  booking_confirmation: [KNOPF.gern, KNOPF.imTermin],
-  booking_prep_nudge: [KNOPF.gern, KNOPF.imTermin],
+  // ab v8 (Ole, 19.12.2026): Zusage; v5 bis v7 trugen [Ja, gern] [Lieber im Termin] (bleibt an der freigegebenen Vorlage)
+  booking_confirmation: [KNOPF.dabei, KNOPF.andererTermin],
+  booking_prep_nudge: [KNOPF.los, KNOPF.imTermin],
+  termin_nicht_erreicht: [KNOPF.zurueckrufen, KNOPF.in15, KNOPF.neuerTerminKurz],
   reminder: [KNOPF.passt, KNOPF.verschieben],
   reminder_soon: [KNOPF.passt, KNOPF.verschieben],
   reminder_start: [KNOPF.verschieben],
@@ -1405,6 +1478,8 @@ export async function sendWhatsAppNotice(opts: {
   outreach?: { fallbackPurposes: NoticePurpose[]; documentEntwurf?: { link: string; filename: string } | null; maxVersion?: Partial<Record<string, number>> };
   /** Payloads der Schnellantwort-Knöpfe (z. B. „slot:2026-11-17T09:00:00.000Z“), nur für die aktuelle Fassung. */
   buttonPayloads?: string[];
+  /** Payloads je Textversion der gewählten Vorlage (hat Vorrang vor buttonPayloads; null = ohne Payload, Knopftext gilt). */
+  buttonPayloadsFor?: (version: number) => string[] | null;
   /** Knöpfe im offenen Fenster (Standard: TEMPLATE_BUTTONS des Zwecks, wenn sie interaktiv passen); [] = keine. */
   textButtons?: string[];
   /** Payloads der Knöpfe im offenen Fenster, falls sie von buttonPayloads (Vorlage) abweichen (z. B. Bestätigung ab v5). */
@@ -1553,7 +1628,7 @@ export async function sendWhatsAppNotice(opts: {
     // Zweck ohne Fassung mit Fußzeile bzw. sie ist bei Meta noch nicht freigegeben: sichtbar machen (ohne Personendaten)
     if (kiErst && !opts.outreach && !traegtKiHinweis(tpl)) console.warn("[whatsapp] erste Nachricht im Chat ohne KI-Kennzeichnung", opts.customerId, opts.purpose, tpl.name);
     body = `${doc ? `${ERSTINFO_HEADER_MARK}\n` : ""}${renderTemplate(tpl.body, params)}${fuss}`;
-    const components = templateComponents({ params, document: doc, buttonPayloads: passend ? opts.buttonPayloads : null, buttonCount: buttons });
+    const components = templateComponents({ params, document: doc, buttonPayloads: opts.buttonPayloadsFor ? opts.buttonPayloadsFor(version) : passend ? opts.buttonPayloads : null, buttonCount: buttons });
     messageId = (await sendTemplate(apiKey, opts.to, tpl.name, tpl.language, components)).messageId;
   }
 

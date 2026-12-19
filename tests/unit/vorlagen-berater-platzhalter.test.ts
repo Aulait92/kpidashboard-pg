@@ -35,6 +35,8 @@ import {
 const ERWARTET: Record<string, [number, number, number, number, number?]> = {
   booking_confirmation: [6, 7, 3, 5],
   booking_prep_nudge: [2, 3, 1, 2],
+  // Terminstrecke (Ole, 19.12.2026): neu, von Anfang an mit dem Berater als Platzhalter
+  termin_nicht_erreicht: [0, 1, 0, 1],
   reschedule: [5, 6, 3, 4],
   followup: [5, 6, 2, 3],
   followup_offer_selbst: [5, 6, 1, 2],
@@ -51,7 +53,9 @@ const ERWARTET: Record<string, [number, number, number, number, number?]> = {
   referral_thanks: [3, 4, 0, 1],
   referral_update: [3, 4, 1, 2],
 };
-const KATEGORIE_UTILITY = ["booking_confirmation", "booking_prep_nudge", "reschedule"];
+const KATEGORIE_UTILITY = ["booking_confirmation", "booking_prep_nudge", "reschedule", "termin_nicht_erreicht"];
+// Seit der Terminstrecke (Ole, 19.12.2026) mit neuem Text und anderer Belegung: eigene Prüfung in termin-strecke-neu.test.ts
+const SPAETER_GEAENDERT = ["booking_confirmation", "booking_prep_nudge"];
 
 // Kundenfall CL Capital Living: Inhaber Karsten Grzella (so wurde bisher eingereicht)
 const inhaber = templateNamesOf("CL Capital Living GmbH", ", Ihr Versicherungsmakler", "Karsten Grzella", "Herr");
@@ -68,7 +72,7 @@ describe("Berater als Meta-Platzhalter", () => {
   });
 
   it("je Zweck neue Version, Kategorie wie bisher, Parameterzahl alt gegen neu", () => {
-    for (const p of zweck) {
+    for (const p of zweck.filter((x) => !SPAETER_GEAENDERT.includes(x))) {
       const [alt, neu, restAlt, restNeu, restNeuB] = ERWARTET[p];
       expect(templateVersionFor(p), p).toBe(`v${neu}`);
       expect(BERATER_PLATZHALTER_AB[p], p).toBe(neu);
@@ -104,7 +108,7 @@ describe("Berater als Meta-Platzhalter", () => {
           ).find((c) => c.type === "BODY")!;
           const text = body.text!;
           const bsp = body.example?.body_text[0] ?? [];
-          expect(req.name, req.name).toMatch(new RegExp(`^pg_${p}_v${BERATER_PLATZHALTER_AB[p]}(_b)?(_sie(_ohne_name)?)?$`));
+          expect(req.name, req.name).toMatch(new RegExp(`^pg_${p}_${templateVersionFor(p)}(_b)?(_sie(_ohne_name)?)?$`));
           expect(metaTemplateProblems(text, bsp), `${req.name}: ${text}`).toEqual([]);
           expect(text, req.name).not.toMatch(/Grzella|Karsten|\[Berater|\[Kurzname\]/);
           expect(text, req.name).not.toMatch(/[–—]/);
@@ -192,9 +196,7 @@ describe("Berater als Meta-Platzhalter", () => {
     expect(noticeBody("followup", "sie", beiLisa, ["Di 10 Uhr", "Mi 16 Uhr"])).toContain(
       "Gespräch mit Lisa Leinweber hätte ich zwei Zeiten frei: Di 10 Uhr oder Mi 16 Uhr.",
     );
-    expect(noticeBody("booking_confirmation", "sie", inhaber, ["Mo 10 Uhr", "Telefon", "Wir rufen an."])).toMatch(
-      /^Ihr Termin bei Herrn Grzella ist bestätigt: Mo 10 Uhr \(Telefon\)\. Wir rufen an\. .* kann Herr Grzella Ihr Angebot/,
-    );
+    expect(noticeBody("booking_confirmation", "sie", inhaber, ["Mo 10 Uhr", "30"])).toBe("Herr Grzella hält sich Mo 10 Uhr, 30 Minuten nur für Sie frei. Können Sie den Termin sicher wahrnehmen?");
   });
 
   it("bis zur Freigabe: die Fassung direkt davor bekommt die normalen Werte (nicht legacyParams), ältere nicht", () => {
@@ -225,7 +227,8 @@ describe("Berater als Meta-Platzhalter", () => {
 
   it("je Kunde neu einzureichen: 33 Vorlagen (mit Bestand und Empfehlungen 51)", () => {
     const neu = (o: Parameters<typeof purposesFor>[0]) => plannedTemplates(purposesFor(o)).filter((t) => BERATER_PLATZHALTER_AB[t.purpose]).length;
-    expect(neu({ bestand: false })).toBe(33);
-    expect(neu({ bestand: true, empfehlung: true, makler: true })).toBe(51);
+    // + termin_nicht_erreicht (Ole, 19.12.2026) in Du, Sie, Sie ohne Namen
+    expect(neu({ bestand: false })).toBe(36);
+    expect(neu({ bestand: true, empfehlung: true, makler: true })).toBe(54);
   });
 });
