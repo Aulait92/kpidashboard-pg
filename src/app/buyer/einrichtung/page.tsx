@@ -144,7 +144,9 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     : ctx.preview
       ? ((await prisma.user.findFirst({ where: { customerId: ctx.customerId, teamRole: "owner" }, orderBy: { createdAt: "asc" }, select: { email: true } }))?.email ?? ctx.email)
       : ctx.email;
-  const has = (k: string) => items.some((i) => i.key === k);
+  // Ohne Zutun schon erledigt (Ole, 19.12.2026): Kranken/BU/Leben bei intern freigeschalteten Konten gar nicht zeigen
+  const automatischErledigt = (k: string) => k === "policenGesundheit" && !!(ob.customer?.policenIntern || ob.customer?.isTest);
+  const has = (k: string) => items.some((i) => i.key === k) && !automatischErledigt(k);
   const isDone = (k: string) => (k === "app" ? appDone : k === "provision" ? provision.confirmed : done(k));
   // Zwei Gruppen (Ole, 19.12.2026, lib/einrichtung-ablauf.ts): gemeinsam im Einrichtungstermin bzw. selbst, Schritt für Schritt
   const vorhanden = [
