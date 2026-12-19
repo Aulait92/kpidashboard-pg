@@ -1,5 +1,5 @@
 // Sicherheit vor dem breiten Start der Policen (Ole, 18.11.2026): Virenprüfung (clamd-Attrappe mit EICAR), Zwei-Faktor-
-// Pflicht zum Öffnen und Freischalten (Admin-Vorschau ausgenommen), Crypto-Shredding (eigener Datenschlüssel je Datei),
+// Pflicht zum Öffnen (Freischalten geht ohne, Ole 19.12.2026; Admin-Vorschau ausgenommen), Crypto-Shredding (eigener Datenschlüssel je Datei),
 // Löschprotokoll mit erneuter Anwendung nach einer Wiederherstellung (Datenbank, Kopie im Bucket, Skript).
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -47,7 +47,7 @@ vi.mock("@/lib/email", async (orig) => ({
 import { prisma } from "@/lib/prisma";
 import { encryptSecret } from "@/lib/encryption";
 import { handleInboundPayload } from "@/lib/whatsapp/gateway";
-import { listUnterlagen, loescheUnterlage, pruefeUngepruefteNach } from "@/lib/policen/server";
+import { ladeUnterlage, listUnterlagen, loescheUnterlage, pruefeUngepruefteNach } from "@/lib/policen/server";
 import { entschluessele, PROTOKOLL_PRAEFIX, setzeSpeicherFuerTests, verschluessele, type Speicher } from "@/lib/policen/ablage";
 import { ladeFreischaltung, stimmeAvvZu } from "@/lib/policen/freischaltung";
 import { confirmTotpSetup, sichererRuecksprung, startTotpSetup, zweiFaktorAktiv } from "@/lib/totp-account";
@@ -257,7 +257,7 @@ describe("Policen: Sicherheit vor dem breiten Start", () => {
 
   // ─── Zwei-Faktor-Pflicht ────────────────────────────────────────────────
 
-  it("Zwei-Faktor-Pflicht: ohne kein Öffnen (Einrichtung, dann zurück) und keine Freischaltung; Admin-Vorschau ausgenommen", async () => {
+  it("Zwei-Faktor-Pflicht beim Öffnen: ohne kein Öffnen (Einrichtung, dann zurück); Einschalten geht ohne; Admin-Vorschau ausgenommen", async () => {
     const { lead, phone } = await leadMitChat();
     await doc(phone);
     const d = await prisma.leadDocument.findFirstOrThrow({ where: { leadId: lead.id } });
@@ -275,12 +275,22 @@ describe("Policen: Sicherheit vor dem breiten Start", () => {
     expect(f.status).toBe(303);
     expect(await prisma.auditLog.count({ where: { action: "policen.abruf", entityId: d.id, actorId: ohne2faId } })).toBe(0);
 
-    // Freischaltung Kranken/BU/Leben: nur mit Zwei-Faktor-Login
+    // Kranken/BU/Leben einschalten geht ohne Zwei-Faktor-Login (Ole, 19.12.2026) ...
     await prisma.customer.update({ where: { id: customerId }, data: { policenAvvZugestimmtAt: null, policenAvvVersion: null, policenIntern: false, isTest: false } });
     const ohne = { customerId, userId: ohne2faId, preview: false, teamRole: "owner" };
-    expect((await ladeFreischaltung(ohne))?.zweiFaktor).toBe(false);
-    expect(await stimmeAvvZu(ohne)).toBe(false);
-    expect((await prisma.customer.findUniqueOrThrow({ where: { id: customerId } })).policenAvvZugestimmtAt).toBeNull();
+    expect((await ladeFreischaltung(ohne))?.freigeschaltet).toBe(false);
+    expect(await stimmeAvvZu(ohne)).toBe(true);
+    expect((await prisma.customer.findUniqueOrThrow({ where: { id: customerId } })).policenAvvZugestimmtAt).not.toBeNull();
+    expect((await ladeFreischaltung(ohne))?.freigeschaltet).toBe(true);
+    // ... aber eine Unterlage aus Kranken/BU/Leben öffnet trotzdem erst mit Zwei-Faktor-Login (Liste, Route, signierter Link, direkt)
+    await doc(phone, "Krankenversicherung.pdf");
+    const k = await prisma.leadDocument.findFirstOrThrow({ where: { leadId: lead.id, id: { not: d.id } } });
+    expect((await listUnterlagen(lead.id, { preview: false, userId: ohne2faId })).find((u) => u.id === k.id)).toMatchObject({ ansehen: false, gesperrt: "zwei_faktor" });
+    expect((await unterlageGET(new Request("http://localhost/x"), { params: Promise.resolve({ id: lead.id, docId: k.id }) })).headers.get("location")).toMatch(/^\/buyer\/konto\/sicherheit\/zwei-faktor\?/);
+    const tk = signiereLink({ leadId: lead.id, docId: k.id, userId: ohne2faId, download: true });
+    expect((await dateiGET(new Request(`http://localhost/api/buyer/policen/datei?t=${encodeURIComponent(tk)}`))).status).toBe(303);
+    expect(await ladeUnterlage(lead.id, k.id, { customerId, preview: false, userId: ohne2faId, download: true })).toEqual({ gesperrt: "zwei_faktor" });
+    expect(await prisma.auditLog.count({ where: { action: "policen.abruf", entityId: k.id } })).toBe(0);
 
     // Einrichten: Schlüssel, Code aus der App, Notfall-Codes; danach erlaubt
     await startTotpSetup(ohne2faId);
@@ -288,8 +298,6 @@ describe("Policen: Sicherheit vor dem breiten Start", () => {
     const res = await confirmTotpSetup(ohne2faId, totpCode(decryptSecret(u.totpSecretEnc!)), { keepCurrent: false });
     expect(res.backupCodes).toHaveLength(8);
     expect(await zweiFaktorAktiv(ohne2faId)).toBe(true);
-    expect((await ladeFreischaltung(ohne))?.zweiFaktor).toBe(true);
-    expect(await stimmeAvvZu(ohne)).toBe(true);
     expect((await unterlageGET(new Request("http://localhost/x"), { params: Promise.resolve({ id: lead.id, docId: d.id }) })).headers.get("location")).toMatch(/^\/api\/buyer\/policen\/datei\?t=/);
   });
 

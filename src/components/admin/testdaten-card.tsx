@@ -2,13 +2,14 @@ import { prisma } from "@/lib/prisma";
 import { hasDemoData } from "@/lib/demo-data";
 import { markTestCustomerAction, removeDemoAction, seedDemoAction } from "@/app/admin/whatsapp/settings/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { EinrichtungZuruecksetzen } from "@/components/admin/einrichtung-zuruecksetzen";
 
 /**
  * Kundenakte: Testdaten (ca. 45 Beispiel-Leads mit Chats, Terminen, Abschlüssen, Werbebudget).
  * Sandbox: für alle Kunden. Live-App: nur für interne Testkunden (zählen nicht in Zahlen/Umsätzen).
  */
 export async function TestdatenCard({ customerId }: { customerId: string }) {
-  const c = await prisma.customer.findUnique({ where: { id: customerId }, select: { plan: true } });
+  const c = await prisma.customer.findUnique({ where: { id: customerId }, select: { plan: true, name: true } });
   if (!c) return null;
   const sandbox = process.env.DEMO_TOOLS === "1";
   const internal = c.plan === "internal";
@@ -52,6 +53,7 @@ export async function TestdatenCard({ customerId }: { customerId: string }) {
           </form>
         ) : null}
       </div>
+      {internal ? <EinrichtungZuruecksetzen customerId={customerId} name={c.name} /> : null}
     </section>
   );
 }

@@ -4,13 +4,13 @@
 // (app/book/[slug]/vorab-fragen.tsx): große Tippziele, eine Hauptaktion, jede Antwort sofort gespeichert, danach direkt
 // die nächste Frage. Vorausgefülltes (Impressum der Webseite, Angebot, Vertriebskontakt) nur bestätigen.
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronRight, Loader2 } from "lucide-react";
 import { buttonClass, inputClass } from "@/components/ui";
 import { FileDrop } from "@/components/ui/file-drop";
 import { ERSTINFO_MAX_BYTES, TIPPGEBER_HINWEIS, VERGUETUNG_LABEL, VERMITTLER_STATUS, type ErstinfoDaten, type Verguetung } from "@/lib/erstinformation-shared";
 import type { AngabenTeil } from "@/lib/einrichtung-ablauf";
-import { saveAngabeTeilAction, saveErstinfoAction, saveErstinfoTeilAction, saveImpressumWeiterAction, type ErstinfoState, type SetupState } from "./actions";
+import { saveAngabeTeilAction, saveErstinfoAction, saveErstinfoTeilAction, saveImpressumWeiterAction, savePflichtWertAction, type ErstinfoState, type SetupState } from "./actions";
 
 const FELD = inputClass("h-12 text-base sm:h-12 sm:text-base");
 const HAUPT = buttonClass("primary", "md", "h-auto min-h-[52px] w-full whitespace-normal py-3 text-base font-semibold");
@@ -236,9 +236,6 @@ export function ErstinfoTeil({
 }) {
   const [state, action, pending] = useActionState<ErstinfoState, FormData>(saveErstinfoTeilAction, {});
   const [status, setStatus] = useState<string>(daten.status);
-  const [verguetung, setVerguetung] = useState<Verguetung[]>(daten.verguetung);
-  const [beteiligungen, setBeteiligungen] = useState(!!daten.beteiligungen);
-  const [aendern, setAendern] = useState(false);
   const fehlerId = `fehler-erstinfo-${teil}`;
   const kopf = (
     <>
@@ -329,85 +326,157 @@ export function ErstinfoTeil({
     );
   }
 
-  // Übrige Pflichtangaben: übliche Werte auf einen Blick, „Stimmt so“ als Hauptaktion, ändern hinter einem Klick
-  const toggle = (v: Verguetung) => setVerguetung((cur) => (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]));
-  const zeilen: [string, string][] = [
-    ["Beratung", daten.beratung ? "Sie bieten eine Beratung an" : "Keine Beratung"],
-    ["Vergütung", verguetung.map((v) => VERGUETUNG_LABEL[v]).join(" und ") || "bitte wählen"],
-    ["Andere Zuwendungen von Versicherern", daten.zuwendungen ? "Ja" : "Keine"],
-    ["Beteiligungen über 10 %", beteiligungen ? "Ja" : "Keine"],
+  // Übrige Pflichtangaben (Ole, 19.12.2026): übliche Werte auf einen Blick, „Stimmt so, weiter“ als Hauptaktion. Jede
+  // Zeile ist selbst der Knopf zum Ändern genau dieses Werts: Auswahl klappt an der Zeile auf und speichert sofort.
+  return <PflichtUebersicht daten={daten} kopf={kopf} action={action} pending={pending} fehler={state.error} fehlerId={fehlerId} readOnly={readOnly} />;
+}
+
+type PflichtFeld = "beratung" | "verguetung" | "zuwendungen" | "beteiligungen";
+
+/** Ganze Zeile antippbar (mind. 52 px), Chevron rechts als Hinweis; offen: Auswahl direkt darunter. */
+const ZEILE =
+  "flex min-h-[52px] w-full items-center gap-3 px-4 py-3 text-left text-[15px] transition hover:bg-[color:var(--brand-soft)] focus-visible:relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--brand)] disabled:cursor-default disabled:hover:bg-transparent";
+
+function PflichtUebersicht({
+  daten,
+  kopf,
+  action,
+  pending,
+  fehler,
+  fehlerId,
+  readOnly,
+}: {
+  daten: ErstinfoDaten;
+  kopf: ReactNode;
+  action: (fd: FormData) => void;
+  pending: boolean;
+  fehler?: string;
+  fehlerId: string;
+  readOnly: boolean;
+}) {
+  const [werte, setWerte] = useState({ beratung: daten.beratung, verguetung: daten.verguetung, zuwendungen: daten.zuwendungen, beteiligungen: daten.beteiligungen ?? null });
+  const [offen, setOffen] = useState<PflichtFeld | null>(null);
+  const [entwurf, setEntwurf] = useState<{ verguetung: Verguetung[]; beteiligungJa: boolean; text: string }>({ verguetung: daten.verguetung, beteiligungJa: !!daten.beteiligungen, text: daten.beteiligungen ?? "" });
+  const [speichert, setSpeichert] = useState(false);
+  const [fehlerZeile, setFehlerZeile] = useState<string | null>(null);
+
+  const oeffnen = (f: PflichtFeld) => {
+    setFehlerZeile(null);
+    setEntwurf({ verguetung: werte.verguetung, beteiligungJa: !!werte.beteiligungen, text: werte.beteiligungen ?? "" });
+    setOffen((cur) => (cur === f ? null : f));
+  };
+  const speichern = async (f: PflichtFeld, wert: { ja?: boolean; verguetung?: string[]; text?: string | null }, neu: Partial<typeof werte>) => {
+    setSpeichert(true);
+    setFehlerZeile(null);
+    const r = await savePflichtWertAction(f, wert).catch(() => ({ error: "Das hat nicht geklappt. Bitte noch einmal versuchen." }) as SetupState);
+    setSpeichert(false);
+    if (r.error) return setFehlerZeile(r.error);
+    setWerte((cur) => ({ ...cur, ...neu }));
+    setOffen(null);
+  };
+  const jaNein = (f: "beratung" | "zuwendungen", ja: string, nein: string) => (
+    <div className="grid grid-cols-2 gap-2">
+      {[true, false].map((v) => (
+        <button key={String(v)} type="button" aria-pressed={werte[f] === v} disabled={speichert} onClick={() => speichern(f, { ja: v }, { [f]: v })} className={`${OPTION} min-h-[48px] justify-center`}>
+          {v ? ja : nein}
+        </button>
+      ))}
+    </div>
+  );
+  const editor: Record<PflichtFeld, ReactNode> = {
+    beratung: jaNein("beratung", "Ja, mit Beratung", "Keine Beratung"),
+    zuwendungen: jaNein("zuwendungen", "Ja", "Keine"),
+    verguetung: (
+      <div>
+        <div className="grid gap-2">
+          {(Object.keys(VERGUETUNG_LABEL) as Verguetung[]).map((v) => {
+            const an = entwurf.verguetung.includes(v);
+            return (
+              <button key={v} type="button" aria-pressed={an} onClick={() => setEntwurf((e) => ({ ...e, verguetung: an ? e.verguetung.filter((x) => x !== v) : [...e.verguetung, v] }))} className={`${OPTION} min-h-[48px]`}>
+                <span className="flex-1">{VERGUETUNG_LABEL[v]}</span>
+                {an ? <Check className="h-5 w-5 shrink-0 text-[color:var(--brand)]" aria-hidden /> : null}
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" disabled={speichert || !entwurf.verguetung.length} onClick={() => speichern("verguetung", { verguetung: entwurf.verguetung }, { verguetung: entwurf.verguetung })} className={`${buttonClass("secondary", "md", "mt-2 w-full")}`}>
+          Übernehmen
+        </button>
+      </div>
+    ),
+    beteiligungen: (
+      <div>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" aria-pressed={!entwurf.beteiligungJa} disabled={speichert} onClick={() => speichern("beteiligungen", { ja: false }, { beteiligungen: null })} className={`${OPTION} min-h-[48px] justify-center`}>
+            Keine
+          </button>
+          <button type="button" aria-pressed={entwurf.beteiligungJa} onClick={() => setEntwurf((e) => ({ ...e, beteiligungJa: true }))} className={`${OPTION} min-h-[48px] justify-center`}>
+            Ja
+          </button>
+        </div>
+        {entwurf.beteiligungJa ? (
+          <>
+            <textarea
+              rows={2}
+              value={entwurf.text}
+              onChange={(e) => setEntwurf((x) => ({ ...x, text: e.target.value }))}
+              aria-label="Beteiligungen beschreiben"
+              className={`${FELD} mt-2 h-auto py-3`}
+              placeholder="z. B. Muster Versicherung AG mit 25 % am Kapital"
+            />
+            <button type="button" disabled={speichert} onClick={() => speichern("beteiligungen", { ja: true, text: entwurf.text }, { beteiligungen: entwurf.text.trim() || "Es bestehen Beteiligungen von über 10 %." })} className={`${buttonClass("secondary", "md", "mt-2 w-full")}`}>
+              Übernehmen
+            </button>
+          </>
+        ) : null}
+      </div>
+    ),
+  };
+  const zeilen: [PflichtFeld, string, string][] = [
+    ["beratung", "Beratung", werte.beratung ? "Sie bieten eine Beratung an" : "Keine Beratung"],
+    ["verguetung", "Vergütung", werte.verguetung.map((v) => VERGUETUNG_LABEL[v]).join(" und ") || "bitte wählen"],
+    ["zuwendungen", "Andere Zuwendungen von Versicherern", werte.zuwendungen ? "Ja" : "Keine"],
+    ["beteiligungen", "Beteiligungen über 10 %", werte.beteiligungen ? "Ja" : "Keine"],
   ];
+  const aendernLabel: Record<PflichtFeld, string> = { beratung: "Beratung ändern", verguetung: "Vergütung ändern", zuwendungen: "Andere Zuwendungen ändern", beteiligungen: "Beteiligungen ändern" };
   return (
     <form action={action} aria-busy={pending} data-erstinfo-teil="pflicht">
       {kopf}
-      {!aendern ? (
+      {/* Werte gehen mit „Stimmt so, weiter“ mit (gleiche Prüfung wie bisher) */}
+      <input type="hidden" name="beratung" value={werte.beratung ? "ja" : "nein"} />
+      {werte.verguetung.map((v) => (
+        <input key={v} type="hidden" name="verguetung" value={v} />
+      ))}
+      {werte.zuwendungen ? <input type="hidden" name="zuwendungen" value="1" /> : null}
+      {werte.beteiligungen ? (
         <>
-          {/* Werte gehen unverändert mit */}
-          <input type="hidden" name="beratung" value={daten.beratung ? "ja" : "nein"} />
-          {verguetung.map((v) => (
-            <input key={v} type="hidden" name="verguetung" value={v} />
-          ))}
-          {daten.zuwendungen ? <input type="hidden" name="zuwendungen" value="1" /> : null}
-          {beteiligungen ? (
-            <>
-              <input type="hidden" name="beteiligungenJa" value="1" />
-              <input type="hidden" name="beteiligungen" value={daten.beteiligungen ?? ""} />
-            </>
-          ) : null}
-          <dl className="divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white" data-pflicht-uebersicht>
-            {zeilen.map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-4 px-4 py-3 text-[15px]">
-                <dt className="text-[color:var(--muted)]">{k}</dt>
-                <dd className="text-right font-medium">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <Fehler text={state.error} id={fehlerId} />
-          <Weiter pending={pending} disabled={readOnly} label="Stimmt so, weiter" />
-          <button type="button" onClick={() => setAendern(true)} disabled={readOnly} className="mt-2 block min-h-11 w-full text-center text-sm font-medium text-[color:var(--brand)] underline-offset-4 hover:underline" data-pflicht-aendern>
-            Etwas ändern
-          </button>
+          <input type="hidden" name="beteiligungenJa" value="1" />
+          <input type="hidden" name="beteiligungen" value={werte.beteiligungen} />
         </>
-      ) : (
-        <div className="space-y-5" data-pflicht-felder>
-          <fieldset>
-            <legend className="text-sm font-medium">Bieten Sie eine Beratung an?</legend>
-            <div className="mt-2 flex gap-6 text-[15px]">
-              <label className="flex min-h-11 items-center gap-2">
-                <input type="radio" name="beratung" value="ja" defaultChecked={daten.beratung} className="h-4 w-4 accent-[color:var(--brand)]" /> Ja
-              </label>
-              <label className="flex min-h-11 items-center gap-2">
-                <input type="radio" name="beratung" value="nein" defaultChecked={!daten.beratung} className="h-4 w-4 accent-[color:var(--brand)]" /> Nein
-              </label>
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend className="text-sm font-medium">Art Ihrer Vergütung</legend>
-            <div className="mt-2 flex flex-wrap gap-x-6 text-[15px]">
-              {(Object.keys(VERGUETUNG_LABEL) as Verguetung[]).map((v) => (
-                <label key={v} className="flex min-h-11 items-center gap-2">
-                  <input type="checkbox" name="verguetung" value={v} checked={verguetung.includes(v)} onChange={() => toggle(v)} className="h-4 w-4 accent-[color:var(--brand)]" /> {VERGUETUNG_LABEL[v]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <label className="flex min-h-11 items-start gap-2 text-[15px]">
-            <input type="checkbox" name="zuwendungen" value="1" defaultChecked={daten.zuwendungen} className="mt-1 h-4 w-4 accent-[color:var(--brand)]" />
-            <span>Ich erhalte andere Zuwendungen von Versicherern (z. B. Sachleistungen)</span>
-          </label>
-          <div>
-            <label className="flex min-h-11 items-start gap-2 text-[15px]">
-              <input type="checkbox" name="beteiligungenJa" value="1" checked={beteiligungen} onChange={(e) => setBeteiligungen(e.target.checked)} className="mt-1 h-4 w-4 accent-[color:var(--brand)]" />
-              <span>Es bestehen Beteiligungen von über 10 % (von mir an einem Versicherer oder umgekehrt)</span>
-            </label>
-            {beteiligungen ? (
-              <textarea name="beteiligungen" rows={2} defaultValue={daten.beteiligungen ?? ""} aria-label="Beteiligungen beschreiben" className={`${FELD} mt-2 h-auto py-3`} placeholder="z. B. Muster Versicherung AG mit 25 % am Kapital" />
+      ) : null}
+      <ul className="divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white" data-pflicht-uebersicht>
+        {zeilen.map(([f, k, v]) => (
+          <li key={f}>
+            <button type="button" onClick={() => oeffnen(f)} disabled={readOnly} aria-expanded={offen === f} aria-label={aendernLabel[f]} className={ZEILE} data-pflicht-zeile={f}>
+              <span className="min-w-0 flex-1 text-[color:var(--muted)]">{k}</span>
+              <span className="min-w-0 max-w-[58%] text-right font-medium">{v}</span>
+              {!readOnly ? <ChevronRight className={`h-4 w-4 shrink-0 text-[color:var(--muted)] transition ${offen === f ? "rotate-90" : ""}`} aria-hidden /> : null}
+            </button>
+            {offen === f ? (
+              <div className="border-t border-[color:var(--border)] bg-[color:var(--surface-sunken,#f8fafc)] px-4 py-3" data-pflicht-auswahl={f}>
+                {editor[f]}
+                {fehlerZeile ? (
+                  <p role="alert" className="mt-2 text-sm font-medium text-rose-700">
+                    {fehlerZeile}
+                  </p>
+                ) : null}
+              </div>
             ) : null}
-          </div>
-          <Fehler text={state.error} id={fehlerId} />
-          <Weiter pending={pending} disabled={readOnly} label="Speichern, weiter" />
-        </div>
-      )}
+          </li>
+        ))}
+      </ul>
+      <Fehler text={fehler} id={fehlerId} />
+      <Weiter pending={pending} disabled={readOnly || speichert || !!offen} label="Stimmt so, weiter" />
     </form>
   );
 }
@@ -432,14 +501,14 @@ export function ImpressumBestaetigen({ url, weiter, readOnly }: { url: string | 
       ) : (
         <>
           <label htmlFor="ei-impressum" className="sr-only">
-            Adresse Ihres Impressums
+            Ihre Webseite
           </label>
-          <input id="ei-impressum" name="impressumUrl" defaultValue={url ?? ""} inputMode="url" autoComplete="url" spellCheck={false} className={FELD} placeholder="z. B. agentur-muster.de/impressum" disabled={readOnly} />
+          <input id="ei-impressum" name="impressumUrl" defaultValue={url ?? ""} inputMode="url" autoComplete="url" spellCheck={false} className={FELD} placeholder="z. B. agentur-muster.de" disabled={readOnly} />
           <p className="mt-2 text-sm text-[color:var(--muted)]">Ohne eigene Webseite einfach weiter: Dann zeigen Ihre Seiten die Erstinformation als Anbieterangaben.</p>
         </>
       )}
       <Fehler text={state.error} id="fehler-impressum" />
-      <Weiter pending={pending} disabled={readOnly} label={!aendern && url ? "Stimmt, weiter" : "Weiter"} />
+      <Weiter pending={pending} disabled={readOnly} label={!aendern && url ? "Stimmt, weiter" : pending ? "Impressum wird gesucht …" : "Weiter"} />
       {!aendern && url ? (
         <button type="button" onClick={() => setAendern(true)} disabled={readOnly} className="mt-2 block min-h-11 w-full text-center text-sm font-medium text-[color:var(--brand)] underline-offset-4 hover:underline">
           Andere Adresse
@@ -516,19 +585,20 @@ export function ErstinfoBestaetigen({
         </>
       ) : null}
       <input type="hidden" name="ihk" value={daten.ihk} />
-      <dl className="divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white" data-erstinfo-uebersicht>
+      <ul className="divide-y divide-[color:var(--border)] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white" data-erstinfo-uebersicht>
+        {/* Ganze Zeile antippbar wie bei „Stimmen diese Angaben?“ (Ole, 19.12.2026), Chevron als Hinweis */}
         {zeilen.map((z) => (
-          <div key={z.k} className="flex items-center gap-3 px-4 py-2.5">
-            <div className="min-w-0 flex-1">
-              <dt className="text-xs text-[color:var(--muted)]">{z.k}</dt>
-              <dd className="text-[15px] [overflow-wrap:anywhere]">{z.v || <span className="text-rose-700">fehlt, bitte ergänzen</span>}</dd>
-            </div>
-            <a href={z.href} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-[color:var(--brand)] underline-offset-4 hover:underline" aria-label={`${z.k} ändern`}>
-              ändern
+          <li key={z.k}>
+            <a href={z.href} className={ZEILE} aria-label={`${z.k} ändern`} data-erstinfo-zeile>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs text-[color:var(--muted)]">{z.k}</span>
+                <span className="block text-[15px] [overflow-wrap:anywhere]">{z.v || <span className="text-rose-700">fehlt, bitte ergänzen</span>}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[color:var(--muted)]" aria-hidden />
             </a>
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
       {vorschauHref ? (
         <a href={vorschauHref} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-[color:var(--brand)] underline-offset-4 hover:underline">
           So sehen Ihre Leads sie (PDF)

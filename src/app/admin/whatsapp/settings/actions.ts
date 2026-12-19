@@ -369,3 +369,19 @@ export async function markTestCustomerAction(formData: FormData): Promise<void> 
   revalidatePath("/admin/neu/kunden", "layout");
   revalidatePath("/admin/neu", "layout"); // neuer Admin (Kundenakte)
 }
+
+/**
+ * Kundenakte → Testkunde: „Einrichtung zurücksetzen“ (Ole, 19.12.2026, lib/einrichtung-zuruecksetzen.ts). Nur interne
+ * Testkunden (dort hart geprüft); Verbindungen, Leads und Nachrichten bleiben.
+ */
+export async function einrichtungZuruecksetzenAction(customerId: string): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
+  const session = await getCurrentSession();
+  if (!session || session.role !== "ADMIN") return { ok: false, error: "Nicht erlaubt." };
+  const { einrichtungZuruecksetzen } = await import("@/lib/einrichtung-zuruecksetzen");
+  const r = await einrichtungZuruecksetzen(String(customerId ?? ""), { id: session.userId, email: session.email });
+  if (!r.ok) return r;
+  revalidatePath(`/admin/neu/kunden/${customerId}`);
+  revalidatePath("/buyer", "layout");
+  const rest = r.nochErledigt.length ? ` Noch erledigt: ${r.nochErledigt.join(", ")}.` : "";
+  return { ok: true, text: `Zurückgesetzt: ${r.gesamt - r.offen} von ${r.gesamt} erledigt.${rest}` };
+}

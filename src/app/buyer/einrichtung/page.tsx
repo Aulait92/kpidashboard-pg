@@ -33,6 +33,7 @@ import { BeratungsdokuEinrichtungFrage } from "@/components/beratungsdoku-frage"
 import { BeratungsdokuSchalter } from "@/components/beratungsdoku-schalter";
 import { serviceMailsDaten } from "@/lib/mail/service-mails-daten";
 import { impressumUrlAus } from "@/lib/impressum-fehlt";
+import { autoVersuchNoetig, impressumAutomatisch } from "@/lib/impressum-auto";
 import { loadErstinfo } from "@/lib/erstinformation";
 import { SmtpForm } from "@/app/buyer/postfach/forms";
 import { googleMailFreigegeben, microsoftMailAvailable } from "@/lib/mail/postfach";
@@ -89,8 +90,14 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const ctx = await einstellungenKontext();
   if (!ctx) redirect("/login");
   if (ctx.teamRole === "advisor") redirect("/buyer");
-  const ob = await loadOnboarding({ customerId: ctx.customerId });
+  let ob = await loadOnboarding({ customerId: ctx.customerId });
   if (!ob) redirect("/buyer");
+  // Impressum automatisch von der Webseite (Ole, 19.12.2026, lib/impressum-auto.ts): einmal je Kunde, kurze Frist, nicht
+  // in der Admin-Vorschau. Gefunden: Daten neu laden, damit Angaben und Erstinformation vorausgefüllt sind.
+  if (!ctx.preview && ob.package !== PPL_NUR_LEADS && autoVersuchNoetig(ob.websiteInfo)) {
+    const r = await impressumAutomatisch(ctx.customerId).catch(() => null);
+    if (r === "gefunden") ob = (await loadOnboarding({ customerId: ctx.customerId })) ?? ob;
+  }
   // „Nur Leads“ braucht keine Einrichtung (Ole, 30.11.2026, Kuhn sah Kalender, Postfach, Assistent …): auch hier umleiten,
   // nicht nur im Layout (das bei manchen Navigationen nicht neu rendert), und auch, wenn nur das Onboarding-Paket es sagt
   if (ob.package === PPL_NUR_LEADS || (await istNurLeadsKonto(ctx.customerId))) redirect("/buyer/leads");
@@ -746,7 +753,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       const titelJe: Record<string, [string, string]> = {
         status: ["Wie sind Sie registriert?", "So steht es im Vermittlerregister. Der Status bestimmt auch Ihre Provisionssätze."],
         versicherer: [erstinfo.status === "mehrfachvertreter" ? "Für welche Versicherer sind Sie tätig?" : "Für welchen Versicherer sind Sie tätig?", "Pflichtangabe für Vertreter."],
-        impressum: [impressumUrl ? "Ist das Ihr Impressum?" : "Wo steht Ihr Impressum?", "Ihre Seiten für Kunden verlinken es als Anbieterangaben."],
+        impressum: [impressumUrl ? "Ist das Ihr Impressum?" : "Wie lautet Ihre Webseite?", impressumUrl ? "Ihre Seiten für Kunden verlinken es als Anbieterangaben." : "Wir suchen Ihr Impressum dort und füllen Ihre Angaben damit vor."],
         ihk: ["Bei welcher IHK sind Sie registriert?", "Pflichtangabe in der Erstinformation."],
         pflicht: ["Stimmen diese Angaben?", "Übliche Werte, bitte nur ändern, wenn es bei Ihnen anders ist."],
         bestaetigen: [
@@ -830,9 +837,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
       );
       weiterKnopf = !mails;
     } else if (schritt === "policenGesundheit") {
-      // Zwei-Faktor-Anmeldung bleibt Voraussetzung (AVV-Ergänzung § 5, docs/datenschutz.md TOM: Gesundheitsdaten, Art. 9
-      // DSGVO). Der Schritt erklärt nur noch in einem Satz, die Karte führt mit einer Hauptaktion durch.
+      // Einschalten ohne Zwei-Faktor-Anmeldung (Ole, 19.12.2026); sie wird beim Öffnen der Unterlagen verlangt
+      // (AVV-Ergänzung § 5, docs/datenschutz.md TOM). Ein Satz dazu, die Karte führt mit einer Hauptaktion durch.
       titel = "Kranken, BU und Leben einschalten";
+      satz = "Die Zwei-Faktor-Anmeldung brauchen Sie erst, wenn Sie Unterlagen öffnen.";
       eigeneAuswege = true;
       inhalt = (
         <>
@@ -847,7 +855,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               leer={
                 <p className="text-[15px] text-[color:var(--muted)]" data-policen-gesundheit-leer>
                   {ctx.preview
-                    ? "Das schaltet der Inhaber mit seinem eigenen Login frei (mit Zwei-Faktor-Anmeldung), nicht in der Kundenansicht."
+                    ? "Das schaltet der Inhaber mit seinem eigenen Login frei, nicht in der Kundenansicht."
                     : "Wir schalten es für Sie frei, sobald die geschützte Ablage bereit ist. Sie müssen jetzt nichts tun."}
                 </p>
               }
