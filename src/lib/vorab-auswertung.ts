@@ -58,26 +58,76 @@ export function vorabAuswertung(merker: VorabMerker[], termine: VorabTermin[], n
   return [seite, wa];
 }
 
+/** „Worum geht es?“ (Ole, 19.12.2026): Buchungen ohne bekanntes Produkt, Auswahl gezeigt und was gewählt wurde. */
+export type WorumZahlen = { gezeigt: number; produkt: number; anderes: number; jeProdukt: Record<string, number> };
+export const WORUM_MERKER = { gezeigt: "seite_worum", wahl: "seite_worum_wahl" } as const;
+
+export function worumAuswertung(merker: (VorabMerker & { produkt?: string | null })[]): WorumZahlen {
+  const z: WorumZahlen = { gezeigt: 0, produkt: 0, anderes: 0, jeProdukt: {} };
+  const gezeigt = new Set(merker.filter((m) => m.kind === WORUM_MERKER.gezeigt).map((m) => m.appointmentId));
+  z.gezeigt = gezeigt.size;
+  const gewaehlt = new Set<string>();
+  for (const m of merker) {
+    if (m.kind !== WORUM_MERKER.wahl || gewaehlt.has(m.appointmentId)) continue;
+    gewaehlt.add(m.appointmentId);
+    if (m.art === "produkt" && m.produkt) {
+      z.produkt++;
+      z.jeProdukt[m.produkt] = (z.jeProdukt[m.produkt] ?? 0) + 1;
+    } else z.anderes++;
+  }
+  return z;
+}
+
+/**
+ * Schritte nach den Fragen (Ole, 19.12.2026): Komplettcheck gezeigt, Police gezeigt, geschickt (Klick) bzw. „Später“,
+ * am Ende Klick auf [Termin-Updates per WhatsApp] bzw. [In meinen Kalender]. Je Termin einmal gezählt.
+ */
+export const ABSCHLUSS_MERKER = {
+  kcGezeigt: "seite_kc_gezeigt",
+  policeGezeigt: "seite_police_gezeigt",
+  policeKlick: "wa_police_klick",
+  policeSpaeter: "seite_police_spaeter",
+  wa: "wa_updates_klick",
+  kalender: "kalender_klick",
+} as const;
+export type AbschlussZahlen = Record<keyof typeof ABSCHLUSS_MERKER, number>;
+
+export function abschlussAuswertung(merker: VorabMerker[]): AbschlussZahlen {
+  const je = (kind: string) => new Set(merker.filter((m) => m.kind === kind).map((m) => m.appointmentId)).size;
+  return Object.fromEntries(Object.entries(ABSCHLUSS_MERKER).map(([k, kind]) => [k, je(kind)])) as AbschlussZahlen;
+}
+
 export const quote = (a: number, b: number): number | null => (b > 0 ? a / b : null);
 
-/** Laden: Merker der letzten `tage` Tage (ohne Testkunden) und die Termine dazu. */
-export async function loadVorabAuswertung(tage = 60, now = new Date()): Promise<VorabWeg[]> {
+/**
+ * Laden: Merker der letzten `tage` Tage (ohne Testkunden) und die Termine dazu. Merker aus dem Chat (interne Nachrichten)
+ * und von Terminen ohne Chat (TerminMerker).
+ */
+export async function loadVorabAuswertung(tage = 60, now = new Date()): Promise<VorabWeg[] & { worum?: WorumZahlen; abschluss?: AbschlussZahlen }> {
   const { prisma } = await import("@/lib/prisma");
   const seit = new Date(now.getTime() - tage * 86_400_000);
-  const rows = await prisma.message.findMany({
-    where: { direction: "internal", createdAt: { gte: seit }, kind: { in: Object.values(MERKER) }, conversation: { customer: { isTest: false } } },
-    select: { kind: true, body: true },
-    take: 50_000,
-  });
-  const merker: VorabMerker[] = rows.flatMap((r) => {
+  const kinds = [...Object.values(MERKER), ...Object.values(WORUM_MERKER), ...Object.values(ABSCHLUSS_MERKER)];
+  const [rows, ohneChat] = await Promise.all([
+    prisma.message.findMany({
+      where: { direction: "internal", createdAt: { gte: seit }, kind: { in: kinds }, conversation: { customer: { isTest: false } } },
+      select: { kind: true, body: true },
+      take: 50_000,
+    }),
+    prisma.terminMerker
+      .findMany({ where: { createdAt: { gte: seit }, kind: { in: kinds }, appointment: { customer: { isTest: false } } }, select: { kind: true, body: true }, take: 50_000 })
+      .catch(() => [] as { kind: string; body: string }[]),
+  ]);
+  const merker: (VorabMerker & { produkt?: string | null })[] = [...rows, ...ohneChat].flatMap((r) => {
     try {
-      const d = JSON.parse(r.body ?? "{}") as { appointmentId?: unknown; art?: unknown };
-      return typeof d.appointmentId === "string" ? [{ kind: r.kind ?? "", appointmentId: d.appointmentId, art: typeof d.art === "string" ? d.art : null }] : [];
+      const d = JSON.parse(r.body ?? "{}") as { appointmentId?: unknown; art?: unknown; produkt?: unknown };
+      return typeof d.appointmentId === "string"
+        ? [{ kind: r.kind ?? "", appointmentId: d.appointmentId, art: typeof d.art === "string" ? d.art : null, produkt: typeof d.produkt === "string" ? d.produkt : null }]
+        : [];
     } catch {
       return [];
     }
   });
   const ids = [...new Set(merker.map((m) => m.appointmentId))];
   const termine = ids.length ? await prisma.appointment.findMany({ where: { id: { in: ids } }, select: { id: true, status: true, attendance: true, startsAt: true } }) : [];
-  return vorabAuswertung(merker, termine, now);
+  return Object.assign(vorabAuswertung(merker, termine, now), { worum: worumAuswertung(merker), abschluss: abschlussAuswertung(merker) });
 }

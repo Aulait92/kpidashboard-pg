@@ -3,27 +3,27 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LeadLegalFooter } from "@/components/lead-legal-footer";
 import { a, asAnsprache, type Ansprache } from "@/lib/ansprache";
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Video } from "lucide-react";
+import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Video } from "lucide-react";
 import { agenturOrt, loadTerminFormate } from "@/lib/termin-formate-server";
 import { TERMIN_FORMATE_STANDARD } from "@/lib/termin-formate";
 import { kontaktWege, vermittlerKontakt, type VermittlerKontakt } from "@/lib/buchung-ohne-kalender";
 import { buttonClass } from "@/components/ui";
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { KalenderKnopf } from "@/components/add-to-calendar";
+import { KalenderKnopf, kalenderAlternative } from "@/components/add-to-calendar";
 import { headers } from "next/headers";
 import { VorabFragen } from "./vorab-fragen";
-import { bestaetigungAnText, fettTeile, seitenFragenIntro, terminStehtText } from "@/lib/termin-strecke-texte";
+import { ABSCHLUSS_WA_KNOPF, abschlussDankOhne, abschlussWaSatz, bestaetigungAnText, fragenTitel, policeSchritt, terminStehtText } from "@/lib/termin-strecke-texte";
 import { PhoneField } from "@/components/phone-field";
 import { SubmitButton } from "@/components/submit-button";
 import { bookingDurationMin, suggestSlots, type Slot } from "@/lib/calendar";
-import { bookPublicAction, komplettcheckBuchungAction } from "./actions";
+import { bookPublicAction } from "./actions";
 import { Gezeigt } from "./gezeigt";
 import { WaWeiterBlock } from "./wa-weiter";
 import { randomUUID } from "node:crypto";
 import { variante, type Variante } from "@/lib/experimente";
 import { nowMs } from "@/lib/now";
-import { erinnerungOptin } from "@/lib/policen/regeln";
+import { erinnerungOptin, gesundheitInText, minderjaehrig, policenNotAus } from "@/lib/policen/regeln";
 import { dankeKennung, istVonFormular, nummerAusToken } from "@/lib/buchung-formular";
 import { anbieterAnzeigeName } from "@/lib/erstinformation-shared";
 
@@ -218,15 +218,25 @@ export default async function BookingPage({ params, searchParams }: Props) {
       }
       // Fragen zur Angebotsberechnung (Ole, 19.12.2026, Auftrag 2): gleiche Fragen wie im Chat, nur was fehlt. Ersetzt
       // „Weiter auf WhatsApp“ als Hauptweg; ohne Fragen für das Produkt (z. B. Tierkranken, Zahn, PKV) bleibt der Block.
+      // Ohne Chat (Lead ohne WhatsApp, Ole 19.12.2026): gleiche Fragen, gespeichert am Lead und am Termin (conv leer).
+      // Ohne bekanntes Produkt (allgemeiner Terminlink): zuerst „Worum geht es?“ mit den Produkten der Agentur.
+      const conv = appt.conversationId ?? "";
       const vorab =
-        kommend && appt.conversationId
+        kommend && (conv || appt.leadId)
           ? await import("@/lib/whatsapp/termin-strecke")
               .then(async (m) => {
-                const st = await m.seitenStand(appt.conversationId!, appt.id);
-                if (!st || st.rest || !st.fragen.length) return null;
-                if ((await m.vorbereitungStand(appt.conversationId!, appt.id)).antwort) return null;
-                await m.seitenGezeigt(appt.conversationId!, appt.id, st.offenHaupt);
-                return { st, dank: m.seitenDank(st.k, appt.startsAt) };
+                if ((await m.vorbereitungStand(conv, appt.id)).antwort) return null;
+                const st = await m.seitenStand(conv, appt.id);
+                if (st && !st.rest && st.fragen.length) {
+                  await m.seitenGezeigt(conv, appt.id, st.offenHaupt);
+                  return { st, dank: m.seitenDank(st.k, appt.startsAt), worum: null };
+                }
+                if (st?.rest || !(await m.worumOffen(conv, appt.id))) return null;
+                const k = await m.seitenKontext(conv, appt.id);
+                const produkte = k ? await import("@/lib/worum-produkte").then((w) => w.worumProdukte(conn.customerId)) : [];
+                if (!k || !produkte.length) return null;
+                await m.worumGezeigt(conv, appt.id, produkte.length);
+                return { st: { fragen: [], offenHaupt: 0 }, dank: m.seitenDank(k, appt.startsAt), worum: { produkte } };
               })
               .catch(() => null)
           : null;
@@ -248,8 +258,8 @@ export default async function BookingPage({ params, searchParams }: Props) {
               .catch(() => null)
           : null;
       const waBlock = waZeigen ? <WaWeiterBlock an={an} variante={waV} person={person.nom} href={waHref} komplettcheck={appt.komplettcheck === true} qr={waQr} /> : null;
-      // Termin-Updates und Police per WhatsApp nach den Fragen (nur mit WhatsApp-Nummer des Vermittlers)
-      const waNummer = vorab ? await import("@/lib/whatsapp/buchung-whatsapp").then((m) => m.vermittlerWaNummer(conn.customerId)).catch(() => null) : null;
+      // Termin-Updates und Police per WhatsApp am Ende (nur mit WhatsApp-Nummer des Vermittlers, nicht für den Vermittler selbst)
+      const waNummer = kommend ? await import("@/lib/whatsapp/buchung-whatsapp").then((m) => m.vermittlerWaNummer(conn.customerId)).catch(() => null) : null;
       const steht = terminStehtText(an, { startsAt: appt.startsAt, beraterDat: person.dat });
       const android = /android/i.test((await headers()).get("user-agent") ?? "");
       // „Die Bestätigung geht an +49 … und an …“: nur Kanäle, die wirklich gehen (Ersatzkette); Nur-Handynummer-Buchung ohne Adresse
@@ -262,71 +272,79 @@ export default async function BookingPage({ params, searchParams }: Props) {
           mailAusAnfrage: istVonFormular(sp.von),
           video: appt.mode === "video" && !!appt.meetUrl,
         }) ?? bestaetigungSatz(an, { mode: appt.mode, ort: appt.ort, kanaele, nummer: kanaele.nummer });
-      const kcBlock = kcFrage ? (
-        <form action={komplettcheckBuchungAction.bind(null, slug)} className="mt-5 rounded-xl bg-[color:var(--brand-soft)] p-4" data-komplettcheck>
-          <input type="hidden" name="token" value={appt.manageToken ?? ""} />
-          <p className="text-[15px] font-semibold leading-snug">
-            {fettTeile(kcFrage).map((t, i) => (t.fett ? <b key={i}>{t.text}</b> : <span key={i}>{t.text}</span>))}
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button name="ja" value="1" className={buttonClass("secondary", "md", "h-12 w-full text-base")} data-ja>
-              Ja, gern
-            </button>
-            <button name="ja" value="0" className={buttonClass("secondary", "md", "h-12 w-full text-base")} data-nein>
-              Nein, danke
-            </button>
+      // Erfolgsseite als Schrittfolge (Ole, 19.12.2026): Fragen, Komplettcheck allein, Police allein, schlanker Abschluss.
+      // Police per WhatsApp nur mit WhatsApp der Agentur und nach den Regeln des Policen-Moduls (kein Unfall, keine
+      // Gesundheitsprodukte, nicht bei Minderjährigen, Notschalter); schon erledigt (geschickt bzw. „Später“): weglassen.
+      const produktText = lead?.source ?? "";
+      const policeErledigt = waNummer
+        ? await import("@/lib/whatsapp/termin-strecke").then((m) => m.schrittErledigt(conv, appt.id, ["wa_police_klick", "seite_police_spaeter"])).catch(() => true)
+        : true;
+      const policeMoeglich =
+        !!waNummer && kommend && !policeErledigt && !policenNotAus() && !/unfall/i.test(produktText) && !gesundheitInText(produktText) && !minderjaehrig(lead?.formData);
+      const policeTexte = policeMoeglich
+        ? { href: `${waHref}?art=police`, einzeln: policeSchritt(an, person.dat, false), mehrere: policeSchritt(an, person.dat, true) }
+        : null;
+      // „Weiter auf WhatsApp“ (Splittest wa_weiter_knopf) bleibt, wo er erscheint; dann ohne zweiten WhatsApp-Knopf
+      const waUpdates = waNummer && !waBlock ? `${waHref}?art=updates` : null;
+      const abschluss = (
+        <div data-abschluss>
+          {waUpdates ? (
+            <div data-abschluss-wa>
+              <a href={waUpdates} className={buttonClass("primary", "md", "h-auto min-h-[52px] w-full whitespace-normal py-3 text-base font-semibold")} data-vorab-updates>
+                <MessageCircle className="h-5 w-5 shrink-0" aria-hidden /> {ABSCHLUSS_WA_KNOPF}
+              </a>
+              <p className="mt-2 text-center text-sm text-[color:var(--muted)]">{abschlussWaSatz(an, appt.mode)}</p>
+            </div>
+          ) : null}
+          {waBlock}
+          {appt.manageToken ? (
+            <KalenderKnopf token={appt.manageToken} android={android} art={waUpdates || waBlock ? "secondary" : "primary"} text="In meinen Kalender" messen ohneAlternative className="mt-3" />
+          ) : null}
+          <div className="mt-6 border-t border-[color:var(--border)] pt-4 text-center text-xs leading-relaxed text-[color:var(--muted)]">
+            <p data-bestaetigung-kanaele>
+              {appt.mode === "phone" ? `${a(an, `${person.nom} ruft dich zur vereinbarten Zeit an.`, `${person.nom} ruft Sie zur vereinbarten Zeit an.`)} ` : ""}
+              {appt.mode === "onsite" && appt.ort ? `Adresse: ${appt.ort}. ` : ""}
+              {bestaetigungAn}
+            </p>
+            {appt.manageToken ? (
+              <p className="mt-1 flex flex-wrap justify-center gap-x-5">
+                <a href={kalenderAlternative(appt.manageToken, android).href} target={android ? undefined : "_blank"} rel="noreferrer" className="inline-block py-2 underline">
+                  {kalenderAlternative(appt.manageToken, android).text}
+                </a>
+                <Link href={`/book/manage/${appt.manageToken}`} className="inline-block py-2 underline">
+                  Termin verschieben oder absagen
+                </Link>
+              </p>
+            ) : null}
           </div>
-        </form>
-      ) : sp.kc === "1" ? (
-        <p className="mt-4 text-sm font-medium text-emerald-700" data-komplettcheck-ja>
-          {a(an, "Super, im Termin wird auch geschaut, ob du irgendwo doppelt zahlst.", "Super, im Termin wird auch geschaut, ob Sie irgendwo doppelt zahlen.")}
-        </p>
-      ) : null;
+        </div>
+      );
       return (
         <Shell customerId={conn?.customerId}>
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
           {sp.dup ? (
-            <p className="mt-4 text-sm font-medium text-[color:var(--muted)]">{a(an, "Du hast bereits einen Termin.", "Sie haben bereits einen Termin.")}</p>
+            <p className="mb-2 text-sm font-medium text-[color:var(--muted)]">{a(an, "Du hast bereits einen Termin.", "Sie haben bereits einen Termin.")}</p>
           ) : null}
-          {/* Terminstrecke (Ole, 19.12.2026): zuerst der Termin und der Kalender, dann die Bestätigung, dann der Rest */}
-          <h1 className="mt-4 text-xl font-semibold leading-snug tracking-tight" data-termin-steht>
-            {steht.titel}
-          </h1>
-          <p className="mt-1.5 text-[15px] leading-relaxed">{steht.satz}</p>
-          {appt.manageToken ? <KalenderKnopf token={appt.manageToken} android={android} /> : null}
-          <p className="mt-3 text-sm leading-relaxed text-[color:var(--muted)]" data-bestaetigung-kanaele>
-            {appt.mode === "phone" ? `${a(an, `${person.nom} ruft dich zur vereinbarten Zeit an.`, `${person.nom} ruft Sie zur vereinbarten Zeit an.`)} ` : ""}
-            {appt.mode === "onsite" && appt.ort ? `Adresse: ${appt.ort}. ` : ""}
-            {bestaetigungAn}
+          <p className="flex items-start gap-2 text-[15px] font-semibold leading-snug" data-termin-steht>
+            <CheckCircle2 className="mt-px h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
+            <span>{steht.titel}</span>
           </p>
-          {vorab && appt.manageToken ? (
+          {kommend && appt.manageToken ? (
             <VorabFragen
               token={appt.manageToken}
-              intro={seitenFragenIntro(an, person.nom, Math.max(1, vorab.st.offenHaupt))}
-              dank={vorab.dank}
-              fragen={vorab.st.fragen}
-              offenHaupt={vorab.st.offenHaupt}
-              updatesHref={waNummer ? `${waHref}?art=updates` : null}
-              policeHref={waNummer && !/unfall/i.test(lead?.source ?? "") ? `${waHref}?art=police` : null}
+              titel={fragenTitel(an, person.nom)}
+              dank={vorab?.dank ?? abschlussDankOhne(an, person.nom)}
+              dankOhne={abschlussDankOhne(an, person.nom)}
+              fragen={vorab?.st.fragen ?? []}
+              offenHaupt={vorab?.st.offenHaupt ?? 0}
               du={an === "du"}
-              nachher={kcBlock}
+              worum={vorab?.worum ?? null}
+              komplettcheck={kcFrage}
+              police={policeTexte}
+              abschluss={abschluss}
             />
           ) : (
-            kcBlock
+            <div className="mt-6">{abschluss}</div>
           )}
-          {waBlock}
-          {appt.mode === "video" && appt.meetUrl ? (
-            <a href={appt.meetUrl} className={buttonClass("secondary", "md", "mt-4 w-full")}>
-              <Video className="h-4 w-4" /> Link zum Videocall
-            </a>
-          ) : null}
-          {appt.manageToken ? (
-            <Link href={`/book/manage/${appt.manageToken}`} className="mt-1 block py-2.5 text-center text-sm text-[color:var(--muted)] underline">
-              Termin verschieben oder absagen
-            </Link>
-          ) : null}
         </Shell>
       );
     }

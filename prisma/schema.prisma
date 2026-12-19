@@ -1732,10 +1732,27 @@ model Appointment {
 
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   lead     Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  // Merker der Fragen auf der Buchungsseite ohne WhatsApp-Chat (TerminMerker)
+  merker   TerminMerker[]
   praesentationEreignisse PraesentationEreignis[]
 
   @@index([customerId, startsAt])
   @@index([einladungAusstehend])
+}
+
+// Merker der Terminstrecke ohne WhatsApp-Chat (Ole, 19.12.2026): Fragen auf der Erfolgsseite der Buchung, wenn der Termin
+// an keinem Chat hängt (z. B. Lead ohne WhatsApp, persönlicher Buchungslink aus der E-Mail). Gleiche Arten und Inhalte
+// wie die internen Nachrichten (Message, direction "internal") der Strecke mit Chat (lib/whatsapp/termin-strecke.ts merke).
+model TerminMerker {
+  id            String      @id @default(cuid())
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  kind          String
+  body          String
+  createdAt     DateTime    @default(now())
+
+  @@index([appointmentId, createdAt])
+  @@index([kind, createdAt])
 }
 
 // Ersatzkette für Termin-Nachrichten (Ole, 19.12.2026, Fall Barg, lib/termin-ersatz-server.ts): WhatsApp nicht möglich

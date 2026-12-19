@@ -7,7 +7,7 @@ describe("Strecke nach Buchung über die Buchungsseite", () => {
   const action = readFileSync("src/app/book/[slug]/actions.ts", "utf8");
   const cron = readFileSync("src/app/api/whatsapp/cron/route.ts", "utf8");
   it("Komplettcheck auf der Seite beantwortet: Chat macht mit dem nächsten Schritt weiter", () => {
-    expect(action).toContain("m.weiterNachBuchungsseite(t!.conversationId!, t!.id, now)");
+    expect(action).toContain("m.weiterNachBuchungsseite(t.conversationId!, t.id, now)");
     expect(strecke).toMatch(/if \(stand\.komplettBeantwortet\) \{[\s\S]*?weiterNachKomplettcheck\(k/);
   });
   it("nur mit aktivem Assistenten, ohne Abmeldung, im 24-Std.-Fenster und nie doppelt", () => {

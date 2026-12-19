@@ -93,18 +93,32 @@ describe("wa_weiter_knopf", () => {
     expect(kontrast("#25D366")).toBeLessThan(4.5);
   });
 
-  it("Seite (Terminstrecke, Ole 19.12.2026): erst Termin und Kalender, dann Bestätigung, dann Fragen bzw. Komplettcheck, „Weiter auf WhatsApp“ nur ohne Fragen", () => {
+  it("Seite als Schrittfolge (Ole, 19.12.2026): oben nur „Termin steht“, dann Fragen, Komplettcheck, Police, schlanker Abschluss", () => {
     const page = readFileSync("src/app/book/[slug]/page.tsx", "utf8");
+    const schritte = readFileSync("src/app/book/[slug]/vorab-fragen.tsx", "utf8");
+    // Abschluss: WhatsApp (Hauptaktion) vor Kalender vor Bestätigung vor Verwaltung; „Weiter auf WhatsApp“ statt WhatsApp-Knopf
+    const wa = page.indexOf("data-abschluss-wa");
+    const waBlock = page.indexOf("{waBlock}");
     const kalender = page.indexOf("<KalenderKnopf");
     const satz = page.indexOf("data-bestaetigung-kanaele");
-    const fragen = page.indexOf("<VorabFragen");
-    const wa = page.indexOf("{waBlock}");
-    expect(kalender).toBeGreaterThan(0);
+    const verwalten = page.indexOf("Termin verschieben oder absagen");
+    expect(wa).toBeGreaterThan(0);
+    expect(wa).toBeLessThan(waBlock);
+    expect(waBlock).toBeLessThan(kalender);
     expect(kalender).toBeLessThan(satz);
-    expect(satz).toBeLessThan(fragen);
-    expect(fragen).toBeLessThan(wa);
+    expect(satz).toBeLessThan(verwalten);
+    const steht = page.indexOf("data-termin-steht");
+    const fragen = page.indexOf("<VorabFragen");
+    expect(fragen).toBeGreaterThan(steht);
+    expect(page.slice(steht, fragen)).not.toMatch(/<KalenderKnopf|<a |<Link /);
     expect(page).toContain("kommend && !kcOffen && !vorab ?");
-    // Videolink nur noch sekundär (Hauptaktion: In meinen Kalender)
-    expect(page).toContain('buttonClass("secondary", "md", "mt-4 w-full")');
+    expect(page).toContain('art={waUpdates || waBlock ? "secondary" : "primary"}');
+    // Reihenfolge der Schritte: Fragen, dann Komplettcheck, dann Police, dann Abschluss
+    expect(schritte).toContain('setPhase(p.komplettcheck ? "kc" : p.police ? "police" : "ende")');
+    expect(schritte).toContain('setPhase(p.police ? "police" : "ende")');
+    // Komplettcheck und Police je allein (eigene Phase, eigene Karte), kein Videoknopf mehr
+    expect(schritte).toMatch(/phase === "kc"/);
+    expect(schritte).toMatch(/phase === "police"/);
+    expect(page).not.toMatch(/Link zum Videocall/);
   });
 });
