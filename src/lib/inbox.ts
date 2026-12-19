@@ -2,6 +2,7 @@
 // Termine heute/morgen, Termine ohne Ergebnis, Chats die den Berater
 // brauchen, Rückrufe. Alles serialisierbar für die Client-Komponente.
 
+import { unbestaetigt } from "@/lib/termin-strecke-texte";
 import { terminArtKurz, terminArtLabel } from "@/lib/termin-art";
 import { POLICY_TODO, wiedervorlageHinterTermin } from "@/lib/lead-followup";
 import { NACH_ABSCHLUSS_TODOS, UEBERTRAGUNG_TODO } from "@/lib/vertraege-shared";
@@ -68,6 +69,8 @@ export type InboxAppointment = {
   label?: string;
   /** Nach „Fehlt noch“: ging die WhatsApp mit dem Link raus? */
   wa?: "gesendet" | "vorlage" | "sms" | "email" | "nicht_moeglich" | null;
+  /** Vortags-Erinnerung ohne „Ja, passt“ bis 9 Uhr am Termintag (lib/termin-strecke-texte.ts unbestaetigt) */
+  unbestaetigt?: boolean;
 };
 export type InboxOutcome = {
   id: string;
@@ -219,6 +222,9 @@ export async function loadInbox(ctx: TeamCtx & { preview?: boolean; demo?: boole
         conversationId: true,
         attendance: true,
         attendanceAt: true,
+        reminderSentAt: true,
+        confirmedAt: true,
+        rescheduleRequestedAt: true,
         lead: { select: { name: true, phone: true, formData: true, contactOverrides: true } },
       },
     }),
@@ -366,6 +372,7 @@ export async function loadInbox(ctx: TeamCtx & { preview?: boolean; demo?: boole
         attendance: a.attendance,
         label: leadLabel(kontaktFromLead(a.lead, conv?.contactName ?? null)),
         wa: waStand.get(a.id) ?? null,
+        unbestaetigt: unbestaetigt(a, now),
       };
     }),
     outcomes: past

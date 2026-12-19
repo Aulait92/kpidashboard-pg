@@ -1,3 +1,4 @@
+// Seit 19.12.2026 (Ole, Terminstrecke): schon 30 Minuten nach dem Terminende statt erst am nächsten Werktag (ergebnisFaellig).
 // Termin ohne Ergebnis (Ole, 25.11.2026, Auswertung Kunde Lohmann): Bleibt ein Termin eines Leads bis zum nächsten
 // Werktag ohne Ergebnis (Appointment.status noch „booked“), bekommt der zuständige Berater (sonst der Inhaber) ab 8 Uhr
 // Berlin EINEN Push „Wie lief der Termin mit Anna?“ mit Link direkt auf „Wie lief der Termin?“ (/buyer/termine/<id>).
@@ -78,6 +79,12 @@ async function empfaenger(t: { customerId: string; calendarKey: string | null; l
 
 export type ErgebnisPushErgebnis = { due: boolean; termine: number; pushes: number };
 
+/** Ergebnis fällig: 30 Minuten nach dem Ende (ohne Ende: Beginn plus 30 Minuten). Rein. */
+export function ergebnisFaellig(t: { startsAt: Date; endsAt?: Date | null }, now: Date): boolean {
+  const ende = t.endsAt ?? new Date(t.startsAt.getTime() + 30 * 60_000);
+  return now.getTime() >= ende.getTime() + 30 * 60_000;
+}
+
 /** Cron (alle 5 Minuten): Termine von vor heute ohne Ergebnis, je Termin höchstens ein Push. */
 export async function runTerminErgebnisPush(now = new Date(), deps: { push?: ErgebnisPushFn } = {}): Promise<ErgebnisPushErgebnis> {
   if (!ergebnisPushZeit(now)) return { due: false, termine: 0, pushes: 0 };
@@ -87,17 +94,18 @@ export async function runTerminErgebnisPush(now = new Date(), deps: { push?: Erg
     status: "booked",
     ergebnisPushAt: null,
     leadId: { not: null },
-    startsAt: { lt: heute, gte: new Date(heute.getTime() - RUECKBLICK_TAGE * 86_400_000) },
+    // Ab 30 Minuten nach Terminende (Ole, 19.12.2026; vorher erst am nächsten Werktag), genau geprüft unten (ergebnisFaellig)
+    startsAt: { lt: new Date(now.getTime() - 30 * 60_000), gte: new Date(heute.getTime() - RUECKBLICK_TAGE * 86_400_000) },
     OR: [{ attendance: null }, { attendance: { not: "nicht_erschienen" } }],
     customer: { archived: false, dormantSince: null, NOT: NUR_PPL_WHERE },
     lead: { is: { erasedAt: null, closedAt: null, OR: [{ status: null }, { status: { in: [...OPEN_STEP_STATUSES] } }] } },
   };
   const termine = await prisma.appointment.findMany({
     where,
-    select: { id: true, customerId: true, calendarKey: true, lead: { select: { name: true, formData: true, contactOverrides: true, assignedUserId: true } } },
+    select: { id: true, customerId: true, calendarKey: true, startsAt: true, endsAt: true, lead: { select: { name: true, formData: true, contactOverrides: true, assignedUserId: true } } },
     orderBy: { startsAt: "asc" },
     take: 200,
-  });
+  }).then((rows) => rows.filter((t) => ergebnisFaellig(t, now)));
   const res: ErgebnisPushErgebnis = { due: true, termine: termine.length, pushes: 0 };
   for (const t of termine) {
     // Beanspruchen: nie zweimal, auch bei parallelen Läufen

@@ -23,3 +23,37 @@ export async function AddToCalendar({ token }: { token: string }) {
     </div>
   );
 }
+
+/**
+ * Großer Knopf „In meinen Kalender“ (Ole, 19.12.2026, Erfolgsseite der Buchung): ein Ziel je Gerät (Android: Google, sonst
+ * ICS für Apple und Outlook), darunter klein der andere Weg.
+ */
+export async function KalenderKnopf({ token, android }: { token: string; android: boolean }) {
+  const ev = await customerEventByToken(token);
+  if (!ev) return null;
+  const ics = `/book/manage/${token}/ics`;
+  const google = googleCalendarUrl(ev);
+  const haupt = android ? { href: google, extern: true } : { href: ics, extern: false };
+  return (
+    <div className="mt-4" data-kalender-knopf>
+      <a
+        href={haupt.href}
+        {...(haupt.extern ? { target: "_blank", rel: "noreferrer" } : {})}
+        className={buttonClass("primary", "md", "h-12 w-full text-base")}
+      >
+        <CalendarPlus className="h-5 w-5" /> In meinen Kalender
+      </a>
+      <p className="mt-1.5 text-center text-xs text-[color:var(--muted)]">
+        {android ? (
+          <a href={ics} className="inline-block py-1.5 underline">
+            Apple oder Outlook
+          </a>
+        ) : (
+          <a href={google} target="_blank" rel="noreferrer" className="inline-block py-1.5 underline">
+            Google Kalender
+          </a>
+        )}
+      </p>
+    </div>
+  );
+}

@@ -368,7 +368,8 @@ describe("Seite und Kampagne", () => {
     expect(page).toContain("const nurHandy = vonFormular && sp.voll !== \"1\";");
     // Einwilligung und Datenschutzhinweis hängen nicht an nurHandy
     expect(page).toContain('<input type="checkbox" name="consent" required className="mt-0.5" />');
-    expect(page).toContain("Die Einladung geht an die E-Mail-Adresse aus Ihrer Anfrage.");
+    // Terminstrecke (19.12.2026): „Die Bestätigung geht an die E-Mail-Adresse aus Ihrer Anfrage.“ (lib/termin-strecke-texte.ts)
+    expect(page).toContain("mailAusAnfrage: istVonFormular(sp.von)");
     expect(page).not.toMatch(/formularLead|lead\.email\}/);
   });
 });

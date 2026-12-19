@@ -6,6 +6,7 @@
 // Vermittler im Text wie im WhatsApp-Assistenten (vermittlerName): Sie „Herrn Kannapinn“, Du „Ole“, ohne Anrede der
 // volle Name.
 
+import { bestaetigungsBetreffKomplettcheck, bisTerminText } from "@/lib/termin-strecke-texte";
 import { vermittlerBeruf } from "@/lib/vermittler-nennung";
 import { a, anredeZeileMail as anredeZeile, asAnsprache, type Ansprache, type AnredeKontakt } from "@/lib/ansprache";
 import { ansprechpartner } from "@/lib/lead-anrede";
@@ -114,6 +115,8 @@ export type LeadEmailOpts = {
    * Komplettcheck-Satz, nur in Bestätigung bzw. Einladung und Vortags-Mail. null = ohne Vorbereitungsteil.
    */
   vorbereitung?: Vorbereitung | null;
+  /** Komplettcheck = Ja (Appointment.komplettcheck): Betreff der Bestätigung „Montag, 10 Uhr: … schaut, wo Sie sparen können“ */
+  komplettcheck?: boolean;
 };
 
 /** Vorbereitungsteil der Termin-Mails: Liste aus bereitlegenListe, Komplettcheck nur bei „Ja“. */
@@ -149,9 +152,9 @@ export function content(kind: LeadEmailKind, ev: CustomerEvent, kontakt: AnredeK
   const vb = vorbereitungBlock(opts.vorbereitung, an, person);
   const r = inhalt();
   // Reihenfolge in der Mail: lines, Vorbereitung, nach (z. B. Erstinformation), dann Kalender-Knöpfe
-  return { ...r, vorbereitung: r.vorbereitung ?? null, nach: r.nach ?? [] };
+  return { ...r, kalenderOben: !!r.kalenderOben, vorbereitung: r.vorbereitung ?? null, nach: r.nach ?? [] };
 
-  function inhalt(): { subject: string; lines: string[]; calendar: boolean; vorbereitung?: ReturnType<typeof vorbereitungBlock>; nach?: string[] } {
+  function inhalt(): { subject: string; lines: string[]; calendar: boolean; kalenderOben?: boolean; vorbereitung?: ReturnType<typeof vorbereitungBlock>; nach?: string[] } {
     switch (kind) {
       case "booked": {
         const url = opts.erstinfoUrl?.trim();
@@ -167,7 +170,9 @@ export function content(kind: LeadEmailKind, ev: CustomerEvent, kontakt: AnredeK
               ]
             : [];
         return {
-          subject: `${dein} Termin mit ${person.dat}: ${w}`,
+          // Terminstrecke (Ole, 19.12.2026): beim Komplettcheck der Nutzen im Betreff
+          subject: opts.komplettcheck ? bestaetigungsBetreffKomplettcheck(an, { startsAt: ev.start, now: opts.now ?? new Date(), beraterNom: person.nom }) : `${dein} Termin mit ${person.dat}: ${w}`,
+          kalenderOben: true,
           lines: [hi, `vielen Dank! ${a(an, "Deine", "Ihre")} ${art} mit ${person.dat} ist gebucht: ${w}.`, ...how],
           calendar: true,
           vorbereitung: vb,
@@ -189,9 +194,11 @@ export function content(kind: LeadEmailKind, ev: CustomerEvent, kontakt: AnredeK
         };
       case "stunde": {
         const terminArt = ev.mode === "video" ? "Videotermin" : ev.mode === "onsite" ? "Termin vor Ort" : "Telefontermin";
+        // Bei weniger als 2 Std. Vorlauf 30 Minuten vorher (Ole, 19.12.2026)
+        const bis = bisTerminText(ev.start, opts.now ?? new Date());
         return {
-          subject: `In einer Stunde: ${dein} ${terminArt} mit ${person.dat} um ${uhrzeitKurz(ev.start)}`,
-          lines: [hi, `in einer Stunde, um ${uhrzeitKurz(ev.start)}, ist ${a(an, "deine", "Ihre")} ${art} mit ${person.dat}.`, ...how, verschiebenZeile(an, ev.manageUrl)],
+          subject: `In ${bis}: ${dein} ${terminArt} mit ${person.dat} um ${uhrzeitKurz(ev.start)}`,
+          lines: [hi, `in ${bis}, um ${uhrzeitKurz(ev.start)}, ist ${a(an, "deine", "Ihre")} ${art} mit ${person.dat}.`, ...how, verschiebenZeile(an, ev.manageUrl)],
           calendar: false,
         };
       }
@@ -267,6 +274,7 @@ export function leadEmailBody(c: ReturnType<typeof content>, ev: CustomerEvent, 
     }">${esc(label)}</a>`;
   const html = `
 <div style="font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0b1220;font-size:15px;line-height:1.5">
+  ${c.calendar && c.kalenderOben ? `<p style="margin:0 0 18px">${btn(icsUrl, "In meinen Kalender (iPhone / Outlook)", true)}${btn(googleCalendarUrl(ev), "Google Kalender")}</p>` : ""}
   ${c.lines.map((l) => `<p style="margin:0 0 14px">${absatzHtml(l)}</p>`).join("")}
   ${
     c.vorbereitung
@@ -278,8 +286,8 @@ export function leadEmailBody(c: ReturnType<typeof content>, ev: CustomerEvent, 
   ${c.nach.map((l) => `<p style="margin:0 0 14px">${absatzHtml(l)}</p>`).join("")}
   ${
     c.calendar
-      ? `<p style="margin:18px 0 6px;font-size:13px;color:#6b7a96">Zum Kalender hinzufügen</p>
-  ${btn(icsUrl, "iPhone / Outlook", true)}${btn(googleCalendarUrl(ev), "Google Kalender")}
+      ? `${c.kalenderOben ? "" : `<p style="margin:18px 0 6px;font-size:13px;color:#6b7a96">Zum Kalender hinzufügen</p>
+  ${btn(icsUrl, "iPhone / Outlook", true)}${btn(googleCalendarUrl(ev), "Google Kalender")}`}
   <p style="margin:18px 0 6px;font-size:13px;color:#6b7a96">Passt es doch nicht?</p>
   ${btn(ev.manageUrl, "Termin verschieben oder absagen")}`
       : ""
@@ -287,10 +295,11 @@ export function leadEmailBody(c: ReturnType<typeof content>, ev: CustomerEvent, 
   ${sig.html}
 </div>`;
   const text = [
+    ...(c.calendar && c.kalenderOben ? [`In meinen Kalender: ${icsUrl}`, ""] : []),
     ...c.lines,
     ...(c.vorbereitung ? [...c.vorbereitung.saetze, ...c.vorbereitung.punkte.map((p) => `• ${p}`)] : []),
     ...c.nach,
-    ...(c.calendar ? ["", `Zum Kalender hinzufügen: ${icsUrl}`, `Verschieben oder absagen: ${ev.manageUrl}`] : []),
+    ...(c.calendar ? ["", ...(c.kalenderOben ? [] : [`Zum Kalender hinzufügen: ${icsUrl}`]), `Verschieben oder absagen: ${ev.manageUrl}`] : []),
     "",
     sig.text,
   ].join("\n");
@@ -324,6 +333,7 @@ async function sendLeadEmailInner(
       conversationId: true,
       leadId: true,
       customer: { select: { leadAddress: true, mailAblauf: true } },
+      komplettcheck: true,
     },
   });
   if (!appt) return { sent: false, reason: "not_found" };
@@ -352,7 +362,7 @@ async function sendLeadEmailInner(
   // Dazu immer der Link zur Erstinformation (Ole, 17.11.2026).
   const erstinfo = kind === "booked" ? await erstinfoAnhang(appt.customerId) : null;
   const vorbereitung = await vorbereitungFuer(kind, appt, appointmentId, now);
-  const c = content(kind, ev, who.kontakt, an, { person, now, erstinfoUrl: kind === "booked" ? k.daten.erstinfoUrl : null, erstinfoPdf: !!erstinfo, vorbereitung });
+  const c = content(kind, ev, who.kontakt, an, { person, now, erstinfoUrl: kind === "booked" ? k.daten.erstinfoUrl : null, erstinfoPdf: !!erstinfo, vorbereitung, komplettcheck: appt.komplettcheck === true });
 
   const attachments: LeadMailAnhang[] = [
     ...(c.calendar ? [{ fileName: "termin.ics", data: Buffer.from(buildIcs(ev), "utf8"), contentType: "text/calendar; charset=utf-8" }] : []),

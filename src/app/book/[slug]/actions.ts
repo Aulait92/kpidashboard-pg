@@ -454,3 +454,46 @@ export async function komplettcheckBuchungAction(slug: string, formData: FormDat
   }
   redirect(`/book/${slug}?ok=1&a=${t!.id}&kc=${ja ? "1" : "0"}`);
 }
+
+// ─── Fragen zur Angebotsberechnung auf der Erfolgsseite (Ole, 19.12.2026, Auftrag 2) ─────────────────────────────────
+
+type VorabErgebnis =
+  | { ok: true; fragen: import("@/lib/whatsapp/termin-strecke").SeitenFrage[]; offenHaupt: number; rest: boolean }
+  | { ok: false; nachfrage?: string; fehler?: string };
+
+async function vorabTermin(token: string): Promise<{ id: string; conversationId: string } | null> {
+  if (!token || !/^[A-Za-z0-9_-]{10,200}$/.test(token)) return null;
+  const t = await prisma.appointment.findFirst({ where: { manageToken: token, status: "booked", startsAt: { gt: new Date() } }, select: { id: true, conversationId: true } });
+  return t?.conversationId ? { id: t.id, conversationId: t.conversationId } : null;
+}
+
+/** Antwort auf eine Frage: sofort speichern (wie im Chat), danach der neue Stand. */
+export async function vorabAntwortAction(token: string, frageId: string, eingabe: { option?: string | null; optionen?: string[] | null; text?: string | null; zweiter?: boolean }): Promise<VorabErgebnis> {
+  if (!checkLimit("publicBooking", `vorab:${await requestIp()}`).ok) return { ok: false, fehler: "Bitte einen Moment warten und dann noch einmal tippen." };
+  const t = await vorabTermin(token);
+  if (!t || typeof frageId !== "string" || frageId.length > 80) return { ok: false, fehler: "Der Termin ist nicht mehr offen." };
+  const e = {
+    option: typeof eingabe?.option === "string" ? eingabe.option.slice(0, 60) : null,
+    optionen: Array.isArray(eingabe?.optionen) ? eingabe.optionen.filter((x): x is string => typeof x === "string").slice(0, 12).map((x) => x.slice(0, 60)) : null,
+    text: typeof eingabe?.text === "string" ? eingabe.text.slice(0, 300) : null,
+    zweiter: eingabe?.zweiter === true,
+  };
+  const { seitenAntwort } = await import("@/lib/whatsapp/termin-strecke");
+  const r = await seitenAntwort(t.conversationId, t.id, frageId, e).catch((err) => {
+    console.error("[vorab antwort]", err instanceof Error ? err.message.slice(0, 160) : err);
+    return null;
+  });
+  if (!r) return { ok: false, fehler: "Das hat nicht geklappt. Bitte noch einmal tippen." };
+  if (!r.ok) return { ok: false, nachfrage: r.nachfrage };
+  return { ok: true, fragen: r.stand.fragen, offenHaupt: r.stand.offenHaupt, rest: r.stand.rest };
+}
+
+/** „Lieber im Termin besprechen“: offene Fragen für den Termin vermerken. */
+export async function vorabRestAction(token: string): Promise<{ ok: boolean }> {
+  if (!checkLimit("publicBooking", `vorab:${await requestIp()}`).ok) return { ok: false };
+  const t = await vorabTermin(token);
+  if (!t) return { ok: false };
+  const { seitenRest } = await import("@/lib/whatsapp/termin-strecke");
+  await seitenRest(t.conversationId, t.id).catch(() => null);
+  return { ok: true };
+}

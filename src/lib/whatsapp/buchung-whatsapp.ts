@@ -38,13 +38,25 @@ export async function waWeiterMoeglich(t: { id: string; customerId: string; conv
 }
 
 /** Klick auf „Weiter auf WhatsApp“: einmal je Termin merken (Messung) und den wa.me-Link liefern; null = nicht möglich. */
-export async function waWeiterKlick(token: string, now = new Date()): Promise<string | null> {
+export async function waWeiterKlick(token: string, now = new Date(), art: "vorab" | "updates" | "police" = "vorab"): Promise<string | null> {
   if (!token) return null;
   const t = await prisma.appointment.findFirst({
     where: { manageToken: token, status: "booked", startsAt: { gt: now } },
     select: { id: true, customerId: true, conversationId: true, leadId: true },
   });
   if (!t) return null;
+  // Terminstrecke (Ole, 19.12.2026): nach den Fragen auf der Seite [Termin-Updates per WhatsApp] bzw. Police per WhatsApp
+  if (art !== "vorab") {
+    const n = await vermittlerWaNummer(t.customerId);
+    if (!n) return null;
+    const { UPDATES_TEXT, POLICE_TEXT } = await import("@/lib/termin-strecke-texte");
+    if (t.conversationId) {
+      const kind = art === "updates" ? "wa_updates_klick" : "wa_police_klick";
+      const schon = await prisma.message.count({ where: { conversationId: t.conversationId, direction: "internal", kind, body: { contains: t.id } } });
+      if (!schon) await prisma.message.create({ data: { conversationId: t.conversationId, direction: "internal", kind, body: JSON.stringify({ appointmentId: t.id }), sentBy: "system" } });
+    }
+    return `https://wa.me/${n}?text=${encodeURIComponent(art === "updates" ? UPDATES_TEXT : POLICE_TEXT)}`;
+  }
   const link = waVorabLink(await vermittlerWaNummer(t.customerId));
   if (!link) return null;
   if (t.conversationId) {

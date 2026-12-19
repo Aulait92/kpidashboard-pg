@@ -13,7 +13,8 @@
 import { a, type Ansprache } from "@/lib/ansprache";
 import { ohneGedankenstriche } from "@/lib/gedankenstriche";
 
-export type ErsatzArt = "bestaetigung" | "verschiebung" | "vortag" | "stunde" | "gleich" | "wartet";
+// nicht_erreicht (Ole, 19.12.2026, lib/termin-strecke-server.ts): Telefontermin, Berater hat gerade vergeblich angerufen
+export type ErsatzArt = "bestaetigung" | "verschiebung" | "vortag" | "stunde" | "gleich" | "wartet" | "nicht_erreicht";
 
 /** Bezeichnung im Verlauf. */
 export const ERSATZ_LABEL: Record<ErsatzArt, string> = {
@@ -23,6 +24,7 @@ export const ERSATZ_LABEL: Record<ErsatzArt, string> = {
   stunde: "Erinnerung 1 Stunde vorher",
   gleich: "Erinnerung 15 Minuten vorher",
   wartet: "Nachricht „wartet im Videoraum“",
+  nicht_erreicht: "Nachricht „gerade angerufen“",
 };
 
 /** Vom Vermittler übersprungene Erinnerung (Appointment.erinnerungenUebersprungen, Paket P6) je Art. */
@@ -44,6 +46,8 @@ export function ersatzArtVonZweck(purpose: string | null | undefined, o: { gesen
       return "gleich";
     case "appt_waiting":
       return "wartet";
+    case "termin_nicht_erreicht":
+      return "nicht_erreicht";
     case "reminder":
       return o.startsAt.getTime() - o.gesendetAt.getTime() <= 2 * 3600_000 ? "stunde" : "vortag";
     default:
@@ -52,7 +56,7 @@ export function ersatzArtVonZweck(purpose: string | null | undefined, o: { gesen
 }
 
 /** Zwecke, deren Zustellfehler den Ersatz auslösen. */
-export const ERSATZ_ZWECKE: ReadonlySet<string> = new Set(["booking_confirmation", "reschedule", "reminder", "reminder_soon", "reminder_start", "appt_waiting"]);
+export const ERSATZ_ZWECKE: ReadonlySet<string> = new Set(["booking_confirmation", "reschedule", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "termin_nicht_erreicht"]);
 
 const TZ = "Europe/Berlin";
 const berlinTag = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
@@ -62,7 +66,7 @@ export function amTermintag(startsAt: Date, now: Date): boolean {
   return berlinTag(startsAt) === berlinTag(now);
 }
 
-export type ErsatzPlan = { mail: "senden" | "einladung" | "vorhanden"; sms: boolean };
+export type ErsatzPlan = { mail: "senden" | "einladung" | "vorhanden" | "keine"; sms: boolean };
 
 /**
  * Welche Kanäle der Ersatz nutzt (rein). mail: „senden“ = eigene Ersatz-Mail, „einladung“ = Bestätigungs-Mail (Einladung,
@@ -70,8 +74,9 @@ export type ErsatzPlan = { mail: "senden" | "einladung" | "vorhanden"; sms: bool
  * sms: nur am Termintag.
  */
 export function ersatzPlan(art: ErsatzArt, o: { startsAt: Date; now: Date }): ErsatzPlan {
-  const mail = ERSATZ_MAIL_ARTEN.has(art) ? "senden" : art === "bestaetigung" ? "einladung" : "vorhanden";
-  const sms = art === "wartet" || amTermintag(o.startsAt, o.now);
+  // „Gerade angerufen“: keine E-Mail (kommt zu spät), nur SMS
+  const mail = art === "nicht_erreicht" ? "keine" : ERSATZ_MAIL_ARTEN.has(art) ? "senden" : art === "bestaetigung" ? "einladung" : "vorhanden";
+  const sms = art === "wartet" || art === "nicht_erreicht" || amTermintag(o.startsAt, o.now);
   return { mail, sms };
 }
 
@@ -130,6 +135,8 @@ export type ErsatzSmsInput = {
   ort?: string | null;
   /** Verwalten-Seite (/book/manage/<token>) zum Verschieben */
   manageUrl?: string | null;
+  /** Anrufnummer des Beraters (nicht_erreicht: zum Zurückrufen) */
+  anrufnummer?: string | null;
 };
 
 /** SMS-Text der Ersatzkette (rein): Zeit, wer, Zugang (Videolink bzw. „ruft Sie an“), Link zum Verschieben. */
@@ -161,7 +168,13 @@ export function ersatzSmsText(o: ErsatzSmsInput): string {
       t = `Erinnerung: ${dein} Termin mit ${o.person.dat} ist ${wann} ${art}. ${zugangSatz}${verschieben}`;
       break;
     case "stunde":
-      t = `In einer Stunde, um ${uhr}, ist ${a(an, "dein", "Ihr")} Termin mit ${o.person.dat} ${art}. ${zugangSatz}${verschieben}`;
+      // Bei weniger als 2 Std. Vorlauf kommt sie 30 Minuten vorher (Ole, 19.12.2026)
+      t = `${o.startsAt.getTime() - o.now.getTime() <= 45 * 60_000 ? "In 30 Minuten" : "In einer Stunde"}, um ${uhr}, ist ${a(an, "dein", "Ihr")} Termin mit ${o.person.dat} ${art}. ${zugangSatz}${verschieben}`;
+      break;
+    case "nicht_erreicht":
+      t = `${o.person.nom} hat ${a(an, "dich", "Sie")} gerade angerufen. Passt es gerade nicht? ${
+        o.anrufnummer ? a(an, `Ruf gern zurück: ${o.anrufnummer}.`, `Rufen Sie gern zurück: ${o.anrufnummer}.`) : `${o.person.nom} versucht es gleich noch einmal.`
+      }${o.manageUrl ? ` Neuer Termin: ${o.manageUrl}` : ""}`;
       break;
     case "gleich":
       t = video

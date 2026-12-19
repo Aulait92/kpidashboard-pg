@@ -30,3 +30,18 @@ export async function setBookingSlugAction(eingabe: string): Promise<{ ok: boole
   revalidatePath("/buyer/kalender");
   return { ok: true, slug: r.slug, url: bookingPageUrl(r.slug) ?? `/book/${r.slug}` };
 }
+
+/**
+ * Anrufnummer für Telefontermine speichern (Ole, 19.12.2026): steht in Bestätigung, Vortag und kurz vorher („Herr Schmidt
+ * ruft Sie von … an“). Je Login; leer = der Satz entfällt.
+ */
+export async function saveAnrufnummerAction(formData: FormData): Promise<void> {
+  const ctx = await einstellungenKontext();
+  if (!ctx || ctx.preview || !ctx.userId) return;
+  const roh = String(formData.get("anrufnummer") ?? "").trim().slice(0, 40);
+  const { anrufnummerNorm } = await import("@/lib/termin-strecke-texte");
+  const n = roh ? anrufnummerNorm(roh) : null;
+  if (roh && !n) return;
+  await prisma.user.update({ where: { id: ctx.userId }, data: { anrufnummer: n?.anzeige ?? null } });
+  revalidatePath("/buyer/kalender");
+}

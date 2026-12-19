@@ -93,6 +93,8 @@ export const CORE_PURPOSES: NoticePurpose[] = [
   "glueckwunsch",
   // P5 Nachfassen nach der Bedenkzeit (Ole hat die Einreichung am 17.11.2026 freigegeben, docs/vorlagen-angebot.md)
   "offer_bedenkzeit",
+  // Terminstrecke (Ole, 19.12.2026 freigegeben): Telefontermin nicht erreicht (UTILITY)
+  "termin_nicht_erreicht",
 ];
 /**
  * Neue Zwecke, die nur VORBEREITET sind: Sie stehen NICHT in CORE_PURPOSES und werden deshalb nicht bei Meta eingereicht,
@@ -184,7 +186,7 @@ export function templateNameFor(purpose: NoticePurpose, version = TEMPLATE_VERSI
  * alles andere ist Ansprache (MARKETING). Meta prüft und stuft ggf. selbst um.
  */
 export function categoryFor(purpose: NoticePurpose): "UTILITY" | "MARKETING" {
-  return ["booking_confirmation", "booking_prep_nudge", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "appt_halbzeit", "reschedule", "offer_send", "maklervollmacht", "maklervollmacht_erinnerung"].includes(purpose)
+  return ["booking_confirmation", "booking_prep_nudge", "reminder", "reminder_soon", "reminder_start", "appt_waiting", "appt_halbzeit", "reschedule", "offer_send", "maklervollmacht", "maklervollmacht_erinnerung", "termin_nicht_erreicht"].includes(purpose)
     ? "UTILITY"
     : "MARKETING";
 }
@@ -257,6 +259,12 @@ const EXAMPLES: Record<string, string> = {
   "Anfrage mit Sparte (z. B. Ihrer Anfrage zur Kfz-Versicherung)": "Ihrer Anfrage zur Kfz-Versicherung",
   "Vollmacht-Link": "https://dein-beratungstermin.de/vollmacht/abc123",
   "Termin (Wochentag, Datum, Uhrzeit)": "Montag, 14.12. um 10 Uhr",
+  // Terminstrecke (Ole, 19.12.2026): Bestätigung ab v8, Vortag und kurz vorher ab v6
+  "Dauer in Minuten": "30",
+  "Nutzen als Nebensatz": "wo Sie bei Ihren Versicherungen sparen können.",
+  "Bis zum Termin (einer Stunde bzw. 30 Minuten)": "einer Stunde",
+  "Termin mit Vermittler": "Telefontermin mit Herrn Schmidt",
+  "Zugang (Videolink, Anruf bzw. Adresse)": "Herr Schmidt ruft Sie von +49 171 2345678 an. Speichern Sie die Nummer gern, dann erkennen Sie den Anruf.",
 };
 
 /** Beispielwerte der Du-Fassung, wo sie sich von der Sie-Fassung unterscheiden. */
@@ -443,8 +451,8 @@ export const CUSTOMER_TITLES: Record<NoticePurpose, { title: string; when: strin
   outreach_kfz: { title: "Erste Nachricht: Kfz", when: "Wenige Minuten nach dem Formular, wenn der Anlass nicht angegeben ist: jetziges oder neues Auto, mit der Erstinformation als PDF." },
   outreach_kfz_wechsel: { title: "Erste Nachricht: Kfz-Wechsel", when: "Wenige Minuten nach dem Formular bei einem Wechsel fürs jetzige Auto: wann der Vertrag ausläuft, mit der Erstinformation als PDF." },
   outreach_kfz_neu: { title: "Erste Nachricht: Kfz für ein neues Auto", when: "Wenige Minuten nach dem Formular bei einem neuen Auto: ob es schon da ist, mit der Erstinformation als PDF." },
-  booking_confirmation: { title: "Terminbestätigung", when: "Sobald ein Lead einen Termin gebucht hat, mit der Frage, ob er vorab ein paar kurze Fragen beantwortet." },
-  booking_prep_nudge: { title: "Nachfrage zur Vorbereitung", when: "Einmal etwa 3 Stunden nach der Bestätigung (Mo bis Sa 8 bis 20 Uhr), wenn der Lead auf die Frage darin nicht geantwortet hat." },
+  booking_confirmation: { title: "Terminbestätigung", when: "Sobald ein Lead einen Termin gebucht hat, mit der Frage, ob er den Termin sicher wahrnehmen kann." },
+  booking_prep_nudge: { title: "Nachfrage zur Vorbereitung", when: "Einmal etwa 3 Stunden nach der Bestätigung (Mo bis Sa 8 bis 20 Uhr), wenn der Lead nicht geantwortet hat und noch Angaben fehlen." },
   reminder: { title: "Terminerinnerung", when: "Etwa 24 Stunden vor dem Termin." },
   reminder_soon: { title: "Kurz vor dem Termin", when: "Etwa eine Stunde vor dem Termin: passt alles?" },
   reminder_start: { title: "Gleich geht es los", when: "15 Minuten vor einem Videotermin, mit dem Link zum Videoraum." },
@@ -471,6 +479,7 @@ export const CUSTOMER_TITLES: Record<NoticePurpose, { title: string; when: strin
   referral_update: { title: "Rückmeldung an den Empfehlenden", when: "Wenn sich eine empfohlene Person meldet oder ein Termin zustande kommt (nur mit deren Einwilligung)." },
   maklervollmacht: { title: "Maklervollmacht zum Unterschreiben", when: "Wenn Sie im Kontakt unter Maklervollmacht „Per WhatsApp senden“ antippen." },
   maklervollmacht_erinnerung: { title: "Erinnerung an die Maklervollmacht", when: "Einmal, 2 Tage nach dem Senden, falls noch nicht unterschrieben." },
+  termin_nicht_erreicht: { title: "Telefontermin: gerade nicht erreicht", when: "Sofort, wenn Sie beim laufenden Telefontermin „Nicht erreicht“ tippen, mit Rückruf, 15 Minuten später oder neuem Termin." },
 };
 
 export type LocalStatus = "pending" | "approved" | "rejected" | "paused";

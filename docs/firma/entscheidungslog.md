@@ -330,3 +330,11 @@ Neueste oben. Je Eintrag: Datum, Beschluss, Stufe, wer, Begründung, Quelle. Fre
   `whatsapp_number` vor `phone_number`. Lohmann sofort umgestellt (Ole): Kfz v6 (1125159183676509) und Privatschutz v7
   (2500202190504265), 8 neue Anzeigen mit gleichem Motiv und Text, alte werden pausiert, sobald die neuen freigegeben
   sind; alte Formulare bleiben zugeordnet (Nachzügler). Lernphase beginnt neu.
+- **19.12.2026, Terminstrecke (Ole, Texte freigegeben):** Erfolgsseite der Buchung: erst „Ihr Termin steht“ mit [In meinen
+  Kalender], dann die Kanäle der Bestätigung, dann die Fragen zur Angebotsberechnung direkt auf der Seite (gleicher Katalog
+  wie die WhatsApp-Vorbereitung, lib/vorbereitung; Gesundheitsprodukte Zahn, PKV, BU sowie Tierkranken bleiben im Termin
+  bzw. in WhatsApp). Neue Vorlagen (Utility): booking_confirmation v8 „hält sich … nur für Sie frei“ [Ja, ich bin da]
+  [Lieber anderer Termin], booking_prep_nudge v4, reminder v6 (Vortag mit Sparsatz), reminder_soon v6 (auch 30 Min. vorher
+  bei weniger als 2 Std. Vorlauf), termin_nicht_erreicht v1. Bis zur Freigabe bei Meta die bisherigen Fassungen. Anrufnummer
+  je Berater (Mein Kalender), „unbestätigt, vorher kurz anrufen“ auf Heute ab 9 Uhr, Ergebnis-Push 30 Min. nach Terminende,
+  „Nicht erschienen“ startet das Nachfassen sofort. Auswertung: Betreuen → Qualität → Angaben vorab.

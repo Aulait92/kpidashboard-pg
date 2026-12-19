@@ -76,9 +76,10 @@ describe("Bestätigung bzw. Einladung mit Vorbereitung", () => {
     expect(b.text).toContain("• Ihre IBAN, falls Sie direkt abschließen möchten");
     expect(b.html).toContain("<ul");
     expect(b.html).toContain("<li style=\"margin:0 0 4px\">Ihre bestehenden Verträge und Policen</li>");
-    // Reihenfolge: Link, Vorbereitung, Kalender
+    // Reihenfolge (Terminstrecke, Ole 19.12.2026): Kalender zuerst, dann Link, dann Vorbereitung
+    expect(b.text.indexOf("In meinen Kalender")).toBe(0);
+    expect(b.html.indexOf("In meinen Kalender")).toBeLessThan(b.html.indexOf("Videocall"));
     expect(b.text.indexOf("Videocall")).toBeLessThan(b.text.indexOf("Legen Sie sich"));
-    expect(b.text.indexOf("Legen Sie sich")).toBeLessThan(b.text.indexOf("Zum Kalender hinzufügen"));
   });
 
   it("Komplettcheck Nein: kein Komplettcheck-Satz, keine Verträge in der Liste", () => {

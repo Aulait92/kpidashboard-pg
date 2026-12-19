@@ -10,7 +10,10 @@ import { kontaktWege, vermittlerKontakt, type VermittlerKontakt } from "@/lib/bu
 import { buttonClass } from "@/components/ui";
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { AddToCalendar } from "@/components/add-to-calendar";
+import { KalenderKnopf } from "@/components/add-to-calendar";
+import { headers } from "next/headers";
+import { VorabFragen } from "./vorab-fragen";
+import { bestaetigungAnText, fettTeile, seitenFragenIntro, terminStehtText } from "@/lib/termin-strecke-texte";
 import { PhoneField } from "@/components/phone-field";
 import { SubmitButton } from "@/components/submit-button";
 import { bookingDurationMin, suggestSlots, type Slot } from "@/lib/calendar";
@@ -197,33 +200,43 @@ export default async function BookingPage({ params, searchParams }: Props) {
       // Kanäle der Bestätigung, die wirklich gehen, und abweichende Handynummer (Ole, 19.12.2026, Fall Barg)
       const kanaele = await import("@/lib/termin-ersatz-server")
         .then((m) => m.bestaetigungsKanaele(appt))
-        .catch(() => ({ whatsapp: true, email: true, sms: false, nummer: null as string | null }));
+        .catch(() => ({ whatsapp: true, email: true, sms: false, nummer: null as string | null, telefon: null as string | null, mail: null as string | null }));
       // Komplettcheck direkt nach der Buchung (Ole, 19.11.2026): wer über die Seite bucht, wurde bisher nicht gefragt.
       // Nur einmal, nur solange offen, nicht für den Vermittler selbst (Rückrufliste).
       const kommend = appt.status === "booked" && appt.startsAt.getTime() > nowMs() && !!appt.manageToken && !sp.lead;
       const kcOffen = kommend && appt.komplettcheck === null;
-      // „Weiter auf WhatsApp“ (Ole, 26.11.2026): nach der Komplettcheck-Frage (bzw. ohne sie) ein klarer nächster Schritt,
-      // die Vorbereitungsfragen im Chat. Nur mit WhatsApp-Nummer des Vermittlers, aktivem Assistenten im Chat und solange
-      // der Lead die Vorbereitung noch nicht beantwortet hat (lib/whatsapp/buchung-whatsapp.ts).
-      const waWeiter = kommend && !kcOffen ? await import("@/lib/whatsapp/buchung-whatsapp").then((m) => m.waWeiterMoeglich({ ...appt, customerId: conn.customerId })).catch(() => false) : false;
+      // Berater als Person (Ole, 19.12.2026): „Ihr Termin steht: … mit Herrn Schmidt.“
+      const { komplettcheckFrage, istFamilie, formularAus, vermittlerName } = await import("@/lib/whatsapp/gespraech");
+      const { ansprechpartner } = await import("@/lib/lead-anrede");
+      const lead = appt.leadId ? await prisma.lead.findUnique({ where: { id: appt.leadId }, select: { formData: true, name: true, needData: true, source: true } }) : null;
+      const who = await ansprechpartner({ customerId: conn.customerId, leadId: appt.leadId, phone: null, name: lead?.name ?? null });
+      const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || advisor });
       let kcFrage: string | null = null;
-      let personNom: string | null = null;
-      if (kcOffen || waWeiter) {
-        const { komplettcheckFrage, istFamilie, formularAus, vermittlerName } = await import("@/lib/whatsapp/gespraech");
-        const { ansprechpartner } = await import("@/lib/lead-anrede");
-        const lead = appt.leadId ? await prisma.lead.findUnique({ where: { id: appt.leadId }, select: { formData: true, name: true, needData: true, source: true } }) : null;
-        const who = await ansprechpartner({ customerId: conn.customerId, leadId: appt.leadId, phone: null, name: lead?.name ?? null });
-        const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || advisor });
-        personNom = person.nom;
-        if (kcOffen) {
-          const v = await variante("komplettcheck_text", appt.leadId ?? appt.conversationId ?? appt.id);
-          kcFrage = komplettcheckFrage(an, person, istFamilie(formularAus(lead?.formData), lead?.needData), v, lead?.source).replace(/^Danke! /, "");
-        }
+      if (kcOffen) {
+        const v = await variante("komplettcheck_text", appt.leadId ?? appt.conversationId ?? appt.id);
+        kcFrage = komplettcheckFrage(an, person, istFamilie(formularAus(lead?.formData), lead?.needData), v, lead?.source).replace(/^Danke! /, "");
       }
+      // Fragen zur Angebotsberechnung (Ole, 19.12.2026, Auftrag 2): gleiche Fragen wie im Chat, nur was fehlt. Ersetzt
+      // „Weiter auf WhatsApp“ als Hauptweg; ohne Fragen für das Produkt (z. B. Tierkranken, Zahn, PKV) bleibt der Block.
+      const vorab =
+        kommend && appt.conversationId
+          ? await import("@/lib/whatsapp/termin-strecke")
+              .then(async (m) => {
+                const st = await m.seitenStand(appt.conversationId!, appt.id);
+                if (!st || st.rest || !st.fragen.length) return null;
+                if ((await m.vorbereitungStand(appt.conversationId!, appt.id)).antwort) return null;
+                await m.seitenGezeigt(appt.conversationId!, appt.id, st.offenHaupt);
+                return { st, dank: m.seitenDank(st.k, appt.startsAt) };
+              })
+              .catch(() => null)
+          : null;
+      // „Weiter auf WhatsApp“ (Ole, 26.11.2026) nur noch ohne Fragen auf der Seite
+      const waWeiter =
+        kommend && !kcOffen && !vorab ? await import("@/lib/whatsapp/buchung-whatsapp").then((m) => m.waWeiterMoeglich({ ...appt, customerId: conn.customerId })).catch(() => false) : false;
       // Splittest wa_weiter_knopf (Ole, 26.11.2026, lib/experimente.ts): Zuteilung nur, wenn der Block erscheint; Einheit
       // wie beim Komplettcheck (Lead, sonst Chat, sonst Termin). Ziel wa_weiter_klick zählt die Klick-Route
       // (lib/whatsapp/buchung-whatsapp.ts waWeiterKlick mit Lead-, Chat- und Termin-ID).
-      const waZeigen = waWeiter && !!personNom;
+      const waZeigen = waWeiter;
       const waV: Variante = waZeigen ? await variante("wa_weiter_knopf", appt.leadId ?? appt.conversationId ?? appt.id) : "a";
       const waHref = `/book/manage/${appt.manageToken}/whatsapp`;
       // Fassung b am Rechner: QR-Code mit der absoluten Klick-Route (gezählt wie der Knopf); ohne Adresse Hinweis statt Code
@@ -234,74 +247,83 @@ export default async function BookingPage({ params, searchParams }: Props) {
               .then((base) => (base ? import("qrcode").then((q) => q.default.toDataURL(`${base}${waHref}`, { margin: 1, width: 176 })) : null))
               .catch(() => null)
           : null;
-      const waB = waZeigen && waV === "b";
-      const waBlock = waZeigen && personNom ? (
-        <WaWeiterBlock an={an} variante={waV} person={personNom} href={waHref} komplettcheck={appt.komplettcheck === true} qr={waQr} />
+      const waBlock = waZeigen ? <WaWeiterBlock an={an} variante={waV} person={person.nom} href={waHref} komplettcheck={appt.komplettcheck === true} qr={waQr} /> : null;
+      // Termin-Updates und Police per WhatsApp nach den Fragen (nur mit WhatsApp-Nummer des Vermittlers)
+      const waNummer = vorab ? await import("@/lib/whatsapp/buchung-whatsapp").then((m) => m.vermittlerWaNummer(conn.customerId)).catch(() => null) : null;
+      const steht = terminStehtText(an, { startsAt: appt.startsAt, beraterDat: person.dat });
+      const android = /android/i.test((await headers()).get("user-agent") ?? "");
+      // „Die Bestätigung geht an +49 … und an …“: nur Kanäle, die wirklich gehen (Ersatzkette); Nur-Handynummer-Buchung ohne Adresse
+      const bestaetigungAn =
+        bestaetigungAnText(an, {
+          nummer: kanaele.telefon,
+          mail: kanaele.mail,
+          nummerGeht: kanaele.whatsapp || kanaele.sms,
+          mailGeht: kanaele.email,
+          mailAusAnfrage: istVonFormular(sp.von),
+          video: appt.mode === "video" && !!appt.meetUrl,
+        }) ?? bestaetigungSatz(an, { mode: appt.mode, ort: appt.ort, kanaele, nummer: kanaele.nummer });
+      const kcBlock = kcFrage ? (
+        <form action={komplettcheckBuchungAction.bind(null, slug)} className="mt-5 rounded-xl bg-[color:var(--brand-soft)] p-4" data-komplettcheck>
+          <input type="hidden" name="token" value={appt.manageToken ?? ""} />
+          <p className="text-[15px] font-semibold leading-snug">
+            {fettTeile(kcFrage).map((t, i) => (t.fett ? <b key={i}>{t.text}</b> : <span key={i}>{t.text}</span>))}
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button name="ja" value="1" className={buttonClass("secondary", "md", "h-12 w-full text-base")} data-ja>
+              Ja, gern
+            </button>
+            <button name="ja" value="0" className={buttonClass("secondary", "md", "h-12 w-full text-base")} data-nein>
+              Nein, danke
+            </button>
+          </div>
+        </form>
+      ) : sp.kc === "1" ? (
+        <p className="mt-4 text-sm font-medium text-emerald-700" data-komplettcheck-ja>
+          {a(an, "Super, im Termin wird auch geschaut, ob du irgendwo doppelt zahlst.", "Super, im Termin wird auch geschaut, ob Sie irgendwo doppelt zahlen.")}
+        </p>
       ) : null;
       return (
         <Shell customerId={conn?.customerId}>
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-xl font-semibold tracking-tight">
-            {sp.dup ? a(an, "Du hast bereits einen Termin", "Sie haben bereits einen Termin") : a(an, "Dein Termin ist gebucht!", "Ihr Termin ist gebucht!")}
-          </h1>
-          <div className="mt-4 rounded-xl border border-[color:var(--border)] bg-[color:var(--background)] p-4">
-            <div className="text-sm text-[color:var(--muted)]">
-              {appt.mode === "video" ? "Videocall" : appt.mode === "onsite" ? "Termin in der Agentur" : "Telefonat"} mit {advisor}
-            </div>
-            <div className="mt-1 text-lg font-semibold">
-              {fmt(appt.startsAt, {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}{" "}
-              Uhr
-            </div>
-          </div>
-          {/* Fassung b: Block direkt unter der Terminkarte, damit der Knopf auf dem Handy ohne Scrollen sichtbar ist */}
-          {waB ? waBlock : null}
-          <p className="mt-4 text-sm leading-relaxed text-[color:var(--muted)]">
-            {/* Nur-Handynummer-Buchung: E-Mail-Adresse nie anzeigen, nur sagen, wohin die Einladung geht */}
-            {istVonFormular(sp.von) ? (
-              <span className="mb-1 block font-medium text-[color:var(--foreground)]" data-einladung-anfrage>
-                {a(an, "Die Einladung geht an die E-Mail-Adresse aus deiner Anfrage.", "Die Einladung geht an die E-Mail-Adresse aus Ihrer Anfrage.")}
-              </span>
-            ) : null}
-            <span data-bestaetigung-kanaele>{bestaetigungSatz(an, { mode: appt.mode, ort: appt.ort, kanaele, nummer: kanaele.nummer, kurz: waB })}</span>
-          </p>
-          {kcFrage ? (
-            <form action={komplettcheckBuchungAction.bind(null, slug)} className="mt-5 rounded-xl bg-[color:var(--brand-soft)] p-4" data-komplettcheck>
-              <input type="hidden" name="token" value={appt.manageToken ?? ""} />
-              <p className="text-[15px] font-semibold leading-snug">{kcFrage}</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <button name="ja" value="1" className={buttonClass("primary", "md", "h-12 w-full text-base")} data-ja>
-                  Ja, gern
-                </button>
-                <button name="ja" value="0" className={buttonClass("secondary", "md", "h-12 w-full text-base")} data-nein>
-                  Nein, danke
-                </button>
-              </div>
-            </form>
-          ) : sp.kc === "1" && !waB ? (
-            <p className="mt-4 text-sm font-medium text-emerald-700" data-komplettcheck-ja>
-              {a(an, "Super, im Termin wird auch geschaut, ob du irgendwo doppelt zahlst.", "Super, im Termin wird auch geschaut, ob Sie irgendwo doppelt zahlen.")}
-            </p>
+          {sp.dup ? (
+            <p className="mt-4 text-sm font-medium text-[color:var(--muted)]">{a(an, "Du hast bereits einen Termin.", "Sie haben bereits einen Termin.")}</p>
           ) : null}
-          {waB ? null : waBlock}
+          {/* Terminstrecke (Ole, 19.12.2026): zuerst der Termin und der Kalender, dann die Bestätigung, dann der Rest */}
+          <h1 className="mt-4 text-xl font-semibold leading-snug tracking-tight" data-termin-steht>
+            {steht.titel}
+          </h1>
+          <p className="mt-1.5 text-[15px] leading-relaxed">{steht.satz}</p>
+          {appt.manageToken ? <KalenderKnopf token={appt.manageToken} android={android} /> : null}
+          <p className="mt-3 text-sm leading-relaxed text-[color:var(--muted)]" data-bestaetigung-kanaele>
+            {appt.mode === "phone" ? `${a(an, `${person.nom} ruft dich zur vereinbarten Zeit an.`, `${person.nom} ruft Sie zur vereinbarten Zeit an.`)} ` : ""}
+            {appt.mode === "onsite" && appt.ort ? `Adresse: ${appt.ort}. ` : ""}
+            {bestaetigungAn}
+          </p>
+          {vorab && appt.manageToken ? (
+            <VorabFragen
+              token={appt.manageToken}
+              intro={seitenFragenIntro(an, person.nom, Math.max(1, vorab.st.offenHaupt))}
+              dank={vorab.dank}
+              fragen={vorab.st.fragen}
+              offenHaupt={vorab.st.offenHaupt}
+              updatesHref={waNummer ? `${waHref}?art=updates` : null}
+              policeHref={waNummer && !/unfall/i.test(lead?.source ?? "") ? `${waHref}?art=police` : null}
+              du={an === "du"}
+              nachher={kcBlock}
+            />
+          ) : (
+            kcBlock
+          )}
+          {waBlock}
           {appt.mode === "video" && appt.meetUrl ? (
-            <a href={appt.meetUrl} className={buttonClass(kcFrage || waWeiter ? "secondary" : "primary", "md", "mt-4 w-full")}>
+            <a href={appt.meetUrl} className={buttonClass("secondary", "md", "mt-4 w-full")}>
               <Video className="h-4 w-4" /> Link zum Videocall
             </a>
           ) : null}
-          {appt.manageToken ? <AddToCalendar token={appt.manageToken} /> : null}
           {appt.manageToken ? (
-            <Link
-              href={`/book/manage/${appt.manageToken}`}
-              className="mt-1 block py-2.5 text-center text-sm text-[color:var(--muted)] underline"
-            >
+            <Link href={`/book/manage/${appt.manageToken}`} className="mt-1 block py-2.5 text-center text-sm text-[color:var(--muted)] underline">
               Termin verschieben oder absagen
             </Link>
           ) : null}

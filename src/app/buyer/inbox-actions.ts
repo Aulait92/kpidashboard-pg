@@ -134,6 +134,8 @@ export async function callbackOutcomeResult(
   if (outcome === "not_reached") {
     // Anrufversuch zählen (30-Minuten-Sperre), nächsten Versuch nach Plan, Nicht-erreicht-Abfolge, Verlauf
     const r = await registerCallAttempt(lead.id, { customerId, now });
+    // Laufender Telefontermin (Ole, 19.12.2026): sofort „… hat Sie gerade angerufen. Passt es gerade nicht?“
+    await import("@/lib/termin-strecke-server").then((m) => m.nichtErreichtImTermin(lead.id, now)).catch(() => null);
     await recordUsage("action", "callback.not_reached");
     refresh();
     return { ok: true, ...(r?.counted ? { undo: { kind: "lead" as const, leadId, prev } } : {}), ...(r ? { attempt: { ...r, nextLabel: r.nextAt ? fmtAttemptAt(new Date(r.nextAt), now) : null } } : {}) };
@@ -259,7 +261,14 @@ export async function appointmentOutcomeResult(
         : `Termin: ${nextStatus}`,
     { customerId },
   );
-  if (outcome === "no_show") await startSequence(lead.id, "no_show").catch((e) => console.error("[lead-sequences]", e));
+  // Nicht erschienen: Nachfass-Strecke sofort (Ole, 19.12.2026), nicht erst beim nächsten Lauf
+  if (outcome === "no_show") {
+    const seq = await startSequence(lead.id, "no_show").catch((e) => {
+      console.error("[lead-sequences]", e);
+      return null;
+    });
+    if (seq) await import("@/lib/lead-sequences").then((m) => m.runSequences(new Date(), { nurId: seq.id })).catch((e) => console.error("[lead-sequences sofort]", e));
+  }
   await recordUsage("action", `outcome.${outcome}`);
   refresh();
   // Nach einem Gespräch (Angebot, Abschluss) einmal fragen, ob die Beratungsdokumentation vorbereitet werden soll
@@ -398,6 +407,7 @@ export async function followUpNotReachedResult(leadId: string): Promise<InboxRes
   await anrufErledigt(lead.id);
   const now = new Date();
   await registerCallAttempt(lead.id, { customerId, now });
+  await import("@/lib/termin-strecke-server").then((m) => m.nichtErreichtImTermin(lead.id, now)).catch(() => null);
   const cur = await prisma.lead.findUnique({ where: { id: lead.id }, select: { followUpAt: true } });
   // Hat der Anrufplan keinen späteren Versuch gesetzt: Wiedervorlage auf den nächsten Werktag
   if (!cur?.followUpAt || cur.followUpAt.getTime() <= now.getTime() + 4 * 60 * 60 * 1000) {

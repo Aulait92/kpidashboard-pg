@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Ban, CalendarDays, CheckCircle2, Clock, Users } from "lucide-react";
+import { Ban, CalendarDays, CheckCircle2, Clock, Phone, Users } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { buttonClass, Card, CardHeader } from "@/components/ui";
 import { einstellungenKontext } from "@/lib/buyer-context";
@@ -18,6 +18,7 @@ import { userCalendarKey } from "@/lib/calendar/tokens";
 import { loadCalendarSetup } from "@/lib/calendar/setup-view";
 import { loadTeamCalendars, providerLabel } from "@/lib/calendar/team";
 import { terminAdresseFuer } from "@/lib/calendar/termin-weiterleitung-server";
+import { saveAnrufnummerAction } from "./actions";
 import {
   addBlockAction,
   adoptOwnCalendarAction,
@@ -60,6 +61,7 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
       ? null
       : prisma.calendarConnection.findUnique({ where: { customerId: ctx.customerId }, select: { provider: true, status: true, accountEmail: true, connectedByUserId: true } }),
   ]);
+  const anrufnummer = ctx.userId ? ((await prisma.user.findUnique({ where: { id: ctx.userId }, select: { anrufnummer: true } }))?.anrufnummer ?? null) : null;
   const agentur = agenturConn && darfAgenturKalenderWechseln({ teamRole: ctx.teamRole, userId: ctx.userId, email: ctx.email, preview: ro }, agenturConn) ? agenturConn : null;
   const agenturVerbunden = agentur?.status === "connected";
   const ownConnected = own?.status === "connected";
@@ -378,6 +380,33 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
       ) : !(mainConnected || ownConnected) || agenturVerbunden ? null : (
         <p className="mt-5 text-sm text-[color:var(--muted)]">Sobald Ihr Kalender verbunden ist, können Sie hier Ihre Zeiten für Leads einstellen.</p>
       )}
+
+      {/* Anrufnummer je Berater (Ole, 19.12.2026): Leads sehen vor dem Telefontermin, von welcher Nummer Sie anrufen */}
+      {ctx.userId ? (
+        <Card className="mt-5" data-anrufnummer>
+          <CardHeader title="Anrufnummer für Telefontermine" icon={Phone} />
+          <form action={saveAnrufnummerAction} className="flex flex-col gap-2 p-5 sm:flex-row sm:items-end">
+            <label className="block flex-1">
+              <span className="mb-1 block text-sm text-[color:var(--muted)]">Steht in der Bestätigung und der Erinnerung, damit Ihr Kontakt den Anruf erkennt.</span>
+              <input
+                name="anrufnummer"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                defaultValue={anrufnummer ?? ""}
+                placeholder="z. B. 0171 2345678"
+                readOnly={ro}
+                className="w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2.5 text-base focus:border-[color:var(--brand)] focus:outline-none focus:ring-2 focus:ring-[color:var(--brand)]/15"
+              />
+            </label>
+            {ro ? null : (
+              <button className={buttonClass("secondary", "md", "h-11")} data-anrufnummer-speichern>
+                Speichern
+              </button>
+            )}
+          </form>
+        </Card>
+      ) : null}
     </main>
   );
 }

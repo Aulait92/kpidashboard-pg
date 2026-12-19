@@ -42,6 +42,7 @@ const ANSICHTEN = {
   nps: "Weiterempfehlung",
   nutzung: "Nutzung der App",
   modul: "Zusatzmodul: Kandidaten",
+  vorab: "Angaben vorab: Buchungsseite und WhatsApp",
 } as const;
 type Ansicht = keyof typeof ANSICHTEN;
 
@@ -80,6 +81,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
             </div>
           ) : ansicht === "nutzung" ? (
             <Nutzung tage={sp.tage} />
+          ) : ansicht === "vorab" ? (
+            <VorabAnsicht />
           ) : (
             <div data-funktion="module-card--zusatzmodul-empfehlungen-kandidaten-fuers">
               <ModuleCandidatesCard message={sp.ankuendigung ?? null} zurueck={PFAD} />
@@ -156,6 +159,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
     { ansicht: "verlust", text: "Warum Leads verloren gehen, je Kunde" },
     { ansicht: "nutzung", text: "Hilfe-Anfragen, KI-Hilfe, Nutzung je Kunde" },
     { ansicht: "modul", text: "Kunden fürs Gespräch über Zusatzmodule" },
+    { ansicht: "vorab", text: "Vollständige Angaben, Abbruch je Frage, Erscheinensquote" },
   ];
 
   return (
@@ -222,6 +226,52 @@ async function Nutzung({ tage }: { tage?: string }) {
       <Aufklapp titel="Beratungsdokumentation" hinweis={bdNutzungHinweis(bd)} id="beratungsdoku">
         <BeratungsdokuNutzung n={bd} tage={days} />
       </Aufklapp>
+    </section>
+  );
+}
+
+/**
+ * Ansicht „Angaben vorab“ (Ole, 19.12.2026, Auftrag 2): Fragen auf der Buchungsseite gegen den bisherigen WhatsApp-Weg,
+ * letzte 60 Tage (lib/vorab-auswertung.ts).
+ */
+async function VorabAnsicht() {
+  const { loadVorabAuswertung, quote } = await import("@/lib/vorab-auswertung");
+  const wege = await loadVorabAuswertung(60);
+  const p = (x: number | null) => (x == null ? "noch keine Daten" : pct(x));
+  return (
+    <section aria-label="Angaben vorab" className="space-y-4" data-vorab-auswertung>
+      <p className="text-sm text-[color:var(--muted)]">Letzte 60 Tage, ohne Testkunden. Seite: Fragen auf der Erfolgsseite der Buchung. WhatsApp: Frage nach der Vorbereitung in der Bestätigung.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {wege.map((w) => (
+          <Card key={w.weg} className="p-4 text-sm">
+            <h3 className="font-semibold">{w.weg === "seite" ? "Buchungsseite" : "WhatsApp (bisher)"}</h3>
+            <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
+              <dt>Buchungen mit Fragen</dt>
+              <dd>{w.buchungen.toLocaleString("de-DE")}</dd>
+              <dt>Angaben vollständig</dt>
+              <dd>{p(quote(w.vollstaendig, w.buchungen))}</dd>
+              <dt>Lieber im Termin</dt>
+              <dd>{p(quote(w.imTermin, w.buchungen))}</dd>
+              <dt>Erschienen</dt>
+              <dd>{p(quote(w.erschienen, w.erschienen + w.nichtErschienen))}</dd>
+            </dl>
+            {w.weg === "seite" && Object.keys(w.abbruchNach).length ? (
+              <>
+                <h4 className="mt-3 text-xs font-semibold text-[color:var(--muted)]">Abbruch je Frage</h4>
+                <ul className="mt-1 space-y-0.5 tabular-nums">
+                  {Object.entries(w.abbruchNach)
+                    .sort((a, b) => Number(a[0]) - Number(b[0]))
+                    .map(([n, c]) => (
+                      <li key={n}>
+                        Bei Frage {Number(n) + 1}: {c.toLocaleString("de-DE")}
+                      </li>
+                    ))}
+                </ul>
+              </>
+            ) : null}
+          </Card>
+        ))}
+      </div>
     </section>
   );
 }

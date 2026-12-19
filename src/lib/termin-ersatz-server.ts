@@ -51,7 +51,7 @@ export async function terminErsatz(appointmentId: string, art: ErsatzArt, opts: 
     if (!t) return { status: "uebersprungen", grund: "kein_termin" };
     if (t.status !== "booked") return { status: "uebersprungen", grund: "nicht_gebucht" };
     // „wartet im Videoraum“ kommt nach Beginn, alle anderen vorher
-    if (art !== "wartet" && t.startsAt.getTime() <= now.getTime()) return { status: "uebersprungen", grund: "vorbei" };
+    if (art !== "wartet" && art !== "nicht_erreicht" && t.startsAt.getTime() <= now.getTime()) return { status: "uebersprungen", grund: "vorbei" };
     const key = UEBERSPRUNGEN_KEY[art];
     if (key && t.erinnerungenUebersprungen.includes(key)) return { status: "uebersprungen", grund: "vom_vermittler" };
     const customer = await prisma.customer.findUnique({ where: { id: t.customerId }, select: { leadAddress: true, dormantSince: true, archived: true, dataDeletedAt: true } });
@@ -135,8 +135,9 @@ function smsGrund(s: string): string | null {
 
 type TerminDaten = { id: string; customerId: string; leadId: string | null; einladungAt: Date | null };
 
-async function mailErsatz(t: TerminDaten, art: ErsatzArt, plan: "senden" | "einladung" | "vorhanden", now: Date, deps?: Deps): Promise<string> {
+async function mailErsatz(t: TerminDaten, art: ErsatzArt, plan: "senden" | "einladung" | "vorhanden" | "keine", now: Date, deps?: Deps): Promise<string> {
   if (plan === "vorhanden") return "vorhanden";
+  if (plan === "keine") return "keine";
   try {
     if (plan === "einladung") {
       if (t.einladungAt) return "schon";
@@ -192,7 +193,9 @@ async function smsErsatz(o: {
     const who = await ansprechpartner({ customerId: t.customerId, leadId: lead?.id ?? null, phone, name: lead?.name ?? conv?.contactName ?? null });
     const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
     const verwalten = t.manageToken ? manageUrlFor(t.manageToken) : null;
+    const anrufnummer = o.art === "nicht_erreicht" ? await import("@/lib/termin-strecke-server").then((m) => m.anrufnummerFuer({ customerId: t.customerId, leadId: lead?.id ?? null, calendarKey: null })).catch(() => null) : null;
     const text = ersatzSmsText({
+      anrufnummer,
       art: o.art,
       an,
       person,
@@ -295,7 +298,7 @@ export async function ersatzNachZustellfehler(waMessageId: string, now = new Dat
  * E-Mail (Einladung raus bzw. Adresse da), SMS (Ersatz gesendet). nummer: Handynummer der Buchung, wenn sie von der Nummer
  * aus dem Formular abweicht.
  */
-export async function bestaetigungsKanaele(t: { id: string; leadId: string | null; conversationId: string | null; createdAt: Date; einladungAt: Date | null }): Promise<{ whatsapp: boolean; email: boolean; sms: boolean; nummer: string | null }> {
+export async function bestaetigungsKanaele(t: { id: string; leadId: string | null; conversationId: string | null; createdAt: Date; einladungAt: Date | null }): Promise<{ whatsapp: boolean; email: boolean; sms: boolean; nummer: string | null; telefon: string | null; mail: string | null }> {
   const seit = new Date(t.createdAt.getTime() - 60_000);
   const [wa, conv, lead, ersatz] = await Promise.all([
     t.conversationId ? prisma.message.count({ where: { conversationId: t.conversationId, direction: "outbound", createdAt: { gte: seit }, errorCode: null, purpose: { in: ["booking_confirmation", "reschedule"] } } }) : 0,
@@ -306,5 +309,8 @@ export async function bestaetigungsKanaele(t: { id: string; leadId: string | nul
   const { phoneKey } = await import("@/lib/vertrieb/dubletten");
   const { formatPhone } = await import("@/lib/format");
   const nummer = conv?.contactPhone && lead?.phone && phoneKey(conv.contactPhone) !== phoneKey(lead.phone) ? formatPhone(conv.contactPhone) : null;
-  return { whatsapp: wa > 0, email: !!t.einladungAt || !!(conv?.contactEmail || lead?.email), sms: ersatz?.smsStatus === "gesendet", nummer };
+  // Terminstrecke (Ole, 19.12.2026): Nummer und Adresse für „Die Bestätigung geht an … und an …“
+  const telefon = conv?.contactPhone ? formatPhone(conv.contactPhone) : lead?.phone ? formatPhone(lead.phone) : null;
+  const mail = conv?.contactEmail || lead?.email || null;
+  return { whatsapp: wa > 0, email: !!t.einladungAt || !!mail, sms: ersatz?.smsStatus === "gesendet", nummer, telefon, mail };
 }
