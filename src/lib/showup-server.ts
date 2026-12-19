@@ -92,14 +92,31 @@ export async function runTerminBeginn(now = new Date(), deps: { push?: PushFn } 
   return res;
 }
 
-export type WartetErgebnis = "gesendet" | "vorlage" | "nicht_moeglich";
+/** sms bzw. email: WhatsApp ging nicht, der Link ging per SMS (und E-Mail) bzw. nur per E-Mail raus (Ole, 19.12.2026) */
+export type WartetErgebnis = "gesendet" | "vorlage" | "sms" | "email" | "nicht_moeglich";
 
 /** Ging nach „Fehlt noch“ die WhatsApp „wartet im Videoraum“ raus? (für Heute und das Blatt nach dem Neuladen) */
-export async function wartetStand(t: { conversationId: string | null; attendance: string | null; attendanceAt: Date | null }): Promise<WartetErgebnis | null> {
+export async function wartetStand(t: { id?: string; conversationId: string | null; attendance: string | null; attendanceAt: Date | null }): Promise<WartetErgebnis | null> {
   if (t.attendance !== "fehlt" || !t.attendanceAt) return null;
-  if (!t.conversationId) return "nicht_moeglich";
-  const n = await prisma.message.count({ where: { conversationId: t.conversationId, direction: "outbound", purpose: "appt_waiting", createdAt: { gte: new Date(t.attendanceAt.getTime() - 60 * 1000) } } });
-  return n ? "gesendet" : "nicht_moeglich";
+  const n = t.conversationId
+    ? await prisma.message.count({ where: { conversationId: t.conversationId, direction: "outbound", purpose: "appt_waiting", createdAt: { gte: new Date(t.attendanceAt.getTime() - 60 * 1000) } } })
+    : 0;
+  if (n) return "gesendet";
+  // Ersatz per SMS bzw. E-Mail (lib/termin-ersatz-server.ts)
+  if (t.id) {
+    const e = await prisma.terminErsatz.findFirst({ where: { appointmentId: t.id, art: "wartet" }, orderBy: { createdAt: "desc" }, select: { smsStatus: true, mailStatus: true } }).catch(() => null);
+    const r = wartetAusErsatz(e);
+    if (r) return r;
+  }
+  return "nicht_moeglich";
+}
+
+/** Ergebnis des Ersatzes für „wartet im Videoraum“ (rein). */
+export function wartetAusErsatz(e: { smsStatus: string | null; mailStatus: string | null } | null | undefined): "sms" | "email" | null {
+  if (!e) return null;
+  if (e.smsStatus === "gesendet") return "sms";
+  if (e.mailStatus === "gesendet") return "email";
+  return null;
 }
 
 /** WhatsApp „Herr Kannapinn wartet schon im Videoraum auf Sie: <Link>“ (nach „Fehlt noch“). */
@@ -108,9 +125,17 @@ export async function sendeWartetNachricht(appointmentId: string): Promise<Warte
     where: { id: appointmentId },
     select: { id: true, customerId: true, leadId: true, conversationId: true, meetUrl: true },
   });
-  if (!t?.meetUrl || !t.conversationId) return "nicht_moeglich";
+  if (!t?.meetUrl) return "nicht_moeglich";
+  // WhatsApp nicht möglich: Link per SMS und E-Mail (Ole, 19.12.2026, lib/termin-ersatz-server.ts)
+  const ersatz = async (ursache: unknown): Promise<WartetErgebnis> => {
+    const { terminNachrichtErsatz } = await import("@/lib/whatsapp/reminders");
+    const e = await terminNachrichtErsatz({ appointmentId: t.id, customerId: t.customerId, startsAt: new Date() }, "wartet", ursache).catch(() => null);
+    return (e?.status === "erledigt" ? wartetAusErsatz({ smsStatus: e.sms, mailStatus: e.mail }) : null) ?? "nicht_moeglich";
+  };
+  if (!t.conversationId) return ersatz("kein_chat");
   const conv = await prisma.conversation.findUnique({ where: { id: t.conversationId }, select: { contactPhone: true, contactName: true, optedOutAt: true } });
-  if (!conv?.contactPhone || conv.optedOutAt) return "nicht_moeglich";
+  if (!conv?.contactPhone) return ersatz("kein_chat");
+  if (conv.optedOutAt) return ersatz("abgemeldet");
   const [{ anspracheOf }, { ansprechpartner }, { vermittlerName }, { anredeZeile }, templates] = await Promise.all([
     import("@/lib/whatsapp/reminders"),
     import("@/lib/lead-anrede"),
@@ -137,7 +162,7 @@ export async function sendeWartetNachricht(appointmentId: string): Promise<Warte
     return r.mode === "template" ? "vorlage" : "gesendet";
   } catch (err) {
     if (!(err instanceof templates.NoTemplateError)) console.error("[termin wartet]", err instanceof Error ? err.message : err);
-    return "nicht_moeglich";
+    return ersatz(err);
   }
 }
 
@@ -172,7 +197,13 @@ export async function setzeAnwesenheit(
     await logLeadHistory(
       t.leadId,
       "status",
-      wa === "nicht_moeglich" ? "Termin: fehlt noch (WhatsApp nicht möglich, bitte anrufen)" : "Termin: fehlt noch, WhatsApp mit dem Link gesendet",
+      wa === "nicht_moeglich"
+        ? "Termin: fehlt noch (WhatsApp nicht möglich, bitte anrufen)"
+        : wa === "sms"
+          ? "Termin: fehlt noch, Link per SMS gesendet (WhatsApp nicht möglich)"
+          : wa === "email"
+            ? "Termin: fehlt noch, Link per E-Mail gesendet (WhatsApp nicht möglich, bitte anrufen)"
+            : "Termin: fehlt noch, WhatsApp mit dem Link gesendet",
       { customerId: opts.customerId, userId: opts.userId ?? null },
     );
   }

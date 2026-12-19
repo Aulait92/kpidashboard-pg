@@ -96,7 +96,7 @@ describe("wa_weiter_knopf", () => {
   it("Seite: Fassung b direkt unter der Terminkarte vor dem Bestätigungssatz, Fassung a an der bisherigen Stelle; ein Primärknopf", () => {
     const page = readFileSync("src/app/book/[slug]/page.tsx", "utf8");
     const b = page.indexOf("{waB ? waBlock : null}");
-    const satz = page.indexOf("bestaetigungKurz(an, appt.mode, appt.ort)");
+    const satz = page.indexOf("data-bestaetigung-kanaele");
     const kc = page.indexOf("data-komplettcheck>");
     const aStelle = page.indexOf("{waB ? null : waBlock}");
     expect(b).toBeGreaterThan(0);

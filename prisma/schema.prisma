@@ -842,6 +842,9 @@ model Lead {
   // waUnavailableMailAt: die einmalige E-Mail mit Terminlink an den Lead ist raus.
   waUnavailableAt      DateTime?
   waUnavailableMailAt  DateTime?
+  // Nummer, für die „kein WhatsApp“ gilt (Ole, 19.12.2026, Fall Barg): Die Sperre gilt je Nummer, nicht je Lead. Bucht
+  // der Lead mit einer anderen Handynummer, gehen Termin-Nachrichten dorthin weiter. null = ältere Sperre (Lead.phone).
+  waUnavailablePhone   String?
   // „Nur Betreuung“: Lead per E-Mail an den Kunden zugestellt
   emailedAt            DateTime?
   // E-Mail „Neuer Lead“ an das Team (lib/lead-benachrichtigung.ts) verschickt: höchstens einmal je Lead
@@ -1729,6 +1732,32 @@ model Appointment {
 
   @@index([customerId, startsAt])
   @@index([einladungAusstehend])
+}
+
+// Ersatzkette für Termin-Nachrichten (Ole, 19.12.2026, Fall Barg, lib/termin-ersatz-server.ts): WhatsApp nicht möglich
+// (kein WhatsApp für die Nummer, Sendefehler, Vorlage fehlt, kein Chat bzw. Konto) → E-Mail und (nur am Termintag) SMS.
+// Genau ein Eintrag je Termin, Nachricht und Terminzeit (kein Doppelversand). Zählt zugleich die SMS je Kunde.
+model TerminErsatz {
+  id            String    @id @default(cuid())
+  customerId    String
+  appointmentId String
+  leadId        String?
+  // bestaetigung | verschiebung | vortag | stunde | gleich | wartet
+  art           String
+  startsAt      DateTime
+  // Warum WhatsApp nicht ging (kein_whatsapp | vorlage | kein_chat | fehler | zustellung …)
+  grund         String?
+  // gesendet | schon | keine_adresse | aus | fehler | nicht_noetig
+  mailStatus    String?
+  mailAt        DateTime?
+  // gesendet | nicht_termintag | keine_handynummer | gesperrt | guthaben | aus | fehler
+  smsStatus     String?
+  smsAt         DateTime?
+  smsId         String?
+  createdAt     DateTime  @default(now())
+
+  @@unique([appointmentId, art, startsAt])
+  @@index([customerId, smsAt])
 }
 
 // WhatsApp-Vorlage je Kunde (für Erstansprache / außerhalb des 24h-Fensters).

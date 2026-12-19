@@ -23,7 +23,8 @@ import {
 import { prisma } from "@/lib/prisma";
 
 /** updated: gleicher Termin, neue Dauer (Komplettcheck auf 45 Min., lib/komplettcheck-dauer.ts) mit neuer Kalenderdatei */
-export type LeadEmailKind = "booked" | "rescheduled" | "cancelled" | "reminder" | "updated";
+/** stunde | gleich | wartet: Ersatz, wenn die WhatsApp dazu nicht ging (Ole, 19.12.2026, lib/termin-ersatz-server.ts) */
+export type LeadEmailKind = "booked" | "rescheduled" | "cancelled" | "reminder" | "updated" | "stunde" | "gleich" | "wartet";
 
 /** Art im Kontaktverlauf (lib/mail/kontakt-mail.ts). */
 const MAIL_ART: Record<LeadEmailKind, MailArt> = {
@@ -32,6 +33,16 @@ const MAIL_ART: Record<LeadEmailKind, MailArt> = {
   cancelled: "terminabsage",
   reminder: "terminerinnerung",
   updated: "terminaenderung",
+  stunde: "terminerinnerung",
+  gleich: "terminerinnerung",
+  wartet: "terminerinnerung",
+};
+
+/** Zusatz im Verlauf (Ersatz für WhatsApp). */
+const MAIL_LABEL: Partial<Record<LeadEmailKind, string>> = {
+  stunde: "1 Stunde vorher, statt WhatsApp",
+  gleich: "15 Minuten vorher, statt WhatsApp",
+  wartet: "Wartet im Videoraum, statt WhatsApp",
 };
 
 const TZ = "Europe/Berlin";
@@ -176,6 +187,37 @@ export function content(kind: LeadEmailKind, ev: CustomerEvent, kontakt: AnredeK
           calendar: true,
           vorbereitung: vb,
         };
+      case "stunde": {
+        const terminArt = ev.mode === "video" ? "Videotermin" : ev.mode === "onsite" ? "Termin vor Ort" : "Telefontermin";
+        return {
+          subject: `In einer Stunde: ${dein} ${terminArt} mit ${person.dat} um ${uhrzeitKurz(ev.start)}`,
+          lines: [hi, `in einer Stunde, um ${uhrzeitKurz(ev.start)}, ist ${a(an, "deine", "Ihre")} ${art} mit ${person.dat}.`, ...how, verschiebenZeile(an, ev.manageUrl)],
+          calendar: false,
+        };
+      }
+      case "gleich":
+        return {
+          subject: `Gleich geht es los: ${dein} Termin mit ${person.dat} um ${uhrzeitKurz(ev.start)}`,
+          lines: [
+            hi,
+            ev.mode === "video" && ev.videoUrl
+              ? `gleich geht es los: ${person.nom} ist um ${uhrzeitKurz(ev.start)} für ${a(an, "dich", "Sie")} im Videoraum.`
+              : `gleich geht es los: ${a(an, "deine", "Ihre")} ${art} mit ${person.dat} um ${uhrzeitKurz(ev.start)}.`,
+            ...how,
+            verschiebenZeile(an, ev.manageUrl),
+          ],
+          calendar: false,
+        };
+      case "wartet":
+        return {
+          subject: `${person.nom} wartet im Videoraum auf ${a(an, "dich", "Sie")}`,
+          lines: [
+            hi,
+            ev.videoUrl ? `${person.nom} wartet schon im Videoraum auf ${a(an, "dich", "Sie")}: ${ev.videoUrl}` : `${person.nom} wartet schon auf ${a(an, "dich", "Sie")}.`,
+            ...(ev.videoUrl ? [BROWSER_HINWEIS] : []),
+          ],
+          calendar: false,
+        };
       case "updated": {
         // Ohne Dauer (Ole, 17.11.2026 spät): die längere Zeit steht nur in der Kalenderdatei
         return {
@@ -209,6 +251,11 @@ export function content(kind: LeadEmailKind, ev: CustomerEvent, kontakt: AnredeK
         };
     }
   }
+}
+
+/** „Passt es doch nicht? Verschieben oder absagen: <Link>“ (Ersatz-Mails ohne Kalender-Knöpfe). */
+function verschiebenZeile(an: Ansprache, url: string): string {
+  return a(an, `Falls etwas dazwischengekommen ist, kannst du den Termin hier verschieben: ${url}`, `Falls etwas dazwischengekommen ist, können Sie den Termin hier verschieben: ${url}`);
 }
 
 /** Text und HTML der Termin-Mail mit Signatur (rein). */
@@ -316,7 +363,7 @@ async function sendLeadEmailInner(
     to,
     inhalt: (sig) => ({ subject: c.subject, ...leadEmailBody(c, ev, sig) }),
     attachments,
-    protokoll: { customerId: appt.customerId, leadId, art: MAIL_ART[kind] },
+    protokoll: { customerId: appt.customerId, leadId, art: MAIL_ART[kind], label: MAIL_LABEL[kind] ?? null },
   });
   if (!res.sent) {
     if (res.reason !== "not_configured") console.error("[lead email]", kind, res.reason);
