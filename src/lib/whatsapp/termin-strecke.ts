@@ -2816,6 +2816,16 @@ export async function worumOffen(conversationId: string, appointmentId: string, 
   return !(await merkerZeilen(conversationId, appointmentId, [WORUM.wahl])).length;
 }
 
+/** Schritt der Erfolgsseite merken (Messung, einmal je Termin und Art), z. B. seite_kc_gezeigt, seite_police_spaeter. */
+export async function schrittMerken(conversationId: string, appointmentId: string, kind: string): Promise<void> {
+  if (!(await merkerZeilen(conversationId, appointmentId, [kind])).length) await merke(conversationId, kind, { appointmentId });
+}
+
+/** Ist einer dieser Merker für den Termin schon gesetzt (Chat bzw. Termin)? */
+export async function schrittErledigt(conversationId: string, appointmentId: string, kinds: string[]): Promise<boolean> {
+  return (await merkerZeilen(conversationId, appointmentId, kinds)).length > 0;
+}
+
 /** Auswahl gezeigt (Messung, einmal je Termin). */
 export async function worumGezeigt(conversationId: string, appointmentId: string, n: number): Promise<void> {
   if (!(await merkerZeilen(conversationId, appointmentId, [WORUM.gezeigt])).length) await merke(conversationId, WORUM.gezeigt, { appointmentId, n });
@@ -2853,9 +2863,13 @@ export function seitenDank(k: Pick<StreckenKontext, "an" | "person">, startsAt: 
 
 /** Fragen auf der Seite gezeigt, aber weder fertig noch „im Termin“: die Seite ist dran, der Chat wartet. */
 export async function seiteLaeuft(conversationId: string, appointmentId: string): Promise<boolean> {
-  const rows = await merkerZeilen(conversationId, appointmentId, [STRECKE.seiteGezeigt, STRECKE.seiteFertig, STRECKE.angabenRest, WORUM.gezeigt, WORUM.wahl]);
+  const rows = await merkerZeilen(conversationId, appointmentId, [
+    STRECKE.seiteGezeigt, STRECKE.seiteFertig, STRECKE.angabenRest, WORUM.gezeigt, WORUM.wahl, "seite_police_gezeigt", "seite_police_spaeter", "wa_police_klick",
+  ]);
   const hat = (kind: string) => rows.some((r) => r.kind === kind);
   // „Worum geht es?“ gezeigt, aber noch nicht gewählt: die Seite ist dran
   if (hat(WORUM.gezeigt) && !hat(WORUM.wahl)) return true;
+  // Schritt „Police schicken“ auf der Seite offen: im Chat nicht parallel um Policen bitten
+  if (hat("seite_police_gezeigt") && !hat("seite_police_spaeter") && !hat("wa_police_klick")) return true;
   return hat(STRECKE.seiteGezeigt) && !hat(STRECKE.seiteFertig) && !hat(STRECKE.angabenRest);
 }

@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ABSCHLUSS_KALENDER_GRUND, ABSCHLUSS_WA_KNOPF, abschlussWaGrund, fragenFortschritt, fragenTitel, WORUM_ANDERES, worumFrage } from "@/lib/termin-strecke-texte";
+import { ABSCHLUSS_WA_KNOPF, abschlussDankOhne, abschlussWaSatz, fragenFortschritt, fragenTitel, POLICE_SPAETER, policeKnopf, policeSchritt, WORUM_ANDERES, worumFrage } from "@/lib/termin-strecke-texte";
 import { worumAuswahl, WORUM_MAX } from "@/lib/worum-produkte";
 import { NICHT_AUF_SEITE, produktHatSeitenFragen } from "@/lib/whatsapp/termin-strecke";
 import { strasseImFormular, SPARTEN_DEFINITIONEN, engineSparten } from "@/lib/vorbereitung/sparten";
@@ -26,26 +26,35 @@ describe("Texte Sie und Du", () => {
     expect(WORUM_ANDERES).toBe("Etwas anderes");
   });
 
-  it("Erfolgsseite: Nutzen als Überschrift, Fortschritt mit Dauer, Begründung für WhatsApp und Kalender", () => {
+  it("Erfolgsseite: Nutzen als Überschrift, Fortschritt, Police-Schritt und Abschluss je Sie und Du", () => {
     expect(fragenTitel("du", "Peter")).toBe("Damit Peter im Termin schon dein Angebot dabei hat");
     expect(fragenTitel("sie", "Herr Schmidt")).toBe("Damit Herr Schmidt im Termin schon Ihr Angebot dabei hat");
     expect(fragenFortschritt(1, 5)).toBe("Frage 1 von 5, etwa 2 Minuten");
     expect(fragenFortschritt(2, 4)).toBe("Frage 2 von 4, etwa 1 Minute");
-    expect(abschlussWaGrund("du", "Peter", "video")).toBe("Damit du Erinnerungen und dein Angebot direkt aufs Handy bekommst und Peter dir kurz vorher den Videolink schicken kann.");
-    expect(abschlussWaGrund("sie", "Herr Schmidt", "video")).toBe(
-      "Damit Sie Erinnerungen und Ihr Angebot direkt aufs Handy bekommen und Herr Schmidt Ihnen kurz vorher den Videolink schicken kann.",
-    );
-    expect(abschlussWaGrund("sie", "Herr Schmidt", "phone")).toMatch(/Herr Schmidt Sie bei Änderungen schnell erreicht\.$/);
-    expect(abschlussWaGrund("du", "Peter", "onsite")).toMatch(/Peter dich bei Änderungen schnell erreicht\.$/);
+    expect(policeSchritt("du", "Peter", false)).toEqual({ titel: "Schick Peter deine aktuelle Police", text: "Dann ist im Termin sofort klar, wo du vielleicht sparen kannst." });
+    expect(policeSchritt("du", "Peter", true).titel).toBe("Schick Peter deine aktuellen Policen");
+    expect(policeSchritt("sie", "Herrn Schmidt", false)).toEqual({ titel: "Schicken Sie Herrn Schmidt Ihre aktuelle Police", text: "Dann ist im Termin sofort klar, wo Sie vielleicht sparen können." });
+    expect(policeSchritt("sie", "Herrn Schmidt", true).titel).toBe("Schicken Sie Herrn Schmidt Ihre aktuellen Policen");
+    expect(policeKnopf(false)).toBe("Police per WhatsApp schicken");
+    expect(policeKnopf(true)).toBe("Policen per WhatsApp schicken");
+    expect(abschlussWaSatz("du", "video")).toBe("Dann bekommst du Erinnerung und Videolink direkt aufs Handy.");
+    expect(abschlussWaSatz("sie", "phone")).toBe("Dann bekommen Sie die Erinnerung direkt aufs Handy.");
+    expect(abschlussDankOhne("du", "Peter")).toBe("Danke, Peter freut sich auf dich.");
+    expect(abschlussDankOhne("sie", "Herr Schmidt")).toBe("Danke, Herr Schmidt freut sich auf Sie.");
     const alle = [
       worumFrage("sie"), worumFrage("du"), WORUM_ANDERES, fragenTitel("du", "P"), fragenTitel("sie", "P"), fragenFortschritt(3, 9),
-      ...["video", "phone", "onsite"].flatMap((m) => [abschlussWaGrund("du", "P", m), abschlussWaGrund("sie", "P", m)]),
-      ABSCHLUSS_WA_KNOPF, ABSCHLUSS_KALENDER_GRUND,
+      ...(["du", "sie"] as const).flatMap((an) => [
+        ...Object.values(policeSchritt(an, "P", false)), ...Object.values(policeSchritt(an, "P", true)),
+        abschlussWaSatz(an, "video"), abschlussWaSatz(an, "phone"), abschlussDankOhne(an, "P"),
+      ]),
+      ABSCHLUSS_WA_KNOPF, POLICE_SPAETER, policeKnopf(true), policeKnopf(false),
     ];
     for (const t of alle) {
       expect(t).not.toMatch(STRICH);
       expect(t).not.toMatch(/garantie/i);
     }
+    // Abschluss verspricht kein Angebot (auch bei Produkten ohne Fragen)
+    for (const an of ["du", "sie"] as const) for (const m of ["video", "phone"]) expect(abschlussWaSatz(an, m)).not.toMatch(/Angebot/);
   });
 });
 
@@ -140,7 +149,7 @@ describe("Messung „Worum geht es?“", () => {
 });
 
 describe("Messung am Ende der Erfolgsseite", () => {
-  it("WhatsApp und Kalender je Termin einmal", async () => {
+  it("Schritte und Klicks je Termin einmal", async () => {
     const { abschlussAuswertung } = await import("@/lib/vorab-auswertung");
     expect(
       abschlussAuswertung([
@@ -149,6 +158,6 @@ describe("Messung am Ende der Erfolgsseite", () => {
         { kind: "kalender_klick", appointmentId: "a" },
         { kind: "kalender_klick", appointmentId: "b" },
       ]),
-    ).toEqual({ wa: 1, kalender: 2 });
+    ).toEqual({ kcGezeigt: 0, policeGezeigt: 0, policeKlick: 0, policeSpaeter: 0, wa: 1, kalender: 2 });
   });
 });

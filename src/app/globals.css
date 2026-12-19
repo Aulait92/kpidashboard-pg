@@ -100,6 +100,17 @@ body {
   animation: ui-shimmer 1.4s linear infinite;
 }
 
+/* Erfolgsseite der Buchung (book/[slug]/vorab-fragen.tsx, Ole 19.12.2026): jeder Schritt gleitet ein, am Ende zeichnet
+   sich der Haken. Ohne Bewegung bei reduzierter Bewegung. */
+@keyframes schritt-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes haken-kreis { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { transform: none; } }
+@keyframes haken-strich { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .schritt-in { animation: schritt-in 280ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+  .haken-kreis { animation: haken-kreis 460ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+  .haken-strich { stroke-dasharray: 32; animation: haken-strich 380ms 280ms ease-out backwards; }
+}
+
 /* ─── Vertrieb (aus dem Cold CRM übernommen) ─────────────────────────────
    Hilfsklassen der übernommenen Vertriebsseiten, auf unsere Tokens gemappt. */
 @utility card { @apply rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-sm)]; }

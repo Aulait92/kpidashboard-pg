@@ -285,13 +285,19 @@ async function VorabAnsicht() {
           </Card>
         ))}
       </div>
-      {wege.abschluss && (wege.abschluss.wa || wege.abschluss.kalender) ? (
+      {wege.abschluss && Object.values(wege.abschluss).some(Boolean) ? (
         <Card className="p-4 text-sm" data-vorab-abschluss>
-          <h3 className="font-semibold">Ende der Erfolgsseite</h3>
+          <h3 className="font-semibold">Nach den Fragen (Buchungsseite)</h3>
           <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
-            <dt>Termin-Updates per WhatsApp aktiviert</dt>
+            <dt>Komplettcheck gezeigt</dt>
+            <dd>{wege.abschluss.kcGezeigt.toLocaleString("de-DE")}</dd>
+            <dt>Police: gezeigt / geschickt / später</dt>
+            <dd>
+              {wege.abschluss.policeGezeigt.toLocaleString("de-DE")} / {wege.abschluss.policeKlick.toLocaleString("de-DE")} / {wege.abschluss.policeSpaeter.toLocaleString("de-DE")}
+            </dd>
+            <dt>Termin-Updates per WhatsApp</dt>
             <dd>{wege.abschluss.wa.toLocaleString("de-DE")}</dd>
-            <dt>In den Kalender eingetragen</dt>
+            <dt>In den Kalender</dt>
             <dd>{wege.abschluss.kalender.toLocaleString("de-DE")}</dd>
           </dl>
         </Card>

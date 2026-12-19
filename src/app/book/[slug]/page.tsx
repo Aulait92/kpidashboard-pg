@@ -10,20 +10,20 @@ import { kontaktWege, vermittlerKontakt, type VermittlerKontakt } from "@/lib/bu
 import { buttonClass } from "@/components/ui";
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { KalenderKnopf } from "@/components/add-to-calendar";
+import { KalenderKnopf, kalenderAlternative } from "@/components/add-to-calendar";
 import { headers } from "next/headers";
 import { VorabFragen } from "./vorab-fragen";
-import { ABSCHLUSS_KALENDER_GRUND, ABSCHLUSS_WA_KNOPF, abschlussWaGrund, bestaetigungAnText, fettTeile, fragenTitel, terminStehtText } from "@/lib/termin-strecke-texte";
+import { ABSCHLUSS_WA_KNOPF, abschlussDankOhne, abschlussWaSatz, bestaetigungAnText, fragenTitel, policeSchritt, terminStehtText } from "@/lib/termin-strecke-texte";
 import { PhoneField } from "@/components/phone-field";
 import { SubmitButton } from "@/components/submit-button";
 import { bookingDurationMin, suggestSlots, type Slot } from "@/lib/calendar";
-import { bookPublicAction, komplettcheckBuchungAction } from "./actions";
+import { bookPublicAction } from "./actions";
 import { Gezeigt } from "./gezeigt";
 import { WaWeiterBlock } from "./wa-weiter";
 import { randomUUID } from "node:crypto";
 import { variante, type Variante } from "@/lib/experimente";
 import { nowMs } from "@/lib/now";
-import { erinnerungOptin } from "@/lib/policen/regeln";
+import { erinnerungOptin, gesundheitInText, minderjaehrig, policenNotAus } from "@/lib/policen/regeln";
 import { dankeKennung, istVonFormular, nummerAusToken } from "@/lib/buchung-formular";
 import { anbieterAnzeigeName } from "@/lib/erstinformation-shared";
 
@@ -272,63 +272,51 @@ export default async function BookingPage({ params, searchParams }: Props) {
           mailAusAnfrage: istVonFormular(sp.von),
           video: appt.mode === "video" && !!appt.meetUrl,
         }) ?? bestaetigungSatz(an, { mode: appt.mode, ort: appt.ort, kanaele, nummer: kanaele.nummer });
-      const kcBlock = kcFrage ? (
-        <form action={komplettcheckBuchungAction.bind(null, slug)} className="mt-5 rounded-xl bg-[color:var(--brand-soft)] p-4" data-komplettcheck>
-          <input type="hidden" name="token" value={appt.manageToken ?? ""} />
-          <p className="text-[15px] font-semibold leading-snug">
-            {fettTeile(kcFrage).map((t, i) => (t.fett ? <b key={i}>{t.text}</b> : <span key={i}>{t.text}</span>))}
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button name="ja" value="1" className={buttonClass("secondary", "md", "h-12 w-full text-base")} data-ja>
-              Ja, gern
-            </button>
-            <button name="ja" value="0" className={buttonClass("secondary", "md", "h-12 w-full text-base")} data-nein>
-              Nein, danke
-            </button>
-          </div>
-        </form>
-      ) : sp.kc === "1" ? (
-        <p className="mt-4 text-sm font-medium text-emerald-700" data-komplettcheck-ja>
-          {a(an, "Super, im Termin wird auch geschaut, ob du irgendwo doppelt zahlst.", "Super, im Termin wird auch geschaut, ob Sie irgendwo doppelt zahlen.")}
-        </p>
-      ) : null;
-      // Erfolgsseite ganz auf die Fragen (Ole, 19.12.2026): oben eine Zeile „Termin steht“, sofort die erste Frage; am Ende
-      // mit Begründung WhatsApp (Hauptaktion) und Kalender, darunter klein die Bestätigung, Komplettcheck, Verwaltung.
-      // „Weiter auf WhatsApp“ (Splittest wa_weiter_knopf) bleibt, wo er erscheint; dann ohne zweiten WhatsApp-Knopf.
+      // Erfolgsseite als Schrittfolge (Ole, 19.12.2026): Fragen, Komplettcheck allein, Police allein, schlanker Abschluss.
+      // Police per WhatsApp nur mit WhatsApp der Agentur und nach den Regeln des Policen-Moduls (kein Unfall, keine
+      // Gesundheitsprodukte, nicht bei Minderjährigen, Notschalter); schon erledigt (geschickt bzw. „Später“): weglassen.
+      const produktText = lead?.source ?? "";
+      const policeErledigt = waNummer
+        ? await import("@/lib/whatsapp/termin-strecke").then((m) => m.schrittErledigt(conv, appt.id, ["wa_police_klick", "seite_police_spaeter"])).catch(() => true)
+        : true;
+      const policeMoeglich =
+        !!waNummer && kommend && !policeErledigt && !policenNotAus() && !/unfall/i.test(produktText) && !gesundheitInText(produktText) && !minderjaehrig(lead?.formData);
+      const policeTexte = policeMoeglich
+        ? { href: `${waHref}?art=police`, einzeln: policeSchritt(an, person.dat, false), mehrere: policeSchritt(an, person.dat, true) }
+        : null;
+      // „Weiter auf WhatsApp“ (Splittest wa_weiter_knopf) bleibt, wo er erscheint; dann ohne zweiten WhatsApp-Knopf
       const waUpdates = waNummer && !waBlock ? `${waHref}?art=updates` : null;
       const abschluss = (
         <div data-abschluss>
           {waUpdates ? (
-            <div className="mt-5" data-abschluss-wa>
-              <p className="text-[15px] leading-snug">{abschlussWaGrund(an, person.nom, appt.mode)}</p>
-              <a href={waUpdates} className={buttonClass("primary", "md", "mt-3 h-auto min-h-12 w-full whitespace-normal py-3 text-base")} data-vorab-updates>
-                <MessageCircle className="h-5 w-5 shrink-0" /> {ABSCHLUSS_WA_KNOPF}
+            <div data-abschluss-wa>
+              <a href={waUpdates} className={buttonClass("primary", "md", "h-auto min-h-[52px] w-full whitespace-normal py-3 text-base font-semibold")} data-vorab-updates>
+                <MessageCircle className="h-5 w-5 shrink-0" aria-hidden /> {ABSCHLUSS_WA_KNOPF}
               </a>
+              <p className="mt-2 text-center text-sm text-[color:var(--muted)]">{abschlussWaSatz(an, appt.mode)}</p>
             </div>
           ) : null}
-          {appt.manageToken ? (
-            <div className="mt-5" data-abschluss-kalender>
-              <p className="text-[15px] leading-snug">{ABSCHLUSS_KALENDER_GRUND}</p>
-              <KalenderKnopf token={appt.manageToken} android={android} art={waUpdates || waBlock ? "secondary" : "primary"} text="In meinen Kalender eintragen" messen className="mt-2" />
-            </div>
-          ) : null}
-          <p className="mt-3 text-sm leading-relaxed text-[color:var(--muted)]" data-bestaetigung-kanaele>
-            {appt.mode === "phone" ? `${a(an, `${person.nom} ruft dich zur vereinbarten Zeit an.`, `${person.nom} ruft Sie zur vereinbarten Zeit an.`)} ` : ""}
-            {appt.mode === "onsite" && appt.ort ? `Adresse: ${appt.ort}. ` : ""}
-            {bestaetigungAn}
-          </p>
-          {kcBlock}
           {waBlock}
-          {appt.mode === "video" && appt.meetUrl ? (
-            <a href={appt.meetUrl} className={buttonClass("ghost", "md", "mt-4 w-full")}>
-              <Video className="h-4 w-4" /> Link zum Videocall
-            </a>
-          ) : null}
           {appt.manageToken ? (
-            <Link href={`/book/manage/${appt.manageToken}`} className="mt-1 block py-2.5 text-center text-sm text-[color:var(--muted)] underline">
-              Termin verschieben oder absagen
-            </Link>
+            <KalenderKnopf token={appt.manageToken} android={android} art={waUpdates || waBlock ? "secondary" : "primary"} text="In meinen Kalender" messen ohneAlternative className="mt-3" />
           ) : null}
+          <div className="mt-6 border-t border-[color:var(--border)] pt-4 text-center text-xs leading-relaxed text-[color:var(--muted)]">
+            <p data-bestaetigung-kanaele>
+              {appt.mode === "phone" ? `${a(an, `${person.nom} ruft dich zur vereinbarten Zeit an.`, `${person.nom} ruft Sie zur vereinbarten Zeit an.`)} ` : ""}
+              {appt.mode === "onsite" && appt.ort ? `Adresse: ${appt.ort}. ` : ""}
+              {bestaetigungAn}
+            </p>
+            {appt.manageToken ? (
+              <p className="mt-1 flex flex-wrap justify-center gap-x-5">
+                <a href={kalenderAlternative(appt.manageToken, android).href} target={android ? undefined : "_blank"} rel="noreferrer" className="inline-block py-2 underline">
+                  {kalenderAlternative(appt.manageToken, android).text}
+                </a>
+                <Link href={`/book/manage/${appt.manageToken}`} className="inline-block py-2 underline">
+                  Termin verschieben oder absagen
+                </Link>
+              </p>
+            ) : null}
+          </div>
         </div>
       );
       return (
@@ -340,20 +328,22 @@ export default async function BookingPage({ params, searchParams }: Props) {
             <CheckCircle2 className="mt-px h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
             <span>{steht.titel}</span>
           </p>
-          {vorab && appt.manageToken ? (
+          {kommend && appt.manageToken ? (
             <VorabFragen
               token={appt.manageToken}
               titel={fragenTitel(an, person.nom)}
-              dank={vorab.dank}
-              fragen={vorab.st.fragen}
-              offenHaupt={vorab.st.offenHaupt}
-              policeHref={waNummer && !/unfall/i.test(lead?.source ?? "") ? `${waHref}?art=police` : null}
+              dank={vorab?.dank ?? abschlussDankOhne(an, person.nom)}
+              dankOhne={abschlussDankOhne(an, person.nom)}
+              fragen={vorab?.st.fragen ?? []}
+              offenHaupt={vorab?.st.offenHaupt ?? 0}
               du={an === "du"}
+              worum={vorab?.worum ?? null}
+              komplettcheck={kcFrage}
+              police={policeTexte}
               abschluss={abschluss}
-              worum={vorab.worum}
             />
           ) : (
-            abschluss
+            <div className="mt-6">{abschluss}</div>
           )}
         </Shell>
       );

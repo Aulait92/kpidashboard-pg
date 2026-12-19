@@ -426,33 +426,37 @@ export async function komplettcheckBuchungAction(slug: string, formData: FormDat
   const conn = await prisma.calendarConnection.findUnique({ where: { bookingSlug: slug }, select: { customerId: true } });
   const t = conn ? await prisma.appointment.findFirst({ where: { manageToken: token, customerId: conn.customerId }, select: { id: true, leadId: true, conversationId: true, customerId: true, status: true, startsAt: true } }) : null;
   if (!t) redirect(`/book/${slug}`);
+  await komplettcheckSetzen(t!, ja);
+  redirect(`/book/${slug}?ok=1&a=${t!.id}&kc=${ja ? "1" : "0"}`);
+}
+
+/** Komplettcheck vom Termin speichern (einmal): Merker (Chat bzw. Termin), Verlauf, Dauer, Splittest-Ziel, Chat weiter. */
+async function komplettcheckSetzen(
+  t: { id: string; leadId: string | null; conversationId: string | null; customerId: string; status: string; startsAt: Date },
+  ja: boolean,
+): Promise<boolean> {
   const now = new Date();
-  const r =
-    t!.status === "booked" && t!.startsAt > now
-      ? await prisma.appointment.updateMany({ where: { id: t!.id, komplettcheck: null }, data: { komplettcheck: ja } })
-      : { count: 0 };
-  if (r.count) {
-    if (t!.conversationId) {
-      const { merke, STRECKE } = await import("@/lib/whatsapp/termin-strecke");
-      await merke(t!.conversationId, STRECKE.komplettFrage, { appointmentId: t!.id, via: "buchungsseite" });
-      await merke(t!.conversationId, STRECKE.komplett, { appointmentId: t!.id, ja, via: "buchungsseite" });
-    }
-    if (t!.leadId) {
-      const { logLeadHistory } = await import("@/lib/lead-history");
-      await logLeadHistory(t!.leadId, "notiz", ja ? "Komplettcheck gewünscht (Buchungsseite)" : "Kein Komplettcheck gewünscht (Buchungsseite)", { customerId: t!.customerId, userId: null }).catch(() => null);
-    }
-    if (ja) {
-      await import("@/lib/komplettcheck-dauer").then((m) => m.komplettcheckVerlaengern(t!.id, { now })).catch(() => null);
-      await import("@/lib/experimente").then((m) => m.zielErreicht([t!.leadId, t!.conversationId, t!.id], "komplettcheck_ja")).catch(() => null);
-    }
+  const r = t.status === "booked" && t.startsAt > now ? await prisma.appointment.updateMany({ where: { id: t.id, komplettcheck: null }, data: { komplettcheck: ja } }) : { count: 0 };
+  if (!r.count) return false;
+  // Merker im Chat bzw. ohne Chat am Termin (Messung)
+  const { merke, STRECKE } = await import("@/lib/whatsapp/termin-strecke");
+  await merke(t.conversationId ?? "", STRECKE.komplettFrage, { appointmentId: t.id, via: "buchungsseite" });
+  await merke(t.conversationId ?? "", STRECKE.komplett, { appointmentId: t.id, ja, via: "buchungsseite" });
+  if (t.leadId) {
+    const { logLeadHistory } = await import("@/lib/lead-history");
+    await logLeadHistory(t.leadId, "notiz", ja ? "Komplettcheck gewünscht (Buchungsseite)" : "Kein Komplettcheck gewünscht (Buchungsseite)", { customerId: t.customerId, userId: null }).catch(() => null);
+  }
+  if (ja) {
+    await import("@/lib/komplettcheck-dauer").then((m) => m.komplettcheckVerlaengern(t.id, { now })).catch(() => null);
+    await import("@/lib/experimente").then((m) => m.zielErreicht([t.leadId, t.conversationId, t.id], "komplettcheck_ja")).catch(() => null);
   }
   // Chat läuft danach von selbst weiter (Angebotsfragen, Vertragsfrage, Policen), Ole 20.11.2026
-  if (r.count && t!.conversationId) {
+  if (t.conversationId) {
     await import("@/lib/whatsapp/termin-strecke")
-      .then((m) => m.weiterNachBuchungsseite(t!.conversationId!, t!.id, now))
+      .then((m) => m.weiterNachBuchungsseite(t.conversationId!, t.id, now))
       .catch((e) => console.error("[booking page strecke]", e instanceof Error ? e.message.slice(0, 160) : e));
   }
-  redirect(`/book/${slug}?ok=1&a=${t!.id}&kc=${ja ? "1" : "0"}`);
+  return true;
 }
 
 // ─── Fragen zur Angebotsberechnung auf der Erfolgsseite (Ole, 19.12.2026, Auftrag 2) ─────────────────────────────────
@@ -515,4 +519,31 @@ export async function vorabWorumAction(token: string, produkt: string | null): P
   if (!st || st.rest || !st.fragen.length) return { ok: true, fragen: [], offenHaupt: 0, rest: false };
   await m.seitenGezeigt(t.conversationId, t.id, st.offenHaupt).catch(() => null);
   return { ok: true, fragen: st.fragen, offenHaupt: st.offenHaupt, rest: false };
+}
+
+/** Komplettcheck als Schritt der Erfolgsseite (Ole, 19.12.2026: allein auf dem Bildschirm, nach den Fragen). */
+export async function vorabKomplettcheckAction(token: string, ja: boolean, policeFolgt = false): Promise<{ ok: boolean }> {
+  if (!checkLimit("publicBooking", `kc:${await requestIp()}`).ok) return { ok: false };
+  if (!token || !/^[A-Za-z0-9_-]{10,200}$/.test(token)) return { ok: false };
+  const t = await prisma.appointment.findFirst({ where: { manageToken: token }, select: { id: true, leadId: true, conversationId: true, customerId: true, status: true, startsAt: true } });
+  if (!t) return { ok: false };
+  // Police-Schritt folgt auf der Seite: vorher merken, damit der Chat nicht parallel um Policen bittet (seiteLaeuft)
+  if (policeFolgt === true && (t.conversationId || t.leadId)) {
+    const { schrittMerken } = await import("@/lib/whatsapp/termin-strecke");
+    await schrittMerken(t.conversationId ?? "", t.id, "seite_police_gezeigt").catch(() => null);
+  }
+  await komplettcheckSetzen(t, ja === true).catch((e) => console.error("[vorab komplettcheck]", e instanceof Error ? e.message.slice(0, 160) : e));
+  return { ok: true };
+}
+
+/** Schritt gezeigt bzw. übersprungen (Messung): Komplettcheck gezeigt, Police gezeigt, Police „Später“. */
+export async function vorabSchrittAction(token: string, art: "kc_gezeigt" | "police_gezeigt" | "police_spaeter"): Promise<void> {
+  if (!["kc_gezeigt", "police_gezeigt", "police_spaeter"].includes(art)) return;
+  if (!checkLimit("publicBooking", `schritt:${await requestIp()}`).ok) return;
+  const t = await vorabTermin(token);
+  if (!t) return;
+  const m = await import("@/lib/whatsapp/termin-strecke");
+  await m.schrittMerken(t.conversationId, t.id, `seite_${art}`).catch(() => null);
+  // „Später“: der Chat darf jetzt weitermachen (wartete, solange der Schritt offen war)
+  if (art === "police_spaeter" && t.conversationId) await m.weiterNachBuchungsseite(t.conversationId, t.id).catch(() => null);
 }

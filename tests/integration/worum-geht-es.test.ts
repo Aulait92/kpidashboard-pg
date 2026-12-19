@@ -9,7 +9,7 @@ vi.mock("@/lib/push", () => ({
 }));
 
 import { prisma } from "@/lib/prisma";
-import { NICHT_AUF_SEITE, seitenAntwort, seitenGezeigt, seitenStand, worumGezeigt, worumOffen, worumWahl } from "@/lib/whatsapp/termin-strecke";
+import { NICHT_AUF_SEITE, schrittErledigt, schrittMerken, seiteLaeuft, seitenAntwort, seitenGezeigt, seitenStand, worumGezeigt, worumOffen, worumWahl } from "@/lib/whatsapp/termin-strecke";
 import { worumProdukte } from "@/lib/worum-produkte";
 import { loadVorabAuswertung } from "@/lib/vorab-auswertung";
 import { cleanupCustomer, makeCustomer, requireTestDb } from "./db";
@@ -155,5 +155,21 @@ describe("Lead mit Produkt, Termin ohne WhatsApp-Chat", () => {
     const t = await prisma.appointment.create({ data: { customerId: c.id, mode: "video", startsAt: new Date(Date.now() + 2 * DAY), status: "booked" } });
     expect(await seitenStand("", t.id)).toBeNull();
     expect(await worumOffen("", t.id)).toBe(false);
+  });
+});
+
+describe("Schritt „Police schicken“", () => {
+  it("solange offen, bittet der Chat nicht parallel; „Später“ gibt ihn frei; einmal je Termin gemerkt", async () => {
+    const c = await agentur("du");
+    const { conv, t } = await allgemeineBuchung(c.id);
+    expect(await seiteLaeuft(conv.id, t.id)).toBe(false);
+    await schrittMerken(conv.id, t.id, "seite_police_gezeigt");
+    await schrittMerken(conv.id, t.id, "seite_police_gezeigt");
+    expect(await seiteLaeuft(conv.id, t.id)).toBe(true);
+    expect(await schrittErledigt(conv.id, t.id, ["wa_police_klick", "seite_police_spaeter"])).toBe(false);
+    await schrittMerken(conv.id, t.id, "seite_police_spaeter");
+    expect(await seiteLaeuft(conv.id, t.id)).toBe(false);
+    expect(await schrittErledigt(conv.id, t.id, ["wa_police_klick", "seite_police_spaeter"])).toBe(true);
+    expect(await prisma.message.count({ where: { conversationId: conv.id, kind: "seite_police_gezeigt" } })).toBe(1);
   });
 });

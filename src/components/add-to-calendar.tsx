@@ -35,6 +35,7 @@ export async function KalenderKnopf({
   text = "In meinen Kalender",
   messen = false,
   className = "mt-4",
+  ohneAlternative = false,
 }: {
   token: string;
   android: boolean;
@@ -44,6 +45,8 @@ export async function KalenderKnopf({
   /** Klick messen (Route /book/manage/<token>/kalender) */
   messen?: boolean;
   className?: string;
+  /** ohne zweiten Weg darunter (die Seite zeigt ihn klein im Fuß, kalenderAlternative) */
+  ohneAlternative?: boolean;
 }) {
   const ev = await customerEventByToken(token);
   if (!ev) return null;
@@ -59,7 +62,7 @@ export async function KalenderKnopf({
       >
         <CalendarPlus className="h-5 w-5" /> {text}
       </a>
-      <p className="mt-1.5 text-center text-xs text-[color:var(--muted)]">
+      {ohneAlternative ? null : <p className="mt-1.5 text-center text-xs text-[color:var(--muted)]">
         {android ? (
           <a href={ics} className="inline-block py-1.5 underline">
             Apple oder Outlook
@@ -69,7 +72,12 @@ export async function KalenderKnopf({
             Google Kalender
           </a>
         )}
-      </p>
+      </p>}
     </div>
   );
+}
+
+/** Der andere Kalenderweg als kleiner Link (gemessen): Android Apple/Outlook, sonst Google. */
+export function kalenderAlternative(token: string, android: boolean): { href: string; text: string } {
+  return android ? { href: `/book/manage/${token}/kalender`, text: "Apple oder Outlook" } : { href: `/book/manage/${token}/kalender?ziel=google`, text: "Google Kalender" };
 }

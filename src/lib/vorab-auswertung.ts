@@ -78,13 +78,23 @@ export function worumAuswertung(merker: (VorabMerker & { produkt?: string | null
   return z;
 }
 
-/** Ende der Erfolgsseite (Ole, 19.12.2026): Klick auf [Termin-Updates per WhatsApp] bzw. [In meinen Kalender eintragen]. */
-export const ABSCHLUSS_MERKER = { wa: "wa_updates_klick", kalender: "kalender_klick" } as const;
-export type AbschlussZahlen = { wa: number; kalender: number };
+/**
+ * Schritte nach den Fragen (Ole, 19.12.2026): Komplettcheck gezeigt, Police gezeigt, geschickt (Klick) bzw. „Später“,
+ * am Ende Klick auf [Termin-Updates per WhatsApp] bzw. [In meinen Kalender]. Je Termin einmal gezählt.
+ */
+export const ABSCHLUSS_MERKER = {
+  kcGezeigt: "seite_kc_gezeigt",
+  policeGezeigt: "seite_police_gezeigt",
+  policeKlick: "wa_police_klick",
+  policeSpaeter: "seite_police_spaeter",
+  wa: "wa_updates_klick",
+  kalender: "kalender_klick",
+} as const;
+export type AbschlussZahlen = Record<keyof typeof ABSCHLUSS_MERKER, number>;
 
 export function abschlussAuswertung(merker: VorabMerker[]): AbschlussZahlen {
   const je = (kind: string) => new Set(merker.filter((m) => m.kind === kind).map((m) => m.appointmentId)).size;
-  return { wa: je(ABSCHLUSS_MERKER.wa), kalender: je(ABSCHLUSS_MERKER.kalender) };
+  return Object.fromEntries(Object.entries(ABSCHLUSS_MERKER).map(([k, kind]) => [k, je(kind)])) as AbschlussZahlen;
 }
 
 export const quote = (a: number, b: number): number | null => (b > 0 ? a / b : null);

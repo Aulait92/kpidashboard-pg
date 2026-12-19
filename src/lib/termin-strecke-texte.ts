@@ -266,16 +266,33 @@ export function fragenFortschritt(schritt: number, gesamt: number): string {
   return `Frage ${schritt} von ${gesamt}, ${dauer}`;
 }
 
-/** Begründung für [Termin-Updates per WhatsApp aktivieren] am Ende (kein Versprechen, nur wofür). */
-export function abschlussWaGrund(an: Ansprache, beraterNom: string, mode: string): string {
-  const kurz =
-    mode === "video"
-      ? a(an, `${beraterNom} dir kurz vorher den Videolink schicken kann`, `${beraterNom} Ihnen kurz vorher den Videolink schicken kann`)
-      : a(an, `${beraterNom} dich bei Änderungen schnell erreicht`, `${beraterNom} Sie bei Änderungen schnell erreicht`);
-  return a(an, `Damit du Erinnerungen und dein Angebot direkt aufs Handy bekommst und ${kurz}.`, `Damit Sie Erinnerungen und Ihr Angebot direkt aufs Handy bekommen und ${kurz}.`);
+/**
+ * Schritt „Police schicken“ (Ole, 19.12.2026: nach dem Komplettcheck, allein auf dem Bildschirm). Nutzen statt Pflicht,
+ * kein Versprechen („vielleicht“). Komplettcheck Ja: mehrere Policen.
+ */
+export function policeSchritt(an: Ansprache, beraterDat: string, mehrere: boolean): { titel: string; text: string } {
+  const police = mehrere ? a(an, "deine aktuellen Policen", "Ihre aktuellen Policen") : a(an, "deine aktuelle Police", "Ihre aktuelle Police");
+  return {
+    titel: a(an, `Schick ${beraterDat} ${police}`, `Schicken Sie ${beraterDat} ${police}`),
+    text: a(an, "Dann ist im Termin sofort klar, wo du vielleicht sparen kannst.", "Dann ist im Termin sofort klar, wo Sie vielleicht sparen können."),
+  };
 }
-export const ABSCHLUSS_WA_KNOPF = "Termin-Updates per WhatsApp aktivieren";
-export const ABSCHLUSS_KALENDER_GRUND = "Damit der Termin nicht untergeht:";
+export function policeKnopf(mehrere: boolean): string {
+  return mehrere ? "Policen per WhatsApp schicken" : "Police per WhatsApp schicken";
+}
+export const POLICE_SPAETER = "Später";
+
+/** Abschluss ohne Fragen (nichts zu rechnen): Dank ohne Angebot. */
+export function abschlussDankOhne(an: Ansprache, beraterNom: string): string {
+  return a(an, `Danke, ${beraterNom} freut sich auf dich.`, `Danke, ${beraterNom} freut sich auf Sie.`);
+}
+
+/** Ein Satz unter [Termin-Updates per WhatsApp]: wofür, ohne Angebot zu versprechen. */
+export function abschlussWaSatz(an: Ansprache, mode: string): string {
+  const was = mode === "video" ? "Erinnerung und Videolink" : "die Erinnerung";
+  return a(an, `Dann bekommst du ${was} direkt aufs Handy.`, `Dann bekommen Sie ${was} direkt aufs Handy.`);
+}
+export const ABSCHLUSS_WA_KNOPF = "Termin-Updates per WhatsApp";
 
 /** „Worum geht es?“ (Buchung ohne bekanntes Produkt, Ole 19.12.2026): Frage und Knopf für alles andere. */
 export function worumFrage(an: Ansprache): string {
