@@ -2,31 +2,32 @@
 
 Stimme: OpenAI gpt-4o-mini-tts, Stimme „onyx“. Aufgenommen mit Demo-Daten (neue Oberfläche). Einführungsvideos neu aufgenommen am 16.11.2026 (Heute mit „Wartet auf Sie“ und dem Link „Vorbereiten: Angebot rechnen“ in der Terminzeile, Wachstum ohne Zwischenseite, ohne die ausgeblendeten Module Bestandskunden und Empfehlungen & Bewertungen).
 
-## Kurzversion (ca. 58 Sek.), für den ersten Login
+## Kurzversion (ca. 1 Min.), für den ersten Login
 
-Neu aufgenommen und vertont am 29.11.2026 (Heute oben mit „Heute fällig“, Hilfe mit dem Maskottchen Leo, ca. 1:05 Min.). Ton mit faster-whisper gegengehört.
+Neu aufgenommen und vertont am 19.12.2026 (Heute oben mit „Wartet auf Sie“, dann „Heute fällig“; Kontakt mit Anrufen, Chat, Wiedervorlage, Mehr; ca. 1:02 Min., Ton mit faster-whisper gegengehört). Davor 29.11.2026 (Heute oben mit „Heute fällig“, Hilfe mit dem Maskottchen Leo, ca. 1:05 Min.). Ton mit faster-whisper gegengehört.
 
 - **intro**: Willkommen bei Performance Growth. In einer Minute zeigen wir Ihnen das Wichtigste.
-- **Heute: alles, was heute zu tun ist**: Ihr Startpunkt ist ‚Heute‘. Ganz oben steht, was heute fällig ist und wer auf Sie wartet, darunter Ihre Termine und Anrufe.
+- **Heute: alles, was heute zu tun ist**: Ihr Startpunkt ist ‚Heute‘. Ganz oben steht, wer auf Sie wartet, dann was heute fällig ist, darunter Ihre Termine und Anrufe.
 - **Termin antippen**: Tippen Sie auf einen Termin. Sie sehen sofort, was der Assistent schon gefragt hat.
 - **Nachrichten: Ihr WhatsApp-Assistent**: Ihr WhatsApp-Assistent schreibt neue Leads in wenigen Minuten an und bucht Termine direkt in Ihren Kalender.
 - **Kontakte: alle Leads im Überblick**: Unter ‚Kontakte‘ finden Sie alle Leads, als Liste oder als Pipeline.
 - **Wachstum: Ihre Zahlen**: Und unter ‚Wachstum‘ sehen Sie direkt Ihre Zahlen und Ihr Werbebudget.
 - **outro**: Fragen? Klicken Sie unten links auf ‚Hilfe‘. Leo, Ihre KI-Hilfe, ist jederzeit für Sie da. Viel Erfolg!
 
-## Ausführliche Version (ca. 3:50 Min.)
+## Ausführliche Version (ca. 4:10 Min.)
 
-Neu aufgenommen und vertont am 29.11.2026 („Heute fällig“ mit Wiedervorlagen, „Erledigt“, „Morgen“ und „Anrufliste starten“ ganz oben auf Heute; Hilfe mit Leo; Ton mit faster-whisper gegengehört). Davor 19.11.2026 (Phase „Abschluss“ statt „Gewonnen“, Kontakte mit „Zu erledigen“, Wachstum mit „Rechnet sich das?“ und „Vom Lead zum Kunden“, Terminvorbereitung mit Beiträgen aus dem Tarifrechner und „Präsentation öffnen“). Ton mit OpenAI whisper-1 gegengehört.
+Neu aufgenommen und vertont am 19.12.2026 (Heute in der Reihenfolge Wartet auf Sie, Neue Leads, Wie lief es?, Heute fällig, Termine; je Zeile „Anrufen“, „Morgen wieder“ und „Erledigt“ unter den drei Punkten; Phase mit Abschluss in der Auswahl; neue Szene zum Kontaktkopf mit Anrufen, Chat, Wiedervorlage und Mehr; Ton mit faster-whisper und whisper-1 gegengehört). Davor 29.11.2026 („Heute fällig“ mit Wiedervorlagen, „Erledigt“, „Morgen“ und „Anrufliste starten“ ganz oben auf Heute; Hilfe mit Leo; Ton mit faster-whisper gegengehört). Davor 19.11.2026 (Phase „Abschluss“ statt „Gewonnen“, Kontakte mit „Zu erledigen“, Wachstum mit „Rechnet sich das?“ und „Vom Lead zum Kunden“, Terminvorbereitung mit Beiträgen aus dem Tarifrechner und „Präsentation öffnen“). Ton mit OpenAI whisper-1 gegengehört.
 
 - **intro**: Willkommen bei Performance Growth. In den nächsten Minuten zeigen wir Ihnen Schritt für Schritt, wie Sie mit der Software arbeiten.
 - **Die vier Bereiche**: Links finden Sie die vier Bereiche: Heute, Kontakte, Nachrichten und Wachstum. Auf dem Handy finden Sie dieselben Bereiche unten am Bildschirmrand.
-- **Heute: Ihr Startpunkt**: ‚Heute‘ ist Ihr Startpunkt. Ganz oben stehen neue Leads, was heute fällig ist und wer auf Sie wartet. Dann folgen Ihre Termine, offene Ergebnisse unter ‚Wie lief es?‘ und Ihre Anrufe. Am Computer öffnet sich rechts direkt die erste Aufgabe.
+- **Heute: Ihr Startpunkt**: ‚Heute‘ ist Ihr Startpunkt. Ganz oben steht, wer auf Sie wartet. Darunter folgen neue Leads, offene Ergebnisse unter ‚Wie lief es?‘ und was heute fällig ist, dann Ihre Termine und Anrufe. Am Computer öffnet sich rechts direkt die erste Aufgabe.
 - **Wartet auf Sie**: Unter ‚Wartet auf Sie‘ stehen Leads, die geantwortet haben. Mit ‚Antworten‘ öffnen Sie direkt den Chat.
 - **Ihre Termine**: Bei Ihren Terminen sehen Sie die Zusammenfassung des Assistenten: Lebenssituation, Interesse und Rückfragen. Anrufen oder Videocall starten Sie mit einem Klick.
-- **Phase und Ergebnis**: Oben im Kontakt sehen Sie die Phase. Ein Klick ändert sie. Mit ‚Abschluss‘ oder ‚Verloren‘ schließen Sie einen Lead ab.
+- **Phase und Ergebnis**: Oben im Kontakt sehen Sie die Phase. Ein Klick öffnet die Auswahl. Dort tragen Sie auch einen Abschluss ein oder schließen einen Lead ohne Interesse ab.
+- **Anrufen, Chat, Wiedervorlage**: Darunter rufen Sie an, schreiben im Chat oder setzen eine Wiedervorlage. E-Mail und Termin finden Sie unter ‚Mehr‘. Nach einem Anruf tragen Sie mit einem Klick ein, ob Sie den Lead erreicht haben.
 - **Angaben und Notizen**: Darunter stehen alle Angaben aus dem Formular und Ihre Notizen.
 - **Termin vorbereiten**: Unter dem Termin steht ‚Vorbereiten: Angebot rechnen‘. Dort tragen Sie die Beiträge aus Ihrem Tarifrechner ein, und mit ‚Präsentation öffnen‘ zeigen Sie das Angebot im Termin.
-- **Heute fällig und Anrufliste**: Unter ‚Heute fällig‘ stehen Ihre Wiedervorlagen, Überfälliges ist rot markiert. Mit ‚Erledigt‘ oder ‚Morgen‘ haken Sie eine Aufgabe ab. Mit ‚Anrufliste starten‘ rufen Sie alle nacheinander an und tragen nach jedem Anruf das Ergebnis ein.
+- **Heute fällig und Anrufliste**: Unter ‚Heute fällig‘ stehen Ihre Wiedervorlagen, Überfälliges ist rot markiert. Mit ‚Anrufen‘ rufen Sie direkt an. ‚Morgen wieder‘ und ‚Erledigt‘ finden Sie unter den drei Punkten. Mit ‚Anrufliste starten‘ rufen Sie alle nacheinander an und tragen nach jedem Anruf das Ergebnis ein.
 - **Nachrichten**: Unter ‚Nachrichten‘ finden Sie alle WhatsApp-Gespräche mit Ihren Leads.
 - **Ihr WhatsApp-Assistent**: Ihr Assistent schreibt jeden neuen Lead in wenigen Minuten an, in Ihrem Namen. Er stellt die wichtigsten Fragen und bucht den Termin in eine freie Zeit Ihres Kalenders. Bestätigung und Erinnerung schickt er automatisch.
 - **Selbst schreiben**: Möchten Sie selbst antworten, schreiben Sie einfach los. Dann hält sich der Assistent in diesem Chat zurück.
