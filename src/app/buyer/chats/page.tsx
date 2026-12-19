@@ -670,7 +670,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                       isActive ? "border-l-[color:var(--brand)] bg-[#f5f8ff]" : "border-l-transparent hover:bg-[color:var(--surface-sunken)]",
                     )}
                   >
-                    <ChatAvatar name={cname} dot={c.needsAttention} />
+                    <ChatAvatar name={cname} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className={cn("truncate text-[15px]", c.needsAttention ? "font-bold" : "font-semibold")}>{cname}</span>

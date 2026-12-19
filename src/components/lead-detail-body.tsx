@@ -938,7 +938,7 @@ function ReadOnlyCard({
           </div>
           <dl className="divide-y divide-[color:var(--border)]">
             {extra.map(({ key, value }) => (
-              <DetailRow key={key} label={key}>
+              <DetailRow key={key} label={feldAufDeutsch(key)}>
                 {mitUmbruchstellen(value)}
               </DetailRow>
             ))}
@@ -947,6 +947,35 @@ function ReadOnlyCard({
       ) : null}
     </Card>
   );
+}
+
+/** Englische Standardfelder der Meta-Formulare auf Deutsch anzeigen (Ole, 20.12.2026: „Street Address, Zipcode, City“). */
+const FELD_DE: Record<string, string> = {
+  streetaddress: "Straße",
+  street: "Straße",
+  address: "Adresse",
+  zipcode: "PLZ",
+  zip: "PLZ",
+  postcode: "PLZ",
+  postalcode: "PLZ",
+  city: "Ort",
+  state: "Bundesland",
+  province: "Bundesland",
+  country: "Land",
+  dateofbirth: "Geburtsdatum",
+  birthday: "Geburtsdatum",
+  jobtitle: "Beruf",
+  companyname: "Firma",
+  maritalstatus: "Familienstand",
+  gender: "Geschlecht",
+  phonenumber: "Telefonnummer",
+  email: "E-Mail",
+  fullname: "Name",
+  firstname: "Vorname",
+  lastname: "Nachname",
+};
+export function feldAufDeutsch(key: string): string {
+  return FELD_DE[key.toLowerCase().replace(/[^a-z]/g, "")] ?? key;
 }
 
 /** E-Mail-Adressen am Handy nur an sinnvollen Stellen umbrechen: nach „@“ und vor Punkten, nie mitten in der Domain
