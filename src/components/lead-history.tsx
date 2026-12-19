@@ -3,10 +3,11 @@
 // Lead-Verlauf (Ole, 13.11.2026): Notiz schreiben → „Speichern“ → steht als Eintrag im Verlauf,
 // zusammen mit Anrufen, Statuswechseln, Wiedervorlagen, Abschluss und Police.
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { BellRing, CheckCircle2, UserCheck, UserPen, FileCheck2, FileText, Loader2, Mail, Phone, RefreshCw, StickyNote, Trash2, Trophy } from "lucide-react";
 import { Button, Card } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm";
 import { addLeadNoteAction, deleteLeadNoteAction, setPolicyDoneAction, abschlussZuruecknehmenAction } from "@/app/buyer/lead-history-actions";
 import { falscheNummerResult } from "@/app/buyer/next-step-actions";
 import { useRouter } from "next/navigation";
@@ -84,12 +85,45 @@ export function LeadHistory({
       if (h) router.refresh();
       emitLeadAction(leadId);
     });
-  const remove = (id: string) =>
+  // Notiz löschen mit „Rückgängig“ (UX-Paket 1, 19.12.2026): sofort ausblenden, endgültig erst nach dem Toast.
+  // Verlässt man die Seite vorher, wird sofort gelöscht; schlägt das fehl, bleibt die Notiz (nichts geht verloren).
+  const [ausgeblendet, setAusgeblendet] = useState<string[]>([]);
+  const wartend = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const endgueltig = (id: string) => {
+    wartend.current.delete(id);
     start(async () => {
       const res = await deleteLeadNoteAction(leadId, id);
+      setAusgeblendet((a) => a.filter((x) => x !== id));
       if (!res.ok) return toast.show({ message: res.error, tone: "error" });
       setHistory(res.history);
     });
+  };
+  const remove = (id: string) => {
+    setAusgeblendet((a) => [...a, id]);
+    wartend.current.set(
+      id,
+      setTimeout(() => endgueltig(id), 6500),
+    );
+    toast.show({
+      message: "Notiz gelöscht",
+      actionLabel: "Rückgängig",
+      onAction: () => {
+        clearTimeout(wartend.current.get(id));
+        wartend.current.delete(id);
+        setAusgeblendet((a) => a.filter((x) => x !== id));
+      },
+    });
+  };
+  useEffect(() => {
+    const map = wartend.current;
+    return () => {
+      for (const [id, t] of map) {
+        clearTimeout(t);
+        void deleteLeadNoteAction(leadId, id);
+      }
+      map.clear();
+    };
+  }, [leadId]);
 
   return (
     <Card className="mt-6" data-lead-history>
@@ -101,7 +135,7 @@ export function LeadHistory({
       </div>
       {!readOnly ? (
         <div className="border-b border-[color:var(--border)] px-5 py-4">
-          <textarea
+          <textarea aria-label="Notiz"
             rows={3}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -127,7 +161,7 @@ export function LeadHistory({
         <p className="px-5 py-4 text-sm text-[color:var(--muted)]">Noch keine Einträge. Anrufe, Wiedervorlagen und Abschlüsse erscheinen hier von selbst.</p>
       ) : (
         <ol className="divide-y divide-[color:var(--border)]">
-          {history.map((h) => {
+          {history.filter((h) => !ausgeblendet.includes(h.id)).map((h) => {
             const Icon = ICON[h.kind] ?? StickyNote;
             const note = h.kind === "notiz";
             return (
@@ -156,7 +190,7 @@ export function LeadHistory({
                     type="button"
                     onClick={() => remove(h.id)}
                     aria-label="Notiz löschen"
-                    className="self-start rounded-full p-1.5 text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken,#f1f5f9)] hover:text-rose-700"
+                    className="-my-1.5 -mr-2 flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken,#f1f5f9)] hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -211,8 +245,9 @@ export function AbschlussCard({
   const [vorschlag, setVorschlag] = useState(false);
   const [pending, start] = useTransition();
   // Versehentlich abgeschlossen (Ole, 10.12.2026): zurück auf den Status davor
-  const zuruecknehmen = () => {
-    if (!window.confirm("Abschluss zurücknehmen? Der Kontakt ist danach wieder aktiv, der Vertrag zählt nicht mehr.")) return;
+  const bestaetigen = useConfirm();
+  const zuruecknehmen = async () => {
+    if (!(await bestaetigen({ title: "Abschluss zurücknehmen?", message: "Der Kontakt ist danach wieder aktiv, der Vertrag zählt nicht mehr.", confirmLabel: "Zurücknehmen", tone: "danger" }))) return;
     start(async () => {
       const res = await abschlussZuruecknehmenAction(leadId);
       if (!res.ok) return toast.show({ message: res.error, tone: "error" });
@@ -281,8 +316,8 @@ export function AbschlussCard({
         )}
       </div>
       {!readOnly ? (
-        <div className="border-t border-[color:var(--border)] px-5 py-2 text-right">
-          <button type="button" disabled={pending} onClick={zuruecknehmen} className="text-xs text-[color:var(--muted)] underline" data-abschluss-zuruecknehmen>
+        <div className="border-t border-[color:var(--border)] px-5 py-0.5 text-right">
+          <button type="button" disabled={pending} onClick={zuruecknehmen} className="inline-flex min-h-10 items-center text-xs text-[color:var(--muted)] underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]" data-abschluss-zuruecknehmen>
             Abschluss zurücknehmen
           </button>
         </div>

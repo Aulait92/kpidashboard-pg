@@ -36,7 +36,7 @@ export function LoginInfoCard({
     >
       <div className={`relative z-10 ${compact ? "px-6 pt-6" : "px-8 pt-10 sm:px-10"} text-center`}>
         {info.badge ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--brand)] px-3 py-1 text-xs font-semibold text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[color:var(--brand)] px-3 py-1 text-xs font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
             <span className="h-1.5 w-1.5 rounded-full bg-white/80" aria-hidden="true" />
             {info.badge}
           </span>

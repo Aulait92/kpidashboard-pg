@@ -199,7 +199,7 @@ function GoalEditForm({
       </div>
 
       {state.error ? (
-        <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <div role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
           {state.error}
         </div>
       ) : null}
@@ -208,7 +208,7 @@ function GoalEditForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+          className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
         >
           {pending ? "Speichere…" : "Ziele speichern"}
         </button>
@@ -255,7 +255,7 @@ function Field({
         max={max}
         step={step ?? "any"}
         placeholder={hint ?? "0"}
-        className="mt-1 w-full rounded-lg border border-[color:var(--border)] bg-white px-3 py-2 text-sm tabular-nums focus:border-[color:var(--brand)] focus:outline-none focus:ring-2 focus:ring-[color:var(--brand-soft)]"
+        className="mt-1 w-full rounded-lg border border-[color:var(--border)] bg-white px-3 py-2 text-base sm:text-sm tabular-nums focus:border-[color:var(--brand)] focus:outline-none focus:ring-2 focus:ring-[color:var(--brand-soft)]"
       />
     </label>
   );

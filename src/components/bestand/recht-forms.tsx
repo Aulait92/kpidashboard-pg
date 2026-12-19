@@ -14,7 +14,7 @@ import {
   type SettingsState,
 } from "@/app/buyer/bestand/actions";
 
-const Msg = ({ s }: { s: SettingsState }) => (s.error ? <p className="text-rose-700">{s.error}</p> : s.message ? <p className="text-emerald-700">{s.message}</p> : null);
+const Msg = ({ s }: { s: SettingsState }) => (s.error ? <p role="alert" className="text-rose-700">{s.error}</p> : s.message ? <p className="text-emerald-700">{s.message}</p> : null);
 
 export function RechtForm({ uwg, uwgAt, imprint, readOnly }: { uwg: boolean; uwgAt: string | null; imprint: string; readOnly: boolean }) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveBestandRechtAction, {});
@@ -37,7 +37,7 @@ export function RechtForm({ uwg, uwgAt, imprint, readOnly }: { uwg: boolean; uwg
       </p>
       <label className="block text-xs font-medium text-[color:var(--muted)]">
         Pflichtangaben unter jeder E-Mail (Impressum: Name bzw. Firma, Anschrift, Kontakt, Vermittlerregister)
-        <textarea name="imprint" defaultValue={imprint} rows={6} maxLength={2000} className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-sm text-[color:var(--foreground)]" />
+        <textarea name="imprint" defaultValue={imprint} rows={6} maxLength={2000} className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-base sm:text-sm text-[color:var(--foreground)]" />
       </label>
       <Msg s={state} />
       <Button type="submit" size="md" disabled={readOnly || pending}>
@@ -128,12 +128,12 @@ export function HinweisBulkForm({ missing, readOnly }: { missing: number; readOn
           rows={2}
           maxLength={500}
           placeholder="z. B. Antragsformulare seit 2021, Abschnitt Datenschutz: „Sie können der Verwendung Ihrer E-Mail-Adresse für Werbung jederzeit widersprechen.“"
-          className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-sm text-[color:var(--foreground)]"
+          className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-base sm:text-sm text-[color:var(--foreground)]"
         />
       </label>
       <label className="block text-xs font-medium text-[color:var(--muted)]">
         Hinweis gegeben seit (optional)
-        <input type="date" name="hinweis_date" className="mt-1 h-10 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-sm text-[color:var(--foreground)]" />
+        <input type="date" name="hinweis_date" className="mt-1 h-10 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-base sm:text-sm text-[color:var(--foreground)]" />
       </label>
       <label className="flex items-start gap-2 rounded-[var(--radius-md)] border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
         <input type="checkbox" name="hinweis_confirm" className="mt-0.5" data-hinweis-confirm />

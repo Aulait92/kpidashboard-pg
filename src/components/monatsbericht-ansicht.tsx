@@ -174,7 +174,7 @@ export function MonatsberichtAnsicht({ model: m, intro, links = true }: { model:
 
       {links ? (
         <div className="mt-5 flex flex-wrap gap-2">
-          <a href={m.links.zahlen} className="rounded-[var(--radius-md)] bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-white">
+          <a href={m.links.zahlen} className="rounded-[var(--radius-md)] bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
             {BUTTON_ZAHLEN}
           </a>
         </div>

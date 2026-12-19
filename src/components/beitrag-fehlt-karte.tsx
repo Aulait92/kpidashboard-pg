@@ -11,6 +11,7 @@ import { Card, CardHeader } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
 import { abschlussBeitragAction } from "@/app/buyer/abschluss-actions";
 import type { InboxBeitragFehlt } from "@/lib/inbox";
+import { autoFokus } from "@/lib/autofokus";
 
 const eur = (n: number) => `${n.toLocaleString("de-DE")} €`;
 const chipCls =
@@ -62,7 +63,7 @@ export function BeitragFehltKarte({ items }: { items: InboxBeitragFehlt[] }) {
                 }}
               >
                 <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 focus-within:border-[color:var(--brand)]">
-                  <input autoFocus inputMode="decimal" aria-label="Betrag" value={wert} onChange={(e) => setWert(e.target.value)} className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none" />
+                  <input autoFocus={autoFokus()} inputMode="decimal" aria-label="Betrag" value={wert} onChange={(e) => setWert(e.target.value)} className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none" />
                   <span className="text-sm text-[color:var(--muted)]">€{i.einheit}</span>
                 </div>
                 <button type="submit" disabled={pending} className={chipCls}>

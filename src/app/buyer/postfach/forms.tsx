@@ -4,13 +4,15 @@ import { useActionState, useState, useTransition } from "react";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm";
+import { mitBeispielwerten } from "@/lib/mail/platzhalter";
 import { deleteVorlageAction, saveSignaturAction, saveSmtpAction, saveVorlageAction, testPostfachAction, type PostfachResult } from "./actions";
 
 const input =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 
 function Msg({ s }: { s: PostfachResult }) {
-  if (s.error) return <p className="text-sm font-medium text-rose-700">{s.error}</p>;
+  if (s.error) return <p role="alert" className="text-sm font-medium text-rose-700">{s.error}</p>;
   if (s.info) return <p className="text-sm font-medium text-emerald-700">{s.info}</p>;
   return null;
 }
@@ -90,7 +92,7 @@ export function SignaturForm({ signatur, readOnly }: { signatur: string; readOnl
         rows={6}
         disabled={readOnly}
         placeholder={"Jana Becker\nAgentur Becker, Ihre Versicherungsagentur\nTel. 0201 123456 · www.agentur-becker.de\nMusterstraße 1, 45127 Essen"}
-        className="w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-[15px] outline-none focus:border-[color:var(--brand)]"
+        className="w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)]"
         aria-label="Signatur"
       />
       <div className="flex flex-wrap items-center gap-2">
@@ -124,7 +126,7 @@ function VorlageForm({ v, onDone, readOnly }: { v: V | null; onDone: () => void;
       </label>
       <label className="block text-sm font-medium">
         Text
-        <textarea name="body" defaultValue={v?.body ?? ""} required rows={8} className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-[15px] outline-none focus:border-[color:var(--brand)]" />
+        <textarea name="body" defaultValue={v?.body ?? ""} required rows={8} className="mt-1 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)]" />
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" variant="primary" size="md" disabled={pending || readOnly}>
@@ -142,6 +144,7 @@ function VorlageForm({ v, onDone, readOnly }: { v: V | null; onDone: () => void;
 export function VorlagenListe({ vorlagen, readOnly }: { vorlagen: V[]; readOnly: boolean }) {
   const [edit, setEdit] = useState<string | "neu" | null>(null);
   const [pending, start] = useTransition();
+  const bestaetigen = useConfirm();
   return (
     <div className="space-y-2">
       <ul className="divide-y divide-[color:var(--border)] rounded-[var(--radius-md)] border border-[color:var(--border)]">
@@ -154,7 +157,7 @@ export function VorlagenListe({ vorlagen, readOnly }: { vorlagen: V[]; readOnly:
             <li key={v.id} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{v.name}</div>
-                <div className="truncate text-sm text-[color:var(--muted)]">{v.subject}</div>
+                <div className="truncate text-sm text-[color:var(--muted)]">{mitBeispielwerten(v.subject)}</div>
               </div>
               {!readOnly ? (
                 <>
@@ -164,7 +167,7 @@ export function VorlagenListe({ vorlagen, readOnly }: { vorlagen: V[]; readOnly:
                   <button
                     type="button"
                     disabled={pending}
-                    onClick={() => window.confirm(`Vorlage „${v.name}“ löschen?`) && start(() => deleteVorlageAction(v.id))}
+                    onClick={async () => (await bestaetigen({ title: `Vorlage „${v.name}“ löschen?`, confirmLabel: "Löschen", tone: "danger" })) && start(() => deleteVorlageAction(v.id))}
                     aria-label={`${v.name} löschen`}
                     className="rounded-full p-2.5 text-[color:var(--muted)] hover:text-rose-700 sm:p-1.5"
                   >

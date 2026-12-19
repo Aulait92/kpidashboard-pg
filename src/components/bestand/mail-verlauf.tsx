@@ -37,7 +37,7 @@ export function BestandMailVerlauf({ existingCustomerId, name }: { existingCusto
           {pending && !mails ? (
             <Loader2 className="mx-auto my-6 h-6 w-6 animate-spin text-[color:var(--muted)]" />
           ) : error ? (
-            <p className="px-5 py-4 text-sm text-rose-700">{error}</p>
+            <p role="alert" className="px-5 py-4 text-sm text-rose-700">{error}</p>
           ) : !mails?.length ? (
             <p className="px-5 py-4 text-sm text-[color:var(--muted)]">Noch keine E-Mails.</p>
           ) : (

@@ -5,6 +5,7 @@ import { Clock, Loader2, Plus, Trash2 } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui";
 import { TAGE_LABEL, type TageAuswahl } from "@/lib/zuteilung-uhrzeit";
 import { addZuteilungsRegelAction, removeZuteilungsRegelAction, type ZuteilungState } from "./zuteilung-actions";
+import { useConfirm } from "@/components/ui/confirm";
 
 // „Zuteilung nach Uhrzeit“ in den Team-Einstellungen (Ole, 01.12.2026): Zeile je Regel, hinzufügen aufklappbar.
 
@@ -18,7 +19,7 @@ export type ZuteilungsRegelZeile = {
 };
 
 const feld =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 
 export function ZuteilungUhrzeit({
   regeln,
@@ -31,6 +32,7 @@ export function ZuteilungUhrzeit({
 }) {
   const [state, action, pending] = useActionState<ZuteilungState, FormData>(addZuteilungsRegelAction, {});
   const [removing, startRemove] = useTransition();
+  const bestaetigen = useConfirm();
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.ok) form.current?.reset();
@@ -55,7 +57,10 @@ export function ZuteilungUhrzeit({
                   type="button"
                   aria-label="Regel entfernen"
                   disabled={removing}
-                  onClick={() => startRemove(async () => void (await removeZuteilungsRegelAction(r.id)))}
+                  onClick={async () => {
+                    if (!(await bestaetigen({ title: "Regel entfernen?", message: `${r.tage}, ${r.von} bis ${r.bis} → ${r.name}`, confirmLabel: "Entfernen", tone: "danger" }))) return;
+                    startRemove(async () => void (await removeZuteilungsRegelAction(r.id)));
+                  }}
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[color:var(--muted)] hover:bg-rose-50 hover:text-rose-700 disabled:opacity-60"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -113,7 +118,7 @@ export function ZuteilungUhrzeit({
                 {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Hinzufügen
               </button>
-              {state.error ? <span className="text-sm font-medium text-rose-700">{state.error}</span> : null}
+              {state.error ? <span role="alert" className="text-sm font-medium text-rose-700">{state.error}</span> : null}
             </div>
           </form>
         </details>

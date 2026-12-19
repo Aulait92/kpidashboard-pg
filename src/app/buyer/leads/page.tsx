@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/ui";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BuyerFilterBar } from "@/components/buyer-filter-bar";
@@ -68,11 +69,7 @@ export default async function BuyerLeadsPage({
         />
 
         <Suspense
-          fallback={
-            <div className="mt-6 text-sm text-[color:var(--muted)]">
-              Lade Leads…
-            </div>
-          }
+          fallback={<div className="mt-6"><PageSkeleton /></div>}
         >
           <BuyerLeadsBody
             customerId={session.customerId}

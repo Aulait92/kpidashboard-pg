@@ -9,6 +9,7 @@ import { UserCheck, UserRound } from "lucide-react";
 import { leadZiehenAction } from "@/app/buyer/lead-ziehen-actions";
 import { Button } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm";
 import { displayProduct } from "@/lib/products";
 import { eingangKurz } from "@/lib/kontakt-liste";
 import { fremdFrage, gehoertText, UEBERNEHMEN_KNOPF, ZIEHEN_KNOPF } from "@/lib/lead-ziehen";
@@ -20,15 +21,23 @@ function useZiehen(kostenHinweis: string | null) {
   const [fertig, setFertig] = useState<string | null>(null);
   const toast = useToast();
   const router = useRouter();
-  const ziehen = (l: { id: string; lage: "frei" | "fremd"; gehoert: string | null }, ziel: string | null) => {
+  const bestaetigen = useConfirm();
+  const ziehen = async (l: { id: string; lage: "frei" | "fremd"; gehoert: string | null }, ziel: string | null) => {
     // Eine Rückfrage: fremder Lead (mit Namen) und ggf. der Kostenhinweis wie beim Zuteilen durch den Inhaber
-    const frage = [l.lage === "fremd" ? fremdFrage(l.gehoert ?? "jemand anderem") : null, kostenHinweis].filter(Boolean).join("\n\n");
-    if (frage && !window.confirm(frage)) return;
+    const fremd = l.lage === "fremd" ? fremdFrage(l.gehoert ?? "jemand anderem") : null;
+    if (fremd || kostenHinweis) {
+      const ok = await bestaetigen({
+        title: fremd ?? kostenHinweis ?? "",
+        message: fremd ? (kostenHinweis ?? undefined) : undefined,
+        confirmLabel: l.lage === "fremd" ? UEBERNEHMEN_KNOPF : ZIEHEN_KNOPF,
+      });
+      if (!ok) return;
+    }
     start(async () => {
       let res = await leadZiehenAction(l.id, l.lage === "fremd");
       // Inzwischen hat ihn jemand anders genommen: dieselbe Rückfrage wie bei fremden Leads
       if (!res.ok && "bestaetigen" in res) {
-        if (!window.confirm(`${res.bestaetigen}. Möchten Sie ihn übernehmen?`)) return;
+        if (!(await bestaetigen({ title: `${res.bestaetigen}. Möchten Sie ihn übernehmen?`, confirmLabel: UEBERNEHMEN_KNOPF }))) return;
         res = await leadZiehenAction(l.id, true);
       }
       if (!res.ok) {

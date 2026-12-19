@@ -5,6 +5,7 @@ import { MicrosoftAdminConsent } from "@/components/microsoft-admin-consent";
 import { PostfachVerbindenKnoepfe } from "@/components/postfach-verbinden";
 import { microsoftAdminConsentUrl } from "@/lib/microsoft-admin-consent";
 import { buttonClass, Card, CardHeader } from "@/components/ui";
+import { ConfirmSubmitButton } from "@/components/ui/confirm";
 import { getBuyerContext } from "@/lib/buyer-context";
 import { googleMailAvailable, googleMailFreigegeben, microsoftMailAvailable, postfachOf, PROVIDER_LABEL } from "@/lib/mail/postfach";
 import { loadVorlagen, PLATZHALTER, ZUSATZ_PLATZHALTER } from "@/lib/mail/vorlagen";
@@ -75,9 +76,12 @@ export default async function PostfachPage({ searchParams }: { searchParams: Pro
                 <div className="flex flex-wrap items-center gap-2">
                   <TestButton />
                   <form action={disconnectPostfachAction}>
-                    <button type="submit" className={buttonClass("ghost", "md")}>
+                    <ConfirmSubmitButton
+                      confirm={{ title: "Postfach trennen?", message: "Sie können es jederzeit wieder verbinden.", confirmLabel: "Trennen", tone: "danger" }}
+                      className={buttonClass("ghost", "md")}
+                    >
                       Trennen
-                    </button>
+                    </ConfirmSubmitButton>
                   </form>
                 </div>
               ) : null}

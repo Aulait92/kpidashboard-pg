@@ -2,7 +2,7 @@
 
 import { InfoHinweis } from "@/components/info-hinweis";
 import { BETREUUNG_ERKLAERT } from "@/lib/begriffe";
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState, useRef } from "react";
 import { AlertTriangle, ArrowRight, Loader2, Minus, Plus, TrendingUp } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui";
 import { success as hapticSuccess, selection } from "@/lib/haptics";
@@ -19,6 +19,7 @@ import {
   type BudgetLine,
 } from "@/lib/budget-shared";
 import { changeBudgetAction, type BudgetFormState } from "./actions";
+import { useUngespeichertWarnung } from "@/components/ui/ungespeichert";
 
 const eur0 = (n: number) => `${Math.round(n).toLocaleString("de-DE")} €`;
 const eur2 = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
@@ -41,6 +42,8 @@ export function BudgetCard({ lines, upcoming, ctx, pending, today, readOnly, est
   const [when, setWhen] = useState<"now" | "date">("now");
   const [ack, setAck] = useState(false);
   const [state, action, saving] = useActionState<BudgetFormState, FormData>(changeBudgetAction, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useUngespeichertWarnung(formRef, state);
 
   useEffect(() => {
     if (state.ok) hapticSuccess();
@@ -73,7 +76,7 @@ export function BudgetCard({ lines, upcoming, ctx, pending, today, readOnly, est
     <Card>
       <div id="werbebudget" className="scroll-mt-24" />
       <CardHeader title="Werbebudget" icon={TrendingUp} hint="Tagesbudget je Produkt" />
-      <form action={action} className="space-y-5 p-5" data-konto-budget>
+      <form ref={formRef} action={action} className="space-y-5 p-5" data-konto-budget>
         {pending ? (
           <div className="rounded-[var(--radius-md)] bg-sky-50 px-4 py-3 text-[15px] text-sky-900">
             Ihre Anfrage über {eur0(pending.monthlyBudgetTo)} im Monat vom {d(pending.createdAt)} liegt uns vor. Wir melden uns mit einem individuellen Angebot.
@@ -261,13 +264,13 @@ export function BudgetCard({ lines, upcoming, ctx, pending, today, readOnly, est
           <button
             type="submit"
             disabled={readOnly || saving || !p.changed || (mustAck && !ack) || (p.overIndividual && !!pending)}
-            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {p.overIndividual ? "Anfrage senden" : "Budget ändern"}
           </button>
           {readOnly ? <span className="text-sm text-[color:var(--muted)]">In der Vorschau nicht möglich.</span> : null}
-          {state.error ? <span className="text-sm font-medium text-rose-700">{state.error}</span> : null}
+          {state.error ? <span role="alert" className="text-sm font-medium text-rose-700">{state.error}</span> : null}
           {state.ok && state.message ? <span className="text-sm font-medium text-emerald-700" role="status">{state.message}</span> : null}
         </div>
         <p className="text-sm text-[color:var(--muted)]">

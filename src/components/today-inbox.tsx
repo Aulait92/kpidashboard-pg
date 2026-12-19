@@ -391,7 +391,7 @@ export function TodayInbox({
         ? [{ label: "Erledigt, kein weiterer Anruf nötig", icon: Check, onSelect: () => run(c.key, `${c.name}: Wiedervorlage erledigt`, () => clearFollowUpResult(c.leadId)) }]
         : []),
       { label: "Kontakt öffnen", icon: UserRound, href: leadUrl(c.leadId) },
-      { label: "Verloren", icon: ThumbsDown, tone: "danger", onSelect: () => setTimeout(() => setSheet({ kind: "lost", key: c.key, leadId: c.leadId, name: c.name }), 0) },
+      { label: "Kein Interesse", icon: ThumbsDown, tone: "danger", onSelect: () => setTimeout(() => setSheet({ kind: "lost", key: c.key, leadId: c.leadId, name: c.name }), 0) },
     );
     setSheet({ kind: "actions", title: c.name, message: c.reason, actions });
   };
@@ -600,7 +600,7 @@ export function TodayInbox({
                   actions: [
                     // Paket P3: „Angebot gesendet“ startet das Nachfassen nicht mehr ohne Versand, sondern führt auf die zwei Wege
                     {
-                      label: "Angebot senden",
+                      label: "Angebot folgt",
                       icon: Send,
                       onSelect: () =>
                         setTimeout(
@@ -628,7 +628,7 @@ export function TodayInbox({
                         ),
                     },
                     { label: "Nicht erschienen", icon: UserX, onSelect: () => run(key, `${o.name}: steht jetzt bei Anrufen`, () => appointmentOutcomeResult(o.id, "no_show", null)) },
-                    { label: "Verloren", icon: ThumbsDown, tone: "danger", onSelect: () => setTimeout(() => setSheet({ kind: "lost", key, leadId: o.leadId, name: o.name, appointmentId: o.id }), 0) },
+                    { label: "Kein Interesse", icon: ThumbsDown, tone: "danger", onSelect: () => setTimeout(() => setSheet({ kind: "lost", key, leadId: o.leadId, name: o.name, appointmentId: o.id }), 0) },
                   ],
                 });
               return (
@@ -925,7 +925,7 @@ export function TodayInbox({
           <summary className="flex cursor-pointer list-none items-center gap-2.5 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
             <span className="min-w-0 flex-1 text-[15px] font-semibold">
-              Aufräumen: {noStepTotal} {noStepTotal === 1 ? "Kontakt" : "Kontakte"} ohne nächsten Schritt
+              Kein nächster Schritt: {noStepTotal} {noStepTotal === 1 ? "Kontakt" : "Kontakte"}
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-[color:var(--border-strong)] transition group-open:rotate-90" />
           </summary>
@@ -1231,7 +1231,7 @@ function CallModePanel({
           <a
             href={item.phone ? `tel:+${item.phone}` : undefined}
             onClick={onCall}
-            className="mt-6 flex h-16 items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-[color:var(--brand)] text-lg font-semibold text-white shadow-[var(--shadow-md)] active:scale-[0.99]"
+            className="mt-6 flex h-16 items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-[color:var(--brand)] text-lg font-semibold text-white shadow-[var(--shadow-md)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
           >
             <Phone className="h-6 w-6" /> Anrufen
           </a>

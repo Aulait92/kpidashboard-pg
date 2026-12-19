@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { autoFokus } from "@/lib/autofokus";
 
 /** `kurz`: Text im aktiven Chip, wenn er anders lauten soll als in der Auswahl („Ohne Verlorene“). */
 export type FilterOption = { value: string; label: string; hint?: string; kurz?: string };
@@ -107,7 +108,7 @@ export function FilterChips({ fields, searchKey = "q", searchPlaceholder = "Such
           className="h-10 w-full rounded-full border border-[color:var(--border)] bg-white pl-9 pr-8 text-sm outline-none sm:h-9 transition focus:border-[color:var(--brand)]"
         />
         {q ? (
-          <button type="button" aria-label="Suche leeren" onClick={() => setQ("")} className="absolute right-2.5 text-[color:var(--muted)]">
+          <button type="button" aria-label="Suche leeren" onClick={() => setQ("")} className="absolute right-2.5 rounded-full text-[color:var(--muted)] before:absolute before:-inset-3 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]">
             <X className="h-4 w-4" />
           </button>
         ) : null}
@@ -225,8 +226,8 @@ function OptionList({ options, value, onPick }: { options: FilterOption[]; value
     <>
       {options.length > 8 ? (
         <div className="border-b border-[color:var(--border)] p-2">
-          <input
-            autoFocus
+          <input aria-label="Auswahl durchsuchen"
+            autoFocus={autoFokus()}
             value={term}
             onChange={(e) => setTerm(e.target.value)}
             placeholder="Suchen"

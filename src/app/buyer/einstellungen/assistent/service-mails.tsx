@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { serviceMailsBestaetigenAction, serviceMailVorschauAction, setMailKopieAction, setMailStufeAction, signaturAngabenAction } from "./actions";
 
 const input =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20 disabled:bg-[color:var(--surface-sunken)]";
+  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20 disabled:bg-[color:var(--surface-sunken)]";
 const card = "overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white shadow-[var(--shadow-sm)]";
 
 const FELDER: { key: keyof SignaturAngaben; label: string; placeholder: string }[] = [

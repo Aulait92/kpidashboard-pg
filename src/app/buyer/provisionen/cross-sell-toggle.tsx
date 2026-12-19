@@ -4,9 +4,10 @@
 // (Ole, 15.11.2026, vorher unter Meine Provisionen). Seit der UX-Runde 19.11.2026 als Schalter wie die übrigen Zeilen der Seite
 // (vorher Kästchen), Beschreibung in einem Satz.
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useId } from "react";
 import { useToast } from "@/components/ui/toast";
 import { setCrossSellReminderAction, setPoliceReminderAction } from "./actions";
+import { Switch } from "@/components/ui/switch";
 
 /** Zeile mit Titel, einem Satz und Schalter rechts (gleiches Muster wie „Neue Leads per E-Mail“ und das Team). */
 function SchalterZeile({
@@ -26,19 +27,19 @@ function SchalterZeile({
   meldung: (next: boolean) => string;
   data: Record<string, string>;
 }) {
+  const schalterId = useId();
   const toast = useToast();
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
   return (
     <div className="flex min-h-[64px] items-center gap-4 px-5 py-3" {...data}>
-      <span className="min-w-0 flex-1">
+      <label htmlFor={schalterId} className="min-w-0 flex-1 cursor-pointer">
         <span className="block font-medium">{titel}</span>
         <span className="block text-sm text-[color:var(--muted)]">{text}</span>
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
+      </label>
+      <Switch
+        checked={on}
+        id={schalterId}
         aria-label={titel}
         disabled={!canEdit || pending}
         onClick={() => {
@@ -52,10 +53,7 @@ function SchalterZeile({
             } else toast.show({ message: meldung(next) });
           });
         }}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-60 ${on ? "bg-[color:var(--brand)]" : "bg-slate-300"}`}
-      >
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
-      </button>
+      />
     </div>
   );
 }

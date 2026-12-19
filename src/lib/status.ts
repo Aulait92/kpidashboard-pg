@@ -10,7 +10,7 @@ export type ComponentKey = "app" | "leads" | "whatsapp" | "calendar" | "payments
 export type StatusMap = Record<ComponentKey, StatusLevel>;
 
 export const STATUS_COMPONENTS: { key: ComponentKey; label: string; text: string }[] = [
-  { key: "app", label: "App und Kundenbereich", text: "Anmeldung, Leads, Chats und Zahlen" },
+  { key: "app", label: "App und Kundenbereich", text: "Anmeldung, Leads, Nachrichten und Zahlen" },
   { key: "leads", label: "Lead-Eingang", text: "Neue Leads aus den Formularen" },
   { key: "whatsapp", label: "WhatsApp-Assistent", text: "Erstkontakt, Erinnerungen und Nachfassen" },
   { key: "calendar", label: "Kalender", text: "Terminbuchung und Abgleich mit Ihrem Kalender" },

@@ -3,10 +3,11 @@
 import { useActionState, useState } from "react";
 import { Loader2, PauseCircle } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui";
+import { Switch } from "@/components/ui/switch";
 import { endPauseAction, planPauseAction, toggleLeadEmailAction, type PauseFormState } from "./actions";
 
 const input =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 const btn =
   "inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] px-5 text-[15px] font-semibold transition disabled:opacity-60";
 
@@ -58,7 +59,7 @@ export function PauseCard({
                 {ending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {pause.status === "active" ? "Jetzt fortsetzen" : "Geplante Pause absagen"}
               </button>
-              {endState.error ? <span className="text-sm font-medium text-rose-700">{endState.error}</span> : null}
+              {endState.error ? <span role="alert" className="text-sm font-medium text-rose-700">{endState.error}</span> : null}
             </form>
           </>
         ) : (
@@ -96,7 +97,7 @@ export function PauseCard({
                   {planning ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   Pause eintragen
                 </button>
-                {planState.error ? <span className="text-sm font-medium text-rose-700">{planState.error}</span> : null}
+                {planState.error ? <span role="alert" className="text-sm font-medium text-rose-700">{planState.error}</span> : null}
               </div>
             </form>
             )}
@@ -116,17 +117,9 @@ export function LeadEmailToggle({ enabled, email, readOnly }: { enabled: boolean
         <div className="text-sm text-[color:var(--muted)]">
           {enabled ? `An ${email}` : "Aus. Nur Push-Nachricht in der App."}
         </div>
-        {state.error ? <div className="text-sm text-rose-700">{state.error}</div> : null}
+        {state.error ? <div role="alert" className="text-sm text-rose-700">{state.error}</div> : null}
       </div>
-      <button
-        type="submit"
-        disabled={pending || readOnly}
-        role="switch"
-        aria-checked={enabled}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition ${enabled ? "bg-[color:var(--brand)]" : "bg-slate-300"} disabled:opacity-60`}
-      >
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition ${enabled ? "left-[22px]" : "left-0.5"}`} />
-      </button>
+      <Switch type="submit" checked={enabled} disabled={pending || readOnly} aria-label="Neue Leads per E-Mail" />
     </form>
   );
 }

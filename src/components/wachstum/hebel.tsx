@@ -35,7 +35,7 @@ export function HebelKarte({ hebel, canDismiss }: { hebel: HebelView[]; canDismi
       <ol className={`mt-4 grid gap-3 ${sichtbar.length >= 3 ? "lg:grid-cols-3" : sichtbar.length === 2 ? "lg:grid-cols-2" : ""}`}>
         {sichtbar.map((h, i) => (
           <li key={h.key} className="relative flex gap-3.5 rounded-[var(--radius-md)] border border-[color:var(--border)] p-4" data-tipp={h.key}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--brand)] text-[15px] font-bold text-white" aria-hidden>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--brand)] text-[15px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2" aria-hidden>
               {i + 1}
             </span>
             <div className="min-w-0 flex-1 pr-6">

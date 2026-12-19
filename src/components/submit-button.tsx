@@ -8,10 +8,13 @@ export function SubmitButton({
   children,
   pendingLabel,
   className,
+  ariaLabel,
 }: {
   children: React.ReactNode;
   pendingLabel: string;
   className?: string;
+  /** Name für Screenreader, wenn der Knopf nur ein Symbol zeigt (z. B. Senden im Chat). */
+  ariaLabel?: string;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -19,6 +22,7 @@ export function SubmitButton({
       type="submit"
       disabled={pending}
       aria-busy={pending}
+      aria-label={ariaLabel}
       className={`cursor-pointer transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 ${className ?? ""}`}
     >
       {pending ? pendingLabel : children}

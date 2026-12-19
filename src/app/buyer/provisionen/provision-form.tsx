@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState, useTransition } from "react";
+import { useActionState, useMemo, useState, useTransition, useRef } from "react";
 import { Check, ChevronDown, RotateCcw } from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui";
 import { useToast } from "@/components/ui/toast";
@@ -18,6 +18,7 @@ import {
   type VermittlerTyp,
 } from "@/lib/provision";
 import { saveProvisionAction, saveStornoAction, type ProvisionFormState } from "./actions";
+import { useUngespeichertWarnung } from "@/components/ui/ungespeichert";
 
 // Werte im Formular in „Menschen-Einheiten“: Prozent als 55, nicht 0,55. storno = eigene Stornoquote der
 // Sparte in % (leer = allgemeine Quote).
@@ -173,6 +174,8 @@ export function ProvisionForm({
     }
     return r;
   }, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useUngespeichertWarnung(formRef, state);
   const [taking, startTake] = useTransition();
 
   // Produkte, die der Kunde bei uns gewählt hat (auch Tarifoptimierung beim Vertreter, wenn er solche Leads hat)
@@ -336,7 +339,7 @@ export function ProvisionForm({
   const stornoAnzeige = stornoNum != null && stornoValid ? `${fmt(stornoNum)} %` : `${fmt(STORNO_PRO_JAHR * 100)} % (Standard)`;
 
   return (
-    <form action={action} className="space-y-5">
+    <form ref={formRef} action={action} className="space-y-5">
       <input type="hidden" name="payload" value={payload} />
       {readOnlyReason ? (
         <p className="rounded-[var(--radius-md)] bg-[color:var(--surface-sunken)] px-4 py-3 text-sm text-[color:var(--muted)]">{readOnlyReason}</p>

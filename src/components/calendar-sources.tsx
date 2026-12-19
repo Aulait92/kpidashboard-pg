@@ -18,12 +18,12 @@ type FormAction = (prev: SourceResult, fd: FormData) => Promise<SourceResult>;
 type PlainAction = (fd: FormData) => Promise<void>;
 
 const input =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 const chip =
   "block min-w-[3.25rem] rounded-full border border-[color:var(--border)] bg-white px-3 py-1.5 text-center text-sm transition peer-checked:border-[color:var(--brand)] peer-checked:bg-[#EFF6FF] peer-checked:font-semibold peer-checked:text-[color:var(--brand)] peer-focus-visible:ring-2 peer-focus-visible:ring-[color:var(--brand)]/30";
 
 function Result({ state }: { state: SourceResult }) {
-  if (state.error) return <p className="text-sm font-medium text-rose-700">{state.error}</p>;
+  if (state.error) return <p role="alert" className="text-sm font-medium text-rose-700">{state.error}</p>;
   if (state.ok)
     return (
       <p className="flex items-start gap-1.5 text-sm font-medium text-emerald-700">
@@ -516,7 +516,7 @@ export function BlockTimes({
             <TimeSelect name="to" value={blockTo} onChange={setBlockTo} min={fromMin(Math.min(toMin(blockFrom) + 15, 1440))} max="24:00" ariaLabel="Blockieren bis" className="mt-1 block w-full" />
           </div>
         </div>
-        <input name="note" placeholder="Notiz (optional), z. B. Arzttermin" maxLength={120} className={input} />
+        <input aria-label="Notiz (optional)" name="note" placeholder="Notiz (optional), z. B. Arzttermin" maxLength={120} className={input} />
         <div className="flex flex-wrap items-center gap-3">
           <Submit pending={pending} disabled={readOnly} variant="secondary">
             Zeit blockieren
@@ -650,7 +650,7 @@ export function IcsForm({ action, readOnly, hidden }: { action: FormAction; read
       <p className="text-sm text-[color:var(--muted)]">
         Fehlt „Freigegebene Kalender“ (bei Allianz oft gesperrt)? Dann den <b>Allianz-Online-Kalender</b> verbinden oder feste Beratungszeiten eintragen.
       </p>
-      <input name="icsUrl" className={input} placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics" autoComplete="off" />
+      <input aria-label="Kalender-Link (ICS-Adresse)" name="icsUrl" className={input} placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics" autoComplete="off" />
       <p className="text-sm text-[color:var(--muted)]">Wir sehen damit nur, wann Sie belegt sind, keine Inhalte.</p>
       <div className="flex flex-wrap items-center gap-3">
         <Submit pending={pending} disabled={readOnly}>
@@ -1007,7 +1007,7 @@ export function RemindButton({ action, userId, readOnly }: { action: FormAction;
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         {state.ok ? "Erinnert" : "Erinnern"}
       </button>
-      {state.error ? <span className="text-xs font-medium text-rose-700">{state.error}</span> : null}
+      {state.error ? <span role="alert" className="text-xs font-medium text-rose-700">{state.error}</span> : null}
     </form>
   );
 }

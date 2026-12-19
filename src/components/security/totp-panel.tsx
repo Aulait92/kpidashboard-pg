@@ -86,7 +86,7 @@ async function TotpPanelInhalt({
         <p>1. Authenticator-App verbinden (z. B. Google Authenticator, Microsoft Authenticator, 1Password).</p>
         {/* Handy zuerst: Auf dem Handy öffnet der Link die App direkt (kein QR-Code auf demselben Bildschirm) */}
         <div className="space-y-2 sm:hidden">
-          <a href={appLink} className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-sm font-semibold text-white" data-totp-app-link>
+          <a href={appLink} className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2" data-totp-app-link>
             In der Authenticator-App öffnen
           </a>
           <details className="text-sm text-[color:var(--muted)]">
@@ -114,7 +114,7 @@ async function TotpPanelInhalt({
       <p className="text-[color:var(--muted)]">Nach dem Passwort fragt die Anmeldung zusätzlich einen Code aus der Authenticator-App ab.</p>
       {readOnly ? null : (
         <form action={startAction}>
-          <button className="inline-flex h-12 items-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[color:var(--brand-dark)]">
+          <button className="inline-flex h-12 items-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-sm font-semibold text-white hover:bg-[color:var(--brand-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
             Einrichten
           </button>
         </form>

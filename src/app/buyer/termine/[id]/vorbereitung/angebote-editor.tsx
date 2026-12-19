@@ -121,7 +121,7 @@ export function AngeboteEditor(p: {
             />
             <input
               aria-label="Gesellschaft"
-              className="h-9 w-40 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-2 text-sm"
+              className="h-9 w-40 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-2 text-base sm:text-sm"
               placeholder="Gesellschaft"
               value={g.gesellschaft}
               disabled={ro}
@@ -269,8 +269,8 @@ export function AngeboteEditor(p: {
                       return (
                         <div key={bi} className="mt-1 flex items-center gap-1">
                           <input type="checkbox" title="Im Angebot enthalten" checked={b.aktiv} disabled={ro} onChange={(e) => setB({ aktiv: e.target.checked })} />
-                          <input className="h-8 min-w-0 flex-1 rounded border border-[color:var(--border)] px-2 text-sm" placeholder="Baustein" value={b.name} disabled={ro} onChange={(e) => setB({ name: e.target.value })} />
-                          <input className="h-8 w-20 rounded border border-[color:var(--border)] px-2 text-sm" placeholder="€" inputMode="decimal" value={b.beitrag} disabled={ro} onChange={(e) => setB({ beitrag: e.target.value })} />
+                          <input className="h-8 min-w-0 flex-1 rounded border border-[color:var(--border)] px-2 text-base sm:text-sm" placeholder="Baustein" value={b.name} disabled={ro} onChange={(e) => setB({ name: e.target.value })} />
+                          <input className="h-8 w-20 rounded border border-[color:var(--border)] px-2 text-base sm:text-sm" placeholder="€" inputMode="decimal" value={b.beitrag} disabled={ro} onChange={(e) => setB({ beitrag: e.target.value })} />
                           {!ro ? (
                             <button type="button" aria-label="Baustein entfernen" className={iconBtn} onClick={() => setS(gi, si, { bausteine: s.bausteine.filter((_, k) => k !== bi) })}>
                               <X className="h-3.5 w-3.5" />

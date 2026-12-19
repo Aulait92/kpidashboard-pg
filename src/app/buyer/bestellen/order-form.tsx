@@ -88,7 +88,7 @@ export function OrderForm(p: {
         <input type="checkbox" name="autoRenew" defaultChecked={!p.tagesLimit} className="h-5 w-5" />
         Jede Woche wiederholen (bis ich es ändere)
       </label>
-      {state.error ? <p className="text-sm text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="text-sm text-rose-700">{state.error}</p> : null}
       {state.message ? <p className="text-sm text-emerald-700">{state.message}</p> : null}
       <Button type="submit" variant="primary" size="md" disabled={pending || p.disabled || qty < p.min}>
         {pending ? "Wird bestellt …" : `Bestellen und ${eur(betrag.brutto)} bezahlen`}

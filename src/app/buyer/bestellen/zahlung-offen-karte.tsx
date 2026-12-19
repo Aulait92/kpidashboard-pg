@@ -103,7 +103,7 @@ export function ZahlungOffenKarte({ orderId, ansicht, naechsteWoche, disabled }:
           ))}
         </dl>
       ) : null}
-      {fehler ? <p className="text-sm font-medium text-rose-700">{fehler}</p> : null}
+      {fehler ? <p role="alert" className="text-sm font-medium text-rose-700">{fehler}</p> : null}
 
       {ansicht.karteUrl || u ? (
         <Link href="/buyer/konto#zahlart" className="inline-flex min-h-10 items-center text-sm font-medium text-[color:var(--brand)] hover:underline">

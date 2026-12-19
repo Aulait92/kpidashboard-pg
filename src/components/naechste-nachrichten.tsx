@@ -412,7 +412,7 @@ function VerschiebenForm({ e, pending, onSave }: { e: PlanEintrag; pending: bool
     { label: "+3 Tage", tage: 3 },
     { label: "+1 Woche", tage: 7 },
   ];
-  const feld = "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px]";
+  const feld = "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px]";
   return (
     <form
       className="space-y-4 px-5 py-4"

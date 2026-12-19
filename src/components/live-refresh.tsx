@@ -208,7 +208,7 @@ export function NewMessageHint({ items, activeId }: { items: ChatHintItem[]; act
           <MessageCircle className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Neue Nachricht von {visible.name}</span>
         </Link>
-        <button type="button" aria-label="Hinweis schließen" onClick={() => setHint(null)} className="ml-0.5 rounded-full p-1 hover:bg-white/15">
+        <button type="button" aria-label="Hinweis schließen" onClick={() => setHint(null)} className="relative ml-0.5 rounded-full p-1 hover:bg-white/15 before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]">
           <X className="h-3.5 w-3.5" />
         </button>
       </span>

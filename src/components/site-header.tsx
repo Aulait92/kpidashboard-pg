@@ -20,7 +20,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-[color:var(--border)] bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
         <Link href={admin ? ADMIN_START : "/"} className="flex shrink-0 items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--brand)] text-white">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[color:var(--brand)] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
             <TrendingUp className="h-3.5 w-3.5" strokeWidth={2.75} />
           </span>
           <span className="hidden text-[15px] font-semibold tracking-tight sm:inline">

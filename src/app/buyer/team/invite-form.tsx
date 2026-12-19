@@ -6,7 +6,7 @@ import { Card, CardHeader } from "@/components/ui";
 import { inviteMemberAction, type TeamFormState } from "./actions";
 
 const input =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
+  "h-11 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-[15px] outline-none focus:border-[color:var(--brand)] focus:ring-2 focus:ring-[color:var(--brand)]/20";
 
 export function InviteForm({ readOnly, costHint = null }: { readOnly: boolean; costHint?: string | null }) {
   const [state, action, pending] = useActionState<TeamFormState, FormData>(inviteMemberAction, {});
@@ -17,8 +17,8 @@ export function InviteForm({ readOnly, costHint = null }: { readOnly: boolean; c
       <CardHeader title="Mitglied einladen" icon={UserPlus} />
       <form action={action} className="space-y-3 p-5">
         <div className="grid gap-3 sm:grid-cols-2">
-          <input name="name" required placeholder="Vor- und Nachname" className={input} />
-          <input name="email" type="email" required placeholder="E-Mail-Adresse" className={input} />
+          <input aria-label="Vor- und Nachname" name="name" required placeholder="Vor- und Nachname" className={input} />
+          <input aria-label="E-Mail-Adresse" name="email" type="email" required placeholder="E-Mail-Adresse" className={input} />
         </div>
         <input type="hidden" name="receivesLeads" value={receivesLeads ? "on" : "off"} />
         <label className="flex items-start gap-2.5 text-[15px]">
@@ -38,12 +38,12 @@ export function InviteForm({ readOnly, costHint = null }: { readOnly: boolean; c
           <button
             type="submit"
             disabled={pending || readOnly}
-            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-[15px] font-semibold text-white transition hover:bg-[color:var(--brand-dark)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
           >
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Einladen
           </button>
-          {state.error ? <span className="text-sm font-medium text-rose-700">{state.error}</span> : null}
+          {state.error ? <span role="alert" className="text-sm font-medium text-rose-700">{state.error}</span> : null}
           {state.message ? <span className="text-sm font-medium text-emerald-700">{state.message}</span> : null}
         </div>
       </form>

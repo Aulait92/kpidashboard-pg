@@ -42,7 +42,7 @@ function NotfallCodes({ codes, doneHref, doneLabel }: { codes: string[]; doneHre
         <button type="button" onClick={kopieren} className={`${btn} border border-[color:var(--border)] bg-white`} data-codes-kopieren>
           {kopiert ? "Kopiert" : "Codes kopieren"}
         </button>
-        <a href={doneHref} className="inline-flex h-12 items-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-sm font-semibold text-white" data-totp-fertig>
+        <a href={doneHref} className="inline-flex h-12 items-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2" data-totp-fertig>
           {doneLabel}
         </a>
       </div>
@@ -82,7 +82,7 @@ export function ConfirmTotpForm({ confirmAction, doneHref, doneLabel = "Gesicher
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Bestätigen und aktivieren
       </button>
-      {error ? <span className="w-full text-sm font-medium text-rose-700">{error}</span> : null}
+      {error ? <span role="alert" className="w-full text-sm font-medium text-rose-700">{error}</span> : null}
     </form>
   );
 }
@@ -97,7 +97,7 @@ export function DisableTotpForm({ disableAction }: { disableAction: FormAction }
         <button type="submit" disabled={pending} className={`${btn} border border-rose-200 bg-white text-rose-700`}>
           Ausschalten
         </button>
-        {state.error ? <span className="w-full font-medium text-rose-700">{state.error}</span> : null}
+        {state.error ? <span role="alert" className="w-full font-medium text-rose-700">{state.error}</span> : null}
       </form>
     </details>
   );

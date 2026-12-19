@@ -47,7 +47,7 @@ export function ImportUndoButton({
             <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" />
             <span>Ich möchte diese {de(run.removable)} Kunden löschen.</span>
           </label>
-          {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
           <Button type="submit" variant="primary" size="md" className="w-full" disabled={pending || readOnly}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Import rückgängig machen

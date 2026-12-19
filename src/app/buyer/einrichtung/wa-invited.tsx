@@ -153,7 +153,7 @@ function AndereEmail({ readOnly }: { readOnly: boolean }) {
         Oder an eine andere E-Mail schicken
       </label>
       <div className="mt-1 flex flex-wrap gap-2">
-        <input id="wa-andere-email" name="email" type="email" required disabled={readOnly} autoComplete="email" placeholder="z. B. Ihre private Adresse" className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-[color:var(--border)] px-3 py-2 text-[15px]" />
+        <input id="wa-andere-email" name="email" type="email" required disabled={readOnly} autoComplete="email" placeholder="z. B. Ihre private Adresse" className="min-w-0 flex-1 rounded-[var(--radius-md)] border border-[color:var(--border)] px-3 py-2 text-base sm:text-[15px]" />
         <button className={buttonClass("secondary", "md")} disabled={pending || readOnly}>
           {pending ? "Wird geschickt …" : "Einladung schicken"}
         </button>

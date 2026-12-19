@@ -76,7 +76,7 @@ export function StornoDialog({
             type="button"
             onClick={onClose}
             aria-label="Schließen"
-            className="rounded-md p-1 text-[color:var(--muted)] transition hover:bg-zinc-100"
+            className="relative rounded-md p-1 text-[color:var(--muted)] transition hover:bg-zinc-100 before:absolute before:-inset-2 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -135,7 +135,7 @@ export function StornoDialog({
           </label>
 
           {state.error && state.leadId === leadId ? (
-            <div className="rounded-md bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+            <div role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
               {state.error}
             </div>
           ) : null}

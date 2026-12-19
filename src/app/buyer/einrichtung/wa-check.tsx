@@ -2,10 +2,11 @@
 
 // „Verbindung prüfen“: wenn das Verbinden bei 360dialog fertig war, hier aber nichts ankam.
 
-import { useActionState, useEffect } from "react";
+import { startTransition, useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, RefreshCw } from "lucide-react";
 import { buttonClass } from "@/components/ui";
+import { useConfirm } from "@/components/ui/confirm";
 import { checkWhatsAppConnectionAction, resetWhatsAppAction, type WaCheckState } from "./actions";
 
 export function WaCheckButton({ readOnly, intro = true }: { readOnly: boolean; intro?: boolean }) {
@@ -18,7 +19,7 @@ export function WaCheckButton({ readOnly, intro = true }: { readOnly: boolean; i
         Verbindung prüfen
       </button>
       {state.message ? <p className="mt-2 font-medium text-emerald-700">{state.message}</p> : null}
-      {state.error ? <p className="mt-2 font-medium text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="mt-2 font-medium text-rose-700">{state.error}</p> : null}
     </form>
   );
 }
@@ -26,12 +27,16 @@ export function WaCheckButton({ readOnly, intro = true }: { readOnly: boolean; i
 /** „Neu beginnen“: halb fertige Verbindung verwerfen (z. B. falsche E-Mail, abgebrochen). */
 export function WaResetButton({ readOnly }: { readOnly: boolean }) {
   const [state, action, pending] = useActionState<WaCheckState, FormData>(resetWhatsAppAction, {});
+  const bestaetigen = useConfirm();
   if (readOnly) return null;
   return (
     <form
       action={action}
-      onSubmit={(e) => {
-        if (!confirm("Verbinden abbrechen und neu beginnen? Ihr Konto bei unserem WhatsApp-Partner bleibt bestehen.")) e.preventDefault();
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        if (!(await bestaetigen({ title: "Verbinden abbrechen und neu beginnen?", message: "Ihr Konto bei unserem WhatsApp-Partner bleibt bestehen.", confirmLabel: "Neu beginnen" }))) return;
+        startTransition(() => action(fd));
       }}
       className="mt-3 text-sm"
       data-wa-reset
@@ -41,7 +46,7 @@ export function WaResetButton({ readOnly }: { readOnly: boolean }) {
         Abbrechen und neu beginnen
       </button>
       {state.message ? <p className="mt-2 font-medium text-emerald-700">{state.message}</p> : null}
-      {state.error ? <p className="mt-2 font-medium text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="mt-2 font-medium text-rose-700">{state.error}</p> : null}
     </form>
   );
 }

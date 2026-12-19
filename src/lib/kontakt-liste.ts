@@ -81,7 +81,8 @@ export function kontakteZeitraumWhere(range: { from: Date; to: Date }): { create
 }
 
 /**
- * Verlorene Kontakte ausblenden (Ole, 08.12.2026: „damit der Verkäufer eine bessere Übersicht hat“).
+ * Verlorene und gewonnene Kontakte ausblenden (Ole, 08.12.2026: „damit der Verkäufer eine bessere Übersicht hat“;
+ * seit 19.12.2026 auch Abschlüsse, „Nur offene Kontakte“).
  * Verloren = Status „Kein Interesse“ oder „Disqualifiziert“ (inklusive Alt-Werte, LOST_STATUSES in lib/lead-lost.ts):
  * beide setzt der Dialog „Verloren“ je nach Grund (falsche Daten, nicht erreichbar → Disqualifiziert).
  *
@@ -96,24 +97,48 @@ export function kontakteZeitraumWhere(range: { from: Date; to: Date }): { create
 export const VERLORENE_PARAM = "verlorene";
 export type VerloreneModus = "aus" | "zeigen" | "nur";
 const VERLORENE_MODI: readonly string[] = ["aus", "zeigen", "nur"];
-type VerloreneKontext = { suche?: boolean; verlorenePhase?: boolean; verlustFilter?: boolean };
+type VerloreneKontext = { suche?: boolean; verlorenePhase?: boolean; verlustFilter?: boolean; crossSell?: boolean };
 
 export function verloreneModus(param: string | null | undefined, o: VerloreneKontext = {}): VerloreneModus {
-  if (o.verlustFilter) return "zeigen";
+  if (o.verlustFilter || o.crossSell) return "zeigen";
   if (param && VERLORENE_MODI.includes(param)) return param as VerloreneModus;
   return verloreneStandard(o);
 }
 
 /** Wert ohne Parameter: ausgeblendet, außer bei Suche, verlorener Phase oder Verlust-Filter. */
 export function verloreneStandard(o: VerloreneKontext = {}): VerloreneModus {
-  return o.suche || o.verlorenePhase || o.verlustFilter ? "zeigen" : "aus";
+  return o.suche || o.verlorenePhase || o.verlustFilter || o.crossSell ? "zeigen" : "aus";
 }
 
-/** Datenbank-Bedingung für Liste und alle Zähler der Ansichten; leer bei „zeigen“. */
-export function verloreneWhere(modus: VerloreneModus): Prisma.LeadWhereInput {
+/** Status eines gewonnenen Kontakts (wie CLOSED_STATUS in lib/products.ts, hier ohne Import, damit die Datei rein bleibt). */
+const ABSCHLUSS_STATUS = "Abschluss";
+
+/**
+ * Datenbank-Bedingung für Liste und alle Zähler der Ansichten; leer bei „zeigen“.
+ * „aus“ blendet seit 19.12.2026 auch gewonnene Kontakte aus (Ole: „Der Filter sollte verlorene und gewonnene Kontakte
+ * auch ausblenden“): Status „Abschluss“ oder Abschlussdatum gesetzt. „nur“ zeigt weiter nur die Verlorenen.
+ */
+export function verloreneWhere(modus: VerloreneModus, faelligBis?: Date): Prisma.LeadWhereInput {
   if (modus === "zeigen") return {};
   const verloren = { status: { in: [...LOST_STATUSES] } };
   if (modus === "nur") return verloren;
   // Status NULL zählt als offen (NOT IN schließt NULL in SQL sonst mit aus)
-  return { OR: [{ status: null }, { NOT: verloren }, { conversations: { some: { needsAttention: true } } }] };
+  const offen: Prisma.LeadWhereInput = {
+    AND: [{ OR: [{ status: null }, { NOT: { status: { in: [...LOST_STATUSES, ABSCHLUSS_STATUS] } } }] }, { closedAt: null }],
+  };
+  // Wartende Antwort im Chat und (mit faelligBis) fällige Wiedervorlage, z. B. „Police erledigt?“ beim Kunden: bleiben
+  // sichtbar, das sind Aufgaben für „Zu erledigen“
+  return {
+    OR: [offen, { conversations: { some: { needsAttention: true } } }, ...(faelligBis ? [{ followUpAt: { lte: faelligBis } }] : [])],
+  };
+}
+
+/** Kontakte, die „aus“ ausblendet (verloren oder gewonnen), z. B. für „Gibt es überhaupt welche?“. */
+export function ausgeblendetWhere(): Prisma.LeadWhereInput {
+  return { OR: [{ status: { in: [...LOST_STATUSES, ABSCHLUSS_STATUS] } }, { closedAt: { not: null } }] };
+}
+
+/** Phase, deren Kontakte „aus“ sonst ausblenden würde (Kein Interesse, Disqualifiziert, Abschluss): dann alle zeigen. */
+export function phaseBlendetAus(statuses: readonly string[] | undefined): boolean {
+  return !!statuses?.some((s) => s === ABSCHLUSS_STATUS || (LOST_STATUSES as readonly string[]).includes(s));
 }

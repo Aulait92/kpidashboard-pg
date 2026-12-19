@@ -4,7 +4,8 @@ import { terminArtKurz } from "@/lib/termin-art";
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { mitZurueck } from "@/lib/kontakt-zurueck";
 import { Ban, Phone } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 import {
@@ -92,7 +93,7 @@ function statusText(
   return labels[l.status] ?? l.status;
 }
 
-/** Text und Farbe des nächsten Schritts; null = Knopf „Festlegen“ bzw. nichts. */
+/** Text und Farbe des nächsten Schritts; null = Knopf „Nächsten Schritt festlegen“ bzw. nichts. */
 function naechsterSchritt(l: BuyerLeadRow, termin: (d: Date) => string): { text: string; cls: string } | null {
   if (l.waiting) return { text: "Antwort wartet", cls: "font-semibold text-rose-600" };
   if (l.appointment) return { text: `Termin ${termin(new Date(l.appointment.startsAt))} · ${terminArtKurz(l.appointment.mode)}`, cls: "font-medium text-blue-700" };
@@ -142,6 +143,7 @@ export function BuyerLeadsTable({
   showLeadCost?: boolean;
 }) {
   const router = useRouter();
+  const listenParameter = useSearchParams();
   const [openStorno, setOpenStorno] = useState<BuyerLeadRow | null>(null);
   const singleProduct = new Set(leads.map((l) => l.source ?? "")).size <= 1;
   // Spalte „Lead-Kosten“ nur mit echten Kosten (UX-Runde 19.11.2026: sonst überall 0,00 €)
@@ -180,7 +182,7 @@ export function BuyerLeadsTable({
               <li key={l.id} data-falsche-nummer={l.falscheNummer ? "" : undefined}>
                 <button
                   type="button"
-                  onClick={() => router.push(`${detailBase}${l.id}${detailSuffix}`)}
+                  onClick={() => router.push(mitZurueck(`${detailBase}${l.id}${detailSuffix}`, listenParameter))}
                   className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left active:bg-[color:var(--background)]"
                 >
                   <div className="min-w-0">
@@ -238,7 +240,7 @@ export function BuyerLeadsTable({
               {leads.map((l) => {
                 const closed = l.closedAt != null;
                 const cancelled = isCancelled(l.status);
-                const href = `${detailBase}${l.id}${detailSuffix}`;
+                const href = mitZurueck(`${detailBase}${l.id}${detailSuffix}`, listenParameter);
                 return (
                   <tr
                     key={l.id}
@@ -294,7 +296,7 @@ export function BuyerLeadsTable({
                         ) : schritt ? (
                           <span className={cn("text-[13px]", schritt.cls)}>{schritt.text}</span>
                         ) : l.noNextStep ? (
-                          <NextStepButton leadId={l.id} name={l.name ?? "Lead"} source={l.source} resultMissing={!!l.resultMissing} appointmentId={l.pastAppointmentId ?? null} label={l.resultMissing ? "Ergebnis eintragen" : "Festlegen"} />
+                          <NextStepButton leadId={l.id} name={l.name ?? "Lead"} source={l.source} resultMissing={!!l.resultMissing} appointmentId={l.pastAppointmentId ?? null} label={l.resultMissing ? "Ergebnis eintragen" : "Nächsten Schritt festlegen"} />
                         ) : null;
                       })()}
                     </td>

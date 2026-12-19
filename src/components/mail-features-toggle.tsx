@@ -29,7 +29,7 @@ export function MailFeaturesToggle({ on, readOnly }: { on: boolean; readOnly: bo
           </span>
         </span>
       </label>
-      {error ? <p className="text-sm text-rose-700">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-rose-700">{error}</p> : null}
     </div>
   );
 }

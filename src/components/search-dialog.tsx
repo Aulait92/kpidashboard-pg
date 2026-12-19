@@ -196,7 +196,7 @@ export function SearchDialog({
       >
         <div className="flex items-center gap-3 border-b border-[color:var(--border)] px-4">
           <Search className="h-5 w-5 shrink-0 text-[color:var(--muted)]" />
-          <input
+          <input aria-label="Suchen"
             ref={input}
             value={q}
             type="search"

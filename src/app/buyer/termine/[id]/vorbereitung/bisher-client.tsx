@@ -28,6 +28,7 @@ import {
   type BisherVertrag,
 } from "@/lib/bisheriger-vertrag";
 import { bisherGesellschaftenAction, bisherTarifeAction, type BisherTarif } from "./neu-actions";
+import { autoFokus } from "@/lib/autofokus";
 
 const eur = (n: number) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 const geld = (n: number | null) => (n == null ? "" : n.toFixed(2).replace(".", ",").replace(/,00$/, ""));
@@ -142,7 +143,7 @@ export function BisherKarte({
             aria-label="Bisherigen Vertrag in der Präsentation zeigen"
             disabled={ro}
             onClick={() => anSparte((s) => void (s.bisher && (s.bisher.zeigen = !sichtbar)))}
-            className={cn("relative h-[22px] w-[38px] shrink-0 rounded-full transition", sichtbar ? "bg-[color:var(--brand)]" : "bg-slate-300")}
+            className={cn("relative h-[22px] w-[38px] shrink-0 rounded-full transition before:absolute before:-inset-[9px] before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2", sichtbar ? "bg-[color:var(--brand)]" : "bg-slate-300")}
             data-bisher-schalter
           >
             <span className={cn("absolute top-[3px] h-4 w-4 rounded-full bg-white shadow transition-all", sichtbar ? "left-[19px]" : "left-[3px]")} />
@@ -154,7 +155,7 @@ export function BisherKarte({
   );
 }
 
-const FELD = "h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border-strong)] bg-white px-3 text-[15px] focus:border-[color:var(--brand)] focus:outline-none";
+const FELD = "h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border-strong)] bg-white px-3 text-base sm:text-[15px] focus:border-[color:var(--brand)] focus:outline-none";
 const ANDERER = "__anderer__";
 
 function GeldEingabe({ wert, onWert, label, platzhalter }: { wert: number | null; onWert: (n: number | null) => void; label: string; platzhalter?: string }) {
@@ -335,7 +336,7 @@ function BisherFormular({
               value={e.gesellschaft ?? ""}
               placeholder="Name des Versicherers"
               maxLength={60}
-              autoFocus
+              autoFocus={autoFokus()}
               onChange={(ev) => gesSetzen(ev.target.value || null)}
               data-bisher-versicherer-frei
             />

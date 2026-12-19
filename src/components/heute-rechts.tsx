@@ -39,7 +39,7 @@ export function HeuteRechtsSchliessen({ ausgewaehlt }: { ausgewaehlt: boolean })
       onClick={schliessen}
       aria-label="Kontakt schließen"
       title="Schließen (Esc)"
-      className="absolute right-3 top-3 z-10 hidden h-9 w-9 items-center justify-center rounded-full text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)] hover:text-[color:var(--foreground)] xl:flex"
+      className="absolute right-3 top-3 z-10 hidden h-10 w-10 items-center justify-center rounded-full text-[color:var(--muted)] hover:bg-[color:var(--surface-sunken)] hover:text-[color:var(--foreground)] xl:flex"
       data-heute-rechts-zu
     >
       <X className="h-5 w-5" />

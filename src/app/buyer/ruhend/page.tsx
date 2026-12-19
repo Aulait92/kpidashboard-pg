@@ -25,7 +25,7 @@ export default async function RuhendPage() {
     <div className="flex min-h-dvh flex-1 flex-col bg-[color:var(--surface-sunken)]">
       <header className="px-5 pt-5 sm:px-8 sm:pt-7">
         <span className="inline-flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--brand)] text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color:var(--brand)] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
             <TrendingUp className="h-4 w-4" strokeWidth={2.75} aria-hidden="true" />
           </span>
           <span className="text-[15px] font-semibold tracking-tight">
@@ -59,7 +59,7 @@ export default async function RuhendPage() {
             <section className="rounded-[var(--radius-lg)] border border-[color:var(--border)] bg-white p-5" id="export">
               <h2 className="text-base font-semibold">Daten exportieren</h2>
               <p className="mt-1 text-sm text-[color:var(--muted)]">
-                Alle Ihre Leads, Abschlüsse, Termine, Chats, Bestandskunden mit Verträgen und das Einwilligungsprotokoll als ZIP mit Excel-Dateien (CSV).
+                Alle Ihre Leads, Abschlüsse, Termine, Nachrichten, Bestandskunden mit Verträgen und das Einwilligungsprotokoll als ZIP mit Excel-Dateien (CSV).
               </p>
               <a href="/buyer/konto/export" className={`${buttonClass("secondary", "md")} mt-3`} data-ruhend-export>
                 <Download className="h-4 w-4" /> Daten herunterladen (ZIP)

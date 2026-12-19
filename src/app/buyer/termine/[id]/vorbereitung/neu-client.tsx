@@ -1263,7 +1263,7 @@ function TarifKarte({
             aria-checked={t.zeigen}
             disabled={ro}
             onClick={() => anTarif(t.id, (x) => void (x.zeigen = !x.zeigen))}
-            className={cn("relative h-[22px] w-[38px] shrink-0 rounded-full transition", t.zeigen ? "bg-[color:var(--brand)]" : "bg-slate-300")}
+            className={cn("relative h-[22px] w-[38px] shrink-0 rounded-full transition before:absolute before:-inset-[9px] before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2", t.zeigen ? "bg-[color:var(--brand)]" : "bg-slate-300")}
           >
             <span className={cn("absolute top-[3px] h-4 w-4 rounded-full bg-white shadow transition-all", t.zeigen ? "left-[19px]" : "left-[3px]")} />
           </button>
@@ -1543,7 +1543,7 @@ function EigenerTarif({ sp, vorschlag, fertig }: { sp: SparteWahl; vorschlag: st
   const [name, setName] = useState("");
   const [werte, setWerte] = useState<Record<string, string>>({});
   const [laeuft, setLaeuft] = useState(false);
-  const feld = "h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border-strong)] bg-white px-2.5 text-sm";
+  const feld = "h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border-strong)] bg-white px-2.5 text-base sm:text-sm";
   return (
     <form
       className="mt-2.5 grid gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--border)] bg-white p-3"

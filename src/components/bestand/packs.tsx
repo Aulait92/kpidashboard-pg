@@ -76,14 +76,14 @@ export function PackBookButton({
                     name="messagesPerMonth"
                     inputMode="numeric"
                     defaultValue={onlyRequest ? String(selected?.messages ?? "") : String(individualFrom)}
-                    className="mt-1 block h-10 w-40 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-sm text-[color:var(--foreground)]"
+                    className="mt-1 block h-10 w-40 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-base sm:text-sm text-[color:var(--foreground)]"
                   />
                 </label>
                 <label className="block text-xs font-medium text-[color:var(--muted)]">
                   Nachricht (optional)
-                  <textarea name="note" rows={2} maxLength={500} className="mt-1 block w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-sm text-[color:var(--foreground)]" />
+                  <textarea name="note" rows={2} maxLength={500} className="mt-1 block w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 py-2 text-base sm:text-sm text-[color:var(--foreground)]" />
                 </label>
-                {req.error ? <p className="font-medium text-rose-700">{req.error}</p> : null}
+                {req.error ? <p role="alert" className="font-medium text-rose-700">{req.error}</p> : null}
                 <div className="flex flex-wrap gap-2">
                   <Button type="submit" variant="primary" size="md" disabled={requesting || readOnly}>
                     {requesting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
@@ -149,7 +149,7 @@ export function PackBookButton({
                 <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" />
                 <span>Ich buche das Paket kostenpflichtig.</span>
               </label>
-              {state.error && !state.fallback ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+              {state.error && !state.fallback ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
               <Button type="submit" variant="primary" size="md" className="w-full" disabled={pending || readOnly}>
                 {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {selected ? `Kostenpflichtig buchen (${eur(selected.price)} netto)` : "Kostenpflichtig buchen"}
@@ -192,7 +192,7 @@ export function AutoTopUpForm({ max, spent, packPrice, packMessages, readOnly }:
             step={1}
             defaultValue={max ?? packPrice * 2}
             disabled={readOnly}
-            className="h-9 w-24 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-2 text-sm text-[color:var(--foreground)]"
+            className="h-9 w-24 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-2 text-base sm:text-sm text-[color:var(--foreground)]"
           />
           € netto im Monat{spent > 0 ? ` (diesen Monat ${eur(spent)} nachgebucht)` : ""}
         </label>
@@ -203,7 +203,7 @@ export function AutoTopUpForm({ max, spent, packPrice, packMessages, readOnly }:
           Speichern
         </Button>
         {state.message ? <span className="text-xs font-medium text-emerald-700">{state.message}</span> : null}
-        {state.error ? <span className="text-xs font-medium text-rose-700">{state.error}</span> : null}
+        {state.error ? <span role="alert" className="text-xs font-medium text-rose-700">{state.error}</span> : null}
       </div>
     </form>
   );

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Copy, CopyPlus, ExternalLink, FileDown, FileText, Mail, Pencil, Plus, Send } from "lucide-react";
 import { Badge, Button, ButtonLink, Card, CardHeader } from "@/components/ui";
+import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm";
 import { deleteOfferAction, markOfferSentAction, sendOfferEmailAction, setAbschlussBonusAction, setBankTransferAction, setPaymentReminderAction, setSepaAction } from "@/app/admin/vertrieb/offer-actions";
 import { ABSTAENDE_MIT_DATUM, ABSTAENDE_OHNE_DATUM, fmtTag } from "@/lib/angebot-zahlungserinnerung";
 import { abrechnungsplan, abrechnungstagKurz, VORAUSZAHLUNG_OHNE_ABRECHNUNGSTAG } from "@/lib/abrechnungstag";
@@ -117,6 +119,12 @@ export type OfferMailOptions = {
   entscheidung?: string | null;
 };
 
+/** Fehler als Toast statt Browser-Meldung (UX-Paket 1, 19.12.2026). */
+function useFehler() {
+  const toast = useToast();
+  return (m?: string) => toast.show({ message: m || "Das hat nicht geklappt. Bitte noch einmal versuchen.", tone: "error" });
+}
+
 export function DealOffersCard({
   newOfferHref,
   offers,
@@ -155,6 +163,8 @@ export function DealOffersCard({
     setTimeout(() => setMsg(null), 4000);
   };
   const router = useRouter();
+  const fehler = useFehler();
+  const bestaetigen = useConfirm();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   const current = offers.find((o) => o.status !== "superseded");
@@ -170,7 +180,7 @@ export function DealOffersCard({
       const res = await fn();
       setBusy(null);
       if (!res.ok) {
-        alert(res.error ?? "Fehler");
+        fehler(res.error);
         return;
       }
       onOk?.();
@@ -375,8 +385,11 @@ export function DealOffersCard({
                 onDone={flash}
                 loeschen={
                   current.status !== "accepted" && !current.acceptedAt && (!current.paymentStatus || current.paymentStatus === "none")
-                    ? () => {
-                        if (!confirm(`Angebot ${current.number} wirklich löschen? Der Link funktioniert danach nicht mehr.`)) return;
+                    ? async () => {
+                        if (
+                          !(await bestaetigen({ title: `Angebot ${current.number} wirklich löschen?`, message: "Der Link funktioniert danach nicht mehr.", confirmLabel: "Löschen", tone: "danger" }))
+                        )
+                          return;
                         run(current.id, () => deleteOfferAction(current.id), "Angebot gelöscht");
                       }
                     : undefined
@@ -431,6 +444,7 @@ function AbschlussBonusFrist({ offer, onDone }: { offer: DealOfferRow; onDone: (
   const tag = offer.abschlussBonusBis ? berlinTag(offer.abschlussBonusBis) : "";
   const [date, setDate] = useState(tag);
   const [pending, start] = useTransition();
+  const fehler = useFehler();
   const betrag = eur(offer.abschlussBonus ?? 0);
   if (offer.abschlussBonusGewaehrt != null) {
     return <p className="text-xs font-medium text-emerald-700" data-abschlussbonus>Abschlussbonus {eur(offer.abschlussBonusGewaehrt)} genutzt</p>;
@@ -449,7 +463,7 @@ function AbschlussBonusFrist({ offer, onDone }: { offer: DealOfferRow; onDone: (
         e.preventDefault();
         start(async () => {
           const res = await setAbschlussBonusAction(offer.id, { bis: date });
-          if (!res.ok) alert(res.error);
+          if (!res.ok) fehler(res.error);
           else onDone(`Abschlussbonus gilt bis ${fmtTag(date)}, 23:59 Uhr`);
         });
       }}
@@ -475,6 +489,7 @@ function AbschlussBonusFrist({ offer, onDone }: { offer: DealOfferRow; onDone: (
 /** „Später zahlen erlauben“: zeigt auf der Angebotsseite nach der Annahme „Ich zahle später, erinnern Sie mich am …“. */
 function PayLaterToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: string) => void }) {
   const [pending, start] = useTransition();
+  const fehler = useFehler();
   return (
     <label className="flex items-center gap-2 border-t border-[color:var(--border)] pt-2" data-pay-later-toggle>
       <input
@@ -486,7 +501,7 @@ function PayLaterToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: 
           const allow = e.target.checked;
           start(async () => {
             const res = await setPaymentReminderAction(offer.id, { allowPayLater: allow });
-            if (!res.ok) alert(res.error);
+            if (!res.ok) fehler(res.error);
             else onDone(allow ? "Später zahlen erlaubt" : "Später zahlen nicht mehr erlaubt");
           });
         }}
@@ -499,6 +514,7 @@ function PayLaterToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: 
 /** „Überweisung erlauben“ (nur auf Anfrage, Ole 17.11.2026): Option „Per Überweisung zahlen“ auf der Angebotsseite. */
 function BankTransferToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: string) => void }) {
   const [pending, start] = useTransition();
+  const fehler = useFehler();
   const [days, setDays] = useState(String(offer.bankTransferDays));
   if (!offer.ueberweisungVerfuegbar) return null;
   if (offer.zahlweise === "ueberweisung") {
@@ -511,7 +527,7 @@ function BankTransferToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (m
   const save = (allow: boolean, d: string) =>
     start(async () => {
       const res = await setBankTransferAction(offer.id, { allow, days: d });
-      if (!res.ok) alert(res.error);
+      if (!res.ok) fehler(res.error);
       else onDone(allow ? `Überweisung erlaubt (${d} Tage)` : "Überweisung nicht mehr erlaubt");
     });
   return (
@@ -535,6 +551,7 @@ function BankTransferToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (m
 /** „Lastschrift anbieten“ (Ole, 14.12.2026): Lastschrift zuerst und empfohlen auf der Angebotsseite, z. B. bei kleinen Beträgen. */
 function SepaToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: string) => void }) {
   const [pending, start] = useTransition();
+  const fehler = useFehler();
   if (offer.zahlweise === "ueberweisung") return null;
   return (
     <label className="flex items-center gap-2 border-t border-[color:var(--border)] pt-2" data-lastschrift-toggle>
@@ -547,7 +564,7 @@ function SepaToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: stri
           const allow = e.target.checked;
           start(async () => {
             const res = await setSepaAction(offer.id, allow);
-            if (!res.ok) alert(res.error);
+            if (!res.ok) fehler(res.error);
             else onDone(allow ? "Lastschrift wird angeboten und empfohlen" : "Nur noch Karte");
           });
         }}
@@ -561,10 +578,11 @@ function SepaToggle({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: stri
 function PaymentReminder({ offer, onDone }: { offer: DealOfferRow; onDone: (msg: string) => void }) {
   const [date, setDate] = useState(offer.paymentReminderAt ?? "");
   const [pending, start] = useTransition();
+  const fehler = useFehler();
   const save = (input: Parameters<typeof setPaymentReminderAction>[1], msg: string) =>
     start(async () => {
       const res = await setPaymentReminderAction(offer.id, input);
-      if (!res.ok) alert(res.error);
+      if (!res.ok) fehler(res.error);
       else onDone(msg);
     });
   const max = offer.paymentReminderAt ? ABSTAENDE_MIT_DATUM.length : ABSTAENDE_OHNE_DATUM.length;

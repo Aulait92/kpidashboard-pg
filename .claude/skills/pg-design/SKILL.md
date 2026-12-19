@@ -33,12 +33,14 @@ Die Regeln aus AGENTS.md gelten weiter; dieser Skill bündelt sie zu einem Ablau
 - **Weniger ist mehr:** kein erklärender Absatz, wo ein guter Titel reicht. Hinweistexte höchstens ein Satz.
 - **Seltenes verstecken** (aufklappen, „Mehr“, Einstellungen), Häufiges sichtbar und mit einem Klick erreichbar.
 - **Standardwerte statt Pflichtfelder.** Automatisch, wo möglich.
-- **Sofortige Rückmeldung:** Aktion wirkt sofort, Toast mit „Rückgängig“, wo möglich. Kein `alert()`.
+- **Sofortige Rückmeldung:** Aktion wirkt sofort, Toast mit „Rückgängig“, wo möglich. Kein `alert()`, kein `window.confirm`:
+  Rückfragen mit `useConfirm()` bzw. `ConfirmSubmitButton` (`ui/confirm.tsx`).
 - **Nichts Leeres:** jede Liste mit `EmptyState` und klarer nächster Handlung, beim Laden `Skeleton`.
 - **Fehler** sagen, was zu tun ist („Bitte anrufen oder …“), nicht nur, was schiefging.
 - **Icons nur `lucide-react`**, keine Emojis in der Oberfläche.
 - **Gleiche Dinge gleich:** Status-Chips immer über `statusToneClass()`, gleiche Begriffe überall (Lead, Termin,
-  Abschluss, Einrichtung, Heute, Zahlen, Chats).
+  Abschluss, Einrichtung, Heute, Zahlen, Nachrichten; Termin-Ergebnis „Abschluss“, „Angebot folgt“, „Kein Interesse“,
+  „Etwas anderes“, „Nicht erschienen“; Handlung „Nächsten Schritt festlegen“, Zustand „Kein nächster Schritt“).
 - **Admin** (`/admin`) nach denselben Regeln, Priorität hat aber der Vermittlerbereich `/buyer`.
 
 ## Textregeln

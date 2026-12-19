@@ -37,6 +37,7 @@ import { gesellschaftAusText, spartenGruppiert, type BuendelRegel, type Katalog 
 import { beitragsUebersicht, betrag, type SparteWahl, type Tarifauswahl } from "@/lib/tarifauswahl";
 import { bisherErlaubt, bisherHand } from "@/lib/bisheriger-vertrag";
 import { bisherTarifeAction, type BisherTarif } from "./neu-actions";
+import { autoFokus } from "@/lib/autofokus";
 
 const eur = (n: number) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
 const Punkt = ({ farbe }: { farbe: string }) => <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: farbe }} aria-hidden />;
@@ -478,7 +479,7 @@ function SparteSuche({ ohne, dazu }: { ohne: string[]; dazu: (key: string) => vo
             aria-controls={listeId}
             aria-label="Versicherung suchen"
             placeholder="Suchen, z. B. PKV oder Kfz"
-            autoFocus
+            autoFocus={autoFokus()}
             enterKeyHint="done"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -625,7 +626,7 @@ export function BeitragGesamt({
   );
 }
 
-const FELD = "h-10 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border-strong)] bg-white px-2.5 text-sm sm:h-9";
+const FELD = "h-10 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border-strong)] bg-white px-2.5 text-base sm:text-sm sm:h-9";
 const ANDERER = "__anderer__";
 
 /**

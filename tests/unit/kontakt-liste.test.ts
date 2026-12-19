@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  ausgeblendetWhere,
   eingangKurz,
+  phaseBlendetAus,
   frischUnberuehrt,
   istZuTun,
   kontaktAnsicht,
@@ -35,11 +37,42 @@ describe("Verlorene ausblenden (Ole, 08.12.2026)", () => {
     expect(verloreneWhere("zeigen")).toEqual({});
     expect(verloreneWhere("nur")).toEqual({ status: { in: [...LOST_STATUSES] } });
     expect(LOST_STATUSES).toEqual(expect.arrayContaining(["Kein Interesse", "Disqualifiziert", "Disqualified", "Nicht qualifiziert"]));
-    const aus = verloreneWhere("aus") as { OR: unknown[] };
-    expect(aus.OR).toContainEqual({ status: null });
-    expect(aus.OR).toContainEqual({ NOT: { status: { in: [...LOST_STATUSES] } } });
+    const aus = verloreneWhere("aus") as { OR: { AND?: { OR?: unknown[] }[] }[] };
+    const offen = aus.OR[0].AND!;
+    expect(offen[0].OR).toContainEqual({ status: null });
+    expect(offen[0].OR).toContainEqual({ NOT: { status: { in: [...LOST_STATUSES, "Abschluss"] } } });
     // wartende Antwort im Chat: bleibt sichtbar
     expect(aus.OR).toContainEqual({ conversations: { some: { needsAttention: true } } });
+  });
+});
+
+describe("Nur offene Kontakte: auch Abschlüsse ausblenden (Ole, 19.12.2026)", () => {
+  it("„aus“ blendet Status Abschluss und gesetztes Abschlussdatum aus", () => {
+    const aus = verloreneWhere("aus") as { OR: { AND?: unknown[] }[] };
+    expect(aus.OR[0].AND).toContainEqual({ closedAt: null });
+    expect(JSON.stringify(aus.OR[0])).toContain("Abschluss");
+  });
+  it("fällige Wiedervorlage (z. B. Police beim Kunden) bleibt sichtbar, ohne Datum keine solche Ausnahme", () => {
+    const bis = new Date("2026-12-19T23:59:59+01:00");
+    expect((verloreneWhere("aus", bis) as { OR: unknown[] }).OR).toContainEqual({ followUpAt: { lte: bis } });
+    expect((verloreneWhere("aus") as { OR: unknown[] }).OR).toHaveLength(2);
+  });
+  it("„nur“ zeigt weiter nur Verlorene, alte Links mit verlorene=aus|zeigen|nur gelten weiter", () => {
+    expect(verloreneWhere("nur")).toEqual({ status: { in: [...LOST_STATUSES] } });
+    expect(verloreneModus("aus")).toBe("aus");
+    expect(verloreneModus("zeigen")).toBe("zeigen");
+    expect(verloreneModus("nur")).toBe("nur");
+  });
+  it("Suche, Phase Abschluss/Kein Interesse und der Filter „Weiteres Produkt anbieten“ zeigen alle", () => {
+    expect(verloreneModus(null, { suche: true })).toBe("zeigen");
+    expect(phaseBlendetAus(["Abschluss"])).toBe(true);
+    expect(phaseBlendetAus(["Kein Interesse"])).toBe(true);
+    expect(phaseBlendetAus(["Termin vereinbart"])).toBe(false);
+    expect(phaseBlendetAus(undefined)).toBe(false);
+    expect(verloreneModus("aus", { crossSell: true })).toBe("zeigen");
+  });
+  it("ausgeblendet = verloren oder gewonnen", () => {
+    expect(ausgeblendetWhere()).toEqual({ OR: [{ status: { in: [...LOST_STATUSES, "Abschluss"] } }, { closedAt: { not: null } }] });
   });
 });
 

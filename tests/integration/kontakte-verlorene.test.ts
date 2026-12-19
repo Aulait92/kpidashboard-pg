@@ -106,6 +106,39 @@ describe("Kontakte: Verlorene ausblenden", () => {
     expect((await liste(team, { ansicht: "alle", phase: "kein-interesse" })).namen).toEqual(["Kein Interesse"]);
   });
 
+  it("Nur offene Kontakte (Ole, 19.12.2026): Abschlüsse auch ausgeblendet, Zähler passen, Suche und Phase Abschluss zeigen sie", async () => {
+    const c = await makeCustomer();
+    ids.push(c.id);
+    await lead(c.id, "Offen", "Neuer Lead");
+    await lead(c.id, "Kunde", "Abschluss", { reached: true, closedAt: new Date() });
+    await lead(c.id, "Kunde Police", "Abschluss", { reached: true, closedAt: new Date(), followUpAt: new Date(Date.now() - 3_600_000) });
+    await lead(c.id, "Verloren", "Kein Interesse", { reached: true });
+    const team: TeamCtx = { customerId: c.id, userId: null, teamRole: "owner" };
+
+    const standard = await liste(team, { ansicht: "alle" });
+    // Kunde mit fälliger Wiedervorlage (Police) bleibt als Aufgabe sichtbar
+    expect(standard.namen).toEqual(["Kunde Police", "Offen"]);
+    expect(standard.zaehler["Alle"]).toBe(2);
+    expect(standard.feld).toMatchObject({ standard: "aus", leer: "zeigen" });
+    // alte Links: verlorene=zeigen zeigt alles
+    const alle = await liste(team, { ansicht: "alle", verlorene: "zeigen" });
+    expect(alle.namen).toHaveLength(4);
+    expect(alle.zaehler["Alle"]).toBe(4);
+    expect((await liste(team, { q: "Kunde" })).namen).toEqual(["Kunde", "Kunde Police"]);
+    expect((await liste(team, { ansicht: "alle", phase: "abschluss" })).namen).toEqual(["Kunde", "Kunde Police"]);
+  });
+
+  it("nur Abschlüsse: Chip und Handlung „Alle anzeigen“ im leeren Zustand", async () => {
+    const c = await makeCustomer();
+    ids.push(c.id);
+    await lead(c.id, "Kunde", "Abschluss", { reached: true, closedAt: new Date() });
+    const team: TeamCtx = { customerId: c.id, userId: null, teamRole: "owner" };
+    const leer = await liste(team, { ansicht: "alle" });
+    expect(leer.namen).toEqual([]);
+    expect(leer.feld).toBeDefined();
+    expect(leer.anzeigenHref).toBe("/buyer/kontakte?ansicht=alle&verlorene=zeigen");
+  });
+
   it("ohne verlorene Kontakte kein Chip (spart Platz auf dem Handy)", async () => {
     const c = await makeCustomer();
     ids.push(c.id);

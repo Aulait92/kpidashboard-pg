@@ -216,7 +216,7 @@ export function AppDemoRahmen({ ziele }: { ziele: DemoTourZiele }) {
             <button
               type="button"
               onClick={() => gehe(schritt! + 1)}
-              className="h-10 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[color:var(--brand-dark)]"
+              className="h-10 rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 text-sm font-semibold text-white hover:bg-[color:var(--brand-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2"
               data-demo-tour-weiter
             >
               {schritt! + 1 < schritte.length ? "Weiter" : "Fertig"}

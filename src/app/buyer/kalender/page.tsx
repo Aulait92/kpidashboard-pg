@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Ban, CalendarDays, CheckCircle2, Clock, Phone, Users } from "lucide-react";
 import { PageHeader } from "@/components/buyer-shell";
 import { buttonClass, Card, CardHeader } from "@/components/ui";
+import { ConfirmSubmitButton } from "@/components/ui/confirm";
 import { einstellungenKontext } from "@/lib/buyer-context";
 import { getOrCreateBookingSlug, PROVIDER_LABELS } from "@/lib/calendar";
 import { BookingLinkCard } from "@/components/booking-link-card";
@@ -124,7 +125,7 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
                   <p className="mt-0.5 text-sm text-[color:var(--muted)]">Kalender der Agentur über Ihr Konto, zum Wechseln erst trennen.</p>
                 </div>
                 <form action={disconnectNativeCalendarAction} className="shrink-0">
-                  <button className={buttonClass("secondary", "sm")}>Trennen</button>
+                  <ConfirmSubmitButton confirm={{ title: "Kalender trennen?", message: "Neue Termine landen danach nicht mehr in diesem Kalender. Sie können ihn jederzeit wieder verbinden.", confirmLabel: "Trennen", tone: "danger" }} className={buttonClass("secondary", "sm")}>Trennen</ConfirmSubmitButton>
                 </form>
               </div>
             ) : (
@@ -171,9 +172,13 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
                       <CheckCircle2 className="h-4 w-4" /> Kalender-Link hinterlegt
                     </span>
                     <form action={removeIcsAction}>
-                      <button type="submit" disabled={ro} className={buttonClass("ghost", "sm")}>
+                      <ConfirmSubmitButton
+                        confirm={{ title: "Kalender-Link entfernen?", message: "Belegte Zeiten aus diesem Kalender zählen danach nicht mehr.", confirmLabel: "Entfernen", tone: "danger" }}
+                        disabled={ro}
+                        className={buttonClass("ghost", "sm")}
+                      >
                         Entfernen
-                      </button>
+                      </ConfirmSubmitButton>
                     </form>
                   </div>
                 ) : (
@@ -205,9 +210,9 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
                     {own!.accountEmail ? ` (${own!.accountEmail})` : ""} verbunden. Ein Kalender genügt, bitte trennen.
                   </span>
                   <form action={disconnectOwnCalendarAction}>
-                    <button className={buttonClass("secondary", "sm")} disabled={ro}>
+                    <ConfirmSubmitButton confirm={{ title: "Diesen Kalender trennen?", message: "Termine landen danach nur noch im anderen verbundenen Kalender.", confirmLabel: "Trennen", tone: "danger" }} className={buttonClass("secondary", "sm")} disabled={ro}>
                       Trennen
-                    </button>
+                    </ConfirmSubmitButton>
                   </form>
                 </div>
               ) : null}
@@ -249,9 +254,9 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
                     <BeraterAllianzForm action={saveBeraterAllianzAction} resources={personen.resources} resourceId={own!.allianzResourceId} email={own!.accountEmail ?? ctx.email} readOnly={ro} />
                   ) : null}
                   <form action={disconnectOwnCalendarAction}>
-                    <button className={buttonClass("ghost", "sm")} disabled={ro}>
+                    <ConfirmSubmitButton confirm={{ title: "Kalender trennen?", message: "Neue Termine landen danach nicht mehr in diesem Kalender. Sie können ihn jederzeit wieder verbinden.", confirmLabel: "Trennen", tone: "danger" }} className={buttonClass("ghost", "sm")} disabled={ro}>
                       Trennen
-                    </button>
+                    </ConfirmSubmitButton>
                   </form>
                 </div>
               </details>
@@ -284,9 +289,9 @@ export default async function OwnCalendarPage({ searchParams }: { searchParams: 
                 {own!.accountEmail ? ` (${own!.accountEmail})` : ""}
               </span>
               <form action={disconnectOwnCalendarAction}>
-                <button className={buttonClass("ghost", "sm")} disabled={ro}>
+                <ConfirmSubmitButton confirm={{ title: "Kalender trennen?", message: "Neue Termine landen danach nicht mehr in diesem Kalender. Sie können ihn jederzeit wieder verbinden.", confirmLabel: "Trennen", tone: "danger" }} className={buttonClass("ghost", "sm")} disabled={ro}>
                   Trennen
-                </button>
+                </ConfirmSubmitButton>
               </form>
             </div>
           ) : (

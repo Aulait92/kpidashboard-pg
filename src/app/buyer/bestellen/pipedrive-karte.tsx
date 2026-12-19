@@ -7,8 +7,9 @@ import { useActionState } from "react";
 import { CheckCircle2, Workflow } from "lucide-react";
 import { Badge, Button, Card, CardHeader } from "@/components/ui";
 import { pipedriveTestenAction, pipedriveTrennenAction, pipedriveVerbindenAction, type PipedriveState } from "./pipedrive-actions";
+import { ConfirmSubmitButton } from "@/components/ui/confirm";
 
-const input = "h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-sm outline-none focus:border-[color:var(--brand)]";
+const input = "h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 text-base sm:text-sm outline-none focus:border-[color:var(--brand)]";
 
 function Meldung({ s }: { s: PipedriveState }) {
   if (s.error) return <p className="text-sm text-rose-700" role="alert">{s.error}</p>;
@@ -78,9 +79,13 @@ export function PipedriveKarte(p: {
               <div className="space-y-4 pt-2">
                 <TokenForm label="Token ändern" disabled={p.disabled} />
                 <form action={trennAction} className="flex flex-wrap items-center gap-3">
-                  <button type="submit" disabled={trennPending || p.disabled} className="min-h-10 text-sm font-medium text-rose-700 hover:underline">
+                  <ConfirmSubmitButton
+                    confirm={{ title: "Pipedrive trennen?", message: "Neue Leads kommen danach nicht mehr als Deal in Pipedrive an.", confirmLabel: "Trennen", tone: "danger" }}
+                    disabled={trennPending || p.disabled}
+                    className="min-h-10 text-sm font-medium text-rose-700 hover:underline"
+                  >
                     Pipedrive trennen
-                  </button>
+                  </ConfirmSubmitButton>
                   <Meldung s={trenn} />
                 </form>
               </div>

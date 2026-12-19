@@ -96,7 +96,7 @@ export function SpeedToLeadCard({
                         {b.label}
                       </span>
                       {isAvg ? (
-                        <span className="rounded-full bg-[color:var(--brand)] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                        <span className="rounded-full bg-[color:var(--brand)] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
                           Ihr Ø
                         </span>
                       ) : null}

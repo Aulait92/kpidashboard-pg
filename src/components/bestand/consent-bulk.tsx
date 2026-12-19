@@ -33,7 +33,7 @@ export function ConsentBulkButton({ count, preview, readOnly }: { count: number;
             </p>
           ) : (
             <>
-              {state.error ? <p className="text-rose-700">{state.error}</p> : null}
+              {state.error ? <p role="alert" className="text-rose-700">{state.error}</p> : null}
               <Button type="submit" variant="primary" size="md" className="w-full" disabled={pending || readOnly}>
                 {de(count)} Kunden fragen
               </Button>

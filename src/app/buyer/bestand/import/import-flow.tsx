@@ -8,7 +8,7 @@ import { MB } from "@/lib/file-upload";
 import { FIELD_GROUPS, FIELDS, groupRows, importWarning, mappingIssues, type FieldKey, type Mapping } from "@/lib/bestand/rows";
 import { analyzeImportAction, runImportAction, type AnalyzeState, type ImportState } from "../actions";
 
-const select = "h-10 w-full rounded-[var(--radius-sm)] border bg-white px-2 text-sm text-[color:var(--foreground)]";
+const select = "h-10 w-full rounded-[var(--radius-sm)] border bg-white px-2 text-base sm:text-sm text-[color:var(--foreground)]";
 const de = (n: number) => n.toLocaleString("de-DE");
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
@@ -110,7 +110,7 @@ export function ImportFlow({ agentConfirm = null }: { agentConfirm?: { text: str
             </Button>
           ) : null}
           <p className="w-full text-sm text-[color:var(--muted)]">Eine Zeile je Kunde oder je Vertrag, Gesundheitsangaben werden nie übernommen.</p>
-          {analysis.error ? <p className="w-full text-rose-700">{analysis.error}</p> : null}
+          {analysis.error ? <p role="alert" className="w-full text-rose-700">{analysis.error}</p> : null}
         </form>
       </Card>
 
@@ -295,12 +295,12 @@ export function ImportFlow({ agentConfirm = null }: { agentConfirm?: { text: str
                         rows={2}
                         maxLength={500}
                         placeholder="z. B. Antragsformular Kfz, Abschnitt Datenschutz: „Sie können der Verwendung Ihrer E-Mail-Adresse für Werbung jederzeit widersprechen.“"
-                        className="mt-1 w-full rounded-[var(--radius-sm)] border border-amber-200 bg-white px-3 py-2 text-sm text-[color:var(--foreground)]"
+                        className="mt-1 w-full rounded-[var(--radius-sm)] border border-amber-200 bg-white px-3 py-2 text-base sm:text-sm text-[color:var(--foreground)]"
                       />
                     </label>
                     <label className="block text-xs font-medium">
                       Hinweis gegeben seit (optional)
-                      <input type="date" name="hinweis_date" className="mt-1 h-10 rounded-[var(--radius-sm)] border border-amber-200 bg-white px-3 text-sm text-[color:var(--foreground)]" />
+                      <input type="date" name="hinweis_date" className="mt-1 h-10 rounded-[var(--radius-sm)] border border-amber-200 bg-white px-3 text-base sm:text-sm text-[color:var(--foreground)]" />
                     </label>
                     <label className="flex items-start gap-2">
                       <input type="checkbox" name="hinweis_confirm" className="mt-0.5 h-4 w-4" />
@@ -340,7 +340,7 @@ export function ImportFlow({ agentConfirm = null }: { agentConfirm?: { text: str
                   </label>
                 </div>
               ) : null}
-              {result.error ? <p className="text-rose-700">{result.error}</p> : null}
+              {result.error ? <p role="alert" className="text-rose-700">{result.error}</p> : null}
               {result.message ? (
                 <p className="text-emerald-700">
                   {result.message}{" "}

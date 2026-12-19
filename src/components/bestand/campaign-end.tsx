@@ -32,7 +32,7 @@ export function CampaignEndButton({ id, waiting, readOnly }: { id: string; waiti
             <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" data-campaign-end-confirm />
             <span>Ich möchte diese Kampagne endgültig beenden.</span>
           </label>
-          {state.error ? <p className="font-medium text-rose-700">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="font-medium text-rose-700">{state.error}</p> : null}
           <Button type="submit" variant="danger" size="md" className="w-full" disabled={pending || readOnly} icon={pending ? Loader2 : Square} data-campaign-end-submit>
             Kampagne beenden
           </Button>

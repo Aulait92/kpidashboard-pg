@@ -6,6 +6,7 @@ import { sendUsage } from "@/lib/usage-client";
 import { error as hapticError, impact, success as hapticSuccess } from "@/lib/haptics";
 import { feiern, GLUECKWUNSCH } from "@/lib/konfetti";
 import { Leo } from "@/components/leo";
+import { ConfirmProvider } from "./confirm";
 
 // Kurze Rückmeldung nach einer Aktion, optional mit „Rückgängig".
 // Sitzt unten mittig (am Handy über der Tab-Leiste) und verschwindet von selbst.
@@ -62,7 +63,8 @@ export function ToastProvider({ children, maskottchen = false }: { children: Rea
 
   return (
     <ToastContext.Provider value={{ show }}>
-      {children}
+      {/* Rückfragen im App-Stil (ui/confirm.tsx) überall dort, wo es Toasts gibt */}
+      <ConfirmProvider>{children}</ConfirmProvider>
       {/* Abschluss-Toast über dem Blatt „Abschluss gespeichert“, das gleichzeitig aufgeht (sonst abgedunkelt dahinter);
           am Handy oben, damit er die Knöpfe des Blatts unten nicht verdeckt */}
       <div
@@ -94,7 +96,7 @@ export function ToastProvider({ children, maskottchen = false }: { children: Rea
                   toast.onAction?.();
                   setToast(null);
                 }}
-                className="ml-1 shrink-0 rounded-md px-2 py-1 text-sm font-semibold text-sky-300 hover:bg-white/10"
+                className="-my-1.5 ml-1 inline-flex min-h-10 shrink-0 items-center rounded-md px-3 text-sm font-semibold text-sky-300 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
               >
                 {toast.actionLabel}
               </button>

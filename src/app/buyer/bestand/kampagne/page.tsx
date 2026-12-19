@@ -447,7 +447,7 @@ export default async function CampaignSetup({ searchParams }: { searchParams: Pr
               </summary>
               <label className="block pb-3 text-xs font-medium text-[color:var(--muted)]">
                 Höchstens pro Tag
-                <input name="dailyLimit" type="number" min={10} max={1000} defaultValue={150} className="mt-1 block h-10 w-32 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-sm text-[color:var(--foreground)]" />
+                <input name="dailyLimit" type="number" min={10} max={1000} defaultValue={150} className="mt-1 block h-10 w-32 rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-base sm:text-sm text-[color:var(--foreground)]" />
                 <span className="mt-1 block font-normal">Kunden mit höherem Jahresbeitrag zuerst. E-Mails werktags 8 bis 18 Uhr mit Pausen, langsam starten schützt Nummer und Postfach.</span>
               </label>
             </details>
@@ -504,7 +504,7 @@ export default async function CampaignSetup({ searchParams }: { searchParams: Pr
                   {occasion === "cross_sell" || occasion === "renewal" ? (
                     <label className="block text-xs font-medium text-[color:var(--muted)]">
                       Thema
-                      <input name="topic" defaultValue={topic ?? ""} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-sm text-[color:var(--foreground)]" />
+                      <input name="topic" defaultValue={topic ?? ""} className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] px-3 text-base sm:text-sm text-[color:var(--foreground)]" />
                       {occasion === "renewal" || weiteres ? (
                         <span className="mt-1 block font-normal">{occasion === "renewal" ? "Sonst die Sparte des Vertrags, der abläuft." : "Leer lassen: die naheliegende Ergänzung je Kunde."}</span>
                       ) : null}

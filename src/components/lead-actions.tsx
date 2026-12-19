@@ -36,6 +36,7 @@ import { falscheNummerResult } from "@/app/buyer/next-step-actions";
 import { Button, Card } from "@/components/ui";
 import { ActionSheet, Sheet, type SheetAction } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import { useConfirm } from "@/components/ui/confirm";
 import { StornoDialog, type StornogrundOption } from "@/components/storno-dialog";
 import { PHASE_DOT, findPhaseIn, statusToneClass, type LeadStatus, type PipelinePhase } from "@/lib/products";
 import { formatPhone } from "@/lib/format";
@@ -121,6 +122,7 @@ const QUICK = [
 export function LeadHeaderActions(p: Props) {
   const router = useRouter();
   const toast = useToast();
+  const bestaetigen = useConfirm();
   const [, start] = useTransition();
   const [open, setOpen] = useState<"phase" | "more" | "followup" | "storno" | "erase" | "lost" | "termin" | "chat" | null>(null);
   const { done: stepDone } = useStepDone();
@@ -194,8 +196,8 @@ export function LeadHeaderActions(p: Props) {
     ...(p.isTest ? [{ label: "Testlead löschen", icon: Trash2, tone: "danger" as const, onSelect: () => setTimeout(deleteTest, 0) }] : []),
   ];
 
-  function deleteTest() {
-    if (!window.confirm("Testlead mit Chat und Termin löschen?")) return;
+  async function deleteTest() {
+    if (!(await bestaetigen({ title: "Testlead mit Chat und Termin löschen?", confirmLabel: "Löschen", tone: "danger" }))) return;
     start(async () => {
       const res = await deleteOwnTestLeadAction(p.leadId);
       if (!res.ok) return toast.show({ message: res.error ?? "Löschen hat nicht geklappt.", tone: "error" });
@@ -534,7 +536,7 @@ export function LeadHeaderActions(p: Props) {
         open={open === "erase"}
         onClose={() => setOpen(null)}
         title="Daten löschen?"
-        message="Für Löschwünsche nach DSGVO. Name, Telefon, E-Mail, Angaben, Notizen, Chats und Termine werden endgültig gelöscht. Für Abrechnung und Zahlen bleibt ein anonymer Eintrag."
+        message="Für Löschwünsche nach DSGVO. Name, Telefon, E-Mail, Angaben, Notizen, Nachrichten und Termine werden endgültig gelöscht. Für Abrechnung und Zahlen bleibt ein anonymer Eintrag."
       >
         <div className="space-y-2 p-5">
           <p className="text-xs text-[color:var(--muted)]">Termine in Ihrem eigenen Kalender bitte zusätzlich dort löschen.</p>
@@ -614,7 +616,7 @@ function ActionTile({
               <div className="flex flex-wrap gap-2">
                 {explain.actions.map((a) =>
                   a.href ? (
-                    <a key={a.label} href={a.href} className="inline-flex items-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 py-2 font-semibold text-white">
+                    <a key={a.label} href={a.href} className="inline-flex items-center rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 py-2 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
                       {a.label}
                     </a>
                   ) : (
@@ -705,7 +707,7 @@ function ChatStartSheet({
         {!whatsappConnected ? (
           <>
             <p className="text-[color:var(--muted)]">WhatsApp ist in Ihrem Konto noch nicht verbunden. Danach schreibt Ihr Assistent neue Leads automatisch an.</p>
-            <a href="/buyer/einrichtung#whatsapp" className="inline-flex rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 py-2 font-semibold text-white">
+            <a href="/buyer/einrichtung#whatsapp" className="inline-flex rounded-[var(--radius-sm)] bg-[color:var(--brand)] px-4 py-2 font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2">
               WhatsApp verbinden
             </a>
           </>
@@ -728,7 +730,7 @@ function ChatStartSheet({
             <p className="text-[color:var(--muted)]">
               Mit {gebeugt(name) ?? "diesem Lead"} gibt es noch keinen Chat. Wir senden die freigegebene Erstnachricht (passend zur Ansprache) an +{phone}. Antwortet der Lead, geht es im Chat weiter.
             </p>
-            {error ? <p className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-rose-800">{error}</p> : null}
+            {error ? <p role="alert" className="rounded-[var(--radius-sm)] bg-rose-50 px-3 py-2 text-rose-800">{error}</p> : null}
             <Button variant="primary" size="md" icon={MessageCircle} className="w-full" disabled={pending} onClick={go}>
               {pending ? "Wird gesendet …" : "Erstnachricht senden"}
             </Button>
@@ -774,7 +776,7 @@ export function LeadNotes({ leadId, initial }: { leadId: string; initial: string
           {state === "saving" ? "Speichert …" : state === "saved" ? "Gespeichert" : ""}
         </span>
       </div>
-      <textarea
+      <textarea aria-label="Notiz"
         rows={5}
         value={value}
         onChange={(e) => setValue(e.target.value)}

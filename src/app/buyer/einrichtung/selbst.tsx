@@ -38,7 +38,7 @@ export function TestleadSelbst({ phone, readOnly, schonGetestet }: { phone: stri
           <Send className="h-4 w-4" /> {pending ? "Wird gesendet …" : "Testlead an mich"}
         </button>
       </div>
-      {state.error ? <p className="text-sm font-medium text-rose-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="text-sm font-medium text-rose-700">{state.error}</p> : null}
     </form>
   );
 }
