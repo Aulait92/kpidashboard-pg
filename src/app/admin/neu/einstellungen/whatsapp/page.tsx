@@ -5,6 +5,9 @@ import { EinstellungSeite, LinkZeile, LISTE } from "@/components/admin-neu/einst
 import { Card } from "@/components/ui";
 import { NEU } from "@/lib/admin-neu/navigation";
 import { requireAuth } from "@/lib/vertrieb/auth";
+import { prisma } from "@/lib/prisma";
+import { metaSignupConfig } from "@/lib/whatsapp/meta-signup";
+import { WaFlowStandard } from "@/app/admin/kunden/[id]/whatsapp/flow-schalter";
 
 export const metadata = { title: "WhatsApp | performancegrowth Admin" };
 
@@ -15,11 +18,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   await connection();
   await requireAuth();
   const { support } = await searchParams;
+  const settings = await prisma.setupSettings.findUnique({ where: { id: "default" }, select: { waConnectFlow: true } }).catch(() => null);
   return (
     <EinstellungSeite pfad="/admin/neu/einstellungen/whatsapp">
       <div className="[&>section]:mt-0 [&>section]:rounded-[var(--radius-lg)] [&>section]:shadow-[var(--shadow-md)]" data-funktion="route-get--support-whatsapp-verbinden-360dialog">
         <SupportInboxCard status={support ?? null} />
       </div>
+      <Card>
+        <WaFlowStandard konfiguriert={metaSignupConfig() !== null} standard={settings?.waConnectFlow ?? null} />
+      </Card>
       <Card>
         <ul className={LISTE}>
           <LinkZeile href={`${NEU}/werkzeuge/meta-gebuehren`} icon={Receipt} titel="Meta-Gebühren" text="Kosten je Kunde und Monat" />

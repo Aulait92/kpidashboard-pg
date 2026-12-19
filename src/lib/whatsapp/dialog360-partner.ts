@@ -217,14 +217,15 @@ export type CreateClientResult = { kind: "ok"; clientId: string } | { kind: "exi
  * 360dialog schickt die Einladung (Passwort festlegen). Danach meldet sich der Kunde an und verbindet die Nummer
  * über den Partner-Link, ohne die allgemeine Registrierung (die den Partner verliert). Kunden-ID als partner_payload.
  */
-export async function createPartnerClient(cfg: PartnerConfig, input: { email: string; name: string; customerId: string }): Promise<CreateClientResult> {
+export async function createPartnerClient(cfg: PartnerConfig, input: { email: string; name: string; customerId: string; sendEmail?: boolean }): Promise<CreateClientResult> {
   const base = `${cfg.hubUrl}/api/v2/partners/${encodeURIComponent(cfg.partnerId)}`;
   let res: Response;
   try {
     res = await fetch(`${base}/account_sharing/clients`, {
       method: "POST",
       headers: { "X-API-Key": cfg.apiKey, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email: input.email, name: input.name.slice(0, 120), send_client_email: true, is_initial_onboarding_client: true }),
+      // sendEmail false: Meta-Fenster bei uns (lib/whatsapp/meta-signup.ts), der Kunde braucht kein Login bei 360dialog
+      body: JSON.stringify({ email: input.email, name: input.name.slice(0, 120), send_client_email: input.sendEmail ?? true, is_initial_onboarding_client: true }),
       signal: AbortSignal.timeout(15_000),
     });
   } catch (err) {
@@ -257,4 +258,55 @@ export async function createPartnerClient(cfg: PartnerConfig, input: { email: st
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
   return { kind: "ok", clientId };
+}
+
+export type SubmitNumberResult =
+  | { kind: "ok" }
+  | { kind: "retry"; afterSeconds: number }
+  | { kind: "error"; status: number; message: string; errorCode: string | null };
+
+/**
+ * Nummer aus dem Meta-Fenster bei uns (Partner-Hosted Embedded Signup) an 360dialog übergeben:
+ * POST /api/v2/partners/<PARTNER_ID>/account_sharing/numbers
+ * { solution_id, waba_external_id, waba_business_id?, client_id?, channel_external_id?, is_partner_hosted_es: true }.
+ * Eins von client_id bzw. waba_business_id ist Pflicht. 360dialog registriert die Nummer, abonniert den Webhook der WABA
+ * und legt den Channel an (Partner-Webhook channel_created / channel_running). 503 = später erneut (Retry-After).
+ * Quelle: docs.360dialog.com/partner/onboarding/partner-hosted-embedded-signup (Step 3), API-Referenz Account Sharing.
+ */
+export async function submitPartnerHostedNumber(
+  cfg: PartnerConfig,
+  input: { solutionId: string; wabaId: string; businessId?: string | null; clientId?: string | null; phoneNumberId?: string | null },
+): Promise<SubmitNumberResult> {
+  const body: Record<string, unknown> = { solution_id: input.solutionId, waba_external_id: input.wabaId, is_partner_hosted_es: true };
+  if (input.clientId) body.client_id = input.clientId;
+  if (input.businessId) body.waba_business_id = input.businessId;
+  if (input.phoneNumberId) body.channel_external_id = input.phoneNumberId;
+  let res: Response;
+  try {
+    res = await fetch(`${cfg.hubUrl}/api/v2/partners/${encodeURIComponent(cfg.partnerId)}/account_sharing/numbers`, {
+      method: "POST",
+      headers: { "X-API-Key": cfg.apiKey, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch (err) {
+    const timeout = err instanceof Error && /timeout|abort/i.test(err.name + err.message);
+    return { kind: "error", status: 0, message: timeout ? "Zeitüberschreitung" : err instanceof Error ? err.message.slice(0, 200) : "Netzwerkfehler", errorCode: timeout ? "timeout" : null };
+  }
+  if (res.ok) return { kind: "ok" };
+  if (res.status === 503) {
+    const after = Number(res.headers.get("retry-after"));
+    return { kind: "retry", afterSeconds: Number.isFinite(after) && after > 0 ? after : 30 };
+  }
+  const text = await res.text().catch(() => "");
+  let message = text.slice(0, 300);
+  let errorCode: string | null = null;
+  try {
+    const meta = (JSON.parse(text) as { meta?: { developer_message?: string; error_code?: string } }).meta;
+    message = meta?.developer_message?.slice(0, 300) ?? message;
+    errorCode = meta?.error_code ?? null;
+  } catch {
+    /* Rohtext */
+  }
+  return { kind: "error", status: res.status, message, errorCode };
 }

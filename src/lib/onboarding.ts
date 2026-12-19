@@ -30,6 +30,7 @@ import { offerProducts } from "@/components/offer-document";
 import { selfConnectEnabled } from "@/lib/whatsapp/dialog360-partner";
 import { validLoginEmail } from "@/lib/login-email";
 import { videoLinkNoetig } from "@/lib/video-raum";
+import { postfachEntfaellt } from "@/lib/postfach-ablauf";
 import { ersterAbrechnungstag } from "@/lib/abrechnungstag";
 import { istPpl, mitKampagnen, mitSoftware, normalizePackage, PACKAGE_LABEL, PPL_NUR_LEADS, prepayFreeMonthsFor, rhythmusFuer } from "@/lib/offer-pricing";
 
@@ -574,14 +575,20 @@ export function onboardingChecklist(ob: OnboardingFull, offer: { paymentStatus: 
         done: kalenderSchrittFertig(ob.customer, !!skip("calendar"), !!skip(EINLADUNG_TEST_KEY) || !!ob.liveAt),
         at: null,
       },
-      {
-        key: "mailbox",
-        label: "E-Mail-Postfach verbunden",
-        owner: "kunde",
-        // Verbunden (ein Login reicht) oder „Meine Gesellschaft erlaubt das nicht“ (E-Mail-Funktionen aus)
-        done: ob.customer.mailFeaturesOff || ob.customer.users.some((u) => !!u.mailConnection),
-        at: null,
-      },
+      // Allianz- und Signal-Iduna-Vertreter (Ole, 19.12.2026): Postfach-Schritt entfällt ganz, zählt nicht mit
+      ...(postfachEntfaellt(ob)
+        ? []
+        : [
+            {
+              key: "mailbox",
+              label: "E-Mail-Postfach verbunden",
+              owner: "kunde" as const,
+              // Verbunden (ein Login reicht), ohne Postfach weiter (stepSkips.mailbox, Service-Mails laufen weiter) oder
+              // E-Mail-Funktionen aus (mailFeaturesOff, Ausweg in den Einstellungen)
+              done: ob.customer.mailFeaturesOff || !!skip("mailbox") || ob.customer.users.some((u) => !!u.mailConnection),
+              at: null,
+            },
+          ]),
       {
         key: "whatsapp",
         label: "WhatsApp-Nummer verbunden",
@@ -706,7 +713,7 @@ export const CUSTOMER_SETUP_KEYS = ["questionnaire", "provision", "erstinfo", "m
 
 /** Übersprungene Schritte (Onboarding.stepSkips): Grund und Zeitpunkt je Schritt. */
 export type StepSkip = { at: string; reason: string };
-export const STEP_SKIP_KEYS = ["calendar", "whatsapp", "bestandImport", "reviewLink", "team", "policenGesundheit"] as const;
+export const STEP_SKIP_KEYS = ["calendar", "whatsapp", "bestandImport", "reviewLink", "team", "policenGesundheit", "mailbox"] as const;
 export type StepSkipKey = (typeof STEP_SKIP_KEYS)[number];
 export function stepSkipOf(raw: unknown, key: string): StepSkip | null {
   if (!raw || typeof raw !== "object") return null;

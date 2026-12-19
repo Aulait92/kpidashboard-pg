@@ -26,8 +26,11 @@ async function assignedChannelIds(exceptCustomerId?: string): Promise<Set<string
 }
 
 /** Passende Nummern für einen Kunden (reine Funktion, für Tests). */
-export function matchChannelsForCustomer(channels: PartnerChannel[], customer: { id: string; emails: string[] }, taken: Set<string>): PartnerChannel[] {
+export function matchChannelsForCustomer(channels: PartnerChannel[], customer: { id: string; emails: string[]; wabaId?: string | null }, taken: Set<string>): PartnerChannel[] {
   const free = channels.filter((c) => !taken.has(c.id) && c.availability !== "cancelled" && c.availability !== "inactive");
+  // Meta-Fenster bei uns (lib/whatsapp/meta-signup.ts): WABA-ID aus dem Fenster ist eindeutig
+  const byWaba = customer.wabaId ? free.filter((c) => c.wabaExternalId === customer.wabaId) : [];
+  if (byWaba.length) return byWaba;
   const byPayload = free.filter((c) => c.partnerPayload === customer.id);
   if (byPayload.length) return byPayload;
   const emails = new Set(customer.emails.map((e) => e.toLowerCase()));
@@ -57,7 +60,7 @@ async function connect(customerId: string, ch: PartnerChannel, via: string, acto
 export async function checkConnection(customerId: string, actor: { id?: string; role: string } = { role: "kunde" }): Promise<CheckResult> {
   const cfg = partnerConfig();
   if (!cfg) return { status: "error", reason: "Partner-Zugang nicht eingerichtet" };
-  const acc = await prisma.whatsAppAccount.findUnique({ where: { customerId }, select: { status: true, apiKeyEnc: true, phoneNumber: true } });
+  const acc = await prisma.whatsAppAccount.findUnique({ where: { customerId }, select: { status: true, apiKeyEnc: true, phoneNumber: true, wabaId: true } });
   if (acc?.status === "connected" && acc.apiKeyEnc) return { status: "connected", phone: acc.phoneNumber };
   const customer = await prisma.customer.findUnique({ where: { id: customerId }, select: { id: true, users: { where: { role: "BUYER" }, select: { email: true } } } });
   if (!customer) return { status: "error", reason: "Konto nicht gefunden" };
@@ -67,7 +70,7 @@ export async function checkConnection(customerId: string, actor: { id?: string; 
   } catch (err) {
     return { status: "error", reason: err instanceof Error ? err.message : String(err) };
   }
-  const matches = matchChannelsForCustomer(channels, { id: customer.id, emails: customer.users.map((u) => u.email).filter(Boolean) as string[] }, await assignedChannelIds(customerId));
+  const matches = matchChannelsForCustomer(channels, { id: customer.id, emails: customer.users.map((u) => u.email).filter(Boolean) as string[], wabaId: acc?.wabaId }, await assignedChannelIds(customerId));
   if (!matches.length) return { status: "not_found" };
   if (matches.length > 1) return { status: "ambiguous", count: matches.length };
   return connect(customerId, matches[0], "check", actor);
@@ -96,11 +99,19 @@ export async function freePartnerChannels(): Promise<PartnerChannel[]> {
 export async function autoMatchChannels(): Promise<{ connected: number }> {
   const cfg = partnerConfig();
   if (!cfg) return { connected: 0 };
-  const [channels, taken] = await Promise.all([listPartnerChannels(cfg, 50), assignedChannelIds()]);
+  const [channels, taken, offen] = await Promise.all([
+    listPartnerChannels(cfg, 50),
+    assignedChannelIds(),
+    // Meta-Fenster bei uns: Konten mit WABA-ID, aber noch ohne Channel (lib/whatsapp/meta-signup.ts)
+    prisma.whatsAppAccount.findMany({ where: { dialog360ChannelId: null, wabaId: { not: null }, apiKeyEnc: null }, select: { customerId: true, wabaId: true }, take: 200 }),
+  ]);
+  const kundeZuWaba = new Map(offen.map((a) => [a.wabaId!, a.customerId]));
   let connected = 0;
   for (const ch of channels) {
-    if (!ch.partnerPayload || taken.has(ch.id)) continue;
-    const c = await prisma.customer.findUnique({ where: { id: ch.partnerPayload }, select: { id: true, whatsAppAccount: { select: { status: true, apiKeyEnc: true } } } });
+    if (taken.has(ch.id)) continue;
+    const kundeId = (ch.wabaExternalId ? kundeZuWaba.get(ch.wabaExternalId) : undefined) ?? ch.partnerPayload;
+    if (!kundeId) continue;
+    const c = await prisma.customer.findUnique({ where: { id: kundeId }, select: { id: true, whatsAppAccount: { select: { status: true, apiKeyEnc: true } } } });
     if (!c || (c.whatsAppAccount?.status === "connected" && c.whatsAppAccount.apiKeyEnc)) continue;
     const r = await connect(c.id, ch, "webhook", { role: "system" });
     if (r.status === "connected") connected++;

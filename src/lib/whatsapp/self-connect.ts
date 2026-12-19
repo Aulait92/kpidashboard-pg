@@ -24,7 +24,7 @@ async function customerName(customerId: string): Promise<string> {
 }
 
 /** Aufgabe für uns (am verknüpften Vertriebskontakt, sonst ohne Kontakt) + Push. */
-async function adminFollowUp(customerId: string, problem: string): Promise<void> {
+export async function adminFollowUp(customerId: string, problem: string): Promise<void> {
   const name = await customerName(customerId);
   const contact = await prisma.salesContact.findFirst({ where: { customerId }, select: { id: true } }).catch(() => null);
   await prisma.salesTask
@@ -95,8 +95,8 @@ export async function completeSelfConnect(input: { customerId: string; userId: s
   // Channel merken (ohne Key) – so kann der Cron später nachholen.
   await prisma.whatsAppAccount.upsert({
     where: { customerId },
-    create: { customerId, provider: "360dialog", status: "pending", dialog360ChannelId: channelId, dialog360ClientId: clientId },
-    update: { dialog360ChannelId: channelId, ...(clientId ? { dialog360ClientId: clientId } : {}) },
+    create: { customerId, provider: "360dialog", status: "pending", dialog360ChannelId: channelId, dialog360ClientId: clientId, connectFlow: "einladung" },
+    update: { dialog360ChannelId: channelId, connectFlow: "einladung", ...(clientId ? { dialog360ClientId: clientId } : {}) },
   });
   const res = await finishChannel(customerId, channelId, clientId);
   await audit("whatsapp.self_connect", {

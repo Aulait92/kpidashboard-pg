@@ -304,6 +304,51 @@ export function stepsAfterInvite(path: ConnectPath): GuideStep[] {
   return GUIDES[path].steps.filter((s) => !s.beforeLogin);
 }
 
+/** Prüfpunkte, die nur beim Einladungs-Weg gelten (Meta-Fenster bei uns: keine E-Mail von 360dialog). */
+export const NUR_EINLADUNG: readonly string[] = [MAILBOX];
+
+/**
+ * Schritte beim Meta-Fenster bei uns (Embedded Signup, lib/whatsapp/meta-signup.ts): keine Einladung, keine Anmeldung bei
+ * 360dialog. Kurz und ohne Bildschirmfotos, weil Meta die Fenster je nach Konto leicht anders zeigt.
+ */
+export function metaFensterSteps(path: ConnectPath): GuideStep[] {
+  const nummer: GuideStep =
+    path === "business"
+      ? {
+          where: "whatsapp",
+          title: "Nummer aus der WhatsApp Business App wählen und QR-Code scannen",
+          text: "Wählen Sie Ihre bestehende Nummer. In der WhatsApp Business App auf Ihrem Handy kommt eine Nachricht: Tippen Sie darauf und scannen Sie den QR-Code auf dem Bildschirm. Den Chatverlauf müssen Sie nicht teilen.",
+          pitfall: "Keine Nachricht bekommen? App aktualisieren und öffnen, dann den Schritt im Fenster wiederholen.",
+        }
+      : {
+          where: "meta",
+          title: "Nummer eingeben und mit Code bestätigen",
+          text: "Land Deutschland (+49), Nummer ohne führende 0. Den Code bekommen Sie per SMS oder Anruf (bei Festnetz per Anruf).",
+          pitfall: `${NOT_DISPLAY_NAME} Fordern Sie den Code nicht mehrmals kurz hintereinander an, sonst sperrt Meta die Nummer für einige Stunden.`,
+        };
+  return [
+    ...(path === "privat" ? GUIDES.privat.steps.filter((s) => s.where === "whatsapp" && s.beforeLogin) : []),
+    { where: "app", title: "Auf „Mit Facebook verbinden“ tippen", text: "Ein Fenster von Meta öffnet sich. Melden Sie sich mit Ihrem Facebook-Login an und klicken Sie auf „Weiter“." },
+    {
+      where: "meta",
+      title: "Portfolio und WhatsApp-Konto wählen",
+      text: "Wählen Sie Ihr eigenes Unternehmensportfolio, meist dasselbe wie für Ihr Werbekonto, und legen Sie ein neues WhatsApp-Konto an.",
+      pitfall: "Ihr Portfolio fehlt? Dann sind Sie dort kein Admin. Lassen Sie sich Admin-Rechte geben.",
+    },
+    nummer,
+    {
+      where: "meta",
+      title: "Angaben prüfen und bestätigen",
+      text: "Name wie im Impressum, Zeitzone „Europe/Berlin“. Unter „Improve your experience“ entfernen Sie beide Häkchen, dann „Fertig“ bzw. „Finish“.",
+    },
+    {
+      where: "app",
+      title: "Zurück bei uns: „Fast geschafft“",
+      text: "Das Fenster schließt sich von selbst. Nach wenigen Minuten steht hier „Verbunden“, Sie müssen nichts weiter tun.",
+    },
+  ];
+}
+
 /** Text zum Fehlerfall nach der Rückkehr: was tun. */
 export const ERROR_HELP = [
   "Pop-up blockiert: im Browser für diese Seite erlauben und noch einmal verbinden.",
