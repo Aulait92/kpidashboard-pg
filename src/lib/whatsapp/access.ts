@@ -13,7 +13,12 @@ export async function hasWhatsAppInbox(customerId: string): Promise<boolean> {
   if (agent?.active || inboxReady(account)) return true;
   // Ole, 15.11.2026: Einladung oder halb fertige Verbindung zählt nicht als Postfach.
   // Gab es schon Gespräche (z. B. Verbindung später getrennt), bleiben die Chats sichtbar.
-  if (!account) return false;
+  if (!account) {
+    // Interne Testkunden (Ole, 20.12.2026, Agentur Peter Pan): Nachrichten mit den Test- bzw. Demo-Chats auch ohne
+    // verbundenes WhatsApp zeigen, damit sich der Bereich vorführen und durchklicken lässt
+    const c = await prisma.customer.findUnique({ where: { id: customerId }, select: { plan: true } });
+    if (c?.plan !== "internal") return false;
+  }
   return (await prisma.conversation.count({ where: { customerId }, take: 1 })) > 0;
 }
 
