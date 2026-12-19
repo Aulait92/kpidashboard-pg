@@ -662,3 +662,24 @@ export async function saveProvisionSatzAction(key: string, werte: Record<string,
   revalidatePath("/buyer", "layout");
   return { ok: true };
 }
+
+/**
+ * „Meta-Konto freigeben“, ein Bildschirm des geführten Ablaufs (lib/meta-ablauf.ts): Antwort bzw. Bestätigung speichern
+ * und direkt zum nächsten Bildschirm des (ggf. neuen) Pfads.
+ */
+export async function saveMetaSchrittAction(_prev: SetupState, fd: FormData): Promise<SetupState> {
+  let ob;
+  try {
+    ({ ob } = await requireCustomer());
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Nicht möglich." };
+  }
+  const { leseMetaAblauf, metaSpeichern, metaNachbarn } = await import("@/lib/meta-ablauf");
+  const { schrittHref } = await import("@/lib/einrichtung-ablauf");
+  const teil = str(fd, "teil", 40);
+  const r = metaSpeichern(leseMetaAblauf(ob.metaAblauf), teil, str(fd, "wert", 20) || null);
+  if (!r.ok) return { error: r.error };
+  await prisma.onboarding.update({ where: { id: ob.id }, data: { metaAblauf: r.ablauf as unknown as Prisma.InputJsonValue } });
+  revalidatePath("/buyer/einrichtung");
+  redirect(schrittHref("metaAccess", metaNachbarn(r.ablauf, teil as never).weiter ?? "eintragen"));
+}

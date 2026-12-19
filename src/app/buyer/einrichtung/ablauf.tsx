@@ -14,8 +14,8 @@ import { saveAngabeTeilAction, saveErstinfoAction, saveErstinfoTeilAction, saveI
 const FELD = inputClass("h-12 text-base sm:h-12 sm:text-base");
 /** Mehrzeilige Felder: Höhe aus rows, nicht die feste h-12 von FELD (sonst abgeschnitten, Ole 19.12.2026). */
 const TEXTFELD = inputClass("h-auto resize-none py-3 text-base leading-snug sm:h-auto sm:text-base");
-const HAUPT = buttonClass("primary", "md", "h-auto min-h-[52px] w-full whitespace-normal py-3 text-base font-semibold");
-const OPTION =
+export const HAUPT = buttonClass("primary", "md", "h-auto min-h-[52px] w-full whitespace-normal py-3 text-base font-semibold");
+export const OPTION =
   "flex min-h-[56px] w-full items-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--border-strong)] bg-white/70 px-4 py-3 text-left text-base transition hover:border-[color:var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand)] focus-visible:ring-offset-2 disabled:opacity-60 aria-pressed:border-[color:var(--brand)] aria-pressed:bg-white aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-[color:var(--brand)] aria-pressed:shadow-md";
 
 /** Fehlerzeile direkt unter der Frage (Bildschirmleser lesen sie vor). */
