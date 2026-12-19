@@ -719,7 +719,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
               </>
             ) : null
           }
-          hilfe={hilfeBox}
         />
       );
       weiterKnopf = false;
