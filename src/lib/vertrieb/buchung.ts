@@ -275,9 +275,11 @@ export type BookingInput = {
   email: string;
   /** Ziffern international ohne „+“ (normalizePhone) */
   phone: string;
+  /** Agentur oder Firma; leer, wenn nicht angegeben (öffentliche Buchung: freiwillig) */
   company: string;
   /** null: unbekannt (vom Team gebucht) */
   role: Rolle | null;
+  /** Gewählte Sparte; leer, wenn nicht angegeben (freiwillig) */
   interest: string;
   message: string | null;
   /** Weitere Gäste der Kalendereinladung (nur vom Team gebucht, Ole, 20.11.2026) */
@@ -294,7 +296,8 @@ export function einladungsAdressen(raw: string): { email: string; weitere: strin
   return { email: alle[0], weitere: alle.slice(1, 10) };
 }
 
-export type InputError = "name" | "email" | "phone" | "company" | "role" | "interest" | "consent";
+/** Pflichtangaben der öffentlichen Buchung. Agentur/Firma und Interesse sind freiwillig (Ole, 20.12.2026). */
+export type InputError = "name" | "email" | "phone" | "role" | "consent";
 
 export function parseBookingInput(fd: FormData): { ok: true; input: BookingInput } | { ok: false; error: InputError } {
   const str = (k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -308,18 +311,19 @@ export function parseBookingInput(fd: FormData): { ok: true; input: BookingInput
   if (name.length < 2) return { ok: false, error: "name" };
   if (!EMAIL_RE.test(email)) return { ok: false, error: "email" };
   if (!phone) return { ok: false, error: "phone" };
-  if (!company) return { ok: false, error: "company" };
   if (!ROLLEN.some((r) => r.key === role)) return { ok: false, error: "role" };
-  if (!interest) return { ok: false, error: "interest" };
   if (fd.get("consent") !== "on") return { ok: false, error: "consent" };
   return { ok: true, input: { name, email, phone, company, role: role as Rolle, interest, message } };
 }
+
+/** „Name (Firma)“, ohne Klammern, wenn keine Firma angegeben ist. */
+const nameMitFirma = (i: BookingInput) => (i.company ? `${i.name} (${i.company})` : i.name);
 
 const roleLabel = (r: Rolle) => ROLLEN.find((x) => x.key === r)?.label ?? r;
 
 function answersOf(i: BookingInput): string {
   return [
-    `Agentur/Firma: ${i.company}`,
+    i.company ? `Agentur/Firma: ${i.company}` : null,
     i.phone ? `Telefon: +${i.phone}` : null,
     i.role ? `Vertreter oder Makler: ${roleLabel(i.role)}` : null,
     i.interest ? `Interesse: ${i.interest}` : null,
@@ -411,13 +415,13 @@ async function reserveAndCreate(opts: {
   try {
     const teamsUrl = await teamsLinkFuer({ mode: t.mode, provider: adapter.provider, video: opts.video, bestehend: opts.teamsJoinUrl }, () =>
       import("@/lib/vertrieb/teams-meeting").then(async ({ createTeamsMeeting }) =>
-        (await createTeamsMeeting({ subject: `${t.title}: ${opts.input.name} (${opts.input.company})`, start, end })).joinUrl,
+        (await createTeamsMeeting({ subject: `${t.title}: ${nameMitFirma(opts.input)}`, start, end })).joinUrl,
       ),
     );
     const event = await adapter.createEvent({
       start,
       end,
-      summary: `${t.title}: ${opts.input.name} (${opts.input.company})`,
+      summary: `${t.title}: ${nameMitFirma(opts.input)}`,
       // Die Beschreibung sehen die Gäste (Ole, 18.11.2026): nur Begrüßung, Link bzw. Telefon und Verschieben/Absagen.
       // Interna (CRM-Link, Antworten, „vom Team eingetragen“) stehen im CRM, Push und Terminübersicht.
       description: gastBeschreibung({ name: opts.input.name, mode: t.mode, videoUrl: teamsUrl ?? t.videoUrl, phone, manageUrl: manageLink(manageToken) }),
@@ -564,7 +568,7 @@ export async function bookSalesMeeting(opts: {
     name: input.name,
     text_reminder_number: `+${input.phone}`,
     questions_and_answers: [
-      { question: "Agentur/Firma", answer: input.company },
+      ...(input.company ? [{ question: "Agentur/Firma", answer: input.company }] : []),
       { question: "Telefon", answer: `+${input.phone}` },
     ],
   };
@@ -610,7 +614,7 @@ export async function bookSalesMeeting(opts: {
   await recordCrm(contactId, res.meetingId, t, opts.start, res.joinUrl, note, `Termin über die Buchungsseite gebucht: ${t.title} am ${fmtDateTime(opts.start)}`).catch((e) =>
     reportError(e, "vertrieb-buchung-crm"),
   );
-  await pushOle(`📅 Neue ${t.title}: ${input.name}`, `${whenShort(opts.start)} Uhr · ${input.company}`, contactId, `sales-booking:${res.meetingId}`);
+  await pushOle(`📅 Neue ${t.title}: ${input.name}`, [`${whenShort(opts.start)} Uhr`, input.company].filter(Boolean).join(" · "), contactId, `sales-booking:${res.meetingId}`);
   await sendInviteeMail(res.meetingId, "booked");
   await mailOle("booked", contactId, { title: t.title, startAt: opts.start, name: input.name, email: input.email, joinUrl: res.joinUrl, answers: answersOf(input) });
   const { sendTerminConfirmation } = await import("@/lib/vertrieb/termin-whatsapp");

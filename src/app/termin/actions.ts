@@ -11,29 +11,13 @@ import {
   recordPreparation,
   rescheduleSalesMeeting,
   verifyContactToken,
-  type InputError,
 } from "@/lib/vertrieb/buchung";
+import { anspracheTermin, buchungsFehler, eingabeFehler } from "@/lib/vertrieb/termin-texte";
 
 // Öffentliche Vertriebs-Buchung (/termin), ohne Login: alles serverseitig prüfen.
 
-const INPUT_ERRORS: Record<InputError, string> = {
-  name: "Bitte geben Sie Ihren Vor- und Nachnamen an.",
-  email: "Bitte geben Sie eine gültige E-Mail-Adresse an.",
-  phone: "Bitte geben Sie eine gültige Telefonnummer an.",
-  company: "Bitte geben Sie Ihre Agentur oder Firma an.",
-  role: "Bitte wählen Sie, ob Sie Vertreter oder Makler sind.",
-  interest: "Bitte wählen Sie Ihr Interesse.",
-  consent: "Bitte bestätigen Sie die Einwilligung.",
-};
-
-const BOOK_ERRORS = {
-  unavailable: "Die Online-Buchung ist gerade nicht verfügbar. Bitte schreiben Sie uns an ole.kannapinn@performancegrowth.de.",
-  slot: "Diese Uhrzeit ist nicht mehr buchbar. Bitte wählen Sie eine andere.",
-  taken: "Diese Uhrzeit ist gerade vergeben worden. Bitte wählen Sie eine andere.",
-  error: "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-  not_found: "Dieser Link ist ungültig.",
-  closed: "Dieser Termin kann nicht mehr geändert werden.",
-} as const;
+// Fehlermeldungen in der Ansprache der Seite: eingebettet (einbetten=1) Du, sonst Sie (lib/vertrieb/termin-texte.ts).
+const BOOK_ERRORS = buchungsFehler("sie");
 
 const embedQ = (fd: FormData) => (fd.get("einbetten") === "1" ? "einbetten=1&" : "");
 
@@ -48,20 +32,22 @@ function valuesOf(fd: FormData): Record<string, string> {
 
 export async function bookTerminAction(_prev: TerminFormState, fd: FormData): Promise<TerminFormState> {
   const values = valuesOf(fd);
-  if (!checkLimit("publicBooking", await requestIp()).ok) return { error: "Gerade gehen sehr viele Buchungen ein. Bitte versuchen Sie es in ein paar Minuten erneut.", values };
+  const an = anspracheTermin(fd.get("einbetten") === "1");
+  const fehler = buchungsFehler(an);
+  if (!checkLimit("publicBooking", await requestIp()).ok) return { error: fehler.zuViele, values };
   // Bot-Falle: unsichtbares Feld ausgefüllt UND blitzschnell abgeschickt
   const renderedAt = Number(fd.get("rendered_at") ?? 0);
-  if (String(fd.get("zq_hp_field") ?? "").trim() && (!renderedAt || Date.now() - renderedAt < 3000)) return { error: BOOK_ERRORS.error, values };
+  if (String(fd.get("zq_hp_field") ?? "").trim() && (!renderedAt || Date.now() - renderedAt < 3000)) return { error: fehler.error, values };
 
   const type = await loadBookingType(String(fd.get("art") ?? ""));
-  if (!type?.active) return { error: BOOK_ERRORS.unavailable, values };
+  if (!type?.active) return { error: fehler.unavailable, values };
   const start = new Date(String(fd.get("start") ?? ""));
-  if (Number.isNaN(start.getTime())) return { error: "Bitte wählen Sie eine Uhrzeit.", values };
+  if (Number.isNaN(start.getTime())) return { error: fehler.zeit, values };
   const parsed = parseBookingInput(fd);
-  if (!parsed.ok) return { error: INPUT_ERRORS[parsed.error], values };
+  if (!parsed.ok) return { error: eingabeFehler(an)[parsed.error], values };
 
   const res = await bookSalesMeeting({ type, start, input: parsed.input, knownContactId: verifyContactToken(String(fd.get("k") ?? "")) });
-  if (!res.ok) return { error: BOOK_ERRORS[res.error], values: { ...values, start: res.error === "taken" || res.error === "slot" ? "" : values.start } };
+  if (!res.ok) return { error: fehler[res.error], values: { ...values, start: res.error === "taken" || res.error === "slot" ? "" : values.start } };
   const q = `${embedQ(fd)}gebucht=1`;
   redirect(type.thanksPage ? `/termin/danke/${res.manageToken}?${q}` : `/termin/verwalten/${res.manageToken}?${q}`);
 }
@@ -70,7 +56,7 @@ export async function rescheduleTerminAction(_prev: TerminFormState, fd: FormDat
   if (!checkLimit("publicBooking", await requestIp()).ok) return { error: "Bitte versuchen Sie es in ein paar Minuten erneut." };
   const token = String(fd.get("token") ?? "");
   const start = new Date(String(fd.get("start") ?? ""));
-  if (Number.isNaN(start.getTime())) return { error: "Bitte wählen Sie eine Uhrzeit." };
+  if (Number.isNaN(start.getTime())) return { error: BOOK_ERRORS.zeit };
   const res = await rescheduleSalesMeeting(token, start);
   if (!res.ok) return { error: BOOK_ERRORS[res.error] };
   redirect(`/termin/verwalten/${res.token}?${embedQ(fd)}verschoben=1`);

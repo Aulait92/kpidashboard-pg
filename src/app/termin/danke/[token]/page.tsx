@@ -5,6 +5,7 @@ import { Vorbereitung } from "@/components/termin/vorbereitung";
 import { meetingByToken, PREPARATION_YOUTUBE_ID, publicSalesBookingUrl } from "@/lib/vertrieb/buchung";
 import { recordPreparationAction } from "../../actions";
 import { terminMetadata } from "../../booking-page";
+import { anspracheTermin, bestaetigungText, terminTexte } from "@/lib/vertrieb/termin-texte";
 
 export const metadata = { ...terminMetadata, title: "Vielen Dank · performancegrowth" };
 
@@ -22,6 +23,9 @@ export default async function TerminDankePage({
   const { token } = await params;
   const sp = await searchParams;
   const embed = sp.einbetten === "1";
+  // Eingebettet (Buchung auf performancegrowth.de) weiter in Du, aus der Bestätigungsmail in Sie
+  const an = anspracheTermin(embed);
+  const t = terminTexte(an);
   const m = await meetingByToken(token);
   if (!m) {
     return (
@@ -40,15 +44,15 @@ export default async function TerminDankePage({
       <div className="flex items-start gap-3">
         <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{m.status === "GEPLANT" ? "Vielen Dank, Ihr Termin steht" : "Vielen Dank"}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{m.status === "GEPLANT" ? t.dankeTitel : "Vielen Dank"}</h1>
           <p className="mt-1 text-sm text-[color:var(--muted)]">
             {m.title}, {when}
           </p>
         </div>
       </div>
-      {m.bookingType?.confirmText ? <p className="mt-5 text-sm leading-relaxed">{m.bookingType.confirmText}</p> : null}
+      {m.bookingType?.confirmText ? <p className="mt-5 text-sm leading-relaxed">{bestaetigungText(m.bookingType.confirmText, an)}</p> : null}
       <div className="mt-4">
-        <Vorbereitung youtubeId={PREPARATION_YOUTUBE_ID} onWatched={recordPreparationAction.bind(null, token, "video")} />
+        <Vorbereitung title={t.videoTitel} youtubeId={PREPARATION_YOUTUBE_ID} onWatched={recordPreparationAction.bind(null, token, "video")} />
       </div>
       <a href={`/termin/verwalten/${token}${q}`} className="mt-5 block text-center text-sm text-[color:var(--muted)] underline">
         Termin verschieben oder absagen
