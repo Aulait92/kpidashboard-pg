@@ -10,8 +10,9 @@ type Action = (prev: TerminFormState, fd: FormData) => Promise<TerminFormState>;
 
 const input =
   "w-full rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-3 py-2.5 text-base transition focus:border-[color:var(--brand)] focus:outline-none focus:ring-2 focus:ring-[color:var(--brand)]/15";
+// Tippflächen mindestens 44 px (min-h-11), auch für Uhrzeiten und Vertreter/Makler
 const chip =
-  "cursor-pointer rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white py-2.5 text-center text-sm font-semibold tabular-nums transition hover:border-[color:var(--brand)] has-checked:border-[color:var(--brand)] has-checked:bg-[color:var(--brand)] has-checked:text-white";
+  "flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white py-2.5 text-center text-sm font-semibold tabular-nums transition hover:border-[color:var(--brand)] has-checked:border-[color:var(--brand)] has-checked:bg-[color:var(--brand)] has-checked:text-white";
 
 /**
  * Zeit wählen, dann (nur bei der Buchung) Kontaktdaten. Handy zuerst: Tage als waagerechte Leiste,
@@ -27,6 +28,7 @@ export function TerminForm({
   consentText = "",
   privacyUrl = "",
   submitLabel,
+  labels = { angaben: "Ihre Angaben", rolle: "Sie sind" },
 }: {
   action: Action;
   days: TerminDay[];
@@ -37,6 +39,8 @@ export function TerminForm({
   consentText?: string;
   privacyUrl?: string;
   submitLabel: string;
+  /** Überschriften in der Ansprache der Seite (eingebettet Du, sonst Sie; lib/vertrieb/termin-texte.ts) */
+  labels?: { angaben: string; rolle: string };
 }) {
   const [state, formAction, pending] = useActionState<TerminFormState, FormData>(action, {});
   const v = { ...prefill, ...state.values } as Record<string, string | undefined>;
@@ -95,13 +99,12 @@ export function TerminForm({
           </p>
           {fields ? (
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold">Ihre Angaben</h2>
+              <h2 className="text-sm font-semibold">{labels.angaben}</h2>
               <Field name="name" label="Vor- und Nachname" autoComplete="name" defaultValue={v.name} />
-              <Field name="company" label="Agentur oder Firma" autoComplete="organization" defaultValue={v.company} />
               <Field name="email" label="E-Mail" type="email" autoComplete="email" defaultValue={v.email} />
               <PhoneField name="phone" label="Telefon (für WhatsApp und Rückfragen)" defaultInternational={v.phone?.replace(/^\+/, "")} />
               <fieldset>
-                <legend className="mb-1 block text-xs font-medium text-[color:var(--muted)]">Sie sind</legend>
+                <legend className="mb-1 block text-xs font-medium text-[color:var(--muted)]">{labels.rolle}</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     ["vertreter", "Vertreter"],
@@ -114,12 +117,12 @@ export function TerminForm({
                   ))}
                 </div>
               </fieldset>
+              {/* Freiwillig (Ole, 20.12.2026): weniger Hürden vor der Buchung */}
+              <Field name="company" label="Agentur oder Firma (optional)" autoComplete="organization" defaultValue={v.company} required={false} />
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-[color:var(--muted)]">Interesse</span>
-                <select name="interest" required defaultValue={v.interest ?? ""} className={input}>
-                  <option value="" disabled>
-                    Sparte wählen
-                  </option>
+                <span className="mb-1 block text-xs font-medium text-[color:var(--muted)]">Interesse (optional)</span>
+                <select name="interest" defaultValue={v.interest ?? ""} className={input}>
+                  <option value="">Sparte wählen</option>
                   {interests.map((i) => (
                     <option key={i} value={i}>
                       {i}
@@ -133,7 +136,7 @@ export function TerminForm({
                   <textarea name="message" rows={3} maxLength={1000} defaultValue={v.message} className={input} />
                 </label>
               ) : (
-                <button type="button" onClick={() => setMessage(true)} className="text-sm font-semibold text-[color:var(--brand)] hover:underline">
+                <button type="button" onClick={() => setMessage(true)} className="min-h-11 text-sm font-semibold text-[color:var(--brand)] hover:underline">
                   Nachricht hinzufügen
                 </button>
               )}
@@ -148,8 +151,8 @@ export function TerminForm({
                 aria-hidden="true"
                 className="absolute -left-[9999px] h-0 w-0 opacity-0"
               />
-              <label className="flex items-start gap-2 pt-1 text-xs leading-relaxed text-[color:var(--muted)]">
-                <input type="checkbox" name="consent" required defaultChecked={v.consent === "on"} className="mt-0.5 h-4 w-4 shrink-0" />
+              <label className="flex cursor-pointer items-start gap-3 py-1 text-xs leading-relaxed text-[color:var(--muted)]">
+                <input type="checkbox" name="consent" required defaultChecked={v.consent === "on"} className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--brand)]" />
                 <span>
                   {consentText} Hinweise in der{" "}
                   <a href={privacyUrl} target="_blank" rel="noopener noreferrer" className="underline">
@@ -183,11 +186,25 @@ export function TerminForm({
   );
 }
 
-function Field({ name, label, type = "text", autoComplete, defaultValue }: { name: string; label: string; type?: string; autoComplete?: string; defaultValue?: string }) {
+function Field({
+  name,
+  label,
+  type = "text",
+  autoComplete,
+  defaultValue,
+  required = true,
+}: {
+  name: string;
+  label: string;
+  type?: string;
+  autoComplete?: string;
+  defaultValue?: string;
+  required?: boolean;
+}) {
   return (
     <label className="block">
       <span className="mb-1 block text-xs font-medium text-[color:var(--muted)]">{label}</span>
-      <input name={name} type={type} required autoComplete={autoComplete} defaultValue={defaultValue} className={input} />
+      <input name={name} type={type} required={required} autoComplete={autoComplete} defaultValue={defaultValue} className={input} />
     </label>
   );
 }

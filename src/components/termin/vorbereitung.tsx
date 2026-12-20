@@ -7,7 +7,15 @@ import { useEffect, useRef } from "react";
  * Hälfte des Videos einmal melden (nur mit Buchungs-Token, der Server vermerkt es am Kontakt). Den Fortschritt liefert
  * der YouTube-Player per postMessage (enablejsapi=1, Ereignis „listening“).
  */
-export function Vorbereitung({ youtubeId, onWatched }: { youtubeId: string; onWatched: () => Promise<void> }) {
+export function Vorbereitung({
+  youtubeId,
+  onWatched,
+  title = "Vorbereitung auf Ihren Termin",
+}: {
+  youtubeId: string;
+  onWatched: () => Promise<void>;
+  title?: string;
+}) {
   const sent = useRef(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const dauer = useRef(0);
@@ -39,7 +47,7 @@ export function Vorbereitung({ youtubeId, onWatched }: { youtubeId: string; onWa
     <iframe
       ref={frame}
       src={`https://www.youtube-nocookie.com/embed/${youtubeId}?enablejsapi=1&rel=0&playsinline=1`}
-      title="Vorbereitung auf Ihren Termin"
+      title={title}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen
       onLoad={anmelden}
