@@ -18,7 +18,7 @@
         "ambulant": "100 %",
         "selbstbehalt": "wählbar, bis 1.440 €",
         "bre": "bis 4 Monatsbeiträge",
-        "hilfsmittel": "100 %",
+        "hilfsmittel": "100 %, über 1.000 € 80 %",
         "ausland": "Europa, weltweit 6 Mon.",
         "stationaer": "Mehrbett, kein Wahlarzt",
         "zahnersatz": "60 %",
@@ -28,7 +28,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-krankenversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Krankenvollversicherung Komfort",
@@ -49,7 +49,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-krankenversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Krankenvollversicherung Premium",
@@ -70,7 +70,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-krankenversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
@@ -82,6 +82,7 @@
     "Wahlarzt: Komfort und Premium auch über die Höchstsätze der GOÄ; Kompakt nur Belegärzte bis zu den Höchstsätzen. Zahnprophylaxe 300, 400 bzw. 500 € im Jahr.",
     "Selbstbehalt nur ambulant, frei wählbar bis 1.440 €. Beitragsrückerstattung ab dem ersten leistungsfreien Jahr (2 Monatsbeiträge, steigend bis 4).",
     "Heilpraktiker, Osteopathie und Sehhilfen laut Seite versichert, Höhe je Paket nicht genannt. Hausarzt- und Generikaprinzip als Sparoption. Pflegezusatz im Paket nicht genannt.",
-    "Geprüft am 13.12.2026 an der Leistungstabelle der Produktseite auf wuerttembergische.de."
+    "Geprüft am 13.12.2026 an der Leistungstabelle der Produktseite auf wuerttembergische.de.",
+    "Hilfsmittel Kompakt laut Tabelle der Produktseite 100 %, sofern der Versicherer mit der Beschaffung beauftragt ist oder das Hilfsmittel nicht mehr als 1.000 € kostet, sonst 80 % (am 20.12.2026 korrigiert, statt „100 %“); Komfort und Premium 100 %."
   ]
 }

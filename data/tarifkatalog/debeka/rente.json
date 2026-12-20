@@ -28,7 +28,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.debeka.de/privatkunden/vorsorgensparen/zukunftalter/privatrente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Privatrente Chance Balance",
@@ -49,7 +49,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.debeka.de/privatkunden/vorsorgensparen/zukunftalter/privatrente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Privatrente Chance Invest",
@@ -70,7 +70,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.debeka.de/privatkunden/vorsorgensparen/zukunftalter/privatrente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

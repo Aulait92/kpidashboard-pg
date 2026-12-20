@@ -24,7 +24,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/ruerup-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "BasisRente IndexGarant",
@@ -41,7 +41,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.sparkassenversicherung.de/privatkunden/ruerup-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
@@ -51,6 +51,6 @@
     "SV SparkassenVersicherung (Baden-Württemberg, Hessen, Thüringen, Teile von Rheinland-Pfalz). Abruf 17.11.2026.",
     "Zwei Produktvarianten laut Seite: klassische BasisRente und BasisRente IndexGarant (TrendPortfolio Index, EURO STOXX 50, VolaIndexPerform, Deka-MultiAktiv Global, Climate Objective Index). Keine Empfehlung.",
     "Absicherung von Ehepartner und Kindern zusätzlich möglich. Garantierter Rentenfaktor nicht genannt.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
+    "Geprüft am 20.12.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
   ]
 }

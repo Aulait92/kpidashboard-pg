@@ -23,7 +23,7 @@
         "abbruch": "optional"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/reiseversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Travel-Paket",
@@ -38,7 +38,7 @@
         "abbruch": "inklusive"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/reiseversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Jahresrücktritt plus",
@@ -54,7 +54,7 @@
         "abbruch": "inklusive"
       },
       "quelle": "https://www.sparkassen-direkt.de/produkte/reiseversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
@@ -66,6 +66,6 @@
     "Produkt der URV Union Reiseversicherung AG. Drei Tarife laut Produktseite; Travel-Paket zusätzlich Auslandskrankenschutz und Krankenrücktransport für eine Reise. Keine Empfehlung; Travel-Paket als mittlere Stufe.",
     "Familientarif für bis zu zwei Erwachsene und Kinder unter 21. Versicherungssumme, Pandemie und Selbstbehalt-Höhe nicht genannt.",
     "Eine eigenständige Auslandsreise-Krankenversicherung gibt es nicht; sie ist nur im Travel-Paket enthalten.",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
+    "Geprüft am 20.12.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
   ]
 }

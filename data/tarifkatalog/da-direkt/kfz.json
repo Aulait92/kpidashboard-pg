@@ -28,7 +28,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.da-direkt.de/autoversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Autoversicherung Komfort",
@@ -50,7 +50,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.da-direkt.de/autoversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Autoversicherung Komfort Plus",
@@ -72,7 +72,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.da-direkt.de/autoversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

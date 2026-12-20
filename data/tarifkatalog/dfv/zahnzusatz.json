@@ -25,7 +25,7 @@
         "inlays": "50 %"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/zahngesundheit/zahnzusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-ZahnSchutz Komfort 70",
@@ -43,7 +43,7 @@
         "inlays": "70 %"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/zahngesundheit/zahnzusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-ZahnSchutz Premium 80",
@@ -61,7 +61,7 @@
         "inlays": "80 %"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/zahngesundheit/zahnzusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-ZahnSchutz Exklusiv 100",
@@ -79,7 +79,7 @@
         "inlays": "100 %"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/zahngesundheit/zahnzusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

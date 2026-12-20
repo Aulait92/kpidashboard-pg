@@ -31,7 +31,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vgh.de/de/bauen-wohnen/wohngebaeudeversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Wohngebäude Komfort",
@@ -55,7 +55,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vgh.de/de/bauen-wohnen/wohngebaeudeversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Wohngebäude Premium",
@@ -79,7 +79,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vgh.de/de/bauen-wohnen/wohngebaeudeversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

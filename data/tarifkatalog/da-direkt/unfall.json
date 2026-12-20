@@ -30,7 +30,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.da-direkt.de/unfallversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Unfallversicherung Komfort",
@@ -53,7 +53,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.da-direkt.de/unfallversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Unfallversicherung Top",
@@ -77,7 +77,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.da-direkt.de/unfallversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

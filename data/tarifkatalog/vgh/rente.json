@@ -22,7 +22,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vgh.de/de/altersvorsorge/rentenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "VGH PrivatRente Balance",
@@ -37,7 +37,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vgh.de/de/altersvorsorge/rentenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "VGH InvestRente",
@@ -49,7 +49,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vgh.de/de/altersvorsorge/fondsgebundene-rentenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

@@ -31,7 +31,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/berufsunfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "BU Premium",
@@ -55,7 +55,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/berufsunfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "BU Premium mit Pflege",
@@ -79,7 +79,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/berufsunfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

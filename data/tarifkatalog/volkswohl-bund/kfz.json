@@ -30,7 +30,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/204/documents/Tarifhighlights_PKW.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Kfz-Versicherung COMFORT",
@@ -54,7 +54,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/204/documents/Tarifhighlights_PKW.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Kfz-Versicherung BEST",
@@ -77,7 +77,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/204/documents/Tarifhighlights_PKW.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

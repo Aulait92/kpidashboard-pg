@@ -24,7 +24,7 @@
         "inlays": "80 bis 85 %"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/krankenversicherungen/zahn-zusatzversicherungen/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Zahnbehandlungs-Tarif",
@@ -35,13 +35,13 @@
         "zahnersatz": "nein",
         "implantate": "nein",
         "behandlung": "100 %",
-        "prophylaxe": "100 €, 150 €/2 Jahre",
+        "prophylaxe": "100 %, 150 €/2 Jahre",
         "wartezeit": "8 Monate",
         "staffel": "250 bis 1.500 € (4 J.)",
         "kfo": "80 %, bis 2.000 €/Kiefer"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/krankenversicherungen/zahn-zusatzversicherungen/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "ZAHN SORGLOS",
@@ -59,7 +59,7 @@
         "inlays": "100 %"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/krankenversicherungen/zahn-zusatzversicherungen/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

@@ -26,7 +26,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.volkswohl-bund.de/versicherungen/rente/klassik-modern/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Basisrente FONDS MODERN (mit Garantie)",
@@ -44,7 +44,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.volkswohl-bund.de/versicherungen/rente/fonds-modern/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Basisrente FONDS FITTERY (gemanagte Portfolios)",
@@ -62,7 +62,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.volkswohl-bund.de/versicherungen/rente/fonds-fittery/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Basisrente FONDS PUR",
@@ -80,7 +80,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.volkswohl-bund.de/versicherungen/rente/fonds-pur/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

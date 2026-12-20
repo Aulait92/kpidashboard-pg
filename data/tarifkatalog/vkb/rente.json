@@ -21,7 +21,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/private-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "PrivatRente FlexVario",
@@ -36,7 +36,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.vkb.de/v/private-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "PrivatRente FlexInvest",
@@ -50,7 +50,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/private-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "PrivatRente VisionInvest",
@@ -63,7 +63,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/private-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

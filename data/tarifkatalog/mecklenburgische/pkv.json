@@ -28,7 +28,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.mecklenburgische.de/privat/gesundheit-freizeit/private-krankenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Komforttarif",
@@ -49,7 +49,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.mecklenburgische.de/privat/gesundheit-freizeit/private-krankenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Spitzentarif",
@@ -70,7 +70,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.mecklenburgische.de/privat/gesundheit-freizeit/private-krankenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

@@ -24,7 +24,7 @@
         "dynamik": "5 % alle 3 Jahre"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/pflegezusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-DeutschlandPflege Premium",
@@ -41,7 +41,7 @@
         "dynamik": "5 % alle 3 Jahre"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/pflegezusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-DeutschlandPflege Exklusiv",
@@ -58,7 +58,7 @@
         "dynamik": "5 % alle 3 Jahre"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/pflegezusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

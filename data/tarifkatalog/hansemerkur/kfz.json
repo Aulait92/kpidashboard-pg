@@ -25,7 +25,7 @@
         "elektro": "Akku, Ladekabel"
       },
       "quelle": "https://www.hansemerkur.de/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Drive Easy",
@@ -43,7 +43,7 @@
         "elektro": "Akku, Kabel, Wallbox"
       },
       "quelle": "https://www.hansemerkur.de/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Drive Best",
@@ -61,7 +61,7 @@
         "elektro": "Akku, Wallbox, Ladegerät"
       },
       "quelle": "https://www.hansemerkur.de/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

@@ -32,7 +32,7 @@
         "sb0": "nein"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/270/documents/Leistungs%C3%BCbersicht_gesamt_Privathaftpflicht.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Privathaftpflicht Kompakt",
@@ -58,7 +58,7 @@
         "sb0": "nein"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/270/documents/Leistungs%C3%BCbersicht_gesamt_Privathaftpflicht.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Privathaftpflicht Komplett",
@@ -83,7 +83,7 @@
         "sb0": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/270/documents/Leistungs%C3%BCbersicht_gesamt_Privathaftpflicht.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

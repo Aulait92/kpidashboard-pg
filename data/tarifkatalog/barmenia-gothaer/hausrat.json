@@ -35,7 +35,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216997",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Hausrat Plus",
@@ -63,7 +63,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216998",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Hausrat Premium",
@@ -91,7 +91,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216999",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

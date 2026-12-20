@@ -35,7 +35,7 @@
         "notfall": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/31/documents/Verbraucherinformation_Hausrat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "7 Sachen SMART",
@@ -64,7 +64,7 @@
         "notfall": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/31/documents/Verbraucherinformation_Hausrat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "7 Sachen BEST",
@@ -92,7 +92,7 @@
         "notfall": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/31/documents/Verbraucherinformation_Hausrat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

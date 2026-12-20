@@ -27,7 +27,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/516/documents/Leistungs%C3%BCbersicht_AusGleich.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "AusGleich SMART",
@@ -48,7 +48,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/516/documents/Leistungs%C3%BCbersicht_AusGleich.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "AusGleich BEST",
@@ -68,7 +68,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://rechner.prokundo.de/druckstuecke/api/products/516/documents/Leistungs%C3%BCbersicht_AusGleich.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

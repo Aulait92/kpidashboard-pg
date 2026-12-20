@@ -23,7 +23,7 @@
         "ernst": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/grundfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Fähigkeitenschutz Plus",
@@ -39,7 +39,7 @@
         "ernst": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/grundfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Fähigkeitenschutz Premium",
@@ -55,7 +55,7 @@
         "ernst": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/grundfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

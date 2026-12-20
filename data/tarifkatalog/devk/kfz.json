@@ -30,7 +30,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.devk.de/produkte/kfz-versicherung/pkw/vollkasko",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Kfz-Versicherung Komfort-Schutz",
@@ -54,7 +54,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.devk.de/produkte/kfz-versicherung/pkw/vollkasko",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Kfz-Versicherung Premium-Schutz",
@@ -78,7 +78,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.devk.de/produkte/kfz-versicherung/pkw/vollkasko",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

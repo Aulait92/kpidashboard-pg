@@ -32,7 +32,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.debeka.de/content/dam/de/webauftritt/vertragsgrundlagen/krankenversicherung-unisex-tarife/CKV102.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Tarif NW",
@@ -57,7 +57,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.debeka.de/content/dam/de/webauftritt/vertragsgrundlagen/krankenversicherung-unisex-tarife/CKV100.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Tarif N-SB",
@@ -82,7 +82,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.debeka.de/content/dam/de/webauftritt/vertragsgrundlagen/krankenversicherung-unisex-tarife/ckv101.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Tarif N",
@@ -107,7 +107,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.debeka.de/content/dam/de/webauftritt/vertragsgrundlagen/krankenversicherung-unisex-tarife/CKV97.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

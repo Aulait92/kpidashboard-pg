@@ -26,8 +26,8 @@
         "fallend": "optional",
         "verbunden": "optional"
       },
-      "quelle": "https://www.interrisk.de/wMedia/docs/risikoleben-downloads/broschueren-und-leistungsueberblick/RL_pdf-09.26.9.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.interrisk.de/wMedia/docs/risikoleben-downloads/broschueren-und-leistungsueberblick/RL_pdf-12.26.9.pdf",
+      "stand": "2026-12-20"
     },
     {
       "name": "Risikoleben XXL",
@@ -46,8 +46,8 @@
         "fallend": "optional",
         "verbunden": "optional"
       },
-      "quelle": "https://www.interrisk.de/wMedia/docs/risikoleben-downloads/broschueren-und-leistungsueberblick/RL_pdf-09.26.9.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.interrisk.de/wMedia/docs/risikoleben-downloads/broschueren-und-leistungsueberblick/RL_pdf-12.26.9.pdf",
+      "stand": "2026-12-20"
     },
     {
       "name": "Risikoleben XXL plus",
@@ -66,19 +66,19 @@
         "fallend": "optional",
         "verbunden": "optional"
       },
-      "quelle": "https://www.interrisk.de/wMedia/docs/risikoleben-downloads/broschueren-und-leistungsueberblick/RL_pdf-09.26.9.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.interrisk.de/wMedia/docs/risikoleben-downloads/broschueren-und-leistungsueberblick/RL_pdf-12.26.9.pdf",
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
     "https://www.interrisk.de/de/produkte/hinterbliebenenschutz/risikolebensversicherung.php",
-    "https://www.interrisk.de/wMedia/docs/risikoleben-downloads/broschueren-und-leistungsueberblick/RL_pdf-09.26.9.pdf",
-    "https://www.interrisk.de/wMedia/docs/zentrale-inhalte-downloads/tarifbestimmungen-zur-lebensversicherung/LTI1_pdf-06.26.18.pdf"
+    "https://www.interrisk.de/wMedia/docs/risikoleben-downloads/broschueren-und-leistungsueberblick/RL_pdf-12.26.9.pdf",
+    "https://www.interrisk.de/wMedia/docs/zentrale-inhalte-downloads/tarifbestimmungen-zur-lebensversicherung/LTI1_pdf-12.26.19.pdf"
   ],
   "offen": [
-    "Werte aus dem Leistungsprofil Risikoleben (RL 09.26, Symboltabelle XL / XXL / XXL plus). Die Standardmerkmale sind in allen drei Stufen gleich; die Stufen unterscheiden sich bei Zusatzleistungen.",
+    "Werte aus dem Leistungsprofil Risikoleben (RL 12.26, Symboltabelle XL / XXL / XXL plus). Die Standardmerkmale sind in allen drei Stufen gleich; die Stufen unterscheiden sich bei Zusatzleistungen.",
     "Nur XXL und XXL plus: Sofortleistung bei schweren Unfallverletzungen (25 %, max. 25.000 €) und Pflegebedürftigkeit, Soforthilfe bis 30 % (max. 25.000 €), Assistance. Nur XXL plus: 10 % Sofortleistung bei Krebs, Herzinfarkt oder Schlaganfall.",
     "Todesfallsumme je minderjährigem Kind: XL 1.500 €, XXL 3.000 €, XXL plus 4.500 €. Fallende Summe (linear, progressiv) und Tarife auf zwei verbundene Leben wählbar. Höchstes Endalter nicht genannt. Mittlere Stufe XXL gesetzt, keine Markierung der Gesellschaft.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
+    "Geprüft am 20.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
   ]
 }

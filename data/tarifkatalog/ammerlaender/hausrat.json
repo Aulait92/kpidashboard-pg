@@ -36,7 +36,7 @@
         "smarthome": "nein"
       },
       "quelle": "https://www.ammerlaender-versicherung.de/dam/jcr:e48aba58-84cc-4989-9e5a-47f3934f3c08/Leistungseinschl%c3%bcsse.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Hausrat Comfort",
@@ -65,7 +65,7 @@
         "smarthome": "nein"
       },
       "quelle": "https://www.ammerlaender-versicherung.de/dam/jcr:e48aba58-84cc-4989-9e5a-47f3934f3c08/Leistungseinschl%c3%bcsse.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Hausrat Exclusiv",
@@ -94,7 +94,7 @@
         "smarthome": "nein"
       },
       "quelle": "https://www.ammerlaender-versicherung.de/dam/jcr:e48aba58-84cc-4989-9e5a-47f3934f3c08/Leistungseinschl%c3%bcsse.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Hausrat Excellent",
@@ -123,7 +123,7 @@
         "smarthome": "inklusive"
       },
       "quelle": "https://www.ammerlaender-versicherung.de/dam/jcr:e48aba58-84cc-4989-9e5a-47f3934f3c08/Leistungseinschl%c3%bcsse.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

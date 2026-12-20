@@ -20,7 +20,7 @@
         "ambulant-op": "nur im Krankenhaus"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Komfort (SG2)",
@@ -34,7 +34,7 @@
         "ambulant-op": "nur im Krankenhaus"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Premium (SG1)",
@@ -48,15 +48,17 @@
         "ambulant-op": "ja"
       },
       "quelle": "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/krankenhauszusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
-    "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/krankenhauszusatzversicherung/"
+    "https://www.nuernberger.de/gesundheit-freizeit/krankenversicherung/krankenhauszusatzversicherung/",
+    "https://www.nuernberger.de/medien/4allportal/kv454_pf.pdf"
   ],
   "offen": [
     "Werte aus dem Tarifvergleich der Produktseite auf nuernberger.de (Abruf 17.11.2026). Keine Stufe markiert; Komfort (SG2) als mittlere Stufe. Komfort Start nur bis Eintrittsalter 49 (günstiger Einstieg).",
     "Freie Krankenhauswahl, Erstattung über GOÄ-Höchstsatz und Wartezeit in der Tabelle nicht genannt. Rooming-in bis 15 (SG2R) bzw. 12 Jahre.",
-    "Geprüft am 18.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und den verlinkten Kundeninformationen der NÜRNBERGER."
+    "Geprüft am 18.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und den verlinkten Kundeninformationen der NÜRNBERGER.",
+    "Prüfung 20.12.2026: Tabelle „Tarife im Detail“ der Produktseite nicht lesbar; Werte an den verlinkten PDF-Übersichten der NÜRNBERGER (in `quellen`) geprüft, ohne Abweichung."
   ]
 }

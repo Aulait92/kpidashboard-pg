@@ -29,7 +29,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Unfall Plus",
@@ -51,7 +51,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Unfall Premium",
@@ -73,7 +73,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

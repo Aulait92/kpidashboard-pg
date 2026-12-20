@@ -20,7 +20,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/gefoerderte-rente/ruerup-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "BasisRente FlexVario",
@@ -33,7 +33,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/gefoerderte-rente/ruerup-rente.html",
-      "stand": "2026-12-13",
+      "stand": "2026-12-20",
       "ungeprueft": true
     },
     {
@@ -47,7 +47,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/gefoerderte-rente/ruerup-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "BasisRente VisionInvest",
@@ -59,7 +59,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/gefoerderte-rente/ruerup-rente.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

@@ -24,7 +24,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/auto/kfz-versicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Allianz Direct Plus",
@@ -42,7 +42,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/auto/kfz-versicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Allianz Kfz-Versicherung Komfort",
@@ -65,7 +65,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.allianz.de/auto/kfz-versicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Allianz Kfz-Versicherung Premium",
@@ -88,7 +88,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.allianz.de/auto/kfz-versicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

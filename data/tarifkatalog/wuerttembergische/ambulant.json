@@ -22,7 +22,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.wuerttembergische.de/gesundheit/ambulante-zusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Ambulant Privatpatient PremiumPlus (AKU)",
@@ -31,13 +31,13 @@
       "empfohlen": true,
       "werte": {
         "heilpraktiker": "separat (NaturMedPlus)",
-        "sehhilfen": "nein",
+        "sehhilfen": "bis 250 € in 2 Jahren",
         "vorsorge": "ja",
         "arznei": "100 %"
       },
       "bausteine": {},
       "quelle": "https://www.wuerttembergische.de/gesundheit/ambulante-zusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
@@ -48,7 +48,7 @@
   "offen": [
     "Premium (AGU) leistet als Privatpatient nur bei bestimmten schweren Erkrankungen (z. B. Krebs, Herzinfarkt, Schlaganfall, Pflegegrad 2); PremiumPlus (AKU) bei allen ambulanten Arztbesuchen. Württembergische empfiehlt PremiumPlus für alle, die stets Privatpatient sein möchten.",
     "Arznei-, Verband-, Heil- und Hilfsmittel 100 % (Hilfsmittel ohne Sehhilfen); Hörgeräte nicht ausdrücklich genannt. Psychotherapie: Premium 100 % bis 30 Sitzungen Krisenintervention, sonst 80 % der Restkosten.",
-    "Heilpraktiker nur über den eigenen Tarif NaturMedPlus, Sehhilfen über Zahn & Brille; beide nicht ausgewertet. Auslandsreise und Wartezeit nicht genannt.",
+    "Heilpraktiker nur über eine eigene ambulante Ergänzungsversicherung (bisher als NaturMedPlus erfasst; der Name steht am 20.12.2026 nicht mehr auf der Seite), nicht ausgewertet. Sehhilfen: PremiumPlus bis 250 € innerhalb von 2 Versicherungsjahren (Produktseite und Tarif AKU Ziffer 1.4, am 20.12.2026 korrigiert, statt „nein“); Premium (AGU) nicht erstattungsfähig. Auslandsreise und Wartezeit nicht genannt.",
     "Geprüft am 13.12.2026 an der Produktseite auf wuerttembergische.de."
   ]
 }

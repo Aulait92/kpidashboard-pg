@@ -1,4 +1,4 @@
-# Tarifkatalog (Stand 13.12.2026)
+# Tarifkatalog (Stand 20.12.2026)
 
 Tarifdaten für die Terminvorbereitung (Entwurf: `docs/ux/2026-11-15-aufraeumen-und-terminvorbereitung.md`, Teil 2 bis 4).
 Je Sparte bis zu 3 Tarife einer Gesellschaft auf der Vergleichsfolie, höchstens 5 Merkmale und 2 Bausteine.
@@ -86,7 +86,7 @@ erkennt „Barmenia“, „Gothaer“ und „BarmeniaGothaer“; früher gespeic
   (IPID), Leistungsvergleich. Vergleichsportale höchstens als Hinweis, nie als einzige Quelle.
 - Jeder Tarif hat `quelle` (exakte URL) und `stand` (Datum des Abrufs, hier 15.11.2026). Stand der Dokumente steht unten.
 - Nichts erfunden: Was nicht belegbar ist, fehlt und steht in `offen`. Lieber weniger, aber richtig.
-- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 13.12.2026 (Abschnitt „Änderungen 13.12.2026“).
+- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 20.12.2026 (Abschnitt „Änderungen 20.12.2026“).
 
 ## Stand je Datei
 
@@ -503,7 +503,7 @@ Folien-Test misst jetzt jede Sparte jeder Gesellschaft.
 | neodigital | kfz 2 |
 | janitos | haftpflicht 3, hausrat 3, kfz 2, krankenhauszusatz 1, tierhalter-hund 2, tierhalter-pferd 1, unfall 3, wohngebaeude 2, zahnzusatz 3 |
 | ammerlaender | haftpflicht 2, hausrat 4, tierhalter-hund 2, unfall 2, wohngebaeude 2 |
-| interrisk | bu 3, haftpflicht 3, hausrat 2, rente 2, risikoleben 3, sterbegeld 1, tierhalter-hund 1, tierhalter-pferd 1, unfall 3, wohngebaeude 3 |
+| interrisk | bu 2, haftpflicht 3, hausrat 2, rente 2, risikoleben 3, sterbegeld 1, tierhalter-hund 1, tierhalter-pferd 1, unfall 3, wohngebaeude 3 |
 | rhion | haftpflicht 3, hausrat 3, kfz 3, tierhalter-hund 2, tierhalter-pferd 2, unfall 3, wohngebaeude 3 |
 | nv | haftpflicht 3, hausrat 3, tierhalter-hund 2, tierhalter-pferd 2, unfall 3, wohngebaeude 3 |
 | mecklenburgische | ambulant 4, basisrente 2, bu 1, grundfaehigkeit 1, haftpflicht 1, hausrat 2, kfz 2, krankenhauszusatz 2, krankentagegeld 1, pflegezusatz 2, pkv 3, rechtsschutz 2, reise-kranken 1, rente 2, risikoleben 1, sterbegeld 1, tierhalter-hund 1, tierhalter-pferd 1, unfall 1, wohngebaeude 2, zahnzusatz 4 |
@@ -671,3 +671,43 @@ Zurich-Produktseiten (Bot-Schutz; jetzt auch Wohngebäude-PDF per curl, per WebF
 Swiss-Life-Produktseiten (403; über die Bedingungen geprüft), Condor-Seite Einkommensabsicherung (nur Skript), Allianz
 Tierhalter-Merkblatt MMS--2108Z0 (404), Volkswohl-Bund-Bedingungen Risikoleben und Pflege (404). curl-Sperren bei
 allianz.de (PDFs), helvetia.de, devk.de, ukv.de, vkb.de, Domcura und wuerttembergische.de: dort per WebFetch gelesen.
+
+## Änderungen 20.12.2026
+
+Wöchentliche Quellprüfung: alle 82 Gesellschaften, 1031 Dateien, rund 2.050 Quellen neu gelesen. `stand` steht auf
+2026-12-20 in 981 Dateien, außer wo die Quelle nicht lesbar war: ERGO (alle 23 Dateien, ergo.de weiter „Wartungsarbeiten“,
+HTTP 503, dritte Woche), ERV (2, ergo-reiseversicherung.de 403, PDFs 503), VKB (8 Sachdateien, Tarifvergleichstabellen
+per Abruf nicht lesbar), UKV (5 Dateien und PKV VARIO) und Provinzial (PKV, Pflege, Zahn: VKB-Tarifdokumente auf
+mein-premiumservice.vkb.de mit Zeitüberschreitung), NÜRNBERGER (6 Dateien und Rechtsschutz Ruhestand: Tabelle „Tarife im
+Detail“ wieder nicht lesbar, PDFs belegen nicht alles), Zurich `buendel.json` (Bot-Schutz). Zahlen und Tarifnamen
+überall gegen die Quelle abgeglichen, ja/nein-Werte in Stichproben.
+
+- **InterRisk:** neue Dokumentfassungen 12.26 (Leistungsprofile BU, Risikoleben, Unfall, Tarif-Kurzübersicht LTI 1; URLs
+  ersetzt). BU: Stufe S-M.A.R.T steht nicht mehr in den Unterlagen und ist entfernt (jetzt XL und XXL, `empfehlung`
+  „keine“); AU-Klausel in XL und XXL „optional“ (statt inklusive). Unfall: verbesserte Gliedertaxe in L, XL, XXL
+  „wählbar (Plus/Maxi)“ (statt L nein, XL/XXL fest). Fließtext der BU-Seite nennt noch „drei Konzepte“ (in `offen`).
+- **Münchener Verein:** Sterbegeld heißt Tarif 10Y (statt 10S), Wartezeit 12 Monate (statt 36, Widerspruch geklärt),
+  doppelte Summe bei Unfalltod, Dynamik 3 % inklusive, Einmalzahlung möglich.
+- **Württembergische:** Ambulant PremiumPlus Sehhilfen bis 250 € in 2 Jahren (statt nein); Krankenvoll Kompakt
+  Hilfsmittel „100 %, über 1.000 € 80 %“ (statt 100 %).
+- **Concordia:** Zahn Prophylaxe „100 %, 150 €/2 Jahre“ (Tippfehler „100 €“ korrigiert).
+- **Würzburger:** Reiserücktritt SB-Höhe belegt (25 € je Person, bei Krankheit 20 %, mind. 25 €; Lücke geschlossen).
+- **Volkswohl Bund:** Grundfähigkeits-Produktseite 404, Quelle jetzt Übersicht Einkommenssicherung und Bedingungen 06/2023,
+  Werte gleich; „Sofortleistung bis 18 Renten“ und „ohne Wartezeit“ derzeit nicht belegt (in `offen`).
+- **ARAG:** Existenz-Schutz-Seite leitet auf die Unfallversicherung um; Quelle jetzt die Bedingungen 3.2025, Werte gleich
+  (Punkteregel belegt). Ob ARAG den Existenz-Schutz noch anbietet, steht in `offen`.
+- **Hallesche:** Reise-Kranken-Seite kündigt nur noch ein neues Produkt ab 11.01.2027 an (Kolumbus+); Werte gegen
+  Bedingungen PM 257 gleich, neu erfassen ab Januar (in `offen`).
+- **NÜRNBERGER:** 8 Dateien an den PDF-Übersichten geprüft (jetzt in `quellen`), Werte gleich; Fondsrente NFX3300
+  (Seite) oder NFX3330 (Garantie-Blatt 12/2026) in `offen`.
+- **Quellen umgezogen, Werte gleich:** die Bayerische Hausrat-Leistungsübersicht 12.26, EUROPA Rente/Basisrente
+  (`/versicherungen/altersvorsorge/`), Allianz Ambulant-Übersicht Fassung 1.1.27.
+- **Bitte am Bildschirm prüfen (nicht übernommen):** Münchener Verein Krankentagegeld 206 oder 213 €/Tag, Unfall
+  Sofortleistung bis 10.000 oder 30.000 €.
+- Ohne Wertänderung: alle übrigen Gesellschaften. helvetia.de ist per curl wieder lesbar.
+
+Nicht erreichbar bzw. gesperrt (nicht umgangen): ergo.de komplett (Wartung, dritte Woche), ERV-Seiten und -PDFs,
+mein-premiumservice.vkb.de (UKV-/VKB-Tarifdokumente, Zeitüberschreitung), VKB- und NÜRNBERGER-Tariftabellen,
+Zurich-Produktseiten (Bot-Schutz; Tarifdateien über die PDFs geprüft), Condor-Seite Einkommensabsicherung (nur Skript),
+Swiss-Life-Produktseiten (403), Allianz Tierhalter-Merkblatt MMS--2108Z0 (404). curl-Sperren bei allianz.de (PDFs),
+devk.de, ukv.de, vkb.de, Domcura, muenchener-verein.de, nuernberger.de und wuerttembergische.de: dort per WebFetch gelesen.

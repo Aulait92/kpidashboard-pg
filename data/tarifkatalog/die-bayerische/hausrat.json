@@ -31,8 +31,8 @@
         "fahrrad": "optional",
         "elementar": "optional"
       },
-      "quelle": "https://www.diebayerische.de/dam/jcr:b6dd809b-cf32-4568-b807-f9a2bd571b45/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.diebayerische.de/dam/jcr:27c56ece-4294-4a5b-981d-c1b1d4017fb2/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
+      "stand": "2026-12-20"
     },
     {
       "name": "Hausrat Komfort",
@@ -56,8 +56,8 @@
         "fahrrad": "optional",
         "elementar": "optional"
       },
-      "quelle": "https://www.diebayerische.de/dam/jcr:b6dd809b-cf32-4568-b807-f9a2bd571b45/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.diebayerische.de/dam/jcr:27c56ece-4294-4a5b-981d-c1b1d4017fb2/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
+      "stand": "2026-12-20"
     },
     {
       "name": "Hausrat Prestige",
@@ -81,8 +81,8 @@
         "fahrrad": "optional",
         "elementar": "optional"
       },
-      "quelle": "https://www.diebayerische.de/dam/jcr:b6dd809b-cf32-4568-b807-f9a2bd571b45/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.diebayerische.de/dam/jcr:27c56ece-4294-4a5b-981d-c1b1d4017fb2/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
+      "stand": "2026-12-20"
     },
     {
       "name": "Hausrat Prestige Plus (Allgefahren)",
@@ -106,17 +106,17 @@
         "fahrrad": "optional",
         "elementar": "optional"
       },
-      "quelle": "https://www.diebayerische.de/dam/jcr:b6dd809b-cf32-4568-b807-f9a2bd571b45/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.diebayerische.de/dam/jcr:27c56ece-4294-4a5b-981d-c1b1d4017fb2/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
     "https://www.diebayerische.de/versicherungen/hausratversicherung/",
-    "https://www.diebayerische.de/dam/jcr:b6dd809b-cf32-4568-b807-f9a2bd571b45/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
+    "https://www.diebayerische.de/dam/jcr:27c56ece-4294-4a5b-981d-c1b1d4017fb2/B%20299442_Hausrat%202025_Leistungs%C3%BCbersicht_bf.pdf",
     "https://www.diebayerische.de/dam/jcr:eed970a7-ff5c-4e17-8e68-4948de415345/B%20299400%20Besondere%20Bedingungen%20Hausrat%202025%20Smart%20bis%20Prestige%20Plus_bf.pdf"
   ],
   "offen": [
-    "Werte aus der Leistungsübersicht Hausrat 2026 (B 299442, 08.26); die Tabelle ist mehrspaltig gesetzt, bitte Zuordnung gegenprüfen.",
+    "Werte aus der Leistungsübersicht Hausrat 2026 (B 299442, 12.26); die Tabelle ist mehrspaltig gesetzt, bitte Zuordnung gegenprüfen.",
     "Einfacher Diebstahl in der Wohnung nicht als eigene Zeile; Trickdiebstahl in der Wohnung: Smart 500 €, Komfort 2.500 €, Prestige und Prestige Plus bis Versicherungssumme. Prestige Plus zusätzlich nicht aufklärbares Abhandenkommen bis 5.000 € (SB 500 €).",
     "Online-Betrug: Wert ist Phishing (Cyberdeckung); Online-Handel-Betrug nur in Prestige Plus (1.000 €, SB 250 €). Grobe Fahrlässigkeit: Smart bis 10.000 €, sonst ohne Grenze.",
     "Fahrrad über Baustein „Fahrrad Plus“, Elementar über Baustein „weitere Naturgefahren“. Hotelkosten und Selbstbeteiligung je Stufe nicht sicher zuzuordnen. Unterversicherungsverzicht ab 650 €/m².",

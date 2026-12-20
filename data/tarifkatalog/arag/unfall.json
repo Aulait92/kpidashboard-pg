@@ -30,7 +30,7 @@
         "tagegeld": "nein"
       },
       "quelle": "https://www.arag.de/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "ARAG Unfall Basis",
@@ -52,7 +52,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.arag.de/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "ARAG Unfall Komfort",
@@ -74,7 +74,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.arag.de/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "ARAG Unfall Premium",
@@ -96,13 +96,12 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.arag.de/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
     "https://www.arag.de/unfallversicherung/",
-    "https://www.arag.de/assets/document/arag-bedingungen-unfall-schutz.pdf",
-    "https://www.arag.de/unfallversicherung/existenz-schutz/"
+    "https://www.arag.de/assets/document/arag-bedingungen-unfall-schutz.pdf"
   ],
   "offen": [
     "Keine Markierung durch ARAG; bei vier Stufen die dritte (Komfort) gesetzt.",

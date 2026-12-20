@@ -22,7 +22,7 @@
         "tagegeld": "inklusive"
       },
       "quelle": "https://www.hallesche.de/privatkunden/zusatzversicherung/krankenhauszusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "MEGA.Clinic",
@@ -43,7 +43,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.hallesche.de/privatkunden/zusatzversicherung/krankenhauszusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "GIGA.Clinic",
@@ -65,7 +65,7 @@
         "einbett": "inklusive"
       },
       "quelle": "https://www.hallesche.de/privatkunden/zusatzversicherung/krankenhauszusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

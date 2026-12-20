@@ -2,7 +2,7 @@
   "gesellschaft": "InterRisk",
   "sparte": "bu",
   "produkt": "Berufsunfähigkeitsversicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "keine",
   "inAllenTarifen": [
     "Leistung ab 50 % BU",
     "Keine Meldefristen",
@@ -10,37 +10,13 @@
   ],
   "tarife": [
     {
-      "name": "BU S-M.A.R.T",
-      "kurz": "S-M.A.R.T",
+      "name": "BU XL",
+      "kurz": "XL",
       "stufe": 1,
       "empfohlen": false,
       "werte": {
         "verweisung": "ja",
-        "au": "nein",
-        "nachversicherung": "ja, bis 30.000 € Rente",
-        "rueckwirkend": "ja, keine Meldefrist",
-        "weltweit": "ja",
-        "umorganisation": "nur Arbeitnehmer",
-        "pflege": "ab 1 Pflegepunkt",
-        "stundung": "bis 36 Monate",
-        "dynamik": "optional",
-        "infektion": "ja"
-      },
-      "bausteine": {
-        "au": "nein",
-        "dynamik": "optional"
-      },
-      "quelle": "https://www.interrisk.de/wMedia/docs/berufsunfaehigkeit-downloads/broschueren-und-leistungsueberblick/BU_pdf-09.26.8.pdf",
-      "stand": "2026-12-13"
-    },
-    {
-      "name": "BU XL",
-      "kurz": "XL",
-      "stufe": 2,
-      "empfohlen": true,
-      "werte": {
-        "verweisung": "ja",
-        "au": "ja, bis 36 Monate",
+        "au": "optional, bis 36 Monate",
         "nachversicherung": "ja, bis 36.000 € Rente",
         "rueckwirkend": "ja, keine Meldefrist",
         "weltweit": "ja",
@@ -51,20 +27,20 @@
         "infektion": "ja"
       },
       "bausteine": {
-        "au": "inklusive",
+        "au": "optional",
         "dynamik": "optional"
       },
-      "quelle": "https://www.interrisk.de/wMedia/docs/berufsunfaehigkeit-downloads/broschueren-und-leistungsueberblick/BU_pdf-09.26.8.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.interrisk.de/wMedia/docs/berufsunfaehigkeit-downloads/broschueren-und-leistungsueberblick/BU_pdf-12.26.9.pdf",
+      "stand": "2026-12-20"
     },
     {
       "name": "BU XXL",
       "kurz": "XXL",
-      "stufe": 3,
+      "stufe": 2,
       "empfohlen": false,
       "werte": {
         "verweisung": "ja",
-        "au": "ja, bis 36 Monate",
+        "au": "optional, bis 36 Monate",
         "nachversicherung": "ja, bis 36.000 € Rente",
         "rueckwirkend": "ja, keine Meldefrist",
         "weltweit": "ja",
@@ -75,22 +51,22 @@
         "infektion": "ja"
       },
       "bausteine": {
-        "au": "inklusive",
+        "au": "optional",
         "dynamik": "optional"
       },
-      "quelle": "https://www.interrisk.de/wMedia/docs/berufsunfaehigkeit-downloads/broschueren-und-leistungsueberblick/BU_pdf-09.26.8.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.interrisk.de/wMedia/docs/berufsunfaehigkeit-downloads/broschueren-und-leistungsueberblick/BU_pdf-12.26.9.pdf",
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
     "https://www.interrisk.de/de/produkte/einkommenssicherung/berufsunfaehigkeitsversicherung.php",
-    "https://www.interrisk.de/wMedia/docs/berufsunfaehigkeit-downloads/broschueren-und-leistungsueberblick/BU_pdf-09.26.8.pdf",
-    "https://www.interrisk.de/wMedia/docs/zentrale-inhalte-downloads/tarifbestimmungen-zur-lebensversicherung/LTI1_pdf-06.26.18.pdf"
+    "https://www.interrisk.de/wMedia/docs/berufsunfaehigkeit-downloads/broschueren-und-leistungsueberblick/BU_pdf-12.26.9.pdf",
+    "https://www.interrisk.de/wMedia/docs/zentrale-inhalte-downloads/tarifbestimmungen-zur-lebensversicherung/LTI1_pdf-12.26.19.pdf"
   ],
   "offen": [
-    "Werte aus dem Leistungsprofil BU (BU 09.26, Symboltabelle S-M.A.R.T / XL / XXL). Prognosezeitraum im Leistungsprofil nicht genannt. InterRisk markiert keine Empfehlung; XL als mittlere Stufe gesetzt.",
-    "S-M.A.R.T leistet nicht bei psychischen Erkrankungen und nicht bei Demenz (Tarif-Kurzübersicht LTI 1). AU-Klausel: Rente ab 6 Monaten Arbeitsunfähigkeit, bis 36 Monate; XXL zusätzlich Assistance-Leistungen und Verlängerungsoption.",
+    "Werte aus dem Leistungsprofil BU (BU 12.26, Symboltabelle XL / XXL). S-M.A.R.T steht seit 12/2026 weder im Leistungsprofil noch in der Tarif-Kurzübersicht LTI 1 (12.26) noch auf der Produktseite und ist entfernt (Produktseite nennt im Fließtext noch „drei unterschiedliche Konzepte“). Prognosezeitraum im Leistungsprofil nicht genannt. Zwei Stufen ohne Markierung der Gesellschaft: keine Empfehlung.",
+    "AU-Klausel laut Leistungsprofil 12.26 und LTI 1 in XL und XXL nur noch optional einschließbar (Katalog bisher: inklusive): Rente ab 6 Monaten Arbeitsunfähigkeit, bis 36 Monate. XXL zusätzlich Assistance-Leistungen und Verlängerungsoption.",
     "Rückwirkend: keine Anzeigefristen für BU-Leistungsfälle. Umorganisation: Verzicht bei Arbeitnehmern, in XL und XXL auch bei Selbstständigen mit weniger als 5 Mitarbeitern oder Akademikern mit 90 % Bürotätigkeit.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
+    "Geprüft am 20.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
   ]
 }

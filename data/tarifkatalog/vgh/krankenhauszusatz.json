@@ -24,7 +24,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.vgh.de/de/gesundheit-versicherung/krankenhauszusatz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "FirstClass mit Krankenhaustagegeld",
@@ -41,7 +41,7 @@
         "tagegeld": "inklusive"
       },
       "quelle": "https://www.vgh.de/de/gesundheit-versicherung/krankenhauszusatz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "FirstClass mit Krankenhaus- und Kurtagegeld",
@@ -58,7 +58,7 @@
         "tagegeld": "inklusive"
       },
       "quelle": "https://www.vgh.de/de/gesundheit-versicherung/krankenhauszusatz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

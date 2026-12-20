@@ -27,7 +27,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/privatkunden/private-vorsorge/private-rentenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Moderne flexible Rente",
@@ -47,7 +47,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/privatkunden/private-vorsorge/private-rentenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Smarte Rente (AL_DuoSmart)",
@@ -67,7 +67,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/privatkunden/private-vorsorge/private-rentenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Flexible Fondsrente (AL_RenteFlex)",
@@ -87,7 +87,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.alte-leipziger.de/privatkunden/private-vorsorge/private-rentenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

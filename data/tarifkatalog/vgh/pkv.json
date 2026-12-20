@@ -26,7 +26,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.vgh.de/de/gesundheit-versicherung/private-krankenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Krankenversicherung für Beihilfeberechtigte",
@@ -42,7 +42,7 @@
         "pflege": "optional"
       },
       "quelle": "https://www.vgh.de/de/gesundheit-versicherung/private-krankenversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

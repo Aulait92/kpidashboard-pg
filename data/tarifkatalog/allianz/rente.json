@@ -27,7 +27,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/vorsorgekonzept/perspektive/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "PrivatRente IndexSelect",
@@ -47,7 +47,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/vorsorgekonzept/indexselect/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "PrivatRente KomfortDynamik",
@@ -67,7 +67,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/vorsorgekonzept/komfortdynamik/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "PrivatRente InvestFlex",
@@ -86,7 +86,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.allianz.de/vorsorge/vorsorgekonzept/invest-flex/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

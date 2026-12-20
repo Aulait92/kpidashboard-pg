@@ -24,7 +24,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.axa.de/pk/altersvorsorge/p/basisrenten",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Fonds-BasisRente",
@@ -41,7 +41,7 @@
         "bu": "optional"
       },
       "quelle": "https://www.axa.de/pk/altersvorsorge/p/basisrenten",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

@@ -29,7 +29,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.vgh.de/vgh/resources/pdf/produkt/rechtsschutz/VGH_LU_Rechtsschutz_VGH_Privat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Privat, Beruf, Verkehr mit RechtsschutzPlus",
@@ -51,7 +51,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.vgh.de/vgh/resources/pdf/produkt/rechtsschutz/VGH_LU_Rechtsschutz_VGH_Privat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Mit RechtsschutzPlus, StrafrechtPlus, Immobilien",
@@ -74,7 +74,7 @@
         "wohnen": "inklusive"
       },
       "quelle": "https://www.vgh.de/vgh/resources/pdf/produkt/rechtsschutz/VGH_LU_Rechtsschutz_VGH_Privat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

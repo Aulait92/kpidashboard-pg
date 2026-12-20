@@ -21,7 +21,7 @@
         "wartezeit": "3 Monate"
       },
       "quelle": "https://www.hansemerkur.de/ambulante-zusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Ambulant Premium (Tarif EST)",
@@ -36,7 +36,7 @@
         "wartezeit": "3 Monate"
       },
       "quelle": "https://www.hansemerkur.de/ambulante-zusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "Ambulant Exklusiv (Tarif EST + EZT)",
@@ -51,7 +51,7 @@
         "wartezeit": "3 Monate"
       },
       "quelle": "https://www.hansemerkur.de/ambulante-zusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

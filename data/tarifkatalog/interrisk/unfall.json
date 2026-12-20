@@ -23,14 +23,14 @@
         "kosmetik": "nein",
         "bergung": "bis 10.000 €",
         "zecken": "nein",
-        "gliedertaxe": "nein"
+        "gliedertaxe": "wählbar (Plus/Maxi)"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/broschueren-und-leistungsueberblick/UH_pdf-09.26.11.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/broschueren-und-leistungsueberblick/UH_pdf-12.26.11.pdf",
+      "stand": "2026-12-20"
     },
     {
       "name": "Unfallversicherung XL",
@@ -46,14 +46,14 @@
         "kosmetik": "bis 10.000 €",
         "bergung": "bis 25.000 €",
         "zecken": "ja",
-        "gliedertaxe": "ja (Arm 80 %)"
+        "gliedertaxe": "wählbar (Plus/Maxi)"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/broschueren-und-leistungsueberblick/UH_pdf-09.26.11.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/broschueren-und-leistungsueberblick/UH_pdf-12.26.11.pdf",
+      "stand": "2026-12-20"
     },
     {
       "name": "Unfallversicherung XXL",
@@ -69,25 +69,25 @@
         "kosmetik": "ja",
         "bergung": "ja",
         "zecken": "ja",
-        "gliedertaxe": "ja (Arm 100 %)"
+        "gliedertaxe": "wählbar (Plus/Maxi)"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/broschueren-und-leistungsueberblick/UH_pdf-09.26.11.pdf",
-      "stand": "2026-12-13"
+      "quelle": "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/broschueren-und-leistungsueberblick/UH_pdf-12.26.11.pdf",
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
     "https://www.interrisk.de/de/produkte/unfallversicherung/singles-paare.php",
-    "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/broschueren-und-leistungsueberblick/UH_pdf-09.26.11.pdf",
+    "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/broschueren-und-leistungsueberblick/UH_pdf-12.26.11.pdf",
     "https://www.interrisk.de/wMedia/docs/unfallversicherung-downloads/tarifbestimmungen/UT2020_pdf-06.26.1.pdf"
   ],
   "offen": [
-    "Werte aus dem Leistungsprofil Unfall (UH 09.26, Symboltabelle L / XL / XXL) und dem Tarifvergleich der Produktseite. InterRisk markiert keine Empfehlung; XL als mittlere Stufe gesetzt.",
+    "Werte aus dem Leistungsprofil Unfall (UH 12.26, Symboltabelle L / XL / XXL) und dem Tarifvergleich der Produktseite. InterRisk markiert keine Empfehlung; XL als mittlere Stufe gesetzt.",
     "Invaliditätssumme, Progression (ohne, Basis, 225, 350, 500 oder 1.000 %), Unfallrente und Krankenhaustagegeld werden je Vertrag vereinbart (Tarifbestimmungen UT2020). Leistung ab Invaliditätsgrad nicht je Stufe genannt.",
-    "Gliedertaxe: L Standard (Arm 70 %), XL Arm 80 %, XXL Arm 100 %. Kosmetik und Bergung in XXL ohne Begrenzung laut Hinweis im Leistungsprofil. Sofortleistung 20.000 € bei Schwerverletzungen nur XXL; Unfall-Hilfe-Paket nur XXL.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
+    "Gliedertaxe: Laut Leistungsprofil UH 12.26 sind L, XL und XXL frei mit StandardTaxe, PlusTaxe oder MaxiTaxe kombinierbar (Arm 70/80/100 %); bisher im Katalog je Stufe zugeordnet (L Standard, XL Plus, XXL Maxi). Kosmetik und Bergung in XXL ohne Begrenzung laut Hinweis im Leistungsprofil. Sofortleistung 20.000 € bei Schwerverletzungen nur XXL; Unfall-Hilfe-Paket nur XXL.",
+    "Geprüft am 20.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
   ]
 }

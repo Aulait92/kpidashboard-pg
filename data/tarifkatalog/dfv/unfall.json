@@ -30,7 +30,7 @@
         "rente": "optional"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-UnfallSchutz Premium",
@@ -53,7 +53,7 @@
         "rente": "optional"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-UnfallSchutz Exklusiv",
@@ -76,7 +76,7 @@
         "rente": "optional"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [

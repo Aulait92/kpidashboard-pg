@@ -21,7 +21,7 @@
         "wartezeit": "keine"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/krankenzusatzversicherung/ambulante-zusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-AmbulantSchutz Komfort",
@@ -35,7 +35,7 @@
         "wartezeit": "keine"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/krankenzusatzversicherung/ambulante-zusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-AmbulantSchutz Premium",
@@ -49,7 +49,7 @@
         "wartezeit": "keine"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/krankenzusatzversicherung/ambulante-zusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     },
     {
       "name": "DFV-AmbulantSchutz Exklusiv",
@@ -63,7 +63,7 @@
         "wartezeit": "keine"
       },
       "quelle": "https://www.deutsche-familienversicherung.de/gesundheit-vorsorge/krankenzusatzversicherung/ambulante-zusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-20"
     }
   ],
   "quellen": [
