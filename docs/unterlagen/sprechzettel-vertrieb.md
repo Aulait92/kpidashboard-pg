@@ -105,7 +105,7 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 - Monatlich nach Werbebudget. Werbebudget zahlt er direkt an Meta.
 - Weitere Produkte 350 € monatlich, ohne Setup. Bestandskunden-Modul: Preis auf Anfrage (Paketfrage offen, Stand 18.11.).
 - Frage: „Welches Budget pro Tag können Sie sich für den Start vorstellen?“
-- Zahlung (seit 09.12.2026): per Karte, Apple Pay oder Google Pay, Überweisung nur auf Anfrage. Nicht „Lastschrift“ anbieten, neue Lastschriften gibt es nicht mehr. Wenn im Angebot „Später zahlen“ freigegeben ist: „Sie können jetzt oder an einem späteren Tag zahlen, spätestens kurz vor dem Start.“ Nichts zusagen, was nicht im Angebot steht.
+- Zahlung (seit 09.12.2026, Stand 21.12.): per Karte, Apple Pay oder Google Pay, Überweisung nur auf Anfrage. Lastschrift nur, wenn Ole sie in diesem Angebot freigeschaltet hat (dann steht im Angebot „per SEPA-Lastschrift oder Karte“); sonst nicht anbieten. Wenn im Angebot „Später zahlen“ freigegeben ist: „Sie können jetzt oder an einem späteren Tag zahlen, spätestens kurz vor dem Start.“ Nichts zusagen, was nicht im Angebot steht.
 
 ## 23. Und wenn es schlecht läuft? Ihr Risiko ist klar begrenzt.
 - Keine Garantie zusagen, Garantien stehen seit 26.11.2026 nicht mehr im Angebot (Rechtsprüfung 07.12.2026, § 5 UWG). Stattdessen: „Was gilt, steht schwarz auf weiß im Angebot: Laufzeit, Kündigung und bei Leadbestellungen kostenloser Ersatz für jede anerkannte Reklamation.“
@@ -121,3 +121,10 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 - Leads aus Pay-per-Lead: Der Lead hat eingewilligt, dass ein Vermittler aus unserer Partnerliste ihn anruft. Hinweis an Käufer: Direkt nach dem ersten Anruf die eigene Erstinformation schicken (§ 16 Abs. 4 VersVermV).
 - Lead-Tabelle (Google Sheet): Link nur für den Käufer, nicht weitergeben; er zeigt alle Kontaktdaten.
 - Keine Garantien, keine Ersparnis- oder Erfolgszusagen; Zahlen immer als Beispiel mit Quelle.
+
+## Wortwahl im Gespräch (Rechtsprüfung 21.12.2026)
+- Sparen: „Ihr Berater schaut mit dem Kunden, **ob** und wo er sparen kann“, nie „wo er spart“ oder „Sie sparen sicher“. Ob es eine Ersparnis gibt, zeigt erst der Termin.
+- Unterlagen aus Kranken, BU und Leben: Einschalten geht ohne 2FA, zum Öffnen der Unterlagen ist die Zwei-Faktor-Anmeldung Pflicht. Das ist ein Verkaufsargument: „Gesundheitsunterlagen sieht nur, wer sich doppelt angemeldet hat.“
+- WhatsApp über das Meta-Fenster verbinden: „Sie geben Ihre Nummer im Fenster von Meta für uns und 360dialog frei. Ihre Facebook-Zugangsdaten sehen und speichern wir nicht.“ Nicht sagen, Meta bekomme „keine Daten“: Meta erhält technische Daten des Browsers.
+- Impressum: Die App liest es von der Website vor, der Vermittler prüft und bestätigt es selbst; die Erstinformation bleibt seine Verantwortung.
+- Assistent: „Er kümmert sich nur um Termine und Vorbereitung, er ist kein allgemeiner Chatbot.“ (So verlangen es auch die WhatsApp-Regeln seit 15.01.2026.)

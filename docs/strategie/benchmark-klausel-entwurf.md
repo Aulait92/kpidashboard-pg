@@ -200,6 +200,22 @@ Nicht an PG gesendet, keine Kunden kontaktiert. Belege aus Legal Data Hunter, La
 
 **Offen für die Anwältin:** Weisungsmodell oder eigene Verantwortlichkeit für den Anonymisierungsschritt; Reichweite von § 305c Abs. 1 BGB bei Bannerlösung für Bestandskunden; Vertraulichkeitsklausel als Geheimhaltungsmaßnahme im Sinne von § 2 Nr. 1 lit. b GeschGehG.
 
+## Stand 21.12.2026 (Rechtsprüfung KW 52)
+
+Nicht an PG gesendet, keine Kunden kontaktiert. Belege aus Legal Data Hunter, Lauf 21.12. [LDH]; Bewertung ohne Fundstelle, wo nicht anders vermerkt.
+
+**Neu belegt**
+- **EuGH 5.12.2023, C-683/21** (Große Kammer) per resolve_reference ([eur-lex.europa.eu](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62021CJ0683)): Thema laut Treffer die Verantwortung des Verantwortlichen für Verarbeitungen durch den Auftragsverarbeiter, außer dieser verarbeitet für eigene Zwecke oder außerhalb des vom Verantwortlichen gesetzten Rahmens. Tenor nicht gelesen (Queue Nr. 37). Bedeutung für uns (ohne Fundstelle bis zum Tenor): Nutzt performancegrowth Kundendaten für das gemeinsame Lernen, ohne dass das im AVV als Weisung steht, ist das genau der Fall „eigene Zwecke“, und performancegrowth wird insoweit selbst Verantwortlicher (Art. 28 Abs. 10 DSGVO [LDH, 18.11.]). Baustein A (Weisung im AVV) bleibt deshalb Pflicht.
+- **OLG Dresden 3.2.2026, 4 U 292/25**, Leitsatz 4 ([justiz.sachsen.de](https://www.justiz.sachsen.de/esamosplus/pages/index.aspx)): Wer Business Tools von Meta bereitstellt bzw. einbindet, ist mit Meta gemeinsam verantwortlich. Parallele: Wer Muster aus fremden Kundenkonten in Anzeigen anderer Kunden einspeist, bestimmt Zwecke mit; gemeinsame Verantwortung mit den Quellkunden ist eher anzunehmen als reine Auftragsverarbeitung (eigene Einschätzung).
+- EDSA-Leitlinien 07/2020 nicht erneut versucht (Meldung vom 14.12. offen, Queue Nr. 22).
+
+**Code-Prüfung 21.12. (Live 711610c6)**
+- Läuft das Creative-Lernen nur auf Oles Konten und Testkunden? **Weiterhin nein.** `src/lib/kampagnen/context.ts`, `src/lib/anzeigenlernen.ts`, `src/app/api/ops/kampagne/route.ts` und `src/lib/datennutzung.ts` sind seit 07.12. unverändert; `vorlagenVon` nimmt jeden Kunden mit Werbekonto als Quelle, geprüft wird nur ein Widerspruch.
+- „Mit KI füllen“ lernt weiter nur aus dem eigenen Werbekonto.
+- Splittests der Terminstrecke (`src/lib/experimente.ts`) vergleichen nur Textvarianten über alle Leads, ohne Muster aus Kundenkonten in andere Konten zu tragen: kein Benchmark-Thema.
+
+**Ampel:** Klausel GELB (unverändert). Ist-Zustand ROT, bis A12 und A13 umgesetzt sind (Auftrag `docs/recht/auftrag-pg-2026-12-21.md`). Sofort ohne Code möglich: `vorlagenVon` nur mit Oles Konten oder Testkunden nutzen.
+
 ## Fundstellen
 [LDH] Legal Data Hunter, Lauf 18.11.2026 Abend:
 - [Verordnung (EU) 2016/679, Art. 4 Nr. 1, Art. 5 Abs. 1 lit. b, Art. 6 Abs. 4, Art. 28, ErwG 26 und 50](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679)
@@ -223,3 +239,5 @@ Nicht an PG gesendet, keine Kunden kontaktiert. Belege aus Legal Data Hunter, La
 - [EDSA-Leitlinien 07/2020](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-072020-concepts-controller-and-processor-gdpr_en) und [05/2020](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en) (gefunden, Text im Tool unlesbar, gemeldet)
 
 Ohne Fundstelle: § 2 UrhG, Inhalt EDSA-Leitlinien 07/2020.
+- [EuGH C-683/21](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62021CJ0683) (Tenor nicht gelesen)
+- [OLG Dresden 4 U 292/25](https://www.justiz.sachsen.de/esamosplus/pages/index.aspx)

@@ -594,3 +594,28 @@ Live `origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 58a110e6 vom 11.12.202
 
 **Offen:** Anlage 2 bei allen Kunden, Pilotliste v2 (Auftrag A19), ZDR-Nachweis (Kranken, BU, Leben werden nicht ausgelesen), Team-Übernahme fremder Leads (B1).
 
+## Prüfung Live-Code 21.12.
+
+Live `origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 711610c6 vom 20.12.2026. Vorprüfung, keine Rechtsberatung.
+
+**Ampel: unverändert GELB, Restrisiko gering bis mittel. A1 bis A9 im Code erfüllt.** Geändert seit 14.12.: `src/lib/policen/freischaltung.ts` (2FA), `src/lib/whatsapp/termin-strecke.ts` (Fragen auf der Buchungsseite), `src/lib/vorbereitung/sparten.ts` und `fragen.ts` (Adresse aus dem Formular erkennen, damit nicht erneut gefragt wird). `src/lib/policen/bitte.ts` und `src/lib/gesundheitsdaten.ts` unverändert.
+
+| Auflage | Stand 21.12. |
+|---|---|
+| A1 Mindestinhalt | erfüllt (Einwilligungstext unverändert) |
+| A2 Tor | erfüllt |
+| A3 Nachweis | erfüllt |
+| A4 Widerruf | erfüllt |
+| A5 Freischaltung | erfüllt, verbessert: Kranken, BU, Leben lassen sich ohne 2FA einschalten, das **Öffnen** der Unterlagen und von Chat-Dateien mit Gesundheitsbezug verlangt 2FA (Commit e7f047ed, Wächter-Test). Der Schutz sitzt am Zugriff (Art. 32 DSGVO), das genügt (eigene Einschätzung). |
+| A6 Speicher | erfüllt |
+| A7 Logs | erfüllt |
+| A8 Erinnerungen | erfüllt. Neue Vorlagen (`booking_confirmation` v8, `reminder` v6, `reminder_soon` v6, `termin_nicht_erreicht`, `reminder_angebot`, `termin_morgen`) und die Ersatz-SMS bzw. Ersatz-Mails laden nicht zu Policen ein und enthalten keine Werbung. Einschränkung: „wo Sie sparen können“ in `reminder` v6 ist eine Ersparnisaussage (Rechtsprüfung J1, Auftrag A24), keine Policen-Frage. |
+| A9 ohne KI | erfüllt |
+
+**Buchungsseite:** Der Policen-Schritt nach der Buchung läuft nur für Sachsparten; für Tierkranken, Zahn, PKV und BU gibt `seitenStand` null zurück. Keine Gesundheitsfragen zu Menschen. In Ordnung.
+
+**Neue Belege [LDH, 21.12.]**
+- DSK-Whitepaper zu Messenger-Diensten im Krankenhaus vom 07.11.2019 ([datenschutzkonferenz-online.de](https://www.datenschutzkonferenz-online.de/media/oh/20191106_whitepaper_messenger_krankenhaus_dsk.pdf)): der verbreitete Messenger WhatsApp „führt bei einer geschäftliche Nutzung zu einer Reihe von Problemen, die einen Einsatz im Krankenhaus weitgehend ausschließen“; Maßstab ist die Sensibilität nach Art. 9 DSGVO. Dazu DSK-Stellungnahme vom 29.04.2021 ([datenschutzkonferenz-online.de](https://www.datenschutzkonferenz-online.de/media/st/20210429_DSK_Stellungnahme_Messengerdienste_Krankenhausbereich.pdf)). Kein Krankenhaus, aber dieselbe Datenart: stützt E1 (Kranken, BU, Leben nicht per WhatsApp, sondern über den EU-Upload-Link) und die Freischaltung nur mit Einwilligung und 2FA.
+- Messenger-Rechtsprechung (case_law): weiter kein Treffer.
+
+**Offen:** Anlage 2 bei allen Kunden, Pilotliste v2 (Auftrag A19), ZDR-Nachweis, Team-Übernahme fremder Leads (B1).
