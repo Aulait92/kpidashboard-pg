@@ -5,3 +5,4 @@
 Erinnerung an Ole am 30.11.2026 (Montag), keine neuen Fragen.
 Erinnerung an Ole am 07.12.2026 (Montag), keine neuen Fragen. Veröffentlichungsplan seit 02.12. leer.
 Erinnerung an Ole am 14.12.2026 (Montag), keine neuen Fragen. Veröffentlichungsplan seit 02.12. leer, Angebot: eine einzige Frage reicht.
+Erinnerung an Ole am 21.12.2026 (Montag), keine neuen Fragen. Veröffentlichungsplan weiter leer.
