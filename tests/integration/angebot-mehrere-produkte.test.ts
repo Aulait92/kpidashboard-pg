@@ -201,14 +201,15 @@ describe("Mehrere Produkte in der ersten Bestellung", () => {
     expect(punkt).toContain("12 Leads Kindersparplan zu je 23,80 €, zusammen 285,60 €");
     expect(punkt).toContain("Zusammen 710,60 €, je Produkt eine eigene Rechnung");
 
-    // Onboarding: je Produkt ein Bezug und eine wartende Bestellung, keine Abbuchung vor der Registerprüfung
+    // Onboarding: je Produkt ein Bezug und eine Bestellung; die Versicherungssparte wartet auf die Registerprüfung,
+    // Kindersparplan nicht (Ole, 22.12.2026): gleich abgebucht, eigene Rechnung mit 19 %
     const subs = await prisma.leadSubscription.findMany({ where: { customerId: kundeId }, include: { orders: true }, orderBy: { createdAt: "asc" } });
     expect(subs.map((x) => [x.productKey, x.label, Number(x.price), x.period, x.delivery, x.active])).toEqual([
       [pkv, `Angebot ${offer.number}`, 17, "week", "app", true],
       ["Kindersparplan", `Angebot ${offer.number}`, 20, "week", "app", true],
     ]);
-    expect(subs.map((x) => x.orders.map((o) => [o.status, o.quantity, o.autoRenew]))).toEqual([[["wartet", 25, true]], [["wartet", 12, true]]]);
-    expect(s.invoices).toHaveLength(0);
+    expect(subs.map((x) => x.orders.map((o) => [o.status, o.quantity, o.autoRenew]))).toEqual([[["wartet", 25, true]], [["paid", 12, true]]]);
+    expect(s.invoices.map((i) => i.params.metadata.steuer)).toEqual(["steuerpflichtig"]);
     // Aufgabe „Registernummer prüfen“ zeigt auf den ersten Bezug
     const tasks = await prisma.salesTask.findMany({ where: { contactId: contact.id } });
     expect(tasks.find((t) => /Registernummer prüfen/.test(t.title))?.note).toContain(`/admin/neu/leads/ppl/bezug/${subs[0].id}`);
@@ -221,7 +222,7 @@ describe("Mehrere Produkte in der ersten Bestellung", () => {
     await prisma.customer.update({ where: { id: kundeId }, data: { vermittlerRegisterStatus: "makler", vermittlerGeprueftAt: new Date(), vermittlerGeprueftVon: "ole@test" } });
     const start = subs[0].orders[0].periodStart;
     const fr = await wartendeFreigeben(kundeId, undefined, new Date(start.getTime() + 3_600_000));
-    expect(fr).toMatchObject({ released: 2, failed: 0 });
+    expect(fr).toMatchObject({ released: 1, failed: 0 });
     expect(s.invoices).toHaveLength(2);
     // Reihenfolge der Abbuchungen ist egal: je Steuersatz genau eine Rechnung
     const inv1 = s.invoices.find((i) => i.params.metadata.steuer === "steuerfrei_4_11")!;
@@ -274,5 +275,41 @@ describe("Mehrere Produkte in der ersten Bestellung", () => {
     expect(punkt).toBe(
       `Erste Woche: 30 Leads ${katze} zu je 17,00 €, zusammen 510,00 €, umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler (sonst zzgl. 19 % USt.), eigene Rechnung, abgebucht nach Prüfung Ihrer Registernummer. Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.`,
     );
+  });
+
+  it("nur Kindersparplan (Ole, 22.12.2026): ohne Registernummer, ohne Prüfung, gleich abgebucht", async () => {
+    const tag = uid();
+    const contact = await prisma.salesContact.create({ data: { name: `Spar ${tag}`, email: `spar-${tag}@example.test` } });
+    contacts.push(contact.id);
+    const offer = await createOffer(
+      { salesContactId: contact.id },
+      {
+        contactName: "Paula Pay",
+        company: `Agentur ${tag}`,
+        email: `spar-${tag}@example.test`,
+        package: "ppl_software",
+        term: "none",
+        products: [],
+        startDate: addDaysIso(berlinTodayIso(), 10),
+        ersteWoche: { productKey: "Kindersparplan", label: null, price: 20, quantity: 20 },
+      } as Parameters<typeof createOffer>[1],
+      null,
+    );
+    offers.push(offer.id);
+    // Annahme ohne Registernummer
+    const kundeId = await annehmenUndZahlungEinrichten(offer, tag, { quantity: 15, autoRenew: true, registerNr: "" });
+    const acc = await prisma.offer.findUniqueOrThrow({ where: { id: offer.id } });
+    expect([acc.status, acc.pplQuantity, acc.pplRegisterNr]).toEqual(["accepted", 15, null]);
+    const kunde = await prisma.customer.findUniqueOrThrow({ where: { id: kundeId } });
+    expect(kunde.vermittlerGeprueftAt).toBeNull();
+    // Bestellung bezahlt (19 %), keine Aufgabe „Registernummer prüfen“
+    const subs = await prisma.leadSubscription.findMany({ where: { customerId: kundeId }, include: { orders: true } });
+    expect(subs.map((x) => x.orders.map((o) => [o.status, o.steuer, o.quantity]))).toEqual([[["paid", "steuerpflichtig", 15]]]);
+    expect(s.invoices.map((i) => i.params.metadata.steuer)).toEqual(["steuerpflichtig"]);
+    const tasks = await prisma.salesTask.findMany({ where: { contactId: contact.id } });
+    expect(tasks.some((t) => /Registernummer prüfen/.test(t.title))).toBe(false);
+    const punkt = nb(contractSummaryLines(offerSummaryInput(acc)).find((l) => l.startsWith("Erste Woche"))!);
+    expect(punkt).toContain("eigene Rechnung, abgebucht mit der Annahme.");
+    expect(punkt).not.toMatch(/Registernummer/);
   });
 });

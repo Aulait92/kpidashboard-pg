@@ -16,6 +16,7 @@ import { partnerBezuege, ZAHLER_SELECT } from "@/lib/ppl/bestellkonto";
 import { PipedriveKarte } from "./pipedrive-karte";
 import { ZahlungOffenKarte } from "./zahlung-offen-karte";
 import { bankVerbindung, zahlungOffen, zahlungsAnsicht } from "@/lib/ppl/zahlung-alternativ";
+import { bestellungOhnePruefung } from "@/lib/ppl/erste-woche-shared";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Bestellen | performancegrowth" };
@@ -224,7 +225,14 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
                       // Erste Woche aus dem Angebot (lib/ppl/erste-woche.ts): wartet auf Registerprüfung bzw. Zahlungsart
                       <p className="text-[color:var(--muted)]" data-erste-woche-wartet>
                         <b className="text-[color:var(--foreground)]">{[current, next].find((o) => o?.status === "wartet")!.quantity} Leads vorgemerkt.</b>{" "}
-                        {hasPm ? "Wir prüfen kurz Ihre Registernummer, dann buchen wir ab und die Lieferung startet." : "Bitte hinterlegen Sie oben eine Zahlungsart. Danach prüfen wir kurz Ihre Registernummer und die Lieferung startet."}
+                        {/* Kindersparplan ohne Registerprüfung (Ole, 22.12.2026): wartet nur auf die Zahlungsart */}
+                        {bestellungOhnePruefung({ productKey: s.productKey, createdAt: [current, next].find((o) => o?.status === "wartet")!.createdAt })
+                          ? hasPm
+                            ? "Wir buchen gleich ab, dann startet die Lieferung."
+                            : "Bitte hinterlegen Sie oben eine Zahlungsart, dann buchen wir ab und die Lieferung startet."
+                          : hasPm
+                            ? "Wir prüfen kurz Ihre Registernummer, dann buchen wir ab und die Lieferung startet."
+                            : "Bitte hinterlegen Sie oben eine Zahlungsart. Danach prüfen wir kurz Ihre Registernummer und die Lieferung startet."}
                       </p>
                     ) : next && ["paid", "processing"].includes(next.status) ? (
                       <div className="flex flex-wrap items-center justify-between gap-3">

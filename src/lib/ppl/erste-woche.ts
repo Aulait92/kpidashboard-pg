@@ -9,6 +9,8 @@
 //   3. Ole prüft das Register (Admin → Pay-per-Lead → Bezug → „Umsatzsteuer und Vermittlerregister“). Danach
 //      wartendeFreigeben: mit Zahlungsart Abbuchung über placeOrder (Steuer nach lib/ppl/steuer.ts) und Lieferung.
 //      Fehlt die Zahlungsart noch, bleibt die Bestellung „wartet“, bis sie hinterlegt ist (Stripe-Webhook).
+//      Kindersparplan (Ole, 22.12.2026): keine Registerprüfung, die Bestellung wird wie bei geprüften Kunden gleich
+//      freigegeben (bestellungOhnePruefung in lib/ppl/erste-woche-shared.ts); in gemischten Angeboten nur diese.
 // Bis dahin keine Lieferung: die Verteilung (lib/ppl/engine.ts) beliefert nur bezahlte Bestellungen.
 // Software (349 €) läuft als eigenes Abo mit eigenen Rechnungen; Leads immer auf eigener Rechnung (chargeNow).
 
@@ -19,7 +21,7 @@ import { sendToAdmins } from "@/lib/push";
 import { normalizeRegisterNummer } from "@/lib/erstinformation-shared";
 import { weekRange } from "@/lib/ppl/periods";
 import { bestellBetrag, bezugSteuer } from "@/lib/ppl/steuer";
-import { ersteBestellungen, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
+import { bestellungOhnePruefung, ersteBestellungen, ohneRegisterpruefung, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
 
 /** Admin-Seite zum Bezug (Registerprüfung eintragen). */
 export const bezugAdminPfad = (subscriptionId: string) => `/admin/neu/leads/ppl/bezug/${subscriptionId}`;
@@ -40,7 +42,7 @@ export type ErsteWocheAnlage = { subscriptionId: string; orderId: string; create
  * Bestellung; so wie jede spätere Wochenbestellung). Gibt das erste Produkt zurück, alle stehen in `alle`
  * (null = Angebot ohne erste Woche).
  */
-export async function ersteWocheAnlegen(offerId: string, customerId: string, now = new Date()): Promise<(ErsteWocheAnlage & { alle: ErsteWocheAnlage[] }) | null> {
+export async function ersteWocheAnlegen(offerId: string, customerId: string, now = new Date()): Promise<(ErsteWocheAnlage & { alle: ErsteWocheAnlage[]; ohnePruefung: boolean }) | null> {
   const offer = await prisma.offer.findUnique({ where: { id: offerId } });
   if (!offer || offer.status !== "accepted") return null;
   const liste = ersteBestellungen(offer);
@@ -53,9 +55,13 @@ export async function ersteWocheAnlegen(offerId: string, customerId: string, now
   }
   const alle: ErsteWocheAnlage[] = [];
   for (const w of liste) alle.push(await bezugUndBestellung(offer, w, customerId, nr, now));
-  // Schon geprüft (Bestandskunde): gleich freigeben (alle wartenden Bestellungen auf einmal)
-  if (kunde?.vermittlerGeprueftAt && alle.some((a) => a.created)) await wartendeFreigeben(customerId, { role: "system" }, now);
-  return { ...alle[0], alle };
+  // Schon geprüft (Bestandskunde) oder Kindersparplan dabei (ohne Prüfung): gleich freigeben (wartendeFreigeben
+  // entscheidet je Bestellung, was ohne Prüfung abgebucht werden darf)
+  const ohnePruefung = ohneRegisterpruefung(liste);
+  if ((kunde?.vermittlerGeprueftAt || liste.some((w) => bestellungOhnePruefung({ productKey: w.productKey, createdAt: now }))) && alle.some((a) => a.created)) {
+    await wartendeFreigeben(customerId, { role: "system" }, now);
+  }
+  return { ...alle[0], alle, ohnePruefung };
 }
 
 /**
@@ -142,18 +148,25 @@ export type FreigabeErgebnis = { released: number; waiting: number; failed: numb
 /**
  * Wartende Bestellungen (Stand „wartet“) des Kunden abbuchen, wenn das Register geprüft ist und eine Zahlungsart
  * hinterlegt ist. Die Woche rückt auf die laufende (am Wochenende die nächste) vor, damit nichts rückwirkend gilt.
+ * Kindersparplan (Ole, 22.12.2026) braucht keine Prüfung: je Bestellung (eigene Rechnung) entschieden, Bestellungen
+ * anderer Produkte warten weiter auf die Prüfung.
  */
 export async function wartendeFreigeben(customerId: string, actor: AuditActor = { role: "system" }, now = new Date()): Promise<FreigabeErgebnis> {
   const orders = await prisma.leadOrder.findMany({
     // Bestellkonto (lib/ppl/bestellkonto.ts): Prüfung am Hauptkunden gibt auch die Bestellungen seiner Partner frei
     where: { status: "wartet", subscription: { active: true, period: "week", OR: [{ customerId }, { customer: { bestelltUeberId: customerId } }] } },
     orderBy: { periodStart: "asc" },
+    include: { subscription: { select: { productKey: true } } },
   });
   if (!orders.length) return { released: 0, waiting: 0, failed: 0 };
   const zahlerFelder = { name: true, stripeCustomerId: true, vermittlerGeprueftAt: true } as const;
   const konto = await prisma.customer.findUnique({ where: { id: customerId }, select: { ...zahlerFelder, bestelltUeber: { select: zahlerFelder } } });
   const kunde = konto?.bestelltUeber ?? konto;
-  if (!kunde?.vermittlerGeprueftAt) return { released: 0, waiting: orders.length, failed: 0, reason: "Registernummer noch nicht geprüft" };
+  if (!kunde) return { released: 0, waiting: orders.length, failed: 0, reason: "Registernummer noch nicht geprüft" };
+  const freigebbar = kunde.vermittlerGeprueftAt ? orders : orders.filter((o) => bestellungOhnePruefung({ productKey: o.subscription.productKey, createdAt: o.createdAt }));
+  // Warten weiter auf die Registerprüfung (nur ohne Prüfung und nur andere Produkte als Kindersparplan)
+  const ungeprueft = orders.length - freigebbar.length;
+  if (!freigebbar.length) return { released: 0, waiting: orders.length, failed: 0, reason: "Registernummer noch nicht geprüft" };
   const billing = await import("@/lib/billing");
   if (!billing.billingEnabled() || !(await billing.hasPaymentMethod(kunde.stripeCustomerId).catch(() => false))) {
     return { released: 0, waiting: orders.length, failed: 0, reason: "Zahlungsart fehlt" };
@@ -164,7 +177,7 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
   let released = 0;
   let failed = 0;
   let spaeter = 0;
-  for (const o of orders) {
+  for (const o of freigebbar) {
     // Spätere Startwoche: trotzdem gleich nach der Prüfung abbuchen (Ole, 15.12.2026, „fällig bei Annahme“), geliefert
     // wird ab der Startwoche (Bestellung bleibt in ihrer Woche)
     const spaetereWoche = o.periodStart.getTime() > target.start.getTime();
@@ -193,6 +206,7 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
       await sendToAdmins({ title: `⚠️ Erste Woche nicht abgebucht: ${kunde.name}`, body: r.error, url: bezugAdminPfad(o.subscriptionId) }).catch(() => {});
     }
   }
+  if (ungeprueft) return { released, waiting: spaeter + ungeprueft, failed, reason: "Registernummer noch nicht geprüft" };
   return { released, waiting: spaeter, failed, ...(spaeter ? { reason: "Start der ersten Woche liegt in der Zukunft, Abbuchung zum Start" } : {}) };
 }
 

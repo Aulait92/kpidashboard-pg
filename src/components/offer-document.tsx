@@ -46,7 +46,7 @@ import { GUARANTEES_FROM, angebotMitGarantien, garantieDatum, isGuaranteeProduct
 import { spaeterZahlenMoeglich, TAGE_VOR_START } from "@/lib/angebot-zahlungserinnerung";
 import { VERTRAGS_GARANTIE_MIN_VERTRAEGE, breakEvenTageFuer, vertragTageFuer } from "@/lib/rechner";
 import { abrechnungsplan, abrechnungstagSaetze } from "@/lib/abrechnungstag";
-import { ersteBestellungen, ersteBestellungTitel, ihreErsteBestellung, lieferWochenText, ersteBestellungSumme, ersteWocheBetrag, ersteWocheName, ersteWocheSteuerKurz, ersteWocheZahlen, eurCent, ERSTE_WOCHE_ABBUCHUNG, NUR_LEADS_ABBUCHUNG, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
+import { ersteBestellungen, ersteBestellungTitel, ihreErsteBestellung, lieferWochenText, ersteBestellungSumme, ersteWocheBetrag, ersteWocheName, ersteWocheSteuerKurz, ersteWocheZahlen, eurCent, ersteBestellungAbbuchung, ohneRegisterpruefung, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
 import { bruttoJeLead } from "@/lib/ppl/steuer";
 import { addMonthsIso, fmtIso, nachtraeglichErsteIso, nachtraeglichLeistungsmonat, PPL_LEADS_SEPARAT, PPL_NACHLIEFERUNG, PPL_NUR_LEADS_REKLAMATION, PPL_NUR_LEADS_REKLAMATION_ALT, PPL_NUR_LEADS_SEPARAT, PPL_REKLAMATION, PPL_REKLAMATION_ALT, vorauszahlungFaellig, VORAUSZAHLUNG_MIT_ANNAHME, VORAUSZAHLUNG_SPAETER } from "@/lib/vertrag-laufzeit";
 
@@ -1061,17 +1061,17 @@ function ersteBestellungKurz(liste: ErsteWoche[]): string {
   return `${eurCent(s.summe)} (${s.leads} Leads, ${liste.length} Produkte${s.steuer ? `, ${ersteWocheSteuerKurz(s.steuer)}` : ""}), je Produkt eine eigene Rechnung`;
 }
 
-/** Satz unter „Bei Annahme fällig“: Leads der ersten Woche (eigene Rechnung, Abbuchung nach der Registerprüfung). */
 /** „Geliefert über 4 Wochen, je etwa 14 Leads.“ (Ole, 14.12.2026); leer bei einer Woche. */
 export function lieferWochenSatz(offer: { pplWochen?: number | null }, menge: number): string {
   const t = lieferWochenText(offer.pplWochen, menge);
   return t ? ` ${t}` : "";
 }
 
+/** Satz unter „Bei Annahme fällig“: Leads der ersten Woche (eigene Rechnung, Abbuchung nach der Registerprüfung bzw. bei reinem Kindersparplan mit der Annahme). */
 function ErsteWocheFaelligSatz({ offer }: { offer: OfferDoc }) {
   const liste = ersteBestellungen(offer);
   if (!liste.length) return null;
-  return <span data-offer-erste-woche-faellig>{` ${liste[0]?.wochen && liste[0].wochen > 1 ? `Leads für ${liste[0].wochen} Wochen` : "Leads der ersten Woche"}: ${ersteBestellungKurz(liste)}, ${ERSTE_WOCHE_ABBUCHUNG}.`}</span>;
+  return <span data-offer-erste-woche-faellig>{` ${liste[0]?.wochen && liste[0].wochen > 1 ? `Leads für ${liste[0].wochen} Wochen` : "Leads der ersten Woche"}: ${ersteBestellungKurz(liste)}, ${ersteBestellungAbbuchung(liste)}.`}</span>;
 }
 
 /**
@@ -1342,14 +1342,14 @@ function NurLeadsBody({ offer, collapse }: { offer: OfferDoc; collapse: boolean 
         </Tr>
         <Tr k="Leads">Per Stück zum Preis je Lead laut Bestellung, jede Bestellung mit eigener Rechnung. Keine Mindestabnahme.</Tr>
         {offer.startDate && offer.startDate.toISOString().slice(0, 10) > offer.createdAt.toISOString().slice(0, 10) ? (
-          <Tr k="Lieferung ab">{date(offer.startDate)}, frühestens nach Prüfung Ihrer Registernummer</Tr>
+          <Tr k="Lieferung ab">{date(offer.startDate)}{ohneRegisterpruefung(liste) ? "" : ", frühestens nach Prüfung Ihrer Registernummer"}</Tr>
         ) : null}
         <Tr k="Bei Annahme fällig">
           {/* Leads der ersten Bestellung sind mit der Annahme fällig (Ole, 15.12.2026) */}
           {liste.length ? <b className="text-[#111827]">{eurCent(ersteBestellungSumme(liste).summe)}</b> : <><b className="text-[#111827]">{eur(0)}</b>, Sie hinterlegen nur Ihre Zahlungsart</>}
           {liste.length ? (
             <Note>
-              <span data-offer-erste-woche-faellig>{`${ersteBestellungTitel(true, liste[0]?.wochen)}: ${ersteBestellungKurz(liste)}, eigene Rechnung, ${NUR_LEADS_ABBUCHUNG}.${lieferWochenSatz(offer, liste[0]?.quantity ?? 0)}`}</span>
+              <span data-offer-erste-woche-faellig>{`${ersteBestellungTitel(true, liste[0]?.wochen)}: ${ersteBestellungKurz(liste)}, ${ersteBestellungAbbuchung(liste, true)}.${lieferWochenSatz(offer, liste[0]?.quantity ?? 0)}`}</span>
             </Note>
           ) : null}
         </Tr>

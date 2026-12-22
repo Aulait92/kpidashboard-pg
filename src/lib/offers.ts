@@ -45,7 +45,7 @@ import { referralSetupDiscount } from "@/lib/kollegen";
 import { checkBusiness, type BusinessInput } from "@/lib/unternehmer";
 import { contractSummaryLines, hasPriceStep, NACHTRAEGLICH_MAX_STARTTAG, nachtraeglichStartOk, type ContractSummaryInput } from "@/lib/vertrag-laufzeit";
 import { kostenlosTage, parseAbrechnungstag } from "@/lib/abrechnungstag";
-import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_STANDARD, ersteBestellungen, ersteBestellungenFehler, ersteWocheMenge, ersteWocheName, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
+import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_STANDARD, ersteBestellungen, ersteBestellungenFehler, ersteWocheMenge, ersteWocheName, ohneRegisterpruefung, type ErsteWoche } from "@/lib/ppl/erste-woche-shared";
 import { normalizeRegisterNummer } from "@/lib/erstinformation-shared";
 import { kundenkontoAus, normalizePplModell, PPL_MODELL_KUNDENKONTO, pruefeKundenkontoProdukte, type KundenkontoProdukt } from "@/lib/ppl/kundenkonto";
 import { TEST_SONDERVEREINBARUNG } from "@/lib/offer-form-werte";
@@ -545,7 +545,8 @@ export async function acceptOffer(
     /** Produkte mit Tagesbudget (nur mit customerChoosesProducts; serverseitig geprüft, Preis neu nach Staffel); fehlt = wie im Angebot. */
     products?: unknown;
     /**
-     * Erste Woche (nur Angebote mit erster Woche): Anzahl (ab 5), jede Woche wiederholen, Registernummer (Pflicht).
+     * Erste Woche (nur Angebote mit erster Woche): Anzahl (ab 5), jede Woche wiederholen, Registernummer (Pflicht,
+     * außer bei reinem Kindersparplan: dann freiwillig).
      * Mehrere Produkte (Ole, 04.12.2026): quantities = Anzahl je Produkt in der Reihenfolge des Angebots (geht vor quantity).
      */
     ersteWoche?: { quantity?: unknown; quantities?: unknown[] | null; autoRenew?: boolean | null; registerNr?: string | null } | null;
@@ -567,7 +568,8 @@ export async function acceptOffer(
   // Erste Woche (Ole, 20.11.2026): Anzahl ab 5, Registernummer Pflicht (Format D-XXXX-XXXXX-XX)
   // Mehrere Produkte (Ole, 04.12.2026): Anzahl je Produkt, Wiederholung und Registernummer für alle
   const bestellungen = ersteBestellungen(offer);
-  let ersteWocheWahl: { quantity: number; quantities: number[]; autoRenew: boolean; registerNr: string } | null = null;
+  // Nur Kindersparplan (Ole, 22.12.2026): keine Registerprüfung, die Nummer ist freiwillig (falsches Format fällt weg)
+  let ersteWocheWahl: { quantity: number; quantities: number[]; autoRenew: boolean; registerNr: string | null } | null = null;
   if (bestellungen.length) {
     const quantities: number[] = [];
     for (const [i, w] of bestellungen.entries()) {
@@ -577,7 +579,7 @@ export async function acceptOffer(
       quantities.push(q);
     }
     const registerNr = normalizeRegisterNummer(opts.ersteWoche?.registerNr);
-    if (!registerNr) return { ok: false, error: "Bitte Ihre Registernummer so angeben, wie sie im Vermittlerregister steht, z. B. D-XXXX-XXXXX-XX." };
+    if (!registerNr && !ohneRegisterpruefung(bestellungen)) return { ok: false, error: "Bitte Ihre Registernummer so angeben, wie sie im Vermittlerregister steht, z. B. D-XXXX-XXXXX-XX." };
     ersteWocheWahl = { quantity: quantities[0], quantities, autoRenew: opts.ersteWoche?.autoRenew !== false, registerNr };
   }
 
@@ -659,7 +661,7 @@ export async function acceptOffer(
   // Ab hier mit den angenommenen Werten weiterarbeiten.
   const accepted = { ...offerEff, term: choice.term, startDate, annualPrepay: choice.annualPrepay, annualFreeMonths: choice.annualFreeMonths };
   const produktText = produktWahl.geaendert ? `${produktWahl.products.map((p) => `${p.name} ${p.dailyBudget} €/Tag`).join(", ")}, ` : "";
-  const chosenText = `${produktText}${TERM_SHORT[choice.term]}${offer.annualChoice && prepayPossible(choice.term) ? (choice.annualPrepay ? (choice.term === "6m" ? ", 6 Monate im Voraus" : ", jährlich im Voraus") : ", monatlich") : ""}${startDate ? `, Start ${startDate.toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })}` : ""}${ersteWocheWahl ? `, erste Woche ${bestellungen.length > 1 ? bestellungen.map((w, i) => `${ersteWocheWahl.quantities[i]} Leads ${ersteWocheName(w)}`).join(" und ") : `${ersteWocheWahl.quantity} Leads`}${ersteWocheWahl.autoRenew ? " (jede Woche)" : ""}, Registernummer ${ersteWocheWahl.registerNr}` : ""}`;
+  const chosenText = `${produktText}${TERM_SHORT[choice.term]}${offer.annualChoice && prepayPossible(choice.term) ? (choice.annualPrepay ? (choice.term === "6m" ? ", 6 Monate im Voraus" : ", jährlich im Voraus") : ", monatlich") : ""}${startDate ? `, Start ${startDate.toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })}` : ""}${ersteWocheWahl ? `, erste Woche ${bestellungen.length > 1 ? bestellungen.map((w, i) => `${ersteWocheWahl.quantities[i]} Leads ${ersteWocheName(w)}`).join(" und ") : `${ersteWocheWahl.quantity} Leads`}${ersteWocheWahl.autoRenew ? " (jede Woche)" : ""}${ersteWocheWahl.registerNr ? `, Registernummer ${ersteWocheWahl.registerNr}` : ""}` : ""}`;
   await audit("offer.accept", {
     entity: "Offer",
     entityId: offer.id,

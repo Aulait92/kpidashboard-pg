@@ -5,7 +5,7 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { Minus, Plus } from "lucide-react";
-import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_MAX, ersteBestellungSumme, ersteWocheBetrag, ihreErsteBestellung } from "@/lib/ppl/erste-woche-shared";
+import { ERSTE_WOCHE_MIN, ERSTE_WOCHE_MAX, ersteBestellungSumme, ersteWocheBetrag, ihreErsteBestellung, ohneRegisterpruefung } from "@/lib/ppl/erste-woche-shared";
 import { bruttoJeLead } from "@/lib/ppl/steuer";
 
 const eur = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
@@ -73,6 +73,8 @@ export function ErsteWocheFelder({ qtys, setQtys, autoRenew, setAutoRenew, ...p 
     </div>
   );
   const erste = zeilen[0];
+  // Nur Kindersparplan (Ole, 22.12.2026): keine Registerprüfung, also auch keine Registernummer abfragen
+  const mitRegister = !ohneRegisterpruefung(p.produkte);
   return (
     <div className="rounded-xl border border-[#e5e7eb] bg-white p-4 text-sm sm:p-5" data-erste-woche>
       {mehrere ? (
@@ -127,27 +129,29 @@ export function ErsteWocheFelder({ qtys, setQtys, autoRenew, setAutoRenew, ...p 
         <input type="checkbox" name="ersteWocheWiederholen" checked={autoRenew} onChange={(e) => setAutoRenew(e.target.checked)} className="h-5 w-5 accent-[color:var(--brand)]" />
         {mehrere ? "Jede Woche wiederholen, alle Produkte (in der App jederzeit änderbar)" : "Jede Woche wiederholen (in der App jederzeit änderbar)"}
       </label>
-      <div className="mt-3">
-        <label htmlFor="registerNr" className="font-medium">
-          Ihre Registernummer (Vermittlerregister)
-        </label>
-        <input
-          id="registerNr"
-          name="registerNr"
-          required
-          defaultValue={p.registerVorschlag ?? ""}
-          placeholder="D-XXXX-XXXXX-XX"
-          autoCapitalize="characters"
-          pattern="\s*[Dd][\s\-]?([A-Za-z0-9]{4}[\s\-]?[A-Za-z0-9]{5}[\s\-]?[A-Za-z0-9]{2}|[A-Za-z][\s\-]?[0-9]{3}[\s\-]?[A-Za-z0-9]{4}[\s\-]?[0-9]{2})\s*"
-          title="Registernummer aus dem Vermittlerregister, z. B. D-XXXX-XXXXX-XX"
-          className={field}
-        />
-        <p className="mt-1 text-xs text-[color:var(--muted)]">
-          {frei
-            ? "Leads an geprüfte Versicherungsvermittler sind umsatzsteuerfrei. Wir prüfen Ihre Nummer kurz, dann starten Abbuchung und Lieferung."
-            : "Wir prüfen Ihre Nummer kurz, dann starten Abbuchung und Lieferung."}
-        </p>
-      </div>
+      {mitRegister ? (
+        <div className="mt-3">
+          <label htmlFor="registerNr" className="font-medium">
+            Ihre Registernummer (Vermittlerregister)
+          </label>
+          <input
+            id="registerNr"
+            name="registerNr"
+            required
+            defaultValue={p.registerVorschlag ?? ""}
+            placeholder="D-XXXX-XXXXX-XX"
+            autoCapitalize="characters"
+            pattern="\s*[Dd][\s\-]?([A-Za-z0-9]{4}[\s\-]?[A-Za-z0-9]{5}[\s\-]?[A-Za-z0-9]{2}|[A-Za-z][\s\-]?[0-9]{3}[\s\-]?[A-Za-z0-9]{4}[\s\-]?[0-9]{2})\s*"
+            title="Registernummer aus dem Vermittlerregister, z. B. D-XXXX-XXXXX-XX"
+            className={field}
+          />
+          <p className="mt-1 text-xs text-[color:var(--muted)]">
+            {frei
+              ? "Leads an geprüfte Versicherungsvermittler sind umsatzsteuerfrei. Wir prüfen Ihre Nummer kurz, dann starten Abbuchung und Lieferung."
+              : "Wir prüfen Ihre Nummer kurz, dann starten Abbuchung und Lieferung."}
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }
