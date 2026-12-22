@@ -55,8 +55,13 @@ const A={
  bereit: async p=>{await mock(p,'bereit');await p.mouse.move(-50,-50);},
  // Stand 29.11.2026: „Vorher kurz prüfen“ entfällt; erst Nummer wählen (letzter Punkt: anderer Anbieter), danach nur die
  // gewählte Nummer und „Halten Sie bereit“ (data-wa-bereit), Video und alle Schritte hinter „Mehr anzeigen“
- app_open: async p=>{state('neu');await go(p,'/buyer/einrichtung?schritt=whatsapp#whatsapp');await scrollTo(p,'#whatsapp',20,10);await sleep(900);
-   await hover(p,p.locator('[data-weg="anbieter"]').first(),1000);await sleep(3600);
+ // Stand 20.12.2026: Einrichtung als Übersicht, WhatsApp ist ein eigener Bildschirm unter „Machen wir gemeinsam im
+ // Einrichtungstermin“ (selbst starten geht weiter). Erst in der Übersicht die Zeile antippen, dann wie bisher.
+ app_open: async p=>{state('neu');await go(p,'/buyer/einrichtung');await sleep(400);await scrollTo(p,'[data-gemeinsam]',120,1100);await sleep(200);
+   const zeile=p.locator('[data-gemeinsam] a[href*="schritt=whatsapp"]').first();
+   if(await clickLoc(p,zeile,1000)){await p.waitForURL(u=>String(u).includes('schritt=whatsapp'),{timeout:15000}).catch(()=>{});}else{await go(p,'/buyer/einrichtung?schritt=whatsapp');}
+   await p.waitForSelector('[data-weg="anbieter"]',{timeout:15000}).catch(()=>{});await sleep(300);await cap(p,CUR);await scrollBy(p,220,800);
+   await hover(p,p.locator('[data-weg="anbieter"]').first(),1000);await sleep(2400);
    await clickLoc(p,p.locator('[data-weg="neu"]').first(),1100);await sleep(900);await scrollTo(p,'[data-wa-bereit]',200,1300);await sleep(300);
    await hover(p,p.locator('[data-wa-bereit] li').first(),900);},
  // Stand 24.11.2026: über dem Knopf steht, an welche E-Mail die Einladung von 360dialog geht (data-wa-einladung-email)
@@ -92,7 +97,7 @@ const A={
  const c0=await b.newContext({viewport:{width:W,height:H},locale:'de-DE',timezoneId:'Europe/Berlin'});
  const q=await c0.newPage();await q.goto(B+'/login');await q.fill('input[type=email]',USER);await q.fill('input[type=password]',PASS);await q.click('button[type=submit]');await q.waitForURL(u=>!String(u).includes('/login'),{timeout:120000}).catch(()=>{});
  // Seiten vorab übersetzen lassen (Entwicklungsserver), damit die Aufnahme nicht hängt
- for(const s of ['neu','invited','pending','connected']){state(s);for(const u of ['/buyer/einrichtung?schritt=whatsapp',INVITED,'/buyer/einrichtung?wa=pending']){await q.goto(B+u,{waitUntil:'networkidle'}).catch(()=>{});}}
+ for(const s of ['neu','invited','pending','connected']){state(s);for(const u of ['/buyer/einrichtung','/buyer/einrichtung?schritt=whatsapp',INVITED,'/buyer/einrichtung?wa=pending']){await q.goto(B+u,{waitUntil:'networkidle'}).catch(()=>{});}}
  const st=await c0.storageState();await c0.close();
  const ctx=await b.newContext({viewport:{width:W,height:H},locale:'de-DE',timezoneId:'Europe/Berlin',storageState:st,recordVideo:{dir:EV+'/raw_wa',size:{width:W,height:H}}});
  await ctx.addInitScript(INIT);
