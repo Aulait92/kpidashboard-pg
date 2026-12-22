@@ -45,7 +45,7 @@ describe("Texte zur ersten Woche", () => {
     const f = ersteWocheFaellig(katze);
     expect(nb(`${f.label}${f.betrag}${f.zusatz}`)).toBe("Erste Woche: 510,00 € (30 Leads, umsatzsteuerfrei), abgebucht nach Prüfung Ihrer Registernummer");
     const s = ersteWocheFaellig(spar);
-    expect(nb(`${s.label}${s.betrag}${s.zusatz}`)).toBe("Erste Woche: 476,00 € (20 Leads, inkl. 19 % USt.), abgebucht nach Prüfung Ihrer Registernummer");
+    expect(nb(`${s.label}${s.betrag}${s.zusatz}`)).toBe("Erste Woche: 476,00 € (20 Leads, inkl. 19 % USt.), abgebucht mit der Annahme"); // Kindersparplan ohne Registerprüfung (22.12.2026)
   });
   it("Angebotsmail in Sie- und Du-Form", () => {
     expect(nb(ersteWocheMailzeile({ ...katze, quantity: 20 }, false))).toBe(

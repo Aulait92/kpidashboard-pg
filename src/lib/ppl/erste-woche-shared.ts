@@ -1,7 +1,7 @@
 // „Ihre erste Woche“ im Angebot Pay-per-Lead + Software (Ole, 20.11.2026): Anzeige- und Prüfregeln ohne Datenbank,
 // gemeinsam für Admin-Formular, Angebotsseite, Annahme (lib/offers.ts) und Tests. Ablauf: lib/ppl/erste-woche.ts.
 
-import { bestellBetrag, bezugSteuer, bruttoJeLead, type BestellBetrag, type Steuer } from "@/lib/ppl/steuer";
+import { bestellBetrag, bezugSteuer, bruttoJeLead, isKindersparplan, type BestellBetrag, type Steuer } from "@/lib/ppl/steuer";
 
 /** Mindestmenge wie bei Wochenbestellungen (lib/ppl/orders.ts MIN_ORDER; hier ohne Server-Import). */
 export const ERSTE_WOCHE_MIN = 5;
@@ -41,7 +41,7 @@ export function ersteWocheMenge(raw: unknown): number | null {
 // ─── Texte zur ersten Woche (Ole, 20.11.2026): Annahme, Angebot, Auftragsbestätigung, Angebotsmail ─────────────
 // Steuer nach lib/ppl/steuer.ts: Versicherungssparten sind nur für geprüfte Vertreter/Makler steuerfrei, sonst 19 %
 // (Kindersparplan und andere Nicht-Versicherungen immer 19 %). Abgebucht wird erst nach der Registerprüfung
-// (lib/ppl/erste-woche.ts wartendeFreigeben). Keine Gedankenstriche.
+// (lib/ppl/erste-woche.ts wartendeFreigeben), außer bei reinem Kindersparplan (siehe unten). Keine Gedankenstriche.
 
 /** Erste Woche mit der Wahl des Kunden (Anzahl, jede Woche wiederholen). */
 export type ErsteWocheWahl = Pick<ErsteWoche, "productKey" | "price" | "quantity" | "wochen"> & { name: string; autoRenew: boolean };
@@ -54,6 +54,46 @@ export const eurCent = (n: number) => n.toLocaleString("de-DE", { style: "curren
 export const ERSTE_WOCHE_ABBUCHUNG = "abgebucht nach Prüfung Ihrer Registernummer";
 /** „Nur Leads“: abgebucht wird zum Lieferstart, frühestens nach der Prüfung (Lieferstart wählbar seit 24.11.2026). */
 export const NUR_LEADS_ABBUCHUNG = "abgebucht nach Prüfung Ihrer Registernummer";
+
+// Kindersparplan ohne Registerprüfung (Ole, 22.12.2026: „bei Kindersparplänen muss die Registernummer nicht geprüft
+// werden“): Kindersparplan ist immer steuerpflichtig (lib/ppl/steuer.ts) und keine Versicherungssparte, die Prüfung
+// ändert dort nichts. Besteht die erste Bestellung nur aus Kindersparplan, entfallen Registernummer und Wartezeit:
+// abgebucht wird wie bei geprüften Kunden gleich nach der Annahme (sobald die Zahlungsart da ist), geliefert ab dem Start.
+// Gemischte Angebote behalten ihre Texte; ihre Kindersparplan-Bestellung wird trotzdem nicht zurückgehalten (je
+// Produkt eigene Bestellung und Rechnung, lib/ppl/erste-woche.ts wartendeFreigeben).
+
+/** Erste Bestellung nur mit Kindersparplan: keine Registernummer, keine Prüfung. */
+export const ohneRegisterpruefung = (list: readonly Pick<ErsteWoche, "productKey">[]) => list.length > 0 && list.every((w) => isKindersparplan(w.productKey));
+
+/**
+ * Ab hier angelegte Kindersparplan-Bestellungen warten nicht auf die Prüfung. Ältere wartende Bestellungen wurden mit
+ * „abgebucht nach Prüfung Ihrer Registernummer“ angenommen und bleiben bei der Prüfung im Admin (keine stille Abbuchung).
+ */
+export const KINDERSPAR_OHNE_PRUEFUNG_AB = new Date("2026-12-22T09:00:00Z");
+
+/** Wartende Bestellung darf ohne Registerprüfung abgebucht werden (Kindersparplan, nach der Umstellung angelegt). */
+export const bestellungOhnePruefung = (o: { productKey: string; createdAt: Date }) => isKindersparplan(o.productKey) && o.createdAt.getTime() >= KINDERSPAR_OHNE_PRUEFUNG_AB.getTime();
+
+/** Abbuchung ohne Prüfung (nur Kindersparplan): wie bei geprüften Kunden gleich nach der Annahme. */
+export const ABBUCHUNG_OHNE_PRUEFUNG = "abgebucht mit der Annahme";
+
+/** Abbuchungszeitpunkt passend zu den Produkten der ersten Bestellung. */
+export const ersteBestellungAbbuchung = (list: readonly Pick<ErsteWoche, "productKey">[], nurLeads = false) =>
+  ohneRegisterpruefung(list) ? ABBUCHUNG_OHNE_PRUEFUNG : nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG;
+
+/** Satz in der Angebotsmail: Anzahl wählen und Abbuchung (Sie oder Du). */
+function mailWahlSatz(list: readonly Pick<ErsteWoche, "productKey">[], du: boolean): string {
+  const jeProdukt = list.length > 1 ? " je Produkt" : "";
+  const abbuchung = ohneRegisterpruefung(list)
+    ? "abgebucht wird direkt danach."
+    : du
+      ? "abgebucht wird zum Start, nach Prüfung deiner Registernummer."
+      : "abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.";
+  return du ? `Die Anzahl${jeProdukt} wählst du bei der Annahme, ${abbuchung}` : `Die Anzahl${jeProdukt} wählen Sie bei der Annahme, ${abbuchung}`;
+}
+
+/** Satzende ohne doppelten Punkt („… inkl. 19 % USt.“ endet schon mit Punkt). */
+const satz = (t: string) => (t.endsWith(".") ? t : `${t}.`);
 
 /** Steuerhinweis zum Betrag der ersten Woche (ausführlich, mit Bedingung). */
 export function ersteWocheSteuerText(steuer: Steuer): string {
@@ -95,7 +135,7 @@ export function ersteWocheVertragszeile(w: ErsteWocheWahl, nurLeads = false): st
   const danach = w.wochen && w.wochen > 1
     ? `${lieferWochenText(w.wochen, w.quantity)} Ohne automatische Wiederholung, weitere Leads bestellen Sie in der App.`
     : w.autoRenew ? "Danach jede Woche dieselbe Menge, in der App jederzeit änderbar." : "Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.";
-  return `${ersteBestellungTitel(nurLeads, w.wochen)}: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}, eigene Rechnung, ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}. ${danach}`;
+  return `${ersteBestellungTitel(nurLeads, w.wochen)}: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}, eigene Rechnung, ${ersteBestellungAbbuchung([w], nurLeads)}. ${danach}`;
 }
 
 /**
@@ -104,21 +144,19 @@ export function ersteWocheVertragszeile(w: ErsteWocheWahl, nurLeads = false): st
  */
 export function ersteWocheFaellig(w: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity" | "wochen">, nurLeads = false): { label: string; betrag: string; zusatz: string } {
   const z = ersteWocheZahlen(w);
-  return { label: `${ersteBestellungTitel(nurLeads, w.wochen)}: `, betrag: eurCent(z.summe), zusatz: ` (${w.quantity} Leads, ${ersteWocheSteuerKurz(z.steuer)}), ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}` };
+  return { label: `${ersteBestellungTitel(nurLeads, w.wochen)}: `, betrag: eurCent(z.summe), zusatz: ` (${w.quantity} Leads, ${ersteWocheSteuerKurz(z.steuer)}), ${ersteBestellungAbbuchung([w], nurLeads)}` };
 }
 
 /**
  * Zeile in der Angebotsmail (Sie oder Du, ohne Gedankenstriche): „Erste Woche: 20 Leads TKV-Katze zu je 17,00 €,
  * zusammen 340,00 €, umsatzsteuerfrei nach § 4 Nr. 11 UStG für geprüfte Versicherungsvermittler (sonst zzgl. 19 % USt.).
  * Die Anzahl wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.“
+ * Nur Kindersparplan: „… abgebucht wird direkt danach.“ Steuerpflichtig ohne doppelten Punkt („inkl. 19 % USt.“).
  */
 export function ersteWocheMailzeile(w: Omit<ErsteWocheWahl, "autoRenew">, du: boolean, nurLeads = false): string {
   const z = ersteWocheZahlen(w);
-  const wahl = du
-    ? "Die Anzahl wählst du bei der Annahme, abgebucht wird zum Start, nach Prüfung deiner Registernummer."
-    : "Die Anzahl wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.";
   const geliefert = lieferWochenText(w.wochen, w.quantity);
-  return `${ersteBestellungTitel(nurLeads, w.wochen)}: ${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}. ${geliefert ? `${geliefert} ` : ""}${wahl}`;
+  return `${ersteBestellungTitel(nurLeads, w.wochen)}: ${satz(`${w.quantity} Leads ${w.name} zu je ${eurCent(z.jeLead)}, zusammen ${eurCent(z.summe)}${steuerAnhang(z.steuer)}`)} ${geliefert ? `${geliefert} ` : ""}${mailWahlSatz([w], du)}`;
 }
 
 // ─── Mehrere Produkte in der ersten Bestellung (Ole, 04.12.2026) ──────────────────────────────────────────────────
@@ -180,9 +218,6 @@ export function ersteBestellungSumme(list: Pick<ErsteWocheWahl, "productKey" | "
   return { summe, leads: list.reduce((n, w) => n + w.quantity, 0), steuer: steuern.length === 1 ? steuern[0] : null };
 }
 
-/** Satzende ohne doppelten Punkt („… inkl. 19 % USt.“ endet schon mit Punkt). */
-const satz = (t: string) => (t.endsWith(".") ? t : `${t}.`);
-
 /** „30 Leads TKV-Katze zu je 17,00 €, zusammen 510,00 €, umsatzsteuerfrei …“ für ein Produkt. */
 function produktTeil(w: Pick<ErsteWocheWahl, "productKey" | "price" | "quantity" | "name">): string {
   const z = ersteWocheZahlen(w);
@@ -198,7 +233,7 @@ export function ersteBestellungVertragszeile(list: ErsteWocheWahl[], nurLeads = 
   if (list.length <= 1) return ersteWocheVertragszeile(list[0], nurLeads);
   const s = ersteBestellungSumme(list);
   const danach = list[0].autoRenew ? "Danach jede Woche dieselben Mengen, in der App jederzeit änderbar." : "Einmalig, ohne automatische Wiederholung. Weitere Leads bestellen Sie in der App.";
-  return `${ersteBestellungTitel(nurLeads, list[0].wochen)}: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}, je Produkt eine eigene Rechnung, ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}. ${danach}`;
+  return `${ersteBestellungTitel(nurLeads, list[0].wochen)}: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}, je Produkt eine eigene Rechnung, ${ersteBestellungAbbuchung(list, nurLeads)}. ${danach}`;
 }
 
 /** Zeile über dem Annahmeknopf für alle Produkte (ein Produkt: wie {@link ersteWocheFaellig}). */
@@ -208,7 +243,7 @@ export function ersteBestellungFaellig(list: Pick<ErsteWocheWahl, "productKey" |
   return {
     label: `${ersteBestellungTitel(nurLeads, list[0]?.wochen)}: `,
     betrag: eurCent(s.summe),
-    zusatz: ` (${s.leads} Leads, ${list.length} Produkte${s.steuer ? `, ${ersteWocheSteuerKurz(s.steuer)}` : ""}), ${nurLeads ? NUR_LEADS_ABBUCHUNG : ERSTE_WOCHE_ABBUCHUNG}`,
+    zusatz: ` (${s.leads} Leads, ${list.length} Produkte${s.steuer ? `, ${ersteWocheSteuerKurz(s.steuer)}` : ""}), ${ersteBestellungAbbuchung(list, nurLeads)}`,
   };
 }
 
@@ -216,9 +251,6 @@ export function ersteBestellungFaellig(list: Pick<ErsteWocheWahl, "productKey" |
 export function ersteBestellungMailzeile(list: Omit<ErsteWocheWahl, "autoRenew">[], du: boolean, nurLeads = false): string {
   if (list.length <= 1) return ersteWocheMailzeile(list[0], du, nurLeads);
   const s = ersteBestellungSumme(list);
-  const wahl = du
-    ? "Die Anzahl je Produkt wählst du bei der Annahme, abgebucht wird zum Start, nach Prüfung deiner Registernummer."
-    : "Die Anzahl je Produkt wählen Sie bei der Annahme, abgebucht wird zum Start, nach Prüfung Ihrer Registernummer.";
   const geliefert = lieferWochenText(list[0].wochen, s.leads);
-  return `${ersteBestellungTitel(nurLeads, list[0].wochen)}: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}. ${geliefert ? `${geliefert} ` : ""}${wahl}`;
+  return `${ersteBestellungTitel(nurLeads, list[0].wochen)}: ${satz(list.map(produktTeil).join("; "))} Zusammen ${eurCent(s.summe)}. ${geliefert ? `${geliefert} ` : ""}${mailWahlSatz(list, du)}`;
 }

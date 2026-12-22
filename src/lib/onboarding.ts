@@ -251,7 +251,10 @@ export async function startOnboarding(offerId: string, opts: StartOpts = {}): Pr
         data: [
           ersteWoche
             ? {
-                title: `Onboarding: Registernummer prüfen (Vermittlerregister), dann startet die erste Woche`,
+                // Nur Kindersparplan (Ole, 22.12.2026): keine Registerprüfung, Abbuchung läuft von selbst
+                title: ersteWoche.ohnePruefung
+                  ? `Onboarding: Erste Bestellung Kindersparplan prüfen (ohne Registerprüfung, Abbuchung läuft automatisch)`
+                  : `Onboarding: Registernummer prüfen (Vermittlerregister), dann startet die erste Woche`,
                 note: `${getAppUrl()}${bezugAdminPfad(ersteWoche.subscriptionId)}`,
                 dueAt: dueBefore(null, 0, 1),
               }
