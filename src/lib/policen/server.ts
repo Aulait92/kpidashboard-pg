@@ -78,6 +78,7 @@ import {
   type PolicenTyp,
 } from "@/lib/policen/regeln";
 import {
+  decktGesundheit,
   einwilligungsAntwort,
   einwilligungTextVersionAus,
   EINWILLIGUNG_RE,
@@ -259,7 +260,7 @@ export async function aktiveEinwilligung(customerId: string, phone: string) {
   const last = await prisma.policenNachweis.findFirst({
     where: { customerId, phone, art: { in: ["einwilligung", "abgelehnt", "widerruf"] } },
     orderBy: { createdAt: "desc" },
-    select: { id: true, art: true, createdAt: true, ki: true },
+    select: { id: true, art: true, createdAt: true, ki: true, textVersion: true },
   });
   return last?.art === "einwilligung" ? last : null;
 }
@@ -419,6 +420,8 @@ export async function handleInboundMedia(o: {
     await audit("policen.verworfen", { entity: "Lead", entityId: chat.leadId, customerId: chat.customerId, details: { grund: "gesundheit_nicht_freigegeben" }, actor: { role: "system" } });
     await mediaWeg(chat.customerId, [mediaId], apiKey);
     await antworte(gesundheitAusText(an, person));
+    // Vermittler im Moment der ersten solchen Police um Zustimmung bitten (Ole, 22.12.2026; lib/policen/freischaltung.ts)
+    await wartendePolice(chat, now);
     return fertig("gesundheit_aus");
   }
 
@@ -429,6 +432,15 @@ export async function handleInboundMedia(o: {
   }
 
   const consent = await aktiveEinwilligung(chat.customerId, chat.contactPhone);
+  // Freigabe da, aber die Einwilligung des Leads war die Sach-Fassung (vor der Freigabe gefragt): Kranken/BU/Leben
+  // nicht abrufen, Antwort wie ohne Freigabe (Ole, 22.12.2026; Art. 9 Abs. 2 lit. a DSGVO)
+  if (consent && !decktGesundheit(consent.textVersion) && (istGesundheitsbezug(sparte) || gesundheitInText(text))) {
+    await setzeBody(o.messageId, "Dokument nicht gespeichert (Einwilligung ohne Gesundheitsangaben)");
+    await audit("policen.verworfen", { entity: "Lead", entityId: chat.leadId, customerId: chat.customerId, details: { grund: "einwilligung_ohne_gesundheit" }, actor: { role: "system" } });
+    await mediaWeg(chat.customerId, [mediaId], apiKey);
+    await antworte(gesundheitAusText(an, person));
+    return fertig("gesundheit_aus");
+  }
   if (!consent) {
     return warteAufEinwilligung(chat, sp, { messageId: o.messageId, mediaId, typ: typAusMime(o.medium.mime_type), fileName: dateiname(o.medium.filename, typAusMime(o.medium.mime_type), now), sparte, botErlaubt: o.botErlaubt, apiKey });
   }
@@ -803,7 +815,7 @@ async function beantworteEinwilligung(chat: Chat, o: { waMessageId: string | nul
       vermittlerName: sp.vermittler.name ?? sp.person.nom,
       at: o.now,
     });
-    consent = { id: n.id, art: "einwilligung", createdAt: n.createdAt, ki };
+    consent = { id: n.id, art: "einwilligung", createdAt: n.createdAt, ki, textVersion: einwilligungTextVersionAus(z.wortlaut) };
     await audit("policen.einwilligung", { entity: "Lead", entityId: chat.leadId, customerId: chat.customerId, details: { nachweisId: n.id }, actor: { role: "lead" } });
     await logLeadHistory(chat.leadId, "dokument", "Einwilligung zu Policen per WhatsApp erteilt", { customerId: chat.customerId, userId: null });
   }
@@ -818,7 +830,16 @@ async function beantworteEinwilligung(chat: Chat, o: { waMessageId: string | nul
   let ok = 0;
   let virus = 0;
   let spaeter = 0;
+  let gesundheit = 0;
   for (const p of pending) {
+    // Sach-Einwilligung deckt keine Gesundheitsangaben (decktGesundheit): nicht abrufen
+    if (!decktGesundheit(consent.textVersion) && (istGesundheitsbezug(p.sparte) || gesundheitInText(p.fileName))) {
+      gesundheit++;
+      await prisma.leadDocument.delete({ where: { id: p.id } }).catch(() => null);
+      await mediaWeg(chat.customerId, [p.waMediaId], apiKey);
+      await setzeBody(p.messageId, "Dokument nicht gespeichert (Einwilligung ohne Gesundheitsangaben)");
+      continue;
+    }
     const dl = apiKey && p.waMediaId ? await ladeMedia(apiKey, p.waMediaId, POLICEN_MAX_BYTES) : null;
     const typ = dl?.ok ? typAusInhalt(dl.data) : null;
     await prisma.leadDocument.delete({ where: { id: p.id } }).catch(() => null);
@@ -845,6 +866,7 @@ async function beantworteEinwilligung(chat: Chat, o: { waMessageId: string | nul
   if (ok) await bestaetigeEinmal(chat, an, true);
   if (virus) await send(chat, virenText(an));
   else if (spaeter) await send(chat, spaeterText(an));
+  else if (gesundheit && !ok) await send(chat, gesundheitAusText(an, person));
   else if (!ok) await send(chat, nichtGeladenText(an));
   return { handled: true };
 }
@@ -969,7 +991,8 @@ export async function handleFlowAntwort(o: {
       continue;
     }
     const sparte = sparteAusText(d.name);
-    if (!sp.gesundheitAn && (istGesundheitsbezug(sparte) || gesundheitInText(d.name))) {
+    // Ohne Freigabe bzw. mit Formular in der Sach-Fassung (vor der Freigabe verschickt): Kranken/BU/Leben nicht abrufen
+    if ((!sp.gesundheitAn || !decktGesundheit(merker.textVersion)) && (istGesundheitsbezug(sparte) || gesundheitInText(d.name))) {
       gesundheit++;
       await mediaWeg(chat.customerId, [d.id], apiKey);
       continue;
@@ -1031,7 +1054,14 @@ export async function handleFlowAntwort(o: {
     else if (gross) await antworte(zuGrossText(an));
     else if (!ok) await antworte(nichtGeladenText(an));
   }
+  if (gesundheit && !sp.gesundheitAn) await wartendePolice(chat, now);
   return { handled: true, art: "flow" };
+}
+
+/** Erste Police mit Gesundheitsbezug ohne Freigabe: Merker und Push an den Inhaber (lib/policen/freischaltung.ts). */
+async function wartendePolice(chat: Chat, now: Date) {
+  const { merkeWartendePolice } = await import("@/lib/policen/freischaltung");
+  await merkeWartendePolice({ customerId: chat.customerId, leadId: chat.leadId, conversationId: chat.id }, now).catch((e) => logFehler("freigabe merken", e));
 }
 
 /** Widerruf (A4): alle Unterlagen des Leads sofort löschen (Bucket, Media-IDs), Nachweis, Vermittler informieren. */

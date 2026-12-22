@@ -350,3 +350,9 @@ Neueste oben. Je Eintrag: Datum, Beschluss, Stufe, wer, Begründung, Quelle. Fre
   bei weniger als 2 Std. Vorlauf), termin_nicht_erreicht v1. Bis zur Freigabe bei Meta die bisherigen Fassungen. Anrufnummer
   je Berater (Mein Kalender), „unbestätigt, vorher kurz anrufen“ auf Heute ab 9 Uhr, Ergebnis-Push 30 Min. nach Terminende,
   „Nicht erschienen“ startet das Nachfassen sofort. Auswertung: Betreuen → Qualität → Angaben vorab.
+- **22.12.2026, Kranken/BU/Leben just in time (Ole):** „Raus aus der Einrichtung und auf den Moment der ersten Police
+  legen.“ Kein Einrichtungsschritt mehr; kommt die erste Police mit Gesundheitsbezug ohne Freigabe, bleibt es beim
+  bisherigen Ablauf (nicht abgerufen, bei Meta gelöscht, Hinweis an den Lead), dazu Karte „Policen mit Gesundheitsangaben
+  annehmen?“ im Chat, Kontakt, auf Heute und in der Terminvorbereitung sowie ein neutraler Push an den Inhaber.
+  Unter Einstellungen → Datenschutz weiter einschaltbar. Zusätzlich: Eine Einwilligung des Leads in der Sach-Fassung deckt
+  keine Gesundheitsangaben (auch nach späterer Freigabe nicht).

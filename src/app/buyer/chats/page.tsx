@@ -10,6 +10,7 @@ import { chooseFollowup, nachfassOptionen } from "@/lib/whatsapp/followup";
 import { NachfassenWahl } from "./nachfassen-wahl";
 import { SubmitButton } from "@/components/submit-button";
 import { getBuyerContext } from "@/lib/buyer-context";
+import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
 import { appointmentScope, conversationScope, leadScope } from "@/lib/team";
 import { chatListeWhere } from "@/lib/chat-liste";
 import { ladeProduktFilter } from "@/lib/produkt-filter-server";
@@ -862,6 +863,8 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
                     </div>
                   </div>
                 ) : null}
+                {/* Erste Kranken-/BU-/Lebens-Police ohne Freigabe (Ole, 22.12.2026): Zustimmung genau hier, nur Inhaber */}
+                {active.lead ? <PolicenFreischaltungKarte ctx={ctx} ort="karte" leadId={active.lead.id} imChat className="mx-auto mt-3 max-w-md" /> : null}
                 <StickToBottom count={active.messages.length} chatId={active.id} />
               </div>
 

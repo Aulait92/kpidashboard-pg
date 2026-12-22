@@ -6,11 +6,6 @@
 // bzw. direkt bei Annahme, wenn keine Online-Zahlung aktiv ist. Zusätzlich
 // per Knopf am Vertriebskontakt (z. B. für Bestandskunden).
 
-import { gesundheitFreigegeben, gesundheitNotAus, policenNotAus } from "@/lib/policen/regeln";
-import { ablageBereit } from "@/lib/policen/ablage";
-
-/** Schritt „Kranken, BU und Leben“ möglich: Policen-Ablage eingerichtet, keine Notschalter. */
-export const policenGesundheitMoeglich = () => ablageBereit() && !policenNotAus() && !gesundheitNotAus();
 import { erstinfoVollstaendig, type ErstinfoWeb } from "@/lib/erstinformation-shared";
 import { ERSTINFO_STATT_WEBSITE, erstinfoStattWebsite } from "@/lib/impressum-ersatz";
 import { leseMailAblauf } from "@/lib/mail/ablauf";
@@ -637,20 +632,8 @@ export function onboardingChecklist(ob: OnboardingFull, offer: { paymentStatus: 
             } satisfies ChecklistItem,
           ]
         : []),
-      // Kranken, BU und Leben (Ole, 21.11.2026): AVV-Ergänzung zustimmen (Datenschutz-URL setzt die App), sonst nimmt der
-      // Assistent nur Sachversicherungen an. „Brauche ich nicht“ überspringt den Schritt. Nur, wenn Policen per WhatsApp
-      // eingerichtet sind (Ablage, kein Notschalter).
-      ...(policenGesundheitMoeglich()
-        ? [
-            {
-              key: "policenGesundheit",
-              label: "Policen aus Kranken, BU und Leben freigeschaltet",
-              owner: "kunde",
-              done: gesundheitFreigegeben(ob.customer) || !!skip("policenGesundheit"),
-              at: ob.customer.policenAvvZugestimmtAt ?? null,
-            } satisfies ChecklistItem,
-          ]
-        : []),
+      // Kranken, BU und Leben (Ole, 22.12.2026): kein Einrichtungsschritt mehr. Die Zustimmung zur AVV-Ergänzung
+      // kommt im Moment der ersten Police mit Gesundheitsbezug (lib/policen/freischaltung.ts wartet) bzw. unter Einstellungen.
       {
         key: "templates",
         // Ohne freigegebene Vorlage darf WhatsApp neue Leads nicht anschreiben.
@@ -712,11 +695,11 @@ export function checklistProgress(items: ChecklistItem[]) {
 
 /** Schritte, die der Kunde in der Einrichtung selbst erledigt (Reihenfolge wie auf der Einrichtungsseite). */
 // Reihenfolge wie im geführten Ablauf (lib/einrichtung-ablauf.ts): erst die Selbst-Schritte, dann die gemeinsamen.
-export const CUSTOMER_SETUP_KEYS = ["questionnaire", "provision", "erstinfo", "maklervollmacht", "serviceMails", "policenGesundheit", "beratungsdoku", "bestandImport", "reviewLink", "team", "app", "metaAccess", "whatsapp", "calendar", "mailbox"] as const;
+export const CUSTOMER_SETUP_KEYS = ["questionnaire", "provision", "erstinfo", "maklervollmacht", "serviceMails", "beratungsdoku", "bestandImport", "reviewLink", "team", "app", "metaAccess", "whatsapp", "calendar", "mailbox"] as const;
 
 /** Übersprungene Schritte (Onboarding.stepSkips): Grund und Zeitpunkt je Schritt. */
 export type StepSkip = { at: string; reason: string };
-export const STEP_SKIP_KEYS = ["calendar", "whatsapp", "bestandImport", "reviewLink", "team", "policenGesundheit", "mailbox"] as const;
+export const STEP_SKIP_KEYS = ["calendar", "whatsapp", "bestandImport", "reviewLink", "team", "mailbox"] as const;
 export type StepSkipKey = (typeof STEP_SKIP_KEYS)[number];
 export function stepSkipOf(raw: unknown, key: string): StepSkip | null {
   if (!raw || typeof raw !== "object") return null;

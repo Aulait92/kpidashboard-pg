@@ -43,7 +43,6 @@ export const SETUP_STEPS = [
   { key: "erstinfo", label: "Erstinformation" },
   { key: "maklervollmacht", label: "Maklervollmacht" },
   { key: "serviceMails", label: "Service-Mails in Ihrem Namen" },
-  { key: "policenGesundheit", label: "Kranken, BU und Leben freischalten" },
   { key: "beratungsdoku", label: "Beratungsdokumentation" },
   { key: "bestandImport", label: "Kundenliste hochladen" },
   { key: "reviewLink", label: "Google-Bewertungslink" },

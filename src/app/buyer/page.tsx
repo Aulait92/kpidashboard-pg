@@ -116,7 +116,7 @@ export default async function BuyerHomePage({ searchParams }: { searchParams: Se
   const hinweise = (
     <div className="mt-6 space-y-4">
       {appHinweis ? <AppHinweisKarte art={appHinweis} /> : null}
-      {/* Freischaltung Kranken/BU/Leben (lib/policen/freischaltung.ts), nur Inhaber, bis zugestimmt oder 3-mal „Später“ */}
+      {/* Police mit Gesundheitsbezug wartet auf die Freigabe (lib/policen/freischaltung.ts), nur Inhaber, bis Zustimmung oder „Nicht jetzt“ */}
       <PolicenFreischaltungKarte ctx={ctx} ort="karte" />
       {/* Makler: „Maklervollmacht: Wer schickt sie?“ bis entschieden (Customer.vollmachtVersand) */}
       <VollmachtVersandHinweis ctx={ctx} />
