@@ -283,13 +283,18 @@ describe("Policen: Sicherheit vor dem breiten Start", () => {
     expect((await prisma.customer.findUniqueOrThrow({ where: { id: customerId } })).policenAvvZugestimmtAt).not.toBeNull();
     expect((await ladeFreischaltung(ohne))?.freigeschaltet).toBe(true);
     // ... aber eine Unterlage aus Kranken/BU/Leben öffnet trotzdem erst mit Zwei-Faktor-Login (Liste, Route, signierter Link, direkt)
+    // Die Einwilligung dieses Leads war die Sach-Fassung (vor der Freigabe): Kranken/BU/Leben nicht angenommen
+    // (lib/policen/bitte.ts decktGesundheit, Ole 22.12.2026); ein Lead, der nach der Freigabe einwilligt, schon
     await doc(phone, "Krankenversicherung.pdf");
-    const k = await prisma.leadDocument.findFirstOrThrow({ where: { leadId: lead.id, id: { not: d.id } } });
-    expect((await listUnterlagen(lead.id, { preview: false, userId: ohne2faId })).find((u) => u.id === k.id)).toMatchObject({ ansehen: false, gesperrt: "zwei_faktor" });
-    expect((await unterlageGET(new Request("http://localhost/x"), { params: Promise.resolve({ id: lead.id, docId: k.id }) })).headers.get("location")).toMatch(/^\/buyer\/konto\/sicherheit\/zwei-faktor\?/);
-    const tk = signiereLink({ leadId: lead.id, docId: k.id, userId: ohne2faId, download: true });
+    expect(await prisma.leadDocument.count({ where: { leadId: lead.id, id: { not: d.id } } })).toBe(0);
+    const g = await leadMitChat();
+    await doc(g.phone, "Krankenversicherung.pdf");
+    const k = await prisma.leadDocument.findFirstOrThrow({ where: { leadId: g.lead.id } });
+    expect((await listUnterlagen(g.lead.id, { preview: false, userId: ohne2faId })).find((u) => u.id === k.id)).toMatchObject({ ansehen: false, gesperrt: "zwei_faktor" });
+    expect((await unterlageGET(new Request("http://localhost/x"), { params: Promise.resolve({ id: g.lead.id, docId: k.id }) })).headers.get("location")).toMatch(/^\/buyer\/konto\/sicherheit\/zwei-faktor\?/);
+    const tk = signiereLink({ leadId: g.lead.id, docId: k.id, userId: ohne2faId, download: true });
     expect((await dateiGET(new Request(`http://localhost/api/buyer/policen/datei?t=${encodeURIComponent(tk)}`))).status).toBe(303);
-    expect(await ladeUnterlage(lead.id, k.id, { customerId, preview: false, userId: ohne2faId, download: true })).toEqual({ gesperrt: "zwei_faktor" });
+    expect(await ladeUnterlage(g.lead.id, k.id, { customerId, preview: false, userId: ohne2faId, download: true })).toEqual({ gesperrt: "zwei_faktor" });
     expect(await prisma.auditLog.count({ where: { action: "policen.abruf", entityId: k.id } })).toBe(0);
 
     // Einrichten: Schlüssel, Code aus der App, Notfall-Codes; danach erlaubt

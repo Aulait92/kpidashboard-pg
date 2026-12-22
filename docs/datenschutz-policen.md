@@ -32,9 +32,14 @@ geändert ist (siehe dort den Hinweis oben).
    abgelegt, Medium bei Meta gelöscht (soweit die Schnittstelle es zulässt), einmal je Lead „Danke, ist angekommen. Haben
    Sie noch weitere?“, Push an den Vermittler „Neue Unterlagen von {Lead}“. Chatverlauf (auch Admin-Chat): nur
    „Dokument für den Vermittler“, kein Dateiname, keine Vorschau.
-6. **Kranken/BU/Leben je Vermittler (A5):** aus, bis der Inhaber unter Einstellungen bzw. auf der Karte („Policen aus
-   Kranken, BU und Leben freischalten“, auf Heute und in der Terminvorbereitung bis zugestimmt oder 3-mal „Später“) der
-   AVV-Ergänzung (b) zugestimmt hat; die Adresse seiner Datenschutzhinweise wird dabei hinterlegt. Intern/Test
+6. **Kranken/BU/Leben je Vermittler (A5):** aus, bis der Inhaber unter Einstellungen → Datenschutz bzw. auf der Karte
+   „Policen mit Gesundheitsangaben annehmen?“ der AVV-Ergänzung (b) zugestimmt hat. Die Karte erscheint seit 22.12.2026 erst,
+   wenn ein Lead die erste solche Police geschickt hat (Ole: kein Einrichtungsschritt mehr; `merkeWartendePolice` in
+   `lib/policen/freischaltung.ts`): im Chat und Kontakt dieses Leads, auf Heute, in der Terminvorbereitung, dazu ein
+   neutraler Push an den Inhaber („{Lead} möchte Ihnen eine Police schicken“, A7). Die Police selbst wird dabei nicht
+   aufbewahrt; nach der Zustimmung muss der Lead sie noch einmal schicken. Eine Einwilligung des Leads in der Sach-Fassung
+   (`.s`-Textversion, vor der Freigabe gefragt) deckt keine Gesundheitsangaben (`bitte.ts decktGesundheit`), solche Dateien
+   werden auch nach der Freigabe nicht abgerufen (Hinweis an den Lead wie ohne Freigabe); die Adresse seiner Datenschutzhinweise wird dabei hinterlegt. Intern/Test
    (`Customer.policenIntern`, `isTest`): sofort an; `policenIntern` setzt die Migration für Konten, deren Name
    „Kannapinn“ enthält. Ohne Freigabe werden Dateien, die laut Dateiname bzw. Begleittext Kranken/BU/Leben sind, nicht
    abgerufen (Hinweis an den Lead). Restrisiko: Ein Foto „IMG_1234.jpg“ einer Krankenpolice wird nicht erkannt.

@@ -33,7 +33,7 @@ vi.mock("@/lib/onboarding", () => ({
   onboardingChecklist: () => [],
   customerExtras: async () => ({ appDone: false, provisionDone: false }),
   customerSetupProgress: () => ({
-    steps: ["questionnaire", "provision", "erstinfo", "serviceMails", "policenGesundheit", "beratungsdoku", "app", "whatsapp"].map((key) => ({ key, done: key === "whatsapp" })),
+    steps: ["questionnaire", "provision", "erstinfo", "serviceMails", "beratungsdoku", "app", "whatsapp"].map((key) => ({ key, done: key === "whatsapp" })),
   }),
 }));
 
@@ -88,7 +88,7 @@ describe("Einrichtung zurücksetzen", () => {
   it("setzt alle Merker der Selbst-Schritte zurück, trennt keine Verbindung, löscht keine Leads", async () => {
     st.customer = kunde("internal");
     const r = await einrichtungZuruecksetzen("c1", { id: "admin", email: "ole@x" });
-    expect(r).toMatchObject({ ok: true, offen: 7, gesamt: 7, nochErledigt: [] });
+    expect(r).toMatchObject({ ok: true, offen: 6, gesamt: 6, nochErledigt: [] });
 
     const ob = daten("onboarding.update")!;
     expect(ob).toMatchObject({ questionnaireAt: null, appSkippedAt: null, liveAt: null, status: "running", stepSkips: { calendar: { at: "x", reason: "gesellschaft" } } });

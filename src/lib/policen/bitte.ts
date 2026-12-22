@@ -36,6 +36,11 @@ export const EINWILLIGUNG_TEXT_VERSION = "2026-11-18.g2";
 /** Fassung ohne Gesundheitsangaben (Kranken/BU/Leben für diesen Vermittler nicht freigegeben). */
 export const EINWILLIGUNG_TEXT_VERSION_SACH = "2026-11-18.s2";
 export const einwilligungTextVersion = (gesundheitAn: boolean) => (gesundheitAn ? EINWILLIGUNG_TEXT_VERSION : EINWILLIGUNG_TEXT_VERSION_SACH);
+/**
+ * Deckt die Einwilligung dieser Textversion Gesundheitsangaben (Fassung „g“)? Sach-Fassung („s“) und Altbestand ohne
+ * Version nicht (Ole, 22.12.2026: nach einer späteren Freigabe gilt eine Sach-Einwilligung nicht für Kranken/BU/Leben).
+ */
+export const decktGesundheit = (textVersion: string | null | undefined) => /\.g\d+$/.test(textVersion ?? "");
 /** Textversion zu einem gesendeten Wortlaut: mit Gesundheitsteil (g) bzw. ohne (s), mit A9-Satz (2) bzw. ohne (1). */
 export function einwilligungTextVersionAus(wortlaut: string): string {
   const g = /Gesundheitsangaben enthalten/.test(wortlaut);

@@ -57,8 +57,8 @@ export default async function TerminVorbereitungPage({ params, searchParams }: {
           Zum Kontakt
         </ZurueckLink>
       ) : null}
-      {/* Freischaltung Kranken/BU/Leben (lib/policen/freischaltung.ts), nur Inhaber, bis zugestimmt oder 3-mal „Später“ */}
-      <PolicenFreischaltungKarte ctx={ctx} ort="karte" className="mb-4" />
+      {/* Police mit Gesundheitsbezug dieses Leads wartet auf die Freigabe (lib/policen/freischaltung.ts), nur Inhaber */}
+      <PolicenFreischaltungKarte ctx={ctx} ort="karte" leadId={d.leadId ?? null} className="mb-4" />
       <PageHeader title={`Termin vorbereiten: ${d.lead.name}`} subtitle={`${d.lead.produkt} · ${when(d.termin.startsAt)} Uhr · ${d.termin.mode === "video" ? "Videocall" : "Telefonat"}`} />
       {/* Ziel der Seite ist die Präsentation (UX, Ole 15.11.2026): Hauptknopf; „Vorbereitet“ als Haken daneben */}
       <div className="mb-5 flex flex-wrap items-center gap-3">
