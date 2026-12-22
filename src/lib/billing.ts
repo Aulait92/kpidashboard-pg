@@ -1355,7 +1355,13 @@ export async function chargeNow(opts: {
    * sonst 19 % wie bisher. Standard: steuerpflichtig.
    */
   steuer?: Steuer;
-}): Promise<{ invoiceId: string; status: "paid" | "processing" | "open" | "failed"; totalEur: number }> {
+  /**
+   * Rechnung per Überweisung statt Abbuchung (Ole, 22.12.2026, lib/ppl/erste-woche-rechnung.ts): send_invoice mit
+   * Zahlungsziel in Tagen, kein Einzug, Bezahlseite nur mit Karte (Überweisung auf unser Konto laut Rechnungsfuß).
+   * Stripe verschickt nichts (auto_advance aus); die Mail mit Bankverbindung geht von uns raus.
+   */
+  rechnung?: { tage: number };
+}): Promise<{ invoiceId: string; status: "paid" | "processing" | "open" | "failed"; totalEur: number; number?: string | null; hostedUrl?: string | null }> {
   const stripe = stripeClient();
   if (!stripe) throw new Error("Stripe ist nicht eingerichtet.");
   const productKey = opts.productKey ?? "leads";
@@ -1376,8 +1382,9 @@ export async function chargeNow(opts: {
   const invoice = await stripe.invoices.create(
     {
       customer: opts.stripeCustomerId,
-      collection_method: "charge_automatically",
-      auto_advance: true,
+      ...(opts.rechnung
+        ? { collection_method: "send_invoice" as const, days_until_due: opts.rechnung.tage, auto_advance: false, payment_settings: { payment_method_types: ["card" as const] } }
+        : { collection_method: "charge_automatically" as const, auto_advance: true }),
       pending_invoice_items_behavior: "exclude",
       description: opts.description,
       metadata: { ...opts.metadata, steuer: steuerfrei ? "steuerfrei_4_11" : "steuerpflichtig" },
@@ -1401,8 +1408,12 @@ export async function chargeNow(opts: {
       { idempotencyKey: `${opts.idempotencyKey}-item-${i}` },
     );
   }
-  const finalized = await stripe.invoices.finalizeInvoice(invoice.id!);
+  const finalized = opts.rechnung
+    ? await stripe.invoices.finalizeInvoice(invoice.id!, { auto_advance: false }, { idempotencyKey: `${opts.idempotencyKey}-final` })
+    : await stripe.invoices.finalizeInvoice(invoice.id!);
   const totalEur = (finalized.total ?? 0) / 100;
+  // Per Überweisung: nichts einziehen, Rechnung bleibt offen bis zum Eingang (bzw. Kartenzahlung auf der Bezahlseite)
+  if (opts.rechnung) return { invoiceId: finalized.id!, status: finalized.status === "paid" ? "paid" : "open", totalEur, number: finalized.number ?? null, hostedUrl: finalized.hosted_invoice_url ?? null };
   if (finalized.status === "paid") return { invoiceId: finalized.id!, status: "paid", totalEur };
   try {
     const paid = await stripe.invoices.pay(finalized.id!);

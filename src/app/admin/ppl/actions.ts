@@ -435,3 +435,19 @@ export async function pipedriveTokenAdminAction(_prev: PipedriveAdminState, fd: 
   revalidatePath("/admin/neu/leads/ppl", "layout");
   return r.ok ? { ok: true, message: r.hinweis ?? "Verbunden. Neue Leads landen jetzt in seinem Pipedrive." } : { error: r.error };
 }
+
+export type PerRechnungState = { error?: string; ok?: string };
+
+/**
+ * Wartende erste Woche per Rechnung mit Überweisung abrechnen (Ole, 22.12.2026, lib/ppl/erste-woche-rechnung.ts):
+ * Rückfall, falls die automatische Abrechnung (Überweisung gewählt) nicht gegriffen hat.
+ */
+export async function perRechnungAction(_prev: PerRechnungState, fd: FormData): Promise<PerRechnungState> {
+  const s = await requireAdmin();
+  const { wartendePerRechnung } = await import("@/lib/ppl/erste-woche-rechnung");
+  const r = await wartendePerRechnung(String(fd.get("orderId") ?? ""), { id: s.userId, email: s.email, role: s.role });
+  revalidatePath("/admin/neu/leads/ppl", "layout");
+  revalidatePath("/admin/neu", "layout");
+  if (!r.ok) return { error: r.error };
+  return { ok: r.hinweis ?? "Rechnung erstellt und an den Kunden gemailt." };
+}
