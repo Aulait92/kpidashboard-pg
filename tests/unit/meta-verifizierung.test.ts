@@ -23,6 +23,11 @@ describe("istIntegritaetsSperre", () => {
     expect(istIntegritaetsSperre(new Error('360dialog flows 400: {"error":{"code":139000,"error_subcode":4233020}}'))).toBe(true);
     expect(istIntegritaetsSperre("Integrity requirements not met")).toBe(true);
   });
+  it("erkennt die Sperre beim Veröffentlichen (code 139002, Text gekürzt und in Kontosprache)", () => {
+    const start = '360dialog flows 400: {"error":{"message":"Publishing attempt failed","code":139002,"error_subcode":4233046,"error_user_msg":"Flow ID: 1. Nie uda\\u0142o si\\u0119 opublikowa\\u0107 przep\\u0142ywu: ';
+    expect(istIntegritaetsSperre(new Error(`${start}Integr`))).toBe(true);
+    expect(istIntegritaetsSperre(new Error(`${start}Invalid endpoint`))).toBe(false);
+  });
   it("andere Fehler nicht", () => {
     expect(istIntegritaetsSperre(new Error('360dialog flows 400: {"error":{"code":100,"message":"Invalid parameter"}}'))).toBe(false);
     expect(istIntegritaetsSperre(new Error("validation_errors: []"))).toBe(false);

@@ -146,6 +146,19 @@ describe("Meta-Unternehmensverifizierung und Flow-Backoff", () => {
     expect(e.fehler).toBe(GRUND_INTEGRITAET);
   });
 
+  it("zwei Cron-Läufe gleichzeitig: der zweite hört still auf, statt den Flow doppelt anzulegen", async () => {
+    const vorher = flowApi.create.mock.calls.length;
+    const gemeldet = report.mock.calls.length;
+    const spy = vi.spyOn(prisma.policenFlow, "upsert").mockRejectedValueOnce(Object.assign(new Error("Unique constraint failed"), { code: "P2002" }));
+    try {
+      expect(await flow.syncPolicenFlowFuerKunde(customerId, new Date())).toMatchObject({ status: "laeuft" });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(flowApi.create).toHaveBeenCalledTimes(vorher);
+    expect(report).toHaveBeenCalledTimes(gemeldet);
+  });
+
   it("Anzeige: nur mit Schalter, erlaubtem Kunden und bekanntem Stand", async () => {
     await prisma.whatsAppAccount.update({ where: { customerId }, data: { metaBusinessStatus: "not_verified", metaBusinessCheckedAt: new Date() } });
     await prisma.policenFlow.create({ data: { customerId, status: STATUS_META_GESPERRT, fehler: GRUND_VERIFIZIERUNG_FEHLT } });

@@ -16,7 +16,9 @@ export function istIntegritaetsSperre(e: unknown): boolean {
   if (!msg) return false;
   if (/blocked by integrity|integrity requirements not met/i.test(msg)) return true;
   if (/"error_subcode"\s*:\s*4233020\b/.test(msg)) return true;
-  return /"code"\s*:\s*139000\b/.test(msg) && /integrit/i.test(msg);
+  // 139002 / 4233046: Flow angelegt, Veröffentlichen an derselben Sperre gescheitert (22.12.2026). Der Text kommt in der
+  // Sprache des Kontos und auf 300 Zeichen gekürzt („… przepływu: Integr“), darum genügt der Wortanfang.
+  return /"code"\s*:\s*13900[02]\b/.test(msg) && /integr/i.test(msg);
 }
 
 /** Meta meldet das Unternehmen als verifiziert (fb_account_status). */

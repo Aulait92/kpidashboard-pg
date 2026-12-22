@@ -716,7 +716,14 @@ export async function syncPolicenFlowFuerKunde(customerId: string, now = new Dat
   if (eigene.length) throw new Error(`Flow JSON ungültig: ${eigene.join("; ")}`);
   const hash = flowJsonHash(json);
   const name = `policen_senden_${hash.slice(0, 8)}`;
-  let rec = await prisma.policenFlow.upsert({ where: { customerId }, create: { customerId }, update: {} });
+  const angelegt = await prisma.policenFlow.upsert({ where: { customerId }, create: { customerId }, update: {} }).catch((e) => {
+    // Zwei Cron-Läufe gleichzeitig (ein Lauf dauert manchmal länger als der Takt): der andere legt den Flow gerade an.
+    // Hier aufhören, sonst entstünde er bei Meta doppelt.
+    if ((e as { code?: string }).code === "P2002") return null;
+    throw e;
+  });
+  if (!angelegt) return { customerId, status: "laeuft", vorlagen: {} };
+  let rec = angelegt;
   const setze = (data: Parameters<typeof prisma.policenFlow.update>[0]["data"]) => prisma.policenFlow.update({ where: { customerId }, data });
   // Gestört (Senden scheiterte): nicht wieder einschalten, solange es derselbe Flow ist; neues Flow JSON = neuer Flow
   if (rec.status === STATUS_GESTOERT && rec.jsonHash === hash) {
