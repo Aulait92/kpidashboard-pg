@@ -9,6 +9,8 @@
 //   3. Ole prüft das Register (Admin → Pay-per-Lead → Bezug → „Umsatzsteuer und Vermittlerregister“). Danach
 //      wartendeFreigeben: mit Zahlungsart Abbuchung über placeOrder (Steuer nach lib/ppl/steuer.ts) und Lieferung.
 //      Fehlt die Zahlungsart noch, bleibt die Bestellung „wartet“, bis sie hinterlegt ist (Stripe-Webhook).
+//      Hat der Kunde Überweisung gewählt (Ole, 22.12.2026), geht stattdessen eine Rechnung mit Zahlungsziel raus
+//      (lib/ppl/erste-woche-rechnung.ts), Bestellung „ueberweisung“, geliefert nach Zahlungseingang.
 //      Kindersparplan (Ole, 22.12.2026): keine Registerprüfung, die Bestellung wird wie bei geprüften Kunden gleich
 //      freigegeben (bestellungOhnePruefung in lib/ppl/erste-woche-shared.ts); in gemischten Angeboten nur diese.
 // Bis dahin keine Lieferung: die Verteilung (lib/ppl/engine.ts) beliefert nur bezahlte Bestellungen.
@@ -159,10 +161,18 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
     include: { subscription: { select: { productKey: true } } },
   });
   if (!orders.length) return { released: 0, waiting: 0, failed: 0 };
-  const zahlerFelder = { name: true, stripeCustomerId: true, vermittlerGeprueftAt: true } as const;
+  const zahlerFelder = { id: true, name: true, stripeCustomerId: true, vermittlerGeprueftAt: true, zahltPerUeberweisung: true, bankTransferDays: true } as const;
   const konto = await prisma.customer.findUnique({ where: { id: customerId }, select: { ...zahlerFelder, bestelltUeber: { select: zahlerFelder } } });
   const kunde = konto?.bestelltUeber ?? konto;
   if (!kunde) return { released: 0, waiting: orders.length, failed: 0, reason: "Registernummer noch nicht geprüft" };
+  // Überweisung gewählt (Ole, 22.12.2026, lib/ppl/erste-woche-rechnung.ts): ohne Zahlungsart per Rechnung abrechnen
+  // statt auf eine Zahlungsart zu warten
+  const ueberweisung = kunde.id ? await import("@/lib/ppl/erste-woche-rechnung").then((m) => m.ueberweisungGewaehlt(kunde)).catch(() => null) : null;
+  if (ueberweisung) {
+    const billing = await import("@/lib/billing");
+    const hatZahlart = billing.billingEnabled() && (await billing.hasPaymentMethod(kunde.stripeCustomerId).catch(() => false));
+    if (!hatZahlart) return erstePerRechnung(orders, kunde, ueberweisung.tage, actor, now);
+  }
   const freigebbar = kunde.vermittlerGeprueftAt ? orders : orders.filter((o) => bestellungOhnePruefung({ productKey: o.subscription.productKey, createdAt: o.createdAt }));
   // Warten weiter auf die Registerprüfung (nur ohne Prüfung und nur andere Produkte als Kindersparplan)
   const ungeprueft = orders.length - freigebbar.length;
@@ -211,11 +221,62 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
 }
 
 /**
+ * Überweisung gewählt, keine Zahlungsart: wartende Bestellungen per Rechnung (send_invoice mit Zahlungsziel) abrechnen.
+ * Versicherungssparten erst nach der Registerprüfung, Kindersparplan sofort (auch ältere Bestellungen: eine Rechnung
+ * ist keine stille Abbuchung). Ohne Bankverbindung oder Stripe: warten, ohne Push (der Cron läuft oft).
+ */
+async function erstePerRechnung(
+  orders: { id: string; subscriptionId: string; subscription: { productKey: string } }[],
+  kunde: { name: string; vermittlerGeprueftAt: Date | null },
+  tage: number,
+  actor: AuditActor,
+  now: Date,
+): Promise<FreigabeErgebnis> {
+  const { bankVerbindung } = await import("@/lib/ppl/zahlung-alternativ");
+  const billing = await import("@/lib/billing");
+  if (!bankVerbindung()) return { released: 0, waiting: orders.length, failed: 0, reason: "Überweisung gewählt, aber unsere Bankverbindung fehlt (PG_BANK_IBAN)" };
+  if (!billing.billingEnabled()) return { released: 0, waiting: orders.length, failed: 0, reason: "Zahlungsart fehlt" };
+  const { isKindersparplan } = await import("@/lib/ppl/steuer");
+  const { wartendePerRechnung } = await import("@/lib/ppl/erste-woche-rechnung");
+  const freigebbar = kunde.vermittlerGeprueftAt ? orders : orders.filter((o) => isKindersparplan(o.subscription.productKey));
+  const ungeprueft = orders.length - freigebbar.length;
+  let released = 0;
+  let failed = 0;
+  for (const o of freigebbar) {
+    const r = await wartendePerRechnung(o.id, actor, now, { tage });
+    if (r.ok) {
+      if (!r.erstellt) continue;
+      released++;
+      await sendToAdmins({
+        title: `🏦 Erste Woche per Rechnung: ${kunde.name}`,
+        body: `Überweisung gewählt, Rechnung mit Zahlungsziel ${tage} Tage verschickt. Nach Eingang im Bezug „Überweisung eingegangen“ klicken.${r.hinweis ? ` ${r.hinweis}` : ""}`,
+        url: bezugAdminPfad(o.subscriptionId),
+        tag: `ppl-rechnung:${o.id}`,
+      }).catch(() => {});
+    } else {
+      failed++;
+      reportError(new Error(r.error), "ppl-erste-woche-rechnung", { order: o.id });
+      await sendToAdmins({ title: `⚠️ Erste Woche: Rechnung nicht erstellt: ${kunde.name}`, body: r.error, url: bezugAdminPfad(o.subscriptionId), tag: `ppl-rechnung-fehler:${o.id}` }).catch(() => {});
+    }
+  }
+  if (ungeprueft) return { released, waiting: ungeprueft, failed, reason: "Registernummer noch nicht geprüft" };
+  return { released, waiting: 0, failed };
+}
+
+/**
  * Im Cron: wartende erste Wochen freigeben, deren Startwoche begonnen hat (Register geprüft, Zahlungsart da).
  */
 export async function faelligeErsteWochenFreigeben(now = new Date()): Promise<number> {
   const offen = await prisma.leadOrder.findMany({
-    where: { status: "wartet", periodStart: { lte: now }, subscription: { active: true, period: "week" } },
+    where: {
+      status: "wartet",
+      subscription: { active: true, period: "week" },
+      // Überweisung gewählt (lib/ppl/erste-woche-rechnung.ts): Rechnung gleich, nicht erst zur Startwoche
+      OR: [
+        { periodStart: { lte: now } },
+        { subscription: { customer: { OR: [{ zahltPerUeberweisung: true }, { bestelltUeber: { zahltPerUeberweisung: true } }] } } },
+      ],
+    },
     select: { subscription: { select: { customerId: true, customer: { select: { bestelltUeberId: true } } } } },
     take: 200,
   });

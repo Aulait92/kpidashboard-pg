@@ -8,6 +8,10 @@ import { TestLeadButton } from "./test-lead-button";
 import { SteuerKarte } from "./steuer-karte";
 import { PipedriveStatus } from "./pipedrive-status";
 import { LaufTabelle } from "./lauf-tabelle";
+import { PerRechnungKnopf } from "./per-rechnung-knopf";
+import { perRechnungMoeglich } from "@/lib/ppl/erste-woche-rechnung";
+import { bestellBetrag, effektiveSteuer } from "@/lib/ppl/steuer";
+import { parseZahlungsziel } from "@/lib/mahnwesen";
 
 // Lieferung testen, Gebiete mit Vorrang und Bestellungen eines Bezugs: gemeinsam für /admin/ppl/bezug/[id] und
 // den neuen Admin (/admin/neu/leads/ppl/bezug/[id]).
@@ -28,6 +32,13 @@ export async function BezugZusatz({ sub }: { sub: Bezug | null }) {
     : null;
   const lastOk = (lastTest?.details as { ok?: boolean } | null)?.ok;
   const field = "mt-1 block h-9 rounded-[var(--radius-sm)] border border-[color:var(--border)] bg-white px-2 text-sm text-[color:var(--foreground)]";
+  // Wartende Bestellung per Rechnung (lib/ppl/erste-woche-rechnung.ts): Zahler, Registerprüfung und Zahlungsziel
+  const zahlerFelder = { id: true, vermittlerRegisterNr: true, vermittlerRegisterStatus: true, vermittlerGeprueftAt: true, bankTransferDays: true } as const;
+  const konto = sub?.orders.some((o) => o.status === "wartet")
+    ? await prisma.customer.findUnique({ where: { id: sub.customerId }, select: { ...zahlerFelder, bestelltUeber: { select: zahlerFelder } } })
+    : null;
+  const zahler = konto?.bestelltUeber ?? konto;
+  const eurFmt = (n: number) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
   const thisWeek = weekRange().start;
   const nextWeek = weekRange(new Date(), 1).start;
   return (
@@ -135,6 +146,11 @@ export async function BezugZusatz({ sub }: { sub: Bezug | null }) {
                         </button>
                       </form>
                     ) : null}
+                    {o.status === "wartet" && zahler ? (() => {
+                      const regel = perRechnungMoeglich({ status: o.status, productKey: sub.productKey, steuer: sub.steuer, zahlerGeprueftAt: zahler.vermittlerGeprueftAt });
+                      const b = bestellBetrag({ price: Number(sub.price), quantity: o.quantity, credit: 0, steuer: effektiveSteuer(sub, zahler).steuer });
+                      return <PerRechnungKnopf orderId={o.id} sperre={regel.ok ? null : regel.grund} betrag={eurFmt(b.brutto)} tage={parseZahlungsziel(zahler.bankTransferDays)} />;
+                    })() : null}
                     {o.status === "failed" && o.periodStart.getTime() >= thisWeek.getTime() ? (
                       <form action={retryOrderAction} className="inline">
                         <input type="hidden" name="orderId" value={o.id} />

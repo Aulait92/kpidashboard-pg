@@ -98,6 +98,13 @@ export async function richteUeberweisungEin(offerId: string, now = new Date()): 
     reportError(err, "onboarding-start", { offer: offer.number });
     return null;
   });
+  // Erste Woche (lib/ppl/erste-woche-rechnung.ts): bestand die wartende Bestellung schon (Onboarding lief vorher),
+  // jetzt per Rechnung abrechnen, sofern freigebbar; idempotent, eine schon abgerechnete Bestellung bleibt unberührt
+  if (ob?.ok && ob.customerId && !ob.created) {
+    await import("@/lib/ppl/erste-woche")
+      .then((m) => m.wartendeFreigeben(ob.customerId, { role: "system" }, now))
+      .catch((err) => reportError(err, "ueberweisung-erste-woche", { offer: offer.number }));
+  }
   if (!ob || !ob.ok) {
     await sendToAdmins({ title: `⚠️ Onboarding nicht gestartet: ${offer.company ?? offer.contactName}`, body: ob && !ob.ok ? ob.error : offer.number, url: offerAdminHref(offer) }).catch(() => {});
   }
