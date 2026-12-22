@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { LeadDetailBody } from "@/components/lead-detail-body";
 import { getBuyerContext } from "@/lib/buyer-context";
+import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
 import { isNewUi } from "@/lib/new-ui";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,8 @@ export default async function LeadDetailPage({
         <ArrowLeft className="h-4 w-4" />
         {backLabel}
       </Link>
+      {/* Erste Kranken-/BU-/Lebens-Police ohne Freigabe (Ole, 22.12.2026), nur Inhaber */}
+      <PolicenFreischaltungKarte ctx={session} ort="karte" leadId={id} className="mb-4" />
       <LeadDetailBody leadId={id} team={session} newUi={newUi} />
     </main>
   );

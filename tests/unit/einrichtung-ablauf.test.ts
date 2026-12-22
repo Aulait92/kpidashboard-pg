@@ -32,7 +32,7 @@ describe("Gruppen", () => {
 
   it("Selbst in Oles Reihenfolge: Angaben, Provisionen, Erstinformation, Service-Mails, Kranken/BU/Leben, Beratungsdoku, App", () => {
     const g = einrichtungGruppen(["app", "beratungsdoku", "policenGesundheit", "serviceMails", "erstinfo", "provision", "questionnaire"].map((k) => s(k)));
-    expect(g.selbst.map((x) => x.key)).toEqual(["questionnaire", "provision", "erstinfo", "serviceMails", "policenGesundheit", "beratungsdoku", "app"]);
+    expect(g.selbst.map((x) => x.key)).toEqual(["questionnaire", "provision", "erstinfo", "serviceMails", "beratungsdoku", "app"]);
     expect(SELBST_KEYS.at(-1)).toBe("app");
   });
 

@@ -20,8 +20,8 @@ import { SELBST_KEYS } from "@/lib/einrichtung-ablauf";
 /** Nur interne Testkunden (Kennzeichnung wie „Als Testkunde markieren“). */
 export const darfZuruecksetzen = (c: { plan?: string | null } | null | undefined) => c?.plan === "internal";
 
-/** Überspringen-Einträge der Selbst-Schritte (dazu die früheren „gesehen“-Schritte) fallen weg, die übrigen bleiben. */
-const SELBST_SKIPS = new Set<string>([...SELBST_KEYS, "assistent", "einwaende"]);
+/** Überspringen-Einträge der Selbst-Schritte (dazu frühere Schritte, z. B. Kranken/BU/Leben bis 22.12.2026) fallen weg, die übrigen bleiben. */
+const SELBST_SKIPS = new Set<string>([...SELBST_KEYS, "assistent", "einwaende", "policenGesundheit"]);
 
 export function skipsOhneSelbst(raw: unknown): Record<string, unknown> | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -62,6 +62,8 @@ export const KUNDE_LEER = {
   policenAvvVersion: null,
   policenAvvUserId: null,
   policenAvvSpaeter: 0,
+  policenGesundheitWartetAt: null,
+  policenGesundheitWartetLeadId: null,
   beratungsdokuAn: false,
   beratungsdokuAnAt: null,
   beratungsdokuGefragtAt: null,

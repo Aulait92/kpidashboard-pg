@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { LeadDetailBody } from "@/components/lead-detail-body";
 import { getBuyerContext } from "@/lib/buyer-context";
+import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
 import { zurueckHref } from "@/lib/kontakt-zurueck";
 
 // Neue Oberfläche: Kontakt als ganze Seite (Liste verschwindet), zurück zu
@@ -38,6 +39,8 @@ export default async function KontaktPage({
         <ArrowLeft className="h-4 w-4" />
         {team ? "Team" : von === "pipeline" ? "Pipeline" : "Kontakte"}
       </Link>
+      {/* Erste Kranken-/BU-/Lebens-Police ohne Freigabe (Ole, 22.12.2026), nur Inhaber */}
+      <PolicenFreischaltungKarte ctx={session} ort="karte" leadId={id} className="mb-4" />
       <LeadDetailBody leadId={id} team={session} newUi />
     </main>
   );

@@ -1,8 +1,6 @@
 import { istNurLeadsKonto } from "@/lib/nur-leads";
 import { ProvisionZeilen, type ProvisionZeile } from "./provision-zeilen";
 import { redirect } from "next/navigation";
-import { gesundheitFreigegeben } from "@/lib/policen/regeln";
-import { PolicenFreischaltungKarte } from "@/components/policen-freischaltung-karte";
 import { isNewUi } from "@/lib/new-ui";
 import { HilfeChatButton } from "@/components/hilfe-chat";
 import { ArrowLeft, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, KeyRound, Mail, MessageCircle, Phone, PlayCircle, Rocket, Video } from "lucide-react";
@@ -108,8 +106,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
   const readOnly = ctx.preview;
   // Kalender-Schritt: Admin in der Vorschau darf schreiben (Ole, 14.12.2026, lib/buyer-write.ts adminVorschauKalender)
   const kalenderRo = readOnly;
-  // Kranken, BU und Leben freigeschaltet (AVV-Ergänzung, lib/policen/regeln.ts)
-  const gesundheitAn = gesundheitFreigegeben(ob.customer);
   const newUi = await isNewUi(ctx.customerId);
   const provisionGeladen = await loadCustomerProvision(ctx.customerId);
   // Von uns abgehakt (Kundenakte) zählt wie hinterlegt
@@ -137,9 +133,8 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     : ctx.preview
       ? ((await prisma.user.findFirst({ where: { customerId: ctx.customerId, teamRole: "owner" }, orderBy: { createdAt: "asc" }, select: { email: true } }))?.email ?? ctx.email)
       : ctx.email;
-  // Ohne Zutun schon erledigt (Ole, 19.12.2026): Kranken/BU/Leben bei intern freigeschalteten Konten gar nicht zeigen
-  const automatischErledigt = (k: string) => k === "policenGesundheit" && !!(ob.customer?.policenIntern || ob.customer?.isTest);
-  const has = (k: string) => items.some((i) => i.key === k) && !automatischErledigt(k);
+  // Kranken, BU und Leben ist kein Einrichtungsschritt mehr (Ole, 22.12.2026): Zustimmung bei der ersten Police
+  const has = (k: string) => items.some((i) => i.key === k);
   const isDone = (k: string) => (k === "app" ? appDone : k === "provision" ? provision.confirmed : done(k));
   // Zwei Gruppen (Ole, 19.12.2026, lib/einrichtung-ablauf.ts): gemeinsam im Einrichtungstermin bzw. selbst, Schritt für Schritt
   const vorhanden = [
@@ -150,7 +145,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     "questionnaire",
     "provision",
     ...(software && has("erstinfo") ? ["erstinfo"] : []),
-    ...["maklervollmacht", "serviceMails", "policenGesundheit", "beratungsdoku", "bestandImport", "reviewLink", "team"].filter(has),
+    ...["maklervollmacht", "serviceMails", "beratungsdoku", "bestandImport", "reviewLink", "team"].filter(has),
     "app",
   ];
   const gruppen = einrichtungGruppen(vorhanden.map((key) => ({ key, done: isDone(key) })));
@@ -580,34 +575,6 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
         </p>
       );
       weiterKnopf = !mails;
-    } else if (schritt === "policenGesundheit") {
-      // Einschalten ohne Zwei-Faktor-Anmeldung (Ole, 19.12.2026); sie wird beim Öffnen der Unterlagen verlangt
-      // (AVV-Ergänzung § 5, docs/datenschutz.md TOM). Ein Satz dazu, die Karte führt mit einer Hauptaktion durch.
-      titel = "Kranken, BU und Leben einschalten";
-      satz = "Die Zwei-Faktor-Anmeldung brauchen Sie erst, wenn Sie Unterlagen öffnen.";
-      eigeneAuswege = true;
-      inhalt = (
-        <>
-          {fertigHier && !gesundheitAn ? (
-            <p className="text-[15px] text-[color:var(--muted)]">Übersprungen. Einschalten können Sie es jederzeit unter Einstellungen.</p>
-          ) : (
-            <PolicenFreischaltungKarte
-              ctx={ctx}
-              ort="einstellungen"
-              className="-mx-5"
-              ohneKopf
-              leer={
-                <p className="text-[15px] text-[color:var(--muted)]" data-policen-gesundheit-leer>
-                  {ctx.preview
-                    ? "Das schaltet der Inhaber mit seinem eigenen Login frei, nicht in der Kundenansicht."
-                    : "Wir schalten es für Sie frei, sobald die geschützte Ablage bereit ist. Sie müssen jetzt nichts tun."}
-                </p>
-              }
-            />
-          )}
-          {!fertigHier ? <StepExits laterHref={laterHref("policenGesundheit")} readOnly={readOnly} skips={[{ kind: "skip:policenGesundheit:nicht_noetig", label: "Brauche ich nicht" }]} /> : null}
-        </>
-      );
     } else if (schritt === "beratungsdoku") {
       titel = "Beratungsdokumentation vorbereiten lassen?";
       satz = "Spart Ihnen nach jedem Termin die Schreibarbeit.";

@@ -200,8 +200,8 @@ export async function NeueVorbereitung({ ctx, d, von }: { ctx: BuyerContext; d: 
           Zum Kontakt
         </ZurueckLink>
       ) : null}
-      {/* Freischaltung Kranken/BU/Leben (lib/policen/freischaltung.ts), nur Inhaber, bis zugestimmt oder 3-mal „Später“ */}
-      <PolicenFreischaltungKarte ctx={ctx} ort="karte" className="mb-4" />
+      {/* Police mit Gesundheitsbezug dieses Leads wartet auf die Freigabe (lib/policen/freischaltung.ts), nur Inhaber */}
+      <PolicenFreischaltungKarte ctx={ctx} ort="karte" leadId={d.leadId ?? null} className="mb-4" />
       <VorbereitungNeu
         id={d.id}
         leadId={d.leadId}

@@ -358,6 +358,10 @@ model Customer {
   policenAvvUserId            String?
   // „Später“ auf der Freischaltkarte (Heute, Terminvorbereitung); ab 3 nur noch unter Einstellungen
   policenAvvSpaeter           Int       @default(0)
+  // Erste Police mit Gesundheitsbezug ohne Freigabe (Ole, 22.12.2026): Zeitpunkt und Lead; die App fragt dann einmal nach
+  // der Zustimmung (Chat, Kontakt, Heute, Push). Leer nach Zustimmung oder „Nicht jetzt“. Die Police selbst ist nicht gespeichert.
+  policenGesundheitWartetAt     DateTime?
+  policenGesundheitWartetLeadId String?
   policenDatenschutzUrl       String?
   // Branding für Präsentationen (Ole, 15.11.2026): Logo von der Agentur-/Makler-Webseite oder hochgeladen,
   // vom Kunden bestätigt („darf ich verwenden“)

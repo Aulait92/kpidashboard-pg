@@ -294,18 +294,27 @@ describe("Policen per WhatsApp", () => {
     expect(media).not.toHaveBeenCalled();
     expect(texts().at(-1)).toBe("Danke! Unterlagen zur Kranken-, BU- oder Lebensversicherung speichere ich hier nicht, die schauen Sie sich am besten im Termin gemeinsam mit Herrn Kannapinn an.");
     expect(await prisma.leadDocument.count({ where: { leadId: lead.id } })).toBe(0);
+    // Just in time (Ole, 22.12.2026): Merker am Kunden, Karte zeigt auf diesen Lead
+    expect(await prisma.customer.findUniqueOrThrow({ where: { id: customerId } })).toMatchObject({ policenGesundheitWartetLeadId: lead.id });
+    expect(await prisma.auditLog.count({ where: { action: "policen.freigabe_gefragt", entityId: lead.id } })).toBe(1);
 
     // Inhaber stimmt zu (Berater nicht), Karte, Nachweis
     expect(await stimmeAvvZu({ customerId, userId: advisorId, preview: false, teamRole: "advisor" })).toBe(false);
     const owner = { customerId, userId: ownerId, preview: false, teamRole: "owner" };
-    expect((await ladeFreischaltung(owner))?.karte).toBe(true);
+    expect(await ladeFreischaltung(owner)).toMatchObject({ karte: true, wartet: { leadId: lead.id, leadName: lead.name, erneutSchicken: false } });
     expect(await stimmeAvvZu(owner)).toBe(true);
     const c = await prisma.customer.findUniqueOrThrow({ where: { id: customerId } });
     expect(c).toMatchObject({ policenAvvUserId: ownerId, policenAvvVersion: "b-2026-11-17" });
     expect(c.policenDatenschutzUrl).toMatch(/\/datenschutz\/policen\?k=/);
     expect(await prisma.policenNachweis.count({ where: { customerId, art: "avv_zustimmung", vermittlerUserId: ownerId } })).toBe(1);
     const f = await ladeFreischaltung(owner);
-    expect(f).toMatchObject({ karte: false, freigeschaltet: true });
+    expect(f).toMatchObject({ karte: false, freigeschaltet: true, wartet: null });
+    expect(c).toMatchObject({ policenGesundheitWartetAt: null, policenGesundheitWartetLeadId: null });
+    // Dieser Lead hat in der Sach-Fassung eingewilligt: schickt er die Police noch einmal, bleibt es beim Hinweis
+    media.mockClear();
+    await doc(phone, "Krankenversicherung DKV.pdf");
+    expect(media).not.toHaveBeenCalled();
+    expect(await prisma.leadDocument.count({ where: { leadId: lead.id } })).toBe(0);
 
     // Neue Einwilligungsnachricht nennt jetzt Gesundheitsangaben; Gesundheitspolice wird angenommen
     const neu = await leadMitChat();
@@ -321,6 +330,8 @@ describe("Policen per WhatsApp", () => {
 
   it("Karte: dreimal „Später“, danach nur in den Einstellungen; intern/Test sofort frei", async () => {
     const owner = { customerId, userId: ownerId, preview: false, teamRole: "owner" };
+    // Ohne wartende Police keine Karte (just in time, Ole 22.12.2026)
+    expect(await ladeFreischaltung(owner)).toMatchObject({ karte: false, wartet: null });
     for (let i = 0; i < 3; i++) await spaeterAvv(owner);
     expect(await ladeFreischaltung(owner)).toMatchObject({ karte: false, einstellungen: true, freigeschaltet: false });
     await prisma.customer.update({ where: { id: customerId }, data: { isTest: true } });
