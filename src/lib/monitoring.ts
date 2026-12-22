@@ -21,6 +21,8 @@ export function initSentry() {
     dsn: sentryDsn(),
     environment: process.env.SENTRY_ENVIRONMENT ?? process.env.RAILWAY_SERVICE_NAME ?? "production",
     release: process.env.RAILWAY_GIT_COMMIT_SHA,
+    // Pflicht: Im Standard „stream“ (Sentry 11) wird beforeSendTransaction ignoriert, geheime Link-Tokens gingen ungeschwärzt raus.
+    traceLifecycle: "static",
     tracesSampleRate: 0,
     // Nichts Personenbezogenes erfassen (Chats, Prompts, Formulare, Header …).
     dataCollection: {
