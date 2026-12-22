@@ -226,7 +226,7 @@ function ImpressumBlock({ info, ohneWebsite = false }: { info: ImpressumInfo | n
           ))}
         </dl>
       )}
-      {info.missing.length > 0 && !info.error && <p className="mt-1 text-xs text-amber-700">Fehlt: {info.missing.join(", ")}</p>}
+      {(info.missing?.length ?? 0) > 0 && !info.error && <p className="mt-1 text-xs text-amber-700">Fehlt: {info.missing?.join(", ")}</p>}
     </div>
   );
 }
