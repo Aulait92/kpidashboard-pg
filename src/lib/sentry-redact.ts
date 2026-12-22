@@ -128,7 +128,7 @@ type RequestLike = { url?: string; query_string?: unknown; cookies?: unknown; he
 type EventLike = { request?: RequestLike; user?: unknown };
 
 /**
- * Gemeinsames beforeSend für Fehler und Transaktionen: Query weg, Nutzer weg, Token-Segmente weg.
+ * Gemeinsames beforeSend für Fehler (Messungen: scrubSpan): Query weg, Nutzer weg, Token-Segmente weg.
  * `server`: zusätzlich Cookies, Header und Body entfernen.
  */
 export function scrubSentryEvent<E extends EventLike>(event: E, opts: { server?: boolean } = {}): E {
@@ -143,6 +143,18 @@ export function scrubSentryEvent<E extends EventLike>(event: E, opts: { server?:
   }
   delete event.user;
   return redactDeep(event);
+}
+
+/**
+ * beforeSendSpan: Seit Sentry 11 gehen Messungen (Seitenaufrufe, Anfragen) einzeln als Spans raus und laufen weder
+ * durch beforeSendTransaction noch durch Event-Prozessoren. Name und Attribute ohne geheime Segmente, Adressen ohne Query.
+ */
+export function scrubSpan<S extends { attributes?: object }>(span: S): S {
+  const attributes = span.attributes as Record<string, unknown> | undefined;
+  for (const [key, value] of Object.entries(attributes ?? {})) {
+    if (typeof value === "string" && /^(?:https?:\/\/|\/)\S*$/i.test(value)) attributes![key] = redactUrl(value);
+  }
+  return redactDeep(span);
 }
 
 /** beforeBreadcrumb: Navigation, fetch/xhr und Meldungen ohne geheime Segmente und ohne Query. */

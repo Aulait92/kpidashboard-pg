@@ -6,7 +6,7 @@
 // im Pfad werden entfernt, damit keine Lead- oder Kundendaten bei Sentry landen.
 
 import * as Sentry from "@sentry/nextjs";
-import { scrubBreadcrumb, scrubSentryEvent } from "@/lib/sentry-redact";
+import { scrubBreadcrumb, scrubSentryEvent, scrubSpan } from "@/lib/sentry-redact";
 import { istErwartbaresEreignis } from "@/lib/sentry-filter";
 
 let initialized = false;
@@ -39,7 +39,7 @@ export function initSentry() {
     // Cookies, Header, Body, Query, Nutzer und geheime Link-Tokens im Pfad entfernen (src/lib/sentry-redact.ts).
     // Erwartbare Anfragefehler (kaputter Router-State-Kopf, lib/sentry-filter.ts) verwerfen, sonst wie bisher
     beforeSend: (event) => (istErwartbaresEreignis(event) ? null : scrubSentryEvent(event, { server: true })),
-    beforeSendTransaction: (event) => scrubSentryEvent(event, { server: true }),
+    beforeSendSpan: (span) => scrubSpan(span),
     beforeBreadcrumb: (crumb) => scrubBreadcrumb(crumb),
   });
 }

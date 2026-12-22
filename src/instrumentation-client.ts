@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { isReplayAllowedPath, redactDeep, scrubBreadcrumb, scrubSentryEvent } from "@/lib/sentry-redact";
+import { isReplayAllowedPath, redactDeep, scrubBreadcrumb, scrubSentryEvent, scrubSpan } from "@/lib/sentry-redact";
 
 // Session Replay nur mit Einwilligung (Rechtsprüfung docs/rechtstexte/sitzungsaufnahme-2026-11-17.md, § 25 TDDDG):
 // Die Replay-Integration wird hier NICHT geladen, sondern erst nach „Ja“ in components/nutzungsanalyse.tsx
@@ -15,9 +15,9 @@ Sentry.init({
   // bei Fehlern wird die Aufnahme nach Einwilligung behalten.
   replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: 1.0,
-  // Geheime Link-Tokens im Pfad, Query und Nutzer entfernen (Fehler, Transaktionen, Breadcrumbs).
+  // Geheime Link-Tokens im Pfad, Query und Nutzer entfernen (Fehler, Messungen, Breadcrumbs).
   beforeSend: (event) => scrubSentryEvent(event),
-  beforeSendTransaction: (event) => scrubSentryEvent(event),
+  beforeSendSpan: (span) => scrubSpan(span),
   beforeBreadcrumb: (crumb) => scrubBreadcrumb(crumb),
 });
 
