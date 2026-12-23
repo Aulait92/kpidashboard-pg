@@ -16,6 +16,7 @@
 // Bis dahin keine Lieferung: die Verteilung (lib/ppl/engine.ts) beliefert nur bezahlte Bestellungen.
 // Software (349 €) läuft als eigenes Abo mit eigenen Rechnungen; Leads immer auf eigener Rechnung (chargeNow).
 
+import { STORNO_STANDARD } from "@/lib/ppl/storno-standard";
 import { prisma } from "@/lib/prisma";
 import { audit, type AuditActor } from "@/lib/audit";
 import { reportError } from "@/lib/monitoring";
@@ -102,6 +103,9 @@ async function bezugUndBestellung(
         delivery: "app",
         price: w.price,
         active: true,
+        // Storno standardmäßig (Ole, 23.12.2026, lib/ppl/storno-standard.ts)
+        ...STORNO_STANDARD,
+        stornoReasons: [...STORNO_STANDARD.stornoReasons],
       },
     }));
   // Erste Woche zum Starttermin (Ole, 23.11.2026): liegt der Start in der Zukunft, gilt die Bestellung für die Woche
