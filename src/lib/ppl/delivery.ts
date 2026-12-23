@@ -267,7 +267,15 @@ export async function deliverTo(sub: Sub, lead: DeliveryLead): Promise<DeliveryR
     }
     const r = await pd.liefereAnPipedrive(lead.id);
     const error = r.ok ? null : `${r.error}${"aufgegeben" in r && r.aufgegeben ? "" : " (wird automatisch wiederholt)"}`;
-    return { channel: "pipedrive", label: "Pipedrive", targets: [{ target: "Pipedrive", ok: r.ok, ...(error ? { error } : {}) }], ok: r.ok, ...(error ? { error } : {}) };
+    const pdZiel = { target: "Pipedrive", ok: r.ok, ...(error ? { error } : {}) };
+    // Zusätzlich die Lead-Mail an deliveryEmail (Ole, 23.12.2026, Marco Rutsch: „in Pipedrive, die E-Mail je Lead soll
+    // zusätzlich weiterlaufen“). Ein Mailfehler macht die Pipedrive-Lieferung nicht rückgängig.
+    if (parseAddresses(sub.deliveryEmail).length) {
+      const mail = await deliverTo({ ...sub, delivery: "email" }, lead);
+      const errors = [...(error ? [`Pipedrive: ${error}`] : []), ...(mail.ok ? [] : [`E-Mail: ${mail.error ?? "fehlgeschlagen"}`])];
+      return { channel: "pipedrive", label: "Pipedrive + E-Mail", targets: [pdZiel, ...mail.targets], ok: r.ok && mail.ok, ...(errors.length ? { error: errors.join("; ") } : {}) };
+    }
+    return { channel: "pipedrive", label: "Pipedrive", targets: [pdZiel], ok: r.ok, ...(error ? { error } : {}) };
   }
 
   // webhook

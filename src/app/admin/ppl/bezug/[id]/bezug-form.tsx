@@ -242,7 +242,12 @@ export function BezugForm({
             </select>
           </F>
           {delivery === "pipedrive" ? (
-            <p className="self-end text-xs text-[color:var(--muted)]">Der Kunde verbindet sein Pipedrive selbst unter Leads bestellen. Bis dahin bekommt der Bezug keine Leads.</p>
+            <>
+              <p className="self-end text-xs text-[color:var(--muted)]">Der Kunde verbindet sein Pipedrive selbst unter Leads bestellen. Bis dahin bekommt der Bezug keine Leads.</p>
+              <F label="Zusätzlich per E-Mail (freiwillig)" hint="Jeder Lead geht außerdem als Mail an diese Adresse(n). Mehrere mit Komma trennen.">
+                <input name="deliveryEmail" defaultValue={sub?.deliveryEmail ?? ""} className={input} />
+              </F>
+            </>
           ) : null}
           {delivery === "email" ? (
             <>
