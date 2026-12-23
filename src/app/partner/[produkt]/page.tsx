@@ -11,6 +11,8 @@ export const metadata = { title: "Partnerliste", robots: { index: false, follow:
 
 const PARTNER_PRODUKTE: Record<string, { produkt: string; bezeichnung: string }> = {
   privatschutz: { produkt: "Privatschutz", bezeichnung: "Privatschutz (Haftpflicht, Hausrat, Rechtsschutz)" },
+  // Katze (Ole, 23.12.2026): Meta-Formular Pfotenschutz verweist in der Einwilligung hierher
+  katze: { produkt: "Katzenkrankenversicherung", bezeichnung: "Katzenversicherung" },
 };
 
 type Props = { params: Promise<{ produkt: string }> };
