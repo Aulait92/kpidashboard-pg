@@ -1,5 +1,6 @@
 "use client";
 
+import { STORNO_STANDARD } from "@/lib/ppl/storno-standard";
 import { useActionState, useState } from "react";
 import { Button, Card } from "@/components/ui";
 import { saveSubscriptionAction, type BezugState } from "../../actions";
@@ -212,13 +213,13 @@ export function BezugForm({
       <Abschnitt titel="Storno und Lieferweg" einklappen={einklappen}>
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
           <F label="Storno-Fenster (Tage)" hint="leer = kein Storno">
-            <input name="stornoDays" inputMode="numeric" defaultValue={sub?.stornoDays ?? ""} className={input} />
+            <input name="stornoDays" inputMode="numeric" defaultValue={sub ? (sub.stornoDays ?? "") : STORNO_STANDARD.stornoDays} className={input} />
           </F>
           <F label="Erlaubte Stornogründe (je Zeile)" hint="„Sonstiges“ kommt automatisch dazu">
-            <textarea name="stornoReasons" rows={4} defaultValue={sub?.stornoReasons.join("\n") ?? ""} className={area} />
+            <textarea name="stornoReasons" rows={4} defaultValue={sub ? sub.stornoReasons.join("\n") : STORNO_STANDARD.stornoReasons.join("\n")} className={area} />
           </F>
           <div className="sm:col-span-2">
-            <Check name="stornoAutoApprove" label="Reklamationen immer automatisch anerkennen" defaultChecked={sub?.stornoAutoApprove ?? false} />
+            <Check name="stornoAutoApprove" label="Reklamationen immer automatisch anerkennen" defaultChecked={sub ? sub.stornoAutoApprove : STORNO_STANDARD.stornoAutoApprove} />
             <p className="mt-1 pl-6 text-xs text-[color:var(--muted)]">
               Aus: Erlaubte Gründe werden sofort anerkannt, „Sonstiges“ und eine Stornoquote über 20 % (30 Tage) landen bei Ihnen zur Prüfung.
               An: Jede Reklamation im Storno-Fenster wird sofort anerkannt.
