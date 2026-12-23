@@ -211,6 +211,12 @@ describe("Allianz-Online-Kalender: Abruf", () => {
     expect(monthCalls).toBe(2);
   });
 
+  it("Monat ohne führende Null, auch über den Jahreswechsel (Allianz antwortet auf „01“ mit 404)", async () => {
+    await fetchFreeSlots(cal, new Date("2026-12-23T00:00:00Z"), new Date("2027-01-06T00:00:00Z"));
+    const urls = vi.mocked(fetch).mock.calls.map(([u]) => String(u)).filter((u) => u.endsWith("/listMonth"));
+    expect(urls.map((u) => u.slice(u.indexOf("/year/"))).sort()).toEqual(["/year/2026/month/12/listMonth", "/year/2027/month/1/listMonth"]);
+  });
+
   it("nur Slots der gewählten Person", async () => {
     const min = new Date("2026-12-01T00:00:00Z");
     const max = new Date("2026-12-02T00:00:00Z");

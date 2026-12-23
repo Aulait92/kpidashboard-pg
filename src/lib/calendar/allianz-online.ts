@@ -376,8 +376,9 @@ function monthSlots(cal: AllianzCalendar, y: number, m: number): Promise<SlotRow
   const key = `${cal.orgId}:${cal.templateId}:${y}-${m}`;
   const hit = slotCache.get(key);
   if (hit && Date.now() - hit.at < SLOT_CACHE_MS) return hit.promise;
+  // Monat ohne führende Null: bookingtime kennt „1“, auf „01“ antwortet es mit 404.
   const promise = apiGet(
-    `/organization/${cal.orgId}/bookingTemplate/${cal.templateId}/bookingSlot/year/${y}/month/${String(m).padStart(2, "0")}/listMonth`,
+    `/organization/${cal.orgId}/bookingTemplate/${cal.templateId}/bookingSlot/year/${y}/month/${m}/listMonth`,
     cal.orgId,
   ).then((body) => {
     const content = body.content as { list?: SlotRow[] } | undefined;
