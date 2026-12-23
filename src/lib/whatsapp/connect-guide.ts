@@ -26,7 +26,7 @@ export const PATH_OPTIONS: PathOption[] = [
   {
     path: "business",
     label: "Meine Nummer aus der WhatsApp Business App",
-    hint: "Vorteil: Leads und Kunden kennen die Nummer schon, Sie schreiben weiter in der App. Bedingung: aktuelle App, Nummer schon einige Tage in Nutzung.",
+    hint: "Vorteil: Leads und Kunden kennen die Nummer schon, Sie schreiben weiter in der App. Bedingung: aktuelle App, Nummer seit mindestens etwa 7 Tagen in Nutzung.",
   },
   {
     path: "neu",
@@ -241,7 +241,7 @@ export const GUIDES: Record<ConnectPath, PathGuide> = {
       FB_LOGIN,
       VERIFIED,
       MAILBOX,
-      "Ihr Handy mit der aktuellen WhatsApp Business App. Sie scannen damit einen QR-Code.",
+      "Ihr Handy mit der aktuellen WhatsApp Business App, nur zum Scannen eines QR-Codes.",
       "Die Nummer sollte schon mindestens etwa 7 Tage in der WhatsApp Business App genutzt werden.",
       DESKTOP,
       "Etwa 10 Minuten Zeit.",

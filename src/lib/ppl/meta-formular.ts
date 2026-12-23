@@ -53,6 +53,15 @@ export function poolFelder(fields: Record<string, string>, labels: Record<string
 export async function ingestPplFormular(inc: IncomingLead, src: Quelle, via: "meta" | "zapier"): Promise<{ status: "ppl"; leadId?: string; result: string }> {
   const { ingestPoolLead } = await import("@/lib/ppl/engine");
   const fields = poolFelder(inc.fields, (src.questionLabels ?? {}) as Record<string, string>);
+  // Formular ohne Häkchen und ohne bekannte Fassung (z. B. Pfotenschutz nach Umstellung auf Einwilligung per „Senden“,
+  // Ole 23.12.2026): einmal den Text bei Meta lesen und als Knopf-Fassung an der Zuordnung speichern.
+  if (!inc.disclaimer && !src.consentVersion && inc.formId) {
+    const { knopfEinwilligungNachtragen } = await import("@/lib/einwilligung-knopf-server");
+    if (await knopfEinwilligungNachtragen(inc.formId, { ohneLeads: true })) {
+      const neu = await prisma.leadSource.findUnique({ where: { id: src.id }, select: { consentVersion: true, consentText: true } });
+      if (neu) Object.assign(src, neu);
+    }
+  }
   const einw = formularEinwilligung(inc, src);
   await prisma.leadSource.update({ where: { id: src.id }, data: { lastLeadAt: new Date(), lastConsentState: einw === "fehlt" ? "nein" : einw ? "ja" : "ohne" } }).catch(() => {});
   const externalId = inc.externalId ? `meta:${inc.externalId}` : null;
