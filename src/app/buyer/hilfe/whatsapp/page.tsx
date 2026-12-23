@@ -143,7 +143,7 @@ export default async function WhatsAppHelpPage({ searchParams }: { searchParams:
         <WhatsAppGuide
           initialPath={parseConnectPath(weg)}
           readOnly={ctx.preview || !owner}
-          helpHref="/buyer/einrichtung?schritt=metaAccess#hilfetermin"
+          helpHref="/buyer/einrichtung#hilfetermin"
           showMoreLink={false}
           showVideo={false}
         />

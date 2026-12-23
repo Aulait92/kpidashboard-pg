@@ -102,11 +102,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
         </Card>
 
         <Card className="px-5 py-4">
-          <p className="text-3xl font-semibold tabular-nums">{quote} %</p>
-          <p className="text-sm text-[color:var(--muted)]">
-            {o.mitBeleg} von {gesamt} Ausgaben haben einen Beleg
-            {o.anzahl ? `, ${o.anzahl} fehlen (${eur(o.summe)})` : ""}.
-          </p>
+          {gesamt ? (
+            <>
+              <p className="text-3xl font-semibold tabular-nums">{quote} %</p>
+              <p className="text-sm text-[color:var(--muted)]">
+                {o.mitBeleg} von {gesamt} Ausgaben haben einen Beleg
+                {o.anzahl ? `, ${o.anzahl} fehlen (${eur(o.summe)})` : ""}.
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-[color:var(--muted)]">Noch keine Ausgaben im Zeitraum. Sobald Umsätze vom Konto da sind, steht hier, wie viele einen Beleg haben.</p>
+          )}
         </Card>
 
         {metaKonten.length ? (

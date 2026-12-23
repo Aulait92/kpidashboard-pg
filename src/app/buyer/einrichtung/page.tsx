@@ -1156,7 +1156,7 @@ function WhatsAppStep({
             initialPath={parseConnectPath(weg)}
             readOnly={readOnly}
             inviteEmail={email || undefined}
-            helpHref={`/buyer/einrichtung?schritt=${hilfeSchritt}#hilfetermin`}
+            helpHref="/buyer/einrichtung#hilfetermin"
             metaFenster={metaFenster}
             metaFehler={metaFehler}
           />

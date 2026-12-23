@@ -111,7 +111,7 @@ export function WhatsAppGuide({
   const needsHelp = anbieter || (isBusiness && provider === "unklar");
   const hilfeKnopf = (
     <Link href={helpHref} className={buttonClass(needsHelp ? "primary" : "secondary", "md", "h-auto min-h-10 justify-center gap-1.5 whitespace-normal py-2 text-center")}>
-      <LifeBuoy className="h-4 w-4" /> Lieber gemeinsam? 15-Minuten-Hilfetermin buchen
+      <LifeBuoy className="h-4 w-4" /> Lieber gemeinsam? Einrichtungstermin buchen
     </Link>
   );
 

@@ -7,7 +7,7 @@ import { CONSENT_VERSION_KNOPF, knopfEinwilligungAus } from "@/lib/einwilligung-
 import { reportError } from "@/lib/monitoring";
 
 /** true, wenn die Zuordnung danach die Knopf-Fassung hat. Fehler (Meta nicht erreichbar) → false, nichts geändert. */
-export async function knopfEinwilligungNachtragen(formId: string): Promise<boolean> {
+export async function knopfEinwilligungNachtragen(formId: string, opts: { ohneLeads?: boolean } = {}): Promise<boolean> {
   try {
     const src = await prisma.leadSource.findUnique({ where: { formId }, select: { id: true, pageId: true, consentVersion: true, customerId: true } });
     if (!src) return false;
@@ -16,6 +16,8 @@ export async function knopfEinwilligungNachtragen(formId: string): Promise<boole
     const text = knopfEinwilligungAus(await fetchFormLegal(formId, src.pageId));
     if (!text) return false;
     await prisma.leadSource.update({ where: { id: src.id }, data: { consentVersion: CONSENT_VERSION_KNOPF, consentText: text } });
+    // Pay-per-Lead-Pool (Ole, 23.12.2026): nur die Zuordnung, Pool-Leads haben ihren eigenen Nachweis
+    if (opts.ohneLeads || !src.customerId) return true;
     const leads = await prisma.lead.findMany({ where: { customerId: src.customerId, adFormId: formId, waConsent: null }, select: { id: true, createdAt: true } });
     for (const l of leads) {
       await prisma.lead.update({

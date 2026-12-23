@@ -258,9 +258,9 @@ export function LeadHeaderActions(p: Props) {
                   <button
                     type="button"
                     onClick={() => !current && setStatus(ph.defaultStatus, ph.label)}
-                    title={current ? undefined : `Auf „${ph.label}“ setzen`}
+                    title={current ? ph.label : `Auf „${ph.label}“ setzen`}
                     className={cn(
-                      "relative flex h-8 w-full items-center justify-center truncate px-4 text-xs font-medium transition [clip-path:polygon(0_0,calc(100%-10px)_0,100%_50%,calc(100%-10px)_100%,0_100%,10px_50%)]",
+                      "relative flex h-8 w-full items-center justify-center truncate px-3 text-xs font-medium transition [clip-path:polygon(0_0,calc(100%-10px)_0,100%_50%,calc(100%-10px)_100%,0_100%,10px_50%)]",
                       i === 0 && "[clip-path:polygon(0_0,calc(100%-10px)_0,100%_50%,calc(100%-10px)_100%,0_100%)]",
                       current
                         ? "bg-emerald-600 text-white"
