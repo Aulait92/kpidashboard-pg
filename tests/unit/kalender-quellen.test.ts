@@ -182,6 +182,9 @@ describe("Allianz-Online-Kalender: Abruf", () => {
         if (url.startsWith("https://auth.bookingtime.com/")) return Response.json({ refresh_token: "r", access_token: "a", expires_in: 300 });
         if (url.includes("/listMonth")) {
           monthCalls++;
+          // Wie bookingtime: Monat mit führender Null gibt es nicht.
+          if (/\/month\/0/.test(url)) return new Response("{}", { status: 404 });
+          if (url.includes("/year/2027/month/1/")) return Response.json({ content: { list: [{ timestamp: "2027-01-04T10:10:00+01:00" }] } });
           if (failMonth) return new Response("kaputt", { status: 500 });
           return Response.json({ content: { timeZone: "Europe/Berlin", list: [{ timestamp: "2026-12-01T10:10:00+01:00", bookingResourceIdList: ["x"] }] } });
         }
@@ -209,6 +212,11 @@ describe("Allianz-Online-Kalender: Abruf", () => {
     failMonth = false;
     await expect(fetchFreeSlots(cal, min, max)).resolves.toHaveLength(1);
     expect(monthCalls).toBe(2);
+  });
+
+  it("Zeitraum über den Jahreswechsel: Monate Januar bis September ohne führende Null", async () => {
+    const slots = await fetchFreeSlots(cal, new Date("2026-12-01T00:00:00Z"), new Date("2027-01-10T00:00:00Z"));
+    expect(slots).toEqual(["2026-12-01T10:10:00+01:00", "2027-01-04T10:10:00+01:00"]);
   });
 
   it("nur Slots der gewählten Person", async () => {
