@@ -141,3 +141,46 @@ Anteil der Pay-per-Lead-Leads der letzten 30 Tage aus Formularen, deren Einwilli
 - K: In der Diagnose „investoren“ Umsatzmix (Abo, Einrichtung, Pay-per-Lead) und Kundenkonzentration (Anteil größter Kunde, größte 3) ohne Namen ergänzen, außerdem Zeitraum 7 Tage, Abdeckung der Lead-Kette und KI-Kosten des laufenden Monats.
 - L: Zustellquote je Lieferweg (App, Mail, Webhook, Pipedrive) im ersten Versuch und Zustand je WhatsApp-Kanal (Schlüssel ungültig, Nummer gesperrt) im Admin, mit Alarm und Nachsenden ohne Handarbeit.
 - M: Buchhaltung bereinigen: offene Bankausgabe zuordnen, Amortisation in Auswertung und Übersicht angleichen, KI-Kosten Dezember verbuchen, damit Marge und CAC belastbar sind.
+
+## KW 52 (25.12.2026)
+
+**Datenlage:** Kennzahlen aus Produktion über die Diagnose „investoren“ und „kette“ (30 Tage), am 25.12. innerhalb einer Minute geliefert. KW 51 hat keinen Eintrag. Lücken: Der Pay-per-Lead-Umsatz für Dezember steht in der Auswertung noch auf 0 (Datenlücke, keine echte Null), eine Bankbuchung ist nicht zugeordnet, Benchmarks je Gesellschaft und Kundentreue sind noch nicht messbar (erste Kohorte ab März 2027).
+
+| Kennzahl | KW 52 | KW 50 |
+|---|---|---|
+| MRR (Abo) | 2.089 € (ARR 25.070 €), dazu 990 € Einrichtung im Dezember | 2.089 € |
+| Pay-per-Lead-Umsatz | November 11.150 €, 97 % des Umsatzes, Marge 51 %; Dezember nicht ausgewiesen | ca. 11.300 € |
+| Kunden | 2 Abo, 7 Pay-per-Lead, keine Kündigung | 2 / 7 |
+| Leads 30 Tage | 760 (585 Pool, 175 eigene Formulare der Kunden) | 526 |
+| Erstkontakt | 73 %, Median 0,1 Min. mit Automatik, ohne Automatik ca. 4,8 Tage | 48 % |
+| Terminquote | 7 % (64 Termine bei 55 Leads), Buchung im Median 0,4 Std. nach Eingang | 7,8 % |
+| Abschlüsse | 11, 1,4 % aller Leads, Storno 0 von 12 | 6, 1,1 % |
+| Termine mit Ergebnis | 18 % (39 vergangene Termine ohne Ergebnis) | 12,5 % |
+| Erscheinen | 7 erschienen, 2 nicht, nicht belastbar | nicht belastbar |
+| Meta-Kosten Pool | Dezember bis 25.12. 6.659 €, November 5.511 €, ca. 10 bis 11 € je Lead | ca. 11 bis 12 € |
+| Bearbeitung beim Käufer | Pipedrive 78 %, Kundenbereich 88 %, Mail und Webhook 0 von 47 (keine Rückmeldung) | nicht gemessen |
+| Bruttomarge Abo | minus 116 % (KI und WhatsApp bei 2 Abo-Kunden) | unverändert |
+| Geparkte Pool-Leads | 17 Katzen-Leads seit 15.12. ohne Abnehmer (Tier zu alt, PLZ) | nicht gemessen |
+
+### Stärken der Woche
+1. **Einwilligung je Lead wird belegbar:** Die App liest den Einwilligungstext jetzt bei Meta aus und speichert ihn mit jedem Lead, die Partnerliste Katze ist öffentlich, das neue Katzen-Formular nennt Kanäle, Empfänger und Widerruf. Das war in KW 50 der Hebel Nummer 1, weil 97 % des Umsatzes auf Pay-per-Lead liegen.
+2. **Mehr Menge bei besserer Kette:** 44 % mehr Leads, Erstkontakt von 48 % auf 73 %, Abschlüsse fast verdoppelt (11 statt 6), kein Storno. Kosten je Lead stabil bei rund 10 bis 11 €.
+3. **Skalierbares Onboarding:** Neue Einrichtung mit geführten Abläufen, WhatsApp über das Meta-Fenster, erste Woche per Rechnung. Die sechs Fehler aus dem Wochentest waren am selben Abend live behoben. Ein Käufer sieht daran, dass neue Kunden ohne Ole eingerichtet werden können.
+
+### Hätte ich gern (nach Hebel, nur neuer Stand)
+1. **Monatlicher Deckungsbeitrag im Pay-per-Lead:** Die Meta-Kosten für Dezember (6.659 €) liegen schon über dem November, der Dezember-Umsatz aus Pay-per-Lead fehlt aber in der Auswertung. Ein Käufer rechnet zuerst Umsatz minus Werbekosten je Monat und Produkt. Wirkung: Ohne diese Zeile gibt es keine belastbare Marge für 97 % des Umsatzes.
+2. **Lead-Inventar verwerten:** 17 bezahlte Katzen-Leads seit 15.12. ohne Abnehmer. Jeder geparkte Lead ist Werbegeld ohne Umsatz. Ein Käufer fragt nach der Verwertungsquote je Pool. Wirkung: direkt auf die Marge, und ein Beleg, dass die Lieferkette bei engen Abnahmekriterien trägt.
+3. **Schnelligkeit ohne Automatik:** Mit Automatik antwortet die App sofort, ohne Automatik liegt der erste Kontakt im Median bei rund 4,8 Tagen. Das Versprechen „sofort“ hängt also an der Automatik. Wirkung: Ein Käufer prüft, ob das Ergebnis am Produkt liegt oder am Vermittler.
+4. **Rückmeldung bei Mail- und Webhook-Käufern:** 0 von 47 Leads mit Ergebnis. Dort ist weder Qualität noch Reklamation belegbar. Wirkung: blinder Fleck in der Lead-Kette, den ein Käufer als Risiko für Reklamationen einpreist.
+5. **Termin-Ergebnisse (F weiter offen):** von 12,5 % auf 18 % gestiegen, Ziel 50 % weiter verfehlt. Wirkung wie in KW 50: kein Beleg für Erscheinen, Kosten je Abschluss und Mehrumsatz.
+
+### Kennzahl für nächste Woche
+Anteil der vergangenen Termine mit eingetragenem Ergebnis: heute 18 %, Ziel mindestens 35 %.
+
+### Vorschläge an PG Software (nur mit JA)
+- Stand: B offen. F offen. G offen. H teilweise (erste Woche per Rechnung neu, Zuordnung der Überweisung und Kennzahl Zahlungsausfall fehlen). I offen. J teilweise (Einwilligung wird je Lead gespeichert, Diagnose „einwilligung“ mit Anteil je Status fehlt). K teilweise (7-Tage-Zeitraum und Abdeckung der Kette vorhanden, Umsatzmix und Konzentration fehlen). L offen. M offen (Bankbuchung weiter unzugeordnet).
+- N: In der Diagnose „investoren“ je Monat und Lead-Produkt Umsatz, Meta-Kosten und Deckungsbeitrag, Dezember-Umsatz Pay-per-Lead nachziehen.
+- O: Verwertungsquote je Pool (geliefert, geparkt, verfallen) im Admin, mit Hinweis ab 10 % geparkt.
+- P: Kennzahl „erster Kontakt ohne Automatik“ je Kunde, dazu eine Erinnerung an den Vermittler, wenn ein neuer Lead nach 30 Minuten ohne Kontakt ist.
+- Q: Für Mail- und Webhook-Käufer ein Ein-Klick-Link je Lead (erreicht, Termin, kein Interesse, Reklamation), damit die Kette auch dort Ergebnisse hat.
+- Entscheidung Ole (kein Auftrag): was mit geparkten Katzen-Leads über 4 Jahre passiert (verfallen lassen, weiterer Abnehmer oder kostenlos an CL).
