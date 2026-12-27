@@ -1,6 +1,7 @@
 # Sprechertexte und Ton für das Video „WhatsApp verbinden“ (Ablauf Stand 15.11.2026, Ole; Szenen 1 bis 3 Stand 24.11.2026:
 # privater Computer, anderer Anbieter, E-Mail für die Einladung; Szene 2 Stand 29.11.2026: erst Nummer wählen, dann „Halten Sie bereit“;
-# Stand 13.12.2026: „unser WhatsApp-Partner“ statt Anbietername, nur der wörtliche Knopf „Join 360Dialog Hub“ bleibt).
+# Stand 13.12.2026: „unser WhatsApp-Partner“ statt Anbietername, nur der wörtliche Knopf „Join 360Dialog Hub“ bleibt;
+# Stand 27.12.2026: Schluss „Einrichtungstermin“ statt „Fünfzehn-Minuten-Hilfetermin“, wie der Knopf in der Einrichtung).
 # Aufruf: python3 wa_scenes.py            alle Szenen neu
 #         python3 wa_scenes.py 3 7        nur Szene 3 und 7 neu (Rest bleibt aus $EV_DIR/wa.json)
 import os; EV=os.environ.get('EV_DIR','/var/tmp/ev'); os.makedirs(EV,exist_ok=True)
@@ -34,7 +35,7 @@ L=[
  ("mfinish","13. Zwei Häkchen entfernen, dann „Finish“","Zum Schluss entfernen Sie unter „Improve your experience“ beide Häkchen und klicken auf „Finish“.",["Häkchen"]),
  ("app_done","Fast geschafft","Zurück in der Software steht „Fast geschafft“. Nach wenigen Minuten steht dort von selbst „Verbunden“. Meta prüft Ihr Konto dann noch innerhalb von 24 Stunden.",["geschafft","Meta"]),
  ("business","WhatsApp Business App? QR-Code statt SMS","Mit der WhatsApp Business App wählen Sie bei der Frage „Yes, Business app“ und scannen statt des SMS-Codes einen QR-Code mit der App.",["QR"]),
- ("card_outro","","Hakt es irgendwo? Buchen Sie in der Einrichtung einfach den Fünfzehn-Minuten-Hilfetermin. Dann verbinden wir WhatsApp gemeinsam.",["Hilfetermin"]),
+ ("card_outro","","Hakt es irgendwo? Buchen Sie in der Einrichtung einfach einen Einrichtungstermin. Dann verbinden wir WhatsApp gemeinsam.",["Einrichtungstermin"]),
 ]
 for t in [x[1]+x[2] for x in L]:
     assert "–" not in t and "—" not in t, t

@@ -162,9 +162,9 @@
  {
   "act": "card_outro",
   "cap": "",
-  "text": "Hakt es irgendwo? Buchen Sie in der Einrichtung einfach den Fünfzehn-Minuten-Hilfetermin. Dann verbinden wir WhatsApp gemeinsam.",
+  "text": "Hakt es irgendwo? Buchen Sie in der Einrichtung einfach einen Einrichtungstermin. Dann verbinden wir WhatsApp gemeinsam.",
   "wav": "/var/tmp/ev/wa_20.wav",
-  "dur": 7.8,
-  "heard": " Hackt es irgendwo? Buchen Sie in der Einrichtung einfach den 15 Minuten Hilfetermin, dann verbinden wir WhatsApp gemeinsam."
+  "dur": 8.0,
+  "heard": " Hakt es irgendwo?  Buchen Sie in der Einrichtung einfach einen Einrichtungstermin.  Dann verbinden wir WhatsApp gemeinsam."
  }
 ]
