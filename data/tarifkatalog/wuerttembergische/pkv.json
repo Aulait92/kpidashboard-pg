@@ -18,7 +18,7 @@
         "ambulant": "100 %",
         "selbstbehalt": "wählbar, bis 1.440 €",
         "bre": "bis 4 Monatsbeiträge",
-        "hilfsmittel": "100 %",
+        "hilfsmittel": "100 %, teils 80 %",
         "ausland": "Europa, weltweit 6 Mon.",
         "stationaer": "Mehrbett, kein Wahlarzt",
         "zahnersatz": "60 %",
@@ -28,7 +28,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-krankenversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Krankenvollversicherung Komfort",
@@ -49,7 +49,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-krankenversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Krankenvollversicherung Premium",
@@ -70,7 +70,7 @@
         "ktg": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-krankenversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -81,7 +81,7 @@
     "Quelle: Tabellen Ambulant, Stationär, Zahn der Produktseite (Abruf 17.11.2026); Württembergische markiert Premiumschutz mit „Tipp“. Pakete sind aus Modulen frei kombinierbar.",
     "Wahlarzt: Komfort und Premium auch über die Höchstsätze der GOÄ; Kompakt nur Belegärzte bis zu den Höchstsätzen. Zahnprophylaxe 300, 400 bzw. 500 € im Jahr.",
     "Selbstbehalt nur ambulant, frei wählbar bis 1.440 €. Beitragsrückerstattung ab dem ersten leistungsfreien Jahr (2 Monatsbeiträge, steigend bis 4).",
-    "Heilpraktiker, Osteopathie und Sehhilfen laut Seite versichert, Höhe je Paket nicht genannt. Hausarzt- und Generikaprinzip als Sparoption. Pflegezusatz im Paket nicht genannt.",
-    "Geprüft am 13.12.2026 an der Leistungstabelle der Produktseite auf wuerttembergische.de."
+    "Hilfsmittel Kompakt: 100 %, wenn der Versicherer sie beschafft oder sie höchstens 1.000 € kosten, sonst 80 %. Heilpraktiker, Osteopathie und Sehhilfen laut Seite versichert, Höhe je Paket nicht genannt. Hausarzt- und Generikaprinzip als Sparoption. Pflegezusatz im Paket nicht genannt.",
+    "Geprüft am 27.12.2026 an der Leistungstabelle der Produktseite auf wuerttembergische.de."
   ]
 }

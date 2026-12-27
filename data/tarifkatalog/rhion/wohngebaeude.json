@@ -22,13 +22,14 @@
         "kosten": "ja, ohne Hotel",
         "ueberspannung": "ja",
         "tiere": "nein",
-        "mietausfall": "18 Monate"
+        "mietausfall": "18 Monate",
+        "vandalismus": "nein"
       },
       "bausteine": {
         "elementar": "optional"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/5-1_Verbundene_Wohngebaeude/2_Pauschaldeklarationen/SP2701_2025_04_Vergleich_Pauschaldekla_Wohngebaeude_VGB2025_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Wohngebäude Plus",
@@ -43,13 +44,14 @@
         "kosten": "ja, mit Hotel",
         "ueberspannung": "ja",
         "tiere": "bis 3.000 €",
-        "mietausfall": "24 Monate"
+        "mietausfall": "24 Monate",
+        "vandalismus": "bis 10.000 €"
       },
       "bausteine": {
         "elementar": "optional"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/5-1_Verbundene_Wohngebaeude/2_Pauschaldeklarationen/SP2701_2025_04_Vergleich_Pauschaldekla_Wohngebaeude_VGB2025_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Wohngebäude Premium",
@@ -64,13 +66,14 @@
         "kosten": "ja, Hotel bis 1 Jahr",
         "ueberspannung": "ja",
         "tiere": "ja",
-        "mietausfall": "36 Monate"
+        "mietausfall": "36 Monate",
+        "vandalismus": "bis 25.000 €"
       },
       "bausteine": {
         "elementar": "optional"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/5-1_Verbundene_Wohngebaeude/2_Pauschaldeklarationen/SP2701_2025_04_Vergleich_Pauschaldekla_Wohngebaeude_VGB2025_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -82,6 +85,7 @@
     "Werte aus dem Vergleich der Pauschaldeklarationen Wohngebäude VGB 2025 (SP 2701, 04/2025) und der Produktseite. Rhion markiert keine Empfehlung; Plus als mittlere Stufe gesetzt.",
     "Grobe Fahrlässigkeit: Verzicht bei Herbeiführung in Plus und Premium; bei Obliegenheiten nur Premium bis 50.000 €. Ableitungsrohre auf dem und außerhalb des Grundstücks. Tiere: Bissschäden durch wild lebende Kleintiere an Leitungen und Dämmung.",
     "Kosten: Aufräumungs- und Abbruchkosten in allen Stufen; Hotelkosten nur Plus und Premium (Premium bis 150 € am Tag, bis 1 Jahr). Weitere Elementargefahren und Starkregen als Baustein; Allgefahren in der Übersicht genannt, Stufen nicht belegt.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Vandalismus: Kosten durch mutwillige Beschädigung (Standard nicht versichert); Graffiti Plus bis 5.000 € (500 € Selbstbehalt), Premium bis 10.000 €.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

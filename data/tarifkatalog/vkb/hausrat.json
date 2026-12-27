@@ -23,7 +23,9 @@
         "ueberspannung": "optional",
         "aussen": "10 %, max. 10.000 €",
         "garten": "nein",
-        "sb": "z. B. 150 €"
+        "sb": "z. B. 150 €",
+        "bargeld": "bis 2.000 €",
+        "hotel": "max. 100 €/Tag, 100 Tage"
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -31,7 +33,7 @@
         "glas": "optional"
       },
       "quelle": "https://www.vkb.de/v/haus-wohnen/hausratversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     },
     {
       "name": "Hausrat Optimal",
@@ -47,7 +49,9 @@
         "ueberspannung": "optional",
         "aussen": "30 %, max. 20.000 €",
         "garten": "bis 5.000 €",
-        "sb": "z. B. 150 €"
+        "sb": "z. B. 150 €",
+        "bargeld": "bis 2.000 €",
+        "hotel": "max. 200 €/Tag, 100 Tage"
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -55,19 +59,20 @@
         "glas": "optional"
       },
       "quelle": "https://www.vkb.de/v/haus-wohnen/hausratversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
-    "https://www.vkb.de/v/haus-wohnen/hausratversicherung.html"
+    "https://www.vkb.de/v/haus-wohnen/hausratversicherung.html",
+    "https://vkb.de/dam/jcr:ab2048ac-da1e-4072-94c0-354ac7c60597/5_333065_VL_Haus_und_Wohnen_VKB_12_2025.pdf?view="
   ],
   "offen": [
     "Versicherungskammer Bayern (vkb.de, Bayern und Pfalz). Werte aus dem Tarifvergleich bzw. Text der Produktseite, Abruf 17.11.2026.",
     "Zwei Stufen ohne Empfehlung; Optimal ist nur als „Tarif mit den meisten Leistungen“ beschrieben.",
     "Einfacher Diebstahl in der Wohnung nicht genannt (nur Einbruch; Optimal: Trickdiebstahl von Wertsachen bis 1.500 €). Wertsachen laut Tarifvergleich innerhalb eines Sicherheitsbehältnisses 20 bzw. 30 %, laut FAQ höchstens 40 % der VS.",
     "Fahrrad, Diebstahl aus Fahrzeugen bis 5.000 €, Elementar, Überspannung und Glas sind in beiden Stufen zuwählbare Bausteine. Online-Betrug: Optimal nur Missbrauch von Karten und Telefonen bis 200 €.",
-    "Selbstbeteiligung nur im Rechenbeispiel (150 €).",
-    "29.11., 06.12. und 13.12.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
-    "Geprüft am 18.11.2026 am Tarifvergleich und Text der Produktseite."
+    "Selbstbeteiligung in beiden Stufen optional 150 €. Überspannung zuwählbar: Kompakt bis 1.000 € oder bis 5.000 € mit 150 € SB, Optimal bis zur VS. Hotelkosten: 1 ‰ der VS je Tag, höchstens 100 €; Optimal zusätzlich 100 € je Tag. Bargeldgrenze gilt außerhalb eines Sicherheitsbehältnisses.",
+    "Tarifvergleich der Produktseite am 27.12.2026 weiter nicht lesbar; Werte je Stufe stattdessen am Leistungsvergleich im Leitfaden „Haus und Wohnen“ der Versicherungskammer Bayern (Stand 12/2025, öffentlich auf vkb.de) bestätigt.",
+    "Geprüft am 27.12.2026 am Leitfaden (12/2025) und Text der Produktseite."
   ]
 }

@@ -23,7 +23,8 @@
         "ueberspannung": "ja",
         "tiere": "ohne Dämmungen",
         "allgefahren": "nein",
-        "mietausfall": "24 Monate"
+        "mietausfall": "24 Monate",
+        "vandalismus": "bis 5.000 €"
       },
       "bausteine": {
         "elementar": "optional",
@@ -32,7 +33,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.janitos.de/media/downloads/produkte/wohngeb%C3%A4udeversicherung/leistungs%C3%BCbersicht_wohngeb%C3%A4ude_online_janitos_versicherung_ag.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Wohngebäude onlineMax",
@@ -48,7 +49,8 @@
         "ueberspannung": "ja",
         "tiere": "ja",
         "allgefahren": "optional",
-        "mietausfall": "36 Monate"
+        "mietausfall": "36 Monate",
+        "vandalismus": "bis 15.000 €"
       },
       "bausteine": {
         "elementar": "optional",
@@ -57,7 +59,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.janitos.de/media/downloads/produkte/wohngeb%C3%A4udeversicherung/leistungs%C3%BCbersicht_wohngeb%C3%A4ude_online_janitos_versicherung_ag.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -69,6 +71,7 @@
     "Ableitungsrohre auf und außerhalb des Grundstücks mit 500 € Selbstbehalt (entfällt bei Gebäuden bis 10 Jahre); onlineMax mit Multi-Garantie zusätzlich unbegrenzt für jüngere oder geprüfte Leitungen.",
     "Tiere = Bissschäden durch Marder an elektrischen Anlagen (onlinePlus ohne Dämmungen und Unterspannbahnen). Grobe Fahrlässigkeit bei Obliegenheitsverletzung: onlinePlus 5 %, onlineMax 25 % der VS.",
     "Neuwert (gleitender Neuwert) nicht ausdrücklich genannt. Elementar mit 10 % Selbstbeteiligung (500 bis 5.000 €); Allgefahren nur onlineMax; Hausschutzbrief gegen Zuschlag.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
+    "Vandalismus = Gebäudebeschädigung durch unbefugte Dritte. Allgefahren: Die Leistungsübersicht bietet sie nur in onlineMax an, die Tabelle der Produktseite zeigt „gegen Zuschlag“ in beiden Linien (Widerspruch, Übersicht übernommen).",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen (Stichprobe am Bild der Übersicht)."
   ]
 }

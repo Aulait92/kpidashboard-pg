@@ -19,13 +19,15 @@
         "jhl": "5.000 € (OP)",
         "vorsorge": "nein",
         "physio": "nein",
-        "ausland": "bis 12 Monate"
+        "ausland": "bis 12 Monate",
+        "zahn": "optional",
+        "sb": "wählbar"
       },
       "bausteine": {
         "vorsorge": "nein"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/tier-krankenversicherung/hund/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Hunde-OP-Versicherung mit Plus-Baustein",
@@ -37,13 +39,15 @@
         "jhl": "5.000 € (OP)",
         "vorsorge": "nein",
         "physio": "nach OP",
-        "ausland": "bis 12 Monate"
+        "ausland": "bis 12 Monate",
+        "zahn": "optional",
+        "sb": "wählbar"
       },
       "bausteine": {
         "vorsorge": "nein"
       },
       "quelle": "https://www.concordia.de/produkte/gesundheit-lifestyle/tier-krankenversicherung/hund/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -54,6 +58,6 @@
     "Erstattung bis 100 % laut Produktseite (ergänzt am 29.11.2026); Selbstbeteiligung wählbar, Höhe nicht genannt. Nachbehandlung: Vor- und Nachsorge der OP versichert, Dauer nicht genannt.",
     "Plus-Baustein: 4-facher GOT-Satz, Prothesen, Implantate, Orthesen, regenerative Therapien, Physiotherapie und Osteopathie nach OP. Zahn-Baustein (Zahn- und Kieferbehandlung) zusätzlich wählbar.",
     "Neuabschluss bis 10 Jahre. Wartezeit nicht genannt. Laut Seite lebenslanger Schutz durch Kündigungsverzicht im OP-Tarif.",
-    "Geprüft am 13.12.2026 an Produktseite und verlinkten Übersichten der Concordia."
+    "Geprüft am 27.12.2026 an Produktseite und verlinkten Übersichten der Concordia."
   ]
 }

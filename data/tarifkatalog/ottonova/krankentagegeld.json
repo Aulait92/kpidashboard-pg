@@ -18,13 +18,14 @@
         "ab-tag": "ab Tag 43, 92 oder 183",
         "hoehe": "bis 315 € je Tag",
         "wartezeit": "keine",
-        "selbststaendige": "nein"
+        "selbststaendige": "nein",
+        "bu-ende": "noch 3 Monate"
       },
       "bausteine": {
         "dynamik": "inklusive"
       },
       "quelle": "https://assets.ottonova.de/root/TB_KTA.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "ottonova Krankentagegeld für Selbstständige (KTS)",
@@ -35,13 +36,14 @@
         "ab-tag": "nach 42 Tagen Karenz",
         "hoehe": "bis 331 € je Tag",
         "wartezeit": "keine",
-        "selbststaendige": "ja"
+        "selbststaendige": "ja",
+        "bu-ende": "noch 3 Monate"
       },
       "bausteine": {
         "dynamik": "inklusive"
       },
       "quelle": "https://assets.ottonova.de/root/TB_KTS.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -54,7 +56,7 @@
     "Höchstes Tagegeld laut Tarifleistungen der Produktseite (315 € bzw. 331 €); die Tarifbedingungen nennen 300 € plus 5 % alle 36 Monate. Selbstständige: Höchstgrenze nach Beruf bzw. Mitarbeiterzahl (100 € bis 300 €).",
     "KTS: Leistung nach 42 Karenztagen (Tarifstufe KTS 42); weitere Karenzzeiten für Selbstständige nicht belegt.",
     "Dynamik: ottonova erhöht das Tagegeld alle 36 Monate um 5 % ohne neue Gesundheitsprüfung. Erhöhung bei Gehaltserhöhung (Angestellte) möglich.",
-    "Leistungsdauer, Ende bei Berufsunfähigkeit und Leistung im Ausland stehen in den AVB (AVB/KTA, AVB/KTS), nicht ausgewertet.",
+    "Bei Berufsunfähigkeit zahlt ottonova laut Tarifleistungen bis zu 3 Monate weiter (KTA und KTS). Leistungsdauer und Leistung im Ausland stehen in den AVB (AVB/KTA, AVB/KTS), nicht ausgewertet.",
     "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

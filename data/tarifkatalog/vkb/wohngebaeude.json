@@ -18,14 +18,18 @@
         "ableitung": "nein",
         "pv": "nein",
         "kosten": "Hotel 200 €/Tag",
-        "tiere": "ja",
-        "mietausfall": "gewerblich nein",
+        "tiere": "bis 5.000 €",
+        "mietausfall": "Wohnraum bis 24 Monate",
         "sb": "150 bis 10.000 €",
-        "ueberspannung": "ja"
+        "ueberspannung": "ja",
+        "gf": "ja",
+        "neuwert": "ja",
+        "fugen": "bis 10.000 €",
+        "vandalismus": "bis 30.000 €"
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/haus-wohnen/wohngebaeudeversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     },
     {
       "name": "Kernschutz und Ergänzungsschutz",
@@ -33,29 +37,34 @@
       "stufe": 2,
       "werte": {
         "elementar": "ja",
-        "ableitung": "ja",
+        "ableitung": "bis 20.000 €",
         "pv": "ja, mit Ertragsausfall",
         "kosten": "Hotel 200 €/Tag",
-        "tiere": "ja",
+        "tiere": "bis 5.000 €",
         "mietausfall": "auch gewerblich",
         "sb": "150 bis 10.000 €",
-        "ueberspannung": "ja"
+        "ueberspannung": "ja",
+        "gf": "ja",
+        "neuwert": "ja",
+        "fugen": "bis 10.000 €",
+        "vandalismus": "bis 30.000 €"
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/haus-wohnen/wohngebaeudeversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
-    "https://www.vkb.de/v/haus-wohnen/wohngebaeudeversicherung.html"
+    "https://www.vkb.de/v/haus-wohnen/wohngebaeudeversicherung.html",
+    "https://vkb.de/dam/jcr:ab2048ac-da1e-4072-94c0-354ac7c60597/5_333065_VL_Haus_und_Wohnen_VKB_12_2025.pdf?view="
   ],
   "offen": [
     "Versicherungskammer Bayern (vkb.de, Bayern und Pfalz). Werte aus dem Tarifvergleich bzw. Text der Produktseite, Abruf 17.11.2026.",
     "Zwei Stufen: Kernschutz sowie Kernschutz mit Ergänzungsschutz (individuelle Zusatzbausteine). Keine Empfehlung markiert.",
-    "Schäden durch wildlebende Tiere als Leistung genannt, Stufe nicht angegeben. Selbstbehalt wählbar in 50-€-Schritten von 150 bis 10.000 € (FAQ).",
+    "Schäden durch wildlebende Tiere bis 5.000 € (Kernschutz). Selbstbehalt wählbar in 50-€-Schritten von 150 bis 10.000 €. Vandalismus: böswillige Beschädigung und Diebstahl fest verbundener Sachen je bis 30.000 €, Graffiti bis 2.000 €.",
     "Ergänzungsschutz zusätzlich: Carports, Gewächshäuser, Pools, Aufräumen umgestürzter Bäume, Gartenbepflanzung.",
-    "Grobe Fahrlässigkeit, gleitender Neuwert und undichte Fugen stehen nicht im Tarifvergleich. Überspannung durch Blitz laut Produktseite Teil der Feuerversicherung.",
-    "29.11., 06.12. und 13.12.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
-    "Geprüft am 18.11.2026 am Tarifvergleich und Text der Produktseite."
+    "Grobe Fahrlässigkeit unabhängig von der Schadenhöhe, gleitender Neuwert und Nässeschäden durch undichte Fugen (bis 10.000 €) laut Leitfaden 12/2025. Ergänzungsschutz: Ableitungsrohre bis 20.000 € je Jahr, gewerblicher Mietausfall bis 200.000 € und 24 Monate; die Bausteine sind einzeln wählbar.",
+    "Tarifvergleich der Produktseite am 27.12.2026 weiter nicht lesbar; Werte stattdessen am Leitfaden „Haus und Wohnen“ der Versicherungskammer Bayern (Stand 12/2025, öffentlich auf vkb.de) bestätigt.",
+    "Geprüft am 27.12.2026 am Leitfaden (12/2025) und Text der Produktseite."
   ]
 }

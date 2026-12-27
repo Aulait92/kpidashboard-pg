@@ -23,15 +23,15 @@
         "sofort": "2.500 €",
         "kosmetik": "25.000 €",
         "bergung": "30.000 €",
-        "zecken": "ohne Borreliose",
+        "zecken": "FSME, ohne Borreliose",
         "gliedertaxe": "Standard"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.nuernberger.de/beruf-vorsorge/existenzsicherung/unfallversicherung/",
-      "stand": "2026-12-13"
+      "quelle": "https://www.nuernberger.de/medien/4allportal/au692_p.pdf",
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Komfort",
@@ -47,15 +47,15 @@
         "sofort": "10.000 €",
         "kosmetik": "50.000 €",
         "bergung": "75.000 €",
-        "zecken": "ja, Borreliose",
+        "zecken": "ja, FSME und Borreliose",
         "gliedertaxe": "Plus optional"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.nuernberger.de/beruf-vorsorge/existenzsicherung/unfallversicherung/",
-      "stand": "2026-12-13"
+      "quelle": "https://www.nuernberger.de/medien/4allportal/au692_p.pdf",
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Premium",
@@ -71,19 +71,20 @@
         "sofort": "20.000 €",
         "kosmetik": "100.000 €",
         "bergung": "100.000 €",
-        "zecken": "ja, Borreliose",
+        "zecken": "ja, FSME und Borreliose",
         "gliedertaxe": "Plus optional"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
-      "quelle": "https://www.nuernberger.de/beruf-vorsorge/existenzsicherung/unfallversicherung/",
-      "stand": "2026-12-13"
+      "quelle": "https://www.nuernberger.de/medien/4allportal/au692_p.pdf",
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
-    "https://www.nuernberger.de/beruf-vorsorge/existenzsicherung/unfallversicherung/"
+    "https://www.nuernberger.de/beruf-vorsorge/existenzsicherung/unfallversicherung/",
+    "https://www.nuernberger.de/medien/4allportal/au692_p.pdf"
   ],
   "offen": [
     "NÜRNBERGER markiert keinen Tarif; Komfort als mittlere Stufe gesetzt.",
@@ -93,7 +94,8 @@
     "Krankenhaustagegeld Plus 100, 200 bzw. 365 Tage; Mitwirkungsanteil 40, 50 bzw. 60 %; Fristen für Invaliditätseintritt 15, 18 bzw. 24 Monate.",
     "Höchstleistung bei Vollinvalidität nicht beziffert (abhängig von Grundsumme und Progression).",
     "Zusätzlich 6 Bausteine (z. B. Reha-Schutzbrief) außerhalb der Tarife; nicht im Schema.",
-    "Zecken: Die Tabelle nennt nur Borreliose (Kompakt Strich, Komfort und Premium Haken); FSME ist dort nicht aufgeführt, daher für Kompakt kein „nein“.",
+    "Zecken: FSME durch Zeckenbiss laut Produktübersicht AU692 (Stand 07.2026) in allen drei Tarifen versichert; Borreliose laut Tabelle der Produktseite nur Komfort und Premium.",
+    "Prüfung 27.12.2026 an der Produktübersicht AU692; Progression Plus und Max sowie Gliedertaxe Plus stehen dort nicht und sind von der Produktseite (Tabelle zuletzt 13.12.2026 gelesen).",
     "Geprüft am 18.11.2026 an Produktseite (Tarifvergleich mit Symbolen) und den verlinkten Kundeninformationen der NÜRNBERGER."
   ]
 }

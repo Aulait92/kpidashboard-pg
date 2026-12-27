@@ -20,13 +20,14 @@
         "pandemie": "Quarantäne bis 1.000 €",
         "familie": "2 Erw., bis 7 Kinder",
         "gruende": "Kündigung, Kurzarbeit",
-        "jahr": "nein"
+        "jahr": "nein",
+        "summe": "nach Reisepreis"
       },
       "bausteine": {
         "abbruch": "inklusive"
       },
       "quelle": "https://www.lvm.de/versicherungen-und-finanzen/reiseversicherungen/reiseruecktrittsversicherung",
-      "stand": "2026-12-13",
+      "stand": "2026-12-27",
       "ungeprueft": true
     },
     {
@@ -40,13 +41,14 @@
         "pandemie": "Quarantäne bis 1.000 €",
         "familie": "2 Erw., bis 7 Kinder",
         "gruende": "Kündigung, Kurzarbeit",
-        "jahr": "ja"
+        "jahr": "ja",
+        "summe": "nach Reisepreis"
       },
       "bausteine": {
         "abbruch": "inklusive"
       },
       "quelle": "https://www.lvm.de/versicherungen-und-finanzen/reiseversicherungen/reiseruecktrittsversicherung",
-      "stand": "2026-12-13",
+      "stand": "2026-12-27",
       "ungeprueft": true
     }
   ],
@@ -55,7 +57,7 @@
   ],
   "offen": [
     "Quelle: Produktseite lvm.de; Einmalreise oder Jahresvertrag, jeweils Rücktritt und Reiseabbruch.",
-    "Versicherungssumme und Höhe der Selbstbeteiligung auf der Seite nicht genannt.",
+    "Versicherungssumme richtet sich nach dem Reisepreis (Jahresvertrag: teuerste Reise des Jahres); Höhe der Selbstbeteiligung auf der Seite nicht genannt.",
     "Quarantäne: Mehrkosten bei Reiseabbruch bis 1.000 € je Person; Erkrankung an Infektionskrankheit mit behördlicher Quarantäne ist Rücktrittsgrund.",
     "Familientarif: zwei Erwachsene mit bis zu sieben Kindern bis 30 Jahre. Jobgründe: betriebsbedingte Kündigung, Kurzarbeit, Arbeitsplatzwechsel."
   ]

@@ -18,7 +18,7 @@
         "gf": "bis 10.000 €",
         "elementar": "versicherbar",
         "ableitung": "versicherbar",
-        "pv": "versicherbar",
+        "pv": "ja, bis 20 kW",
         "kosten": "bis 10 % der VS",
         "ueberspannung": "10 % VS, mind. 10.000 €",
         "fugen": "nein",
@@ -30,7 +30,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Wohngebäude Plus",
@@ -41,7 +41,7 @@
         "gf": "ja",
         "elementar": "versicherbar",
         "ableitung": "versicherbar",
-        "pv": "versicherbar",
+        "pv": "ja, bis 20 kW",
         "kosten": "bis 30 % der VS",
         "ueberspannung": "ja",
         "fugen": "ja",
@@ -53,7 +53,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Wohngebäude Premium",
@@ -64,7 +64,7 @@
         "gf": "ja",
         "elementar": "versicherbar",
         "ableitung": "versicherbar",
-        "pv": "versicherbar",
+        "pv": "ja, bis 20 kW",
         "kosten": "bis zur VS",
         "ueberspannung": "ja",
         "fugen": "ja",
@@ -76,7 +76,7 @@
         "elementar": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216485",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -87,10 +87,10 @@
     "Produkte der Marke BarmeniaGothaer (barmenia.de und gothaer.de leiten auf barmeniagothaer.de um); Versicherer laut Bedingungen: Gothaer Allgemeine Versicherung AG.",
     "Quelle: Tabelle „Leistungen der Gothaer Wohngebäudeversicherung im Überblick“ in den Bedingungen (Stand 06/2026).",
     "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Premium mit dem Hinweis „Empfehlung“ (Abruf 13.12.2026; bis 29.11.2026 war Plus als mittlere Stufe gesetzt).",
-    "Die Tabelle nutzt für „versichert“ und „versicherbar“ zwei Punktsymbole, die im Text nicht unterscheidbar sind. Elementar, Ableitungsrohre (Klauseln 7049, 7051, 7071) und Photovoltaik (Klauseln 7043, 7044) sind laut Bedingungen über Klauseln bzw. Besondere Bedingungen geregelt und deshalb als versicherbar erfasst; am Antrag gegenprüfen.",
+    "Die Tabelle nutzt für „versichert“ und „versicherbar“ zwei Punktsymbole, die im Text nicht unterscheidbar sind. Elementar und Ableitungsrohre (Klauseln 7049, 7051, 7071) sind laut Bedingungen über Klauseln geregelt und deshalb als versicherbar erfasst; am Antrag gegenprüfen. Photovoltaik bis 20 kW ist laut Bedingungen (VGB) und Produkttabelle (27.12.2026) in allen Stufen mitversichert; Grundgefahren, Allrisk-Deckung und Ertragsausfall über die Klauseln 7043 und 7044 zusätzlich wählbar.",
     "Kosten nach Schaden: Aufräum- und Abbruchkosten; Hotelkosten Basis 100 €/Tag (100 Tage), Plus 200 €/Tag (150 Tage), Premium 200 €/Tag (200 Tage).",
     "Tiere = Tierbiss an elektrischen Anlagen und Leitungen; Premium zusätzlich Haarwild bis 1 % der VS.",
-    "Vandalismus = mutwillige Beschädigungen; Premium auch Diebstahl außen angebrachter Sachen bis 1 % der VS.",
+    "Vandalismus = mutwillige Beschädigungen; Graffiti in Plus (10 % SB) und Premium bis 1 % der VS; Premium auch Diebstahl außen angebrachter Sachen bis 1 % der VS.",
     "Grobe Fahrlässigkeit bei Obliegenheiten nur Premium bis 5.000 €. Selbstbeteiligung nicht in der Übersicht.",
     "Die Produktseite nennt einen Rabatt bei Schadenfreiheit in den letzten fünf Jahren (Klausel 7080), ohne Höhe."
   ]

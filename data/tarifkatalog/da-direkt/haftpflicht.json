@@ -25,10 +25,14 @@
         "mallorca": "nein",
         "rabattretter": "nein",
         "drohne": "nein",
-        "ehrenamt": "ja"
+        "ehrenamt": "ja",
+        "sb": "0, 150 oder 250 €"
       },
       "quelle": "https://www.da-direkt.de/haftpflichtversicherung/private-haftpflichtversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27",
+      "bausteine": {
+        "sb0": "optional"
+      }
     },
     {
       "name": "Privat-Haftpflicht Komfort",
@@ -46,10 +50,14 @@
         "mallorca": "ja",
         "rabattretter": "ja",
         "drohne": "bis 500 g",
-        "ehrenamt": "ja"
+        "ehrenamt": "ja",
+        "sb": "0, 150 oder 250 €"
       },
       "quelle": "https://www.da-direkt.de/haftpflichtversicherung/private-haftpflichtversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27",
+      "bausteine": {
+        "sb0": "optional"
+      }
     },
     {
       "name": "Privat-Haftpflicht Top",
@@ -67,10 +75,14 @@
         "mallorca": "ja",
         "rabattretter": "ja",
         "drohne": "bis 500 g",
-        "ehrenamt": "ja"
+        "ehrenamt": "ja",
+        "sb": "0, 150 oder 250 €"
       },
       "quelle": "https://www.da-direkt.de/haftpflichtversicherung/private-haftpflichtversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27",
+      "bausteine": {
+        "sb0": "optional"
+      }
     }
   ],
   "quellen": [
@@ -83,7 +95,7 @@
     "Deliktunfähige Personen: 500.000 € Personen- und Vermögensschäden, 100.000 € Sachschäden (Komfort und Top).",
     "Schlüsselverlust privat: Basis und Komfort mit 150 € Selbstbeteiligung; beruflich nur Komfort (25.000 €) und Top (250.000 €).",
     "Drohnen 501 g bis 5 kg in Komfort und Top einschließbar (10 Mio. €); Photovoltaik und Ferienhausvermietung einschließbar.",
-    "Allgemeine Selbstbeteiligung im Tarifvergleich nicht genannt.",
-    "Geprüft am 13.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
+    "Selbstbeteiligung je Schadenfall wählbar 0, 150 oder 250 € in allen Tarifen (Deckungskonzept Haftpflicht 04/2025 in den Verbraucherinformationen 2026); im Tarifvergleich der Seite nicht genannt.",
+    "Geprüft am 27.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
   ]
 }

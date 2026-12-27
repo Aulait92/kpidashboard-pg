@@ -25,14 +25,15 @@
         "stundung": "bis 24 Monate",
         "dynamik": "optional",
         "infektion": "ja",
-        "pflege": "BU bei Pflegefall"
+        "pflege": "BU bei Pflegefall",
+        "umorganisation": "unter 5 Mitarbeitern"
       },
       "bausteine": {
         "au": "optional",
         "dynamik": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/gesundheit-existenz/berufsunfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "BU Fonds Plus",
@@ -48,14 +49,15 @@
         "weltweit": "ja",
         "teilzeit": "ja",
         "dynamik": "optional",
-        "infektion": "ja"
+        "infektion": "ja",
+        "umorganisation": "unter 5 Mitarbeitern"
       },
       "bausteine": {
         "au": "optional",
         "dynamik": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/gesundheit-existenz/berufsunfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -69,6 +71,7 @@
     "Prognose, weltweit, Teilzeit, Stundung (bis 24 Monate, zinslos, nach 12 Monaten Beitragszahlung) aus den SBU-Bedingungen 5316; bei BU Fonds Plus nur Prospekt und Produktseite, Bedingungen 7002 nicht ausgewertet.",
     "AU-Klausel als Baustein: Rente nach 6 Monaten Krankschreibung, bis 24 Monate. Weitere Bausteine: Sofortleistung (eine Jahresrente), garantierte Rentensteigerung.",
     "Umorganisation: Bedingungen nennen Verzicht in bestimmten Fällen und eine Umorganisationshilfe; nicht als Wert gesetzt.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Umorganisation: laut Bedingungen 5316 und 7002 (§ 2) u. a. kein Prüfen bei durchgehend weniger als 5 Mitarbeitern im letzten Jahr; Umorganisationshilfe 6 Monatsrenten, höchstens 10.000 €.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

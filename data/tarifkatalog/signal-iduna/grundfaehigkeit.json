@@ -19,13 +19,15 @@
         "prognose": "6 Monate",
         "pflege": "ja",
         "nachversicherung": "ja (Ausbaugarantie)",
-        "dynamik": "optional 1 bis 5 %"
+        "dynamik": "optional 1 bis 5 %",
+        "weltweit": "ja",
+        "psyche": "teilweise"
       },
       "bausteine": {
         "ernst": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/grundfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "SI WorkLife KOMFORT-PLUS",
@@ -37,22 +39,26 @@
         "prognose": "6 Monate",
         "pflege": "ja",
         "nachversicherung": "ja (Ausbaugarantie)",
-        "dynamik": "optional 1 bis 5 %"
+        "dynamik": "optional 1 bis 5 %",
+        "weltweit": "ja",
+        "psyche": "teilweise"
       },
       "bausteine": {
         "ernst": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/grundfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
-    "https://www.signal-iduna.de/produkte/grundfaehigkeitsversicherung/"
+    "https://www.signal-iduna.de/produkte/grundfaehigkeitsversicherung/",
+    "https://www.signal-iduna.de/content/dam/si-documents/2/23/23197xx.pdf.coredownload.inline.pdf",
+    "https://www.signal-iduna.de/content/dam/si-documents/2/23/23198xx.pdf.coredownload.inline.pdf"
   ],
   "offen": [
     "Zwei Tarife ohne Markierung; keine Empfehlung gesetzt.",
     "Anzahl laut Tariftabelle und FAQ 16 bzw. 25 Grundfähigkeiten (Fließtext nennt „acht weitere“, die Tabelle neun).",
-    "Psychische Erkrankungen und weltweiter Schutz auf der Produktseite nicht genannt; Bedingungen (2319704, 2319804 Jan25) bitte prüfen.",
+    "Psychische Beeinträchtigungen sind laut Bedingungen (2319704, 2319804 Jan25) ausgeschlossen, außer bei den Fähigkeiten eigenverantwortliches Handeln (gesetzliche Betreuung) und Intellekt; daher „teilweise“. Weltweiter Schutz laut § 1.",
     "Schwere Krankheiten: Worst-Case Kapitalhilfe (12 Monatsrenten einmalig) als Zusatz. Infektionsklausel nur KOMFORT-PLUS.",
     "Pflegerente als eigener Baustein nicht genannt (Leistung bei Pflege ist in der Rente enthalten).",
     "Geprüft am 29.11.2026 an Tariftabelle bzw. Broschüre auf signal-iduna.de."

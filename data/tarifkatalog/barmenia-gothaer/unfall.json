@@ -22,14 +22,15 @@
         "sofort": "30 %, mind. 10.000 €",
         "kosmetik": "bis 50.000 €",
         "bergung": "bis 50.000 €",
-        "gliedertaxe": "wählbar M, L, XL"
+        "gliedertaxe": "wählbar M, L, XL",
+        "zecken": "ja"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfall Plus",
@@ -44,14 +45,15 @@
         "sofort": "40 %, mind. 10.000 €",
         "kosmetik": "bis 100.000 €",
         "bergung": "bis 100.000 €",
-        "gliedertaxe": "wählbar L, XL"
+        "gliedertaxe": "wählbar L, XL",
+        "zecken": "ja"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfall Premium",
@@ -66,14 +68,15 @@
         "sofort": "40 %, mind. 15.000 €",
         "kosmetik": "bis 1 Mio. €",
         "bergung": "bis 1 Mio. €",
-        "gliedertaxe": "wählbar XL, XXL"
+        "gliedertaxe": "wählbar XL, XXL",
+        "zecken": "ja"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/app/dvzui/ui-api/download?artNr=216887",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -88,7 +91,7 @@
     "Die Produkttabelle auf barmeniagothaer.de kennzeichnet Klassik mit dem Hinweis „Empfehlung“ (Abruf 13.12.2026).",
     "Invaliditätssumme, Todesfallleistung, Unfallrente (ab 50 % Invalidität, bis 70 Jahre oder lebenslang) und Tagegelder werden einzeln vereinbart; Höhe nicht in der Übersicht.",
     "Progression 225, 350, 500 oder 600 % (Klassik zusätzlich 500 % Plus). Sofortleistung bei Knochenbrüchen über den Knochen-Zusatzschutz.",
-    "Leistung ab Invaliditätsgrad und Zeckenstich nicht ausdrücklich belegt; bestimmte Infektionskrankheiten über die IMMUN-Klausel in allen Stufen.",
+    "Leistung ab Invaliditätsgrad nicht ausdrücklich belegt. Zeckenstich (Borreliose, FSME) laut Bedingungen § 1 Ziffer 1.4.4 und Produktseite versichert; bestimmte Infektionskrankheiten über die IMMUN-Klausel in allen Stufen.",
     "Produktseite: ab der zweiten versicherten Person 10 % Mehrpersonennachlass.",
     "Sofortleistung bei schweren Verletzungen ohne Mehrbeitrag in allen drei Stufen (Leistungsübersicht 07/2023): Klassik 30 %, Plus 40 % (mind. 10.000 €), Premium 40 % (mind. 15.000 €) der erwarteten Invaliditätsleistung."
   ]

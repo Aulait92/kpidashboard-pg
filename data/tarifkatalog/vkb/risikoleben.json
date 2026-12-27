@@ -2,7 +2,7 @@
   "gesellschaft": "Versicherungskammer Bayern",
   "sparte": "risikoleben",
   "produkt": "Risiko-Lebensversicherung",
-  "empfehlung": "mittlere Stufe",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "Hinterbliebenenschutz im Todesfall",
     "Konstante oder fallende Summe",
@@ -13,7 +13,6 @@
       "name": "RisikoLeben Basis",
       "kurz": "Basis",
       "stufe": 1,
-      "empfohlen": false,
       "werte": {
         "nachversicherung": "nein",
         "vorgezogen": "nein",
@@ -22,12 +21,26 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/leben/risikolebensversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     },
     {
       "name": "RisikoLeben Plus",
       "kurz": "Plus",
       "stufe": 2,
+      "werte": {
+        "nachversicherung": "ja, bei Anlässen",
+        "vorgezogen": "ja",
+        "verlaengerung": "ja",
+        "summe": "unbeschränkt"
+      },
+      "bausteine": {},
+      "quelle": "https://www.vkb.de/v/leben/risikolebensversicherung.html",
+      "stand": "2026-12-27"
+    },
+    {
+      "name": "RisikoLeben Premium",
+      "kurz": "Premium",
+      "stufe": 3,
       "empfohlen": true,
       "werte": {
         "nachversicherung": "ja, bei Anlässen",
@@ -37,33 +50,20 @@
       },
       "bausteine": {},
       "quelle": "https://www.vkb.de/v/leben/risikolebensversicherung.html",
-      "stand": "2026-11-18"
-    },
-    {
-      "name": "RisikoLeben Premium",
-      "kurz": "Premium",
-      "stufe": 3,
-      "empfohlen": false,
-      "werte": {
-        "nachversicherung": "ja, bei Anlässen",
-        "vorgezogen": "ja",
-        "verlaengerung": "ja",
-        "summe": "unbeschränkt"
-      },
-      "bausteine": {},
-      "quelle": "https://www.vkb.de/v/leben/risikolebensversicherung.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
-    "https://www.vkb.de/v/leben/risikolebensversicherung.html"
+    "https://www.vkb.de/v/leben/risikolebensversicherung.html",
+    "https://www.vkb.de/v/leben/risikolebensversicherung/familien-risikolebensversicherung.html",
+    "https://mein-premiumservice.vkb.de/service2/rest/api/material-service/public/v1/material/349192"
   ],
   "offen": [
     "Versicherungskammer Bayern (vkb.de, Bayern und Pfalz). Werte aus dem Tarifvergleich bzw. Text der Produktseite, Abruf 17.11.2026.",
-    "Drei Stufen laut Tarifvergleich; Premium als „Tarif mit den meisten Leistungen“ beschrieben, keine Empfehlung; Plus als mittlere Stufe gesetzt. Plus und Premium unterscheiden sich im Tarifvergleich nicht; der Unterschied ist auf der Seite nicht beschrieben.",
+    "Drei Stufen; Premium trägt im Flyer der Versicherungskammer Bayern (349192, 12/2024) die Markierung „Unsere Empfehlung“. Unterschied laut Seite für Familien: Plus mit 6 Monaten Schutz bei Heirat, Geburt, Immobilienkauf, Premium mit Unfall-Zusatzversicherung und Kinderschutz.",
     "Basis: Eintrittsalter 18 bis 49, Plus und Premium 14 bis 73. Plus und Premium: kostenfreier Schutz bis 6 Monate bei Immobilienerwerb, Heirat, Geburt; Unfall-Zusatz und Kapitalleistung bei Erkrankung eines Kindes.",
     "Verlängerung ohne erneute Gesundheitsprüfung bis 3 Jahre vor Ablauf (Plus, Premium). Umtauschrecht und weltweiter Schutz nicht genannt.",
-    "29.11., 06.12. und 13.12.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
-    "Geprüft am 18.11.2026 am Tarifvergleich und Text der Produktseite."
+    "Tarifvergleich der Produktseite am 27.12.2026 weiter nicht lesbar; Summen und Eintrittsalter an der Seite „Risikolebensversicherung für Familien“ bestätigt, Nachversicherung, Verlängerung und vorgezogene Leistung (Plus, Premium) am Text der Produktseite. Die Werte „nein“ bei Basis beruhen auf dem Tarifvergleich vom 18.11.2026.",
+    "Geprüft am 27.12.2026 an Produktseite, Seite für Familien und Flyer."
   ]
 }

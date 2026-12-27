@@ -22,14 +22,16 @@
         "kosten": "ja",
         "fugen": "ja",
         "ueberspannung": "ja",
-        "mietausfall": "bis 12 Monate"
+        "mietausfall": "bis 12 Monate",
+        "tiere": "nein",
+        "neuwert": "ja"
       },
       "bausteine": {
         "elementar": "optional",
         "notfall": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/wohnen-kfz/wohngebaeudeversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Wohngebäudeversicherung Exklusiv",
@@ -45,14 +47,16 @@
         "fugen": "ja",
         "ueberspannung": "ja",
         "vandalismus": "bis 5.000 €",
-        "mietausfall": "bis 36 Monate"
+        "mietausfall": "bis 36 Monate",
+        "tiere": "bis 5.000 €",
+        "neuwert": "ja"
       },
       "bausteine": {
         "elementar": "optional",
         "notfall": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/wohnen-kfz/wohngebaeudeversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -66,6 +70,7 @@
     "Photovoltaikanlagen sind in der Wohngebäudeversicherung nicht versichert (A1 7.7.1); dafür gibt es die eigene VPV Photovoltaikversicherung.",
     "Kosten nach einem Schaden: Aufräum-, Abbruch- und Schutzkosten bis zur vereinbarten Grenze, Höhe nicht beziffert; provisorische Maßnahmen im Exklusiv bis 25.000 €.",
     "Vandalismus und Graffiti nur Exklusiv und nur Ein- und Zweifamilienhäuser. Keine Markierung.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Tiere: Schäden durch Marder, Waschbären, Ratten oder Mäuse an Kabeln und Dämmung nur im Exklusiv-Tarif bis 5.000 € (Bedingungen A1 11.2.13). Gleitende Neuwertversicherung Plus laut A1 14.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

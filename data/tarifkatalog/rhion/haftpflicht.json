@@ -30,10 +30,12 @@
         "ehrenamt": "ja"
       },
       "bausteine": {
-        "dienst": "nein"
+        "dienst": "nein",
+        "oeltank": "nein",
+        "hausbesitz": "inklusive"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/4-1_Haftpflicht/4_Vergleich_Leistungsuebersichten/HP2701_2026_10_Vergleich_Pauschaldekla_PHV2026_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Privathaftpflicht Plus",
@@ -56,10 +58,12 @@
         "ehrenamt": "ja"
       },
       "bausteine": {
-        "dienst": "optional"
+        "dienst": "optional",
+        "oeltank": "inklusive",
+        "hausbesitz": "inklusive"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/4-1_Haftpflicht/4_Vergleich_Leistungsuebersichten/HP2701_2026_10_Vergleich_Pauschaldekla_PHV2026_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Privathaftpflicht Premium",
@@ -82,10 +86,12 @@
         "ehrenamt": "ja"
       },
       "bausteine": {
-        "dienst": "optional"
+        "dienst": "optional",
+        "oeltank": "inklusive",
+        "hausbesitz": "inklusive"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/4-1_Haftpflicht/4_Vergleich_Leistungsuebersichten/HP2701_2026_10_Vergleich_Pauschaldekla_PHV2026_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -97,6 +103,6 @@
     "Werte aus dem Vergleich der Pauschaldeklarationen PHV 2026 (HP 2701, 10/2026). Standard: Vermögensschäden nur bis 50.000 €. Rhion markiert keine Empfehlung; Plus als mittlere Stufe gesetzt.",
     "Plus: Schlüssel privat voll, beruflich bis 50.000 €; deliktunfähige Personen, geliehene Sachen mit 150 € Selbstbeteiligung. Premium ohne Selbstbeteiligung. Rabattretter = Rabattausgleich bei SFR-Rückstufung.",
     "Forderungsausfall in Plus und Premium, auch bei Vorsatz bis 2.500 €. Drohne: nur Premium (unbemannte Luftfahrtsysteme bis 5 kg). Zuwählbar in Plus und Premium: Diensthaftpflicht, Opferhilfe, Rechtsschutz zum Forderungsausfall; Best-Leistungsgarantie nur Premium.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

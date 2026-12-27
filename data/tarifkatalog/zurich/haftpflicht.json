@@ -16,7 +16,7 @@
       "empfohlen": false,
       "werte": {
         "vs": "5 Mio. €",
-        "forderungsausfall": "nein",
+        "forderungsausfall": "bis 5 Mio. €",
         "schluessel": "bis 5.000 €, SB 150 €",
         "delikt": "nein",
         "geliehen": "nein",
@@ -35,7 +35,7 @@
         "hausbesitz": "optional"
       },
       "quelle": "https://www.zurich.de/-/media-assets/project/zurich-headless/germany/docs/downloads/zas/zurich-leistungsuebersicht-privathaftpflicht_2025_04.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "PrivatSchutz Top",
@@ -53,7 +53,7 @@
         "neuwert": "bis 3.000 €",
         "mallorca": "ja",
         "rabattretter": "ja",
-        "drohne": "bis 5 kg",
+        "drohne": "bis 500 g, 5 kg optional",
         "nebenberuf": "ja",
         "ehrenamt": "ja",
         "sb": "wählbar 0, 150, 250 €"
@@ -63,7 +63,7 @@
         "hausbesitz": "optional"
       },
       "quelle": "https://www.zurich.de/-/media-assets/project/zurich-headless/germany/docs/downloads/zas/zurich-leistungsuebersicht-privathaftpflicht_2025_04.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -76,8 +76,9 @@
     "Deliktunfähige Kinder in Top: 500.000 € Personen und Vermögen, 100.000 € Sachschäden.",
     "Schlüssel: Basis nur private Schlüssel bis 5.000 € (SB 150 €); Top private, berufliche und ehrenamtliche Schlüssel je bis 250.000 €.",
     "Mietsachschäden an Wohnräumen: im Deckungskonzept als gemeinsame Zeile mit Vorsorge und Internetrisiko (5 bzw. 50 Mio. €) dargestellt.",
-    "Drohnen: in Top bis 500 g und 501 g bis 5 kg je 10 Mio. €; in Basis nicht versichert.",
+    "Drohnen: in Top bis 500 g mitversichert, 501 g bis 5 kg nur einschließbar (je 10 Mio. €); in Basis nicht versichert.",
     "Amtshaftpflicht (öffentlicher Dienst) nur in Top einschließbar. Baustein Haus- und Grundbesitz (Vermietung) in beiden Stufen; Baustein Bestleistung nur in Top.",
-    "Hund und Pferd: eigene Tierhalter-Haftpflicht im PrivatSchutz (siehe tierhalter-hund, tierhalter-pferd)."
+    "Hund und Pferd: eigene Tierhalter-Haftpflicht im PrivatSchutz (siehe tierhalter-hund, tierhalter-pferd).",
+    "Forderungsausfall: laut gemeinsamer Tabellenzelle auch in Basis bis 5 Mio. € (am 27.12.2026 korrigiert, vorher „nein“); Rechtsverfolgungskosten und Gewaltopferschutz nur in Top. Geprüft am 27.12.2026 am Deckungskonzept 04/2025."
   ]
 }

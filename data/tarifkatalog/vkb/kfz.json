@@ -2,7 +2,7 @@
   "gesellschaft": "Versicherungskammer Bayern",
   "sparte": "kfz",
   "produkt": "Kfz-Versicherung (Pkw, Kfz Vario)",
-  "empfehlung": "keine",
+  "empfehlung": "Gesellschaft",
   "inAllenTarifen": [
     "100 Mio. € pauschal",
     "Mallorca-Police",
@@ -21,10 +21,11 @@
         "mallorca": "ja"
       },
       "bausteine": {
-        "rabattschutz": "optional"
+        "rabattschutz": "optional",
+        "schutzbrief": "optional"
       },
       "quelle": "https://www.vkb.de/v/kfz-versicherung/auto.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     },
     {
       "name": "Kfz-Haftpflicht mit TeilkaskoPLUS",
@@ -34,20 +35,22 @@
         "deckung": "100 Mio. €",
         "grob": "Verzicht (Kasko)",
         "tiere": "ja, Tiere aller Art",
-        "neuwert": "nein",
+        "neuwert": "12 Monate",
         "marder": "Folgeschäden unbegr.",
         "mallorca": "ja"
       },
       "bausteine": {
-        "rabattschutz": "optional"
+        "rabattschutz": "optional",
+        "schutzbrief": "optional"
       },
       "quelle": "https://www.vkb.de/v/kfz-versicherung/auto.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     },
     {
       "name": "Kfz-Haftpflicht mit VollkaskoPLUS",
       "kurz": "VollkaskoPLUS",
       "stufe": 3,
+      "empfohlen": true,
       "werte": {
         "deckung": "100 Mio. €",
         "grob": "Verzicht (Kasko)",
@@ -58,22 +61,25 @@
         "mallorca": "ja"
       },
       "bausteine": {
-        "rabattschutz": "optional"
+        "rabattschutz": "optional",
+        "schutzbrief": "optional"
       },
       "quelle": "https://www.vkb.de/v/kfz-versicherung/auto.html",
-      "stand": "2026-11-18"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
-    "https://www.vkb.de/v/kfz-versicherung/auto.html"
+    "https://www.vkb.de/v/kfz-versicherung/auto.html",
+    "https://mein-premiumservice.vkb.de/service2/rest/api/material-service/public/v1/material/333529",
+    "https://mein-premiumservice.vkb.de/service2/rest/api/material-service/public/v1/material/342442"
   ],
   "offen": [
     "Versicherungskammer Bayern (vkb.de, Bayern und Pfalz). Werte aus dem Tarifvergleich bzw. Text der Produktseite, Abruf 17.11.2026.",
-    "Drei Stufen laut Tarifvergleich; VollkaskoPLUS ist als „Tarif mit den meisten Leistungen“ beschrieben, keine Empfehlung markiert.",
+    "Drei Stufen laut Tarifvergleich; VollkaskoPLUS trägt im Flyer der Versicherungskammer Bayern (342442, 05/2025) die Markierung „Unsere Empfehlung“.",
     "Teilkasko (ohne PLUS): Tierbiss mit Folgeschäden bis 5.000 €; TeilkaskoPLUS: Folgeschäden bei Tierbiss unbegrenzt. VollkaskoPLUS: Neupreis 36 Monate, Kaufwert 24 Monate, GAP, Auslandsschadenschutz, Eigenschäden bis 100.000 €.",
-    "Verzicht auf den Einwand grober Fahrlässigkeit laut FAQ für die Kasko, Ausnahmen (Alkohol, Diebstahl) nicht im Einzelnen genannt. Rabattschutz als Baustein. Schutzbrief nicht genannt.",
+    "Verzicht auf den Einwand grober Fahrlässigkeit laut FAQ für die Kasko, Ausnahmen (Alkohol, Diebstahl) nicht im Einzelnen genannt. Rabattschutz als Baustein. Schutzbrief als Baustein der Kfz-Haftpflicht.",
     "Deckung je verletzter Person 15 Mio. €.",
-    "29.11., 06.12. und 13.12.2026: Produktseite nur über WebFetch erreichbar (curl von CloudFront gesperrt); die Tarifvergleichstabelle war dabei nicht lesbar, Werte je Stufe deshalb nicht erneut bestätigt, Stand unverändert.",
-    "Geprüft am 18.11.2026 am Tarifvergleich und Text der Produktseite."
+    "Neupreisentschädigung bei Diebstahl oder Totalschaden: 12 Monate schon in der Teilkasko laut Leitfaden Kraftfahrt (05/2026), daher bei TeilkaskoPLUS am 27.12.2026 korrigiert (vorher „nein“); die Produktseite nennt die 12 Monate nur bei der Vollkasko. Tarifvergleich der Produktseite weiter nicht lesbar.",
+    "Geprüft am 27.12.2026 am Leitfaden Kraftfahrt (05/2026), Flyer (05/2025) und Text der Produktseite."
   ]
 }

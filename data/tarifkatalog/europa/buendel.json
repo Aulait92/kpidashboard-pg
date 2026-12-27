@@ -1,0 +1,29 @@
+{
+  "gesellschaft": "EUROPA",
+  "name": "Bündelnachlass",
+  "linien": [],
+  "mindestLaufzeitJahre": null,
+  "sparten": [
+    "haftpflicht",
+    "tierhalter-hund",
+    "tierhalter-pferd",
+    "hausrat",
+    "wohngebaeude",
+    "unfall"
+  ],
+  "staffel": [
+    {
+      "anzahl": 2,
+      "prozent": 5,
+      "abAnzahl": true
+    }
+  ],
+  "quelle": "https://www.europa.de/versicherungen/haftpflichtversicherung/privathaftpflicht/",
+  "stand": "2026-12-27",
+  "offen": [
+    "Wortlaut der Seite: „Sie sparen 5 % bei der EUROPA Haftpflicht-, Hausrat-, Wohngebäude- oder Unfallversicherung, wenn gleichzeitig der Abschluss einer weiteren Versicherung bei der EUROPA Versicherung AG oder der EUROPA Lebensversicherung AG erfolgt oder bereits Verträge bei diesen Gesellschaften bestehen“. Gleicher Text auf den Seiten Hunde- und Pferdehaftpflicht, Wohngebäude und Unfall.",
+    "Eine höhere Staffel ab 3 Verträgen ist nicht genannt, daher einheitlich 5 % ab 2 Verträgen.",
+    "Als weiterer Vertrag zählt auch eine Kfz- oder Risikolebensversicherung der EUROPA; diese Sparten bekommen selbst keinen Bündelnachlass und sind deshalb nicht aufgeführt.",
+    "Unabhängig davon je 5 % für Online-Abschluss und für 3 Jahre Laufzeit; keine Bedingung für den Bündelnachlass."
+  ]
+}

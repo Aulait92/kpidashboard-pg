@@ -22,13 +22,14 @@
         "privat": "ja",
         "vsWelt": "bis 4.000 €",
         "wartezeit": "meist 0 bis 6 Monate",
-        "mediation": "ja"
+        "mediation": "ja",
+        "opfer": "ja"
       },
       "bausteine": {
         "wohnen": "optional"
       },
       "quelle": "https://www.axa.de/pk/haftpflicht/p/rechtsschutz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Rechtsschutz Topschutz-Komfort",
@@ -42,13 +43,14 @@
         "wohnen": "optional",
         "privat": "ja",
         "wartezeit": "meist 0 bis 6 Monate",
-        "mediation": "ja"
+        "mediation": "ja",
+        "opfer": "ja"
       },
       "bausteine": {
         "wohnen": "optional"
       },
       "quelle": "https://www.axa.de/pk/haftpflicht/p/rechtsschutz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Rechtsschutz Topschutz-Premium",
@@ -62,13 +64,14 @@
         "wohnen": "optional",
         "privat": "ja",
         "wartezeit": "meist 0 bis 3 Monate",
-        "mediation": "ja"
+        "mediation": "ja",
+        "opfer": "ja"
       },
       "bausteine": {
         "wohnen": "optional"
       },
       "quelle": "https://www.axa.de/pk/haftpflicht/p/rechtsschutz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -77,7 +80,7 @@
   ],
   "offen": [
     "Versicherer ist ROLAND Rechtsschutz (Partner von AXA).",
-    "Strafkaution, Selbstbeteiligung, Opfer-Rechtsschutz und Telefonberatung nicht belegt.",
+    "Strafkaution, Selbstbeteiligung und Telefonberatung nicht belegt. Opferschutz nennt die Produktseite als Teil des Privat-Rechtsschutzes, den alle drei Pakete enthalten. Straf-Rechtsschutz nur für fahrlässige Vergehen, darüber hinaus Zusatzversicherung StrafrechtPlus privat; deshalb nicht als Wert erfasst.",
     "Versicherungssumme weltweit nur für Tarif S belegt (bis 4.000 €).",
     "Wartezeit Arbeitsrecht: 6 Monate (Starter, Komfort), 3 Monate (Premium). Familien- und Erbrecht je nach Tarif bis 1.250 € bzw. 5.000 € je Fall.",
     "Wohnen (Immobilie) ist gegen Aufpreis zubuchbar.",

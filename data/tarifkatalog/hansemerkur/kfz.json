@@ -22,10 +22,16 @@
         "neuwert": "12 Monate",
         "marder": "Folgeschäden 5.000 €",
         "gap": "nein",
-        "elektro": "Akku, Ladekabel"
+        "elektro": "Akku, Ladekabel",
+        "rabattschutz": "nein",
+        "werkstatt": "Werkstattbindung"
+      },
+      "bausteine": {
+        "schutzbrief": "optional",
+        "rabattschutz": "nein"
       },
       "quelle": "https://www.hansemerkur.de/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Drive Easy",
@@ -40,10 +46,16 @@
         "neuwert": "24 Monate",
         "marder": "Folgeschäden 20.000 €",
         "gap": "ja",
-        "elektro": "Akku, Kabel, Wallbox"
+        "elektro": "Akku, Kabel, Wallbox",
+        "rabattschutz": "optional",
+        "werkstatt": "wählbar"
+      },
+      "bausteine": {
+        "schutzbrief": "optional",
+        "rabattschutz": "optional"
       },
       "quelle": "https://www.hansemerkur.de/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Drive Best",
@@ -58,10 +70,16 @@
         "neuwert": "36 Monate",
         "marder": "ja, mit Folgeschäden",
         "gap": "ja",
-        "elektro": "Akku, Wallbox, Ladegerät"
+        "elektro": "Akku, Wallbox, Ladegerät",
+        "rabattschutz": "optional",
+        "werkstatt": "wählbar"
+      },
+      "bausteine": {
+        "schutzbrief": "optional",
+        "rabattschutz": "optional"
       },
       "quelle": "https://www.hansemerkur.de/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -71,8 +89,8 @@
     "Quelle: Leistungstabelle der Produktseite hansemerkur.de (Drive Smart, Easy, Best).",
     "Tierbiss und Kurzschluss inkl. Folgeschäden: Smart 5.000 €, Easy 20.000 €, Best ohne Betragsgrenze angegeben.",
     "Kaufpreisentschädigung 6, 24 bzw. 36 Monate. Eigenschadendeckung 50.000 € bzw. 100.000 €.",
-    "Rabattschutz und Werkstattbindung nicht genannt.",
+    "Werkstatt: Drive Smart nur mit Werkstattbonus (Werkstattbindung), Drive Easy und Best mit Werkstattbonus oder freier Werkstattwahl. Rabattschutz (Haftpflicht, Vollkasko) nur in Easy und Best wählbar, ein freier Schaden pro Jahr.",
     "HanseMerkur markiert keine Stufe.",
-    "Geprüft am 13.12.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge und Markierung im HTML beachtet) und den verlinkten Leistungsübersichten."
+    "Geprüft am 27.12.2026 an den Leistungstabellen der Produktseite (Spaltenreihenfolge und Markierung im HTML beachtet) und den verlinkten Leistungsübersichten."
   ]
 }

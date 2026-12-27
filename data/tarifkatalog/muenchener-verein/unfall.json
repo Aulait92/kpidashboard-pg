@@ -21,14 +21,15 @@
         "todesfall": "nein",
         "sofort": "10 %, max. 10.000 €",
         "kosmetik": "bis 40.000 €",
-        "bergung": "bis 40.000 €"
+        "bergung": "bis 40.000 €",
+        "zecken": "ja, FSME und Borreliose"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.muenchener-verein.de/privatkunden/existenz/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Exklusiv",
@@ -40,16 +41,17 @@
         "unfallrente": "nein",
         "khtg": "ja",
         "todesfall": "ja",
-        "sofort": "ja",
+        "sofort": "10 %, max. 10.000 €",
         "kosmetik": "bis 40.000 €",
-        "bergung": "bis 40.000 €"
+        "bergung": "bis 40.000 €",
+        "zecken": "ja, FSME und Borreliose"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.muenchener-verein.de/privatkunden/existenz/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Exklusiv+",
@@ -61,16 +63,17 @@
         "unfallrente": "ja",
         "khtg": "ja",
         "todesfall": "ja",
-        "sofort": "ja",
+        "sofort": "10 %, max. 10.000 €",
         "kosmetik": "bis 40.000 €",
-        "bergung": "bis 40.000 €"
+        "bergung": "bis 40.000 €",
+        "zecken": "ja, FSME und Borreliose"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.muenchener-verein.de/privatkunden/existenz/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -79,8 +82,9 @@
   ],
   "offen": [
     "Werte aus den Beispielen der Produktseite (Basis 25.000 €, Exklusiv und Exklusiv+ 100.000 € Grundsumme mit 500 % Progression und 3 % Dynamik); Grundsumme individuell.",
-    "Beispiele: Krankenhaustagegeld mit Genesungsgeld 20 €/Tag, Todesfall 20.000 € (Exklusiv) bzw. 50.000 € (Exklusiv+), Unfallrente 500 € monatlich nur Exklusiv+. Leistung ab Invaliditätsgrad, Zecken und Gliedertaxe nicht als Text genannt.",
+    "Beispiele: Krankenhaustagegeld mit Genesungsgeld 20 €/Tag, Todesfall 20.000 € (Exklusiv) bzw. 50.000 € (Exklusiv+), Unfallrente 500 € monatlich nur Exklusiv+. Leistung ab Invaliditätsgrad und Gliedertaxe nicht als Text genannt. Infektionen (auch durch Insektenstiche) laut Tabelle in allen Tarifen, Borreliose und FSME in den Bedingungen Ziffer 1.4.12.",
     "Heilverfahrensbegleitung bis 20.000 €, Kindervorsorge 50.000 €. Basis und Exklusiv gehören laut Seite zum Tarif UnfallSchutz Komfort. Keine Empfehlung markiert; Exklusiv als mittlere Stufe.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen; Widersprüche zwischen Quellen siehe oben."
+    "Sofortleistung laut Tarifübersicht in allen drei Tarifen 10 %, höchstens 10.000 €; unter „Produkthighlights“ nennt dieselbe Seite bis zu 30.000 € (Widerspruch, Tabelle übernommen).",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen; Widersprüche zwischen Quellen siehe oben."
   ]
 }

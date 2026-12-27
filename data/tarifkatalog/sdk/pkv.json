@@ -28,7 +28,7 @@
         "ktg": "inklusive"
       },
       "quelle": "https://www.sdk.de/versicherungen/private-krankenversicherung/pkv-fuer-angestellte",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "GesundheitsFAIR Komfort-Schutz (AM12, S1, Z8)",
@@ -49,7 +49,7 @@
         "ktg": "inklusive"
       },
       "quelle": "https://www.sdk.de/versicherungen/private-krankenversicherung/pkv-fuer-angestellte",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "GesundheitsFAIR Premium-Schutz (AM12, S1, Z9)",
@@ -70,7 +70,7 @@
         "ktg": "inklusive"
       },
       "quelle": "https://www.sdk.de/versicherungen/private-krankenversicherung/pkv-fuer-angestellte",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -81,9 +81,9 @@
   ],
   "offen": [
     "Die drei Stufen sind die Beispiel-Kombinationen der Produktseite für Angestellte (frei kombinierbare Bausteine). SDK markiert den Premium-Schutz als „Am häufigsten gewählt“ (laut Seitenquelltext, bitte am Bildschirm gegenprüfen).",
-    "Selbstbeteiligung ambulant wählbar von 0 bis 30 % (AM10 bis AM33, Deckel 240 bis 2.400 €). Ambulant AM1x über, AM3x bis zu den GOÄ-Höchstsätzen; Sehhilfen AM1x 1.000 €, AM3x 250 € in drei Jahren (Broschüre 1.645/01.26).",
+    "Selbstbeteiligung ambulant wählbar von 0 bis 30 % (AM10 bis AM33, Deckel 240 bis 2.400 €). Ambulant AM1x über, AM3x bis zu den GOÄ-Höchstsätzen; Sehhilfen AM1x 1.000 €, AM3x 250 € in drei Jahren (Broschüre 1.645/01.27).",
     "Krankentagegeld in den Beispielen enthalten (140, 150 bzw. 200 € ab der 7. Woche). Beitragsrückerstattung derzeit 2 Monatsbeiträge aus Ambulant- und Zahntarifen, erfolgsabhängig.",
-    "Stationär S3: Mehrbettzimmer, diensthabender Arzt; S1: Einbettzimmer, Chefarzt, Privatklinik, über GOÄ-Höchstsätze. Hilfsmittel: lebenserhaltende Hilfsmittel ohne SB, Katalog nicht ausgewertet. Primärarzt und Ausland nicht ausgewertet.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
+    "Stationär S3: Mehrbettzimmer, diensthabender Arzt; S1: Einbettzimmer, Chefarzt, Privatklinik, über GOÄ-Höchstsätze. Hilfsmittel ohne Begrenzung, lebenserhaltende ohne SB; Hörhilfen in den gezeigten AM1x-Tarifen ohne Begrenzung (AM3x bis 2.500 € je Ohr und Jahr). Zahnstaffel: 3.000 € in den ersten 2, 5.000 € in 3 und 7.500 € in 4 Kalenderjahren. Primärarzt und Ausland nicht ausgewertet.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
   ]
 }

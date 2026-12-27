@@ -32,7 +32,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.da-direkt.de/hausratversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Hausratversicherung Komfort",
@@ -57,7 +57,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.da-direkt.de/hausratversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Hausratversicherung Top",
@@ -73,7 +73,8 @@
         "online": "1.000 € (Phishing)",
         "ueberspannung": "ja",
         "hotel": "250 €/Tag, 2 Jahre",
-        "aussen": "40.000 €"
+        "aussen": "40.000 €",
+        "garten": "nein"
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -81,7 +82,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.da-direkt.de/hausratversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -94,6 +95,6 @@
     "Einfacher Diebstahl nicht als Leistung genannt; Komfort ersetzt Diebstahl von Gartenmöbeln und -geräten bis 500 € (Top laut Tabelle nicht).",
     "Elementarschäden einschließbar mit 3.500 € Selbstbeteiligung (niedrigere wählbar); Fahrraddiebstahl wenn vereinbart.",
     "Außenversicherung weltweit: Basis 90 Tage, Komfort und Top 180 Tage (erweitert je 36 Monate). Homeassistance einschließbar.",
-    "Geprüft am 13.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
+    "Geprüft am 27.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
   ]
 }

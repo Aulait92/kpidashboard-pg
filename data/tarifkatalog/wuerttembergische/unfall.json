@@ -23,14 +23,15 @@
         "kosmetik": "75.000 €",
         "bergung": "75.000 €",
         "gliedertaxe": "nein",
-        "sofort": "ja"
+        "sofort": "ja",
+        "zecken": "ja"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Komfort",
@@ -46,14 +47,15 @@
         "kosmetik": "100.000 €",
         "bergung": "100.000 €",
         "gliedertaxe": "ja",
-        "sofort": "ja"
+        "sofort": "ja",
+        "zecken": "ja"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Premium",
@@ -69,14 +71,15 @@
         "kosmetik": "250.000 €",
         "bergung": "250.000 €",
         "gliedertaxe": "ja",
-        "sofort": "ja"
+        "sofort": "ja",
+        "zecken": "ja"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -90,7 +93,7 @@
     "Invaliditätssumme und Progression werden individuell gewählt (keine festen Werte je Stufe). Invaliditätsleistung ab jedem messbaren Invaliditätsgrad.",
     "Unfallrente in allen Stufen wählbar, ab 50 % Invalidität; Komfort und Premium mit Verdoppelung ab 70 % Invalidität.",
     "Krankenhaustagegeld in allen Stufen wählbar (Höhe frei); Unfalltagegeld, Hilfeleistungen und Familien-Management ab Komfort. Kosmetische OP inklusive Tattoos.",
-    "Todesfallleistung, Zeckenstich und Sofortleistung in Euro nicht beziffert. Baustein PremiumPlus (nur Premium): Mitwirkungsverzicht, Impfschäden, Helmbonus.",
-    "Geprüft am 13.12.2026 am Tarifvergleich der Produktseite auf wuerttembergische.de."
+    "Todesfallleistung und Sofortleistung in Euro nicht beziffert. Zeckenstich: FSME und Borreliose laut Bedingungen (AUB 2026, Ziffer 5.2.4) in allen Stufen versichert. Baustein PremiumPlus (nur Premium): Mitwirkungsverzicht, Impfschäden, Helmbonus.",
+    "Geprüft am 27.12.2026 am Tarifvergleich der Produktseite auf wuerttembergische.de."
   ]
 }

@@ -23,13 +23,15 @@
         "privatPlus": "nein",
         "wartezeit": "teils 3 Monate",
         "mediation": "bis 3.000 €",
-        "telefon": "ja, 24/7"
+        "telefon": "ja, 24/7",
+        "opfer": "ja",
+        "straf": "ja"
       },
       "bausteine": {
         "wohnen": "optional"
       },
       "quelle": "https://www.vgh.de/vgh/resources/pdf/produkt/rechtsschutz/VGH_LU_Rechtsschutz_VGH_Privat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Privat, Beruf, Verkehr mit RechtsschutzPlus",
@@ -45,13 +47,15 @@
         "privatPlus": "ja (RechtsschutzPlus)",
         "wartezeit": "teils 3 Monate",
         "mediation": "bis 3.000 €",
-        "telefon": "ja, 24/7"
+        "telefon": "ja, 24/7",
+        "opfer": "ja",
+        "straf": "ja"
       },
       "bausteine": {
         "wohnen": "optional"
       },
       "quelle": "https://www.vgh.de/vgh/resources/pdf/produkt/rechtsschutz/VGH_LU_Rechtsschutz_VGH_Privat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Mit RechtsschutzPlus, StrafrechtPlus, Immobilien",
@@ -65,16 +69,17 @@
         "wohnen": "ja",
         "kaution": "500.000 €",
         "privatPlus": "ja (RechtsschutzPlus)",
-        "straf": "StrafrechtPlus",
+        "straf": "ja, StrafrechtPlus",
         "wartezeit": "teils 3 Monate",
         "mediation": "bis 3.000 €",
-        "telefon": "ja, 24/7"
+        "telefon": "ja, 24/7",
+        "opfer": "ja"
       },
       "bausteine": {
         "wohnen": "inklusive"
       },
       "quelle": "https://www.vgh.de/vgh/resources/pdf/produkt/rechtsschutz/VGH_LU_Rechtsschutz_VGH_Privat.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -86,6 +91,6 @@
     "Stufen laut Leistungsübersicht (Stand 01.10.2024): Grundtarif Privat, Beruf und Verkehr; dazu RechtsschutzPlus; dazu StrafrechtPlus und Immobilien und Grundstücke. Keine Empfehlung; Plus als mittlere Stufe.",
     "Versicherungssumme im StrafrechtPlus Privat höchstens 2 Mio. €. Weltdeckung 1 Jahr (Grundtarif) bzw. 3 Jahre. RechtsschutzPlus u. a. Betreuungsverfahren und selbstständige Nebentätigkeit.",
     "Höhe der Selbstbeteiligung nicht genannt; Meldebonus 150 € bei Online-Meldung vor Anwaltsbeauftragung. Wartezeit 3 Monate u. a. für Wohnungs- und Grundstücks-Rechtsschutz.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

@@ -16,13 +16,14 @@
       "werte": {
         "nachversicherung": "nein",
         "vorgezogen": "nein",
-        "verlaengerung": "nein"
+        "verlaengerung": "nein",
+        "weltweit": "ja"
       },
       "bausteine": {
         "fallend": "inklusive"
       },
       "quelle": "https://www.signal-iduna.de/produkte/risikolebensversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "SI RisikofreiLeben",
@@ -32,13 +33,14 @@
       "werte": {
         "nachversicherung": "ja (Ausbaugarantie)",
         "vorgezogen": "ja",
-        "verlaengerung": "nein"
+        "verlaengerung": "nein",
+        "weltweit": "ja"
       },
       "bausteine": {
         "fallend": "nein"
       },
       "quelle": "https://www.signal-iduna.de/produkte/risikolebensversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "SI RisikofreiLeben-PLUS",
@@ -49,24 +51,28 @@
         "nachversicherung": "ja (Ausbaugarantie)",
         "vorgezogen": "ja",
         "verlaengerung": "bis 15 Jahre",
-        "kinder": "Kinderbonus 25 %"
+        "kinder": "Kinderbonus 25 %",
+        "weltweit": "ja"
       },
       "bausteine": {
         "fallend": "nein"
       },
       "quelle": "https://www.signal-iduna.de/produkte/risikolebensversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
     "https://www.signal-iduna.de/produkte/risikolebensversicherung/",
-    "https://www.signal-iduna.de/content/dam/si-documents/2/27/27453xx.pdf.coredownload.inline.pdf"
+    "https://www.signal-iduna.de/content/dam/si-documents/2/27/27453xx.pdf.coredownload.inline.pdf",
+    "https://www.signal-iduna.de/content/dam/si-documents/2/23/23163xx.pdf.coredownload.inline.pdf",
+    "https://www.signal-iduna.de/content/dam/si-documents/2/23/23164xx.pdf.coredownload.inline.pdf",
+    "https://www.signal-iduna.de/content/dam/si-documents/2/23/23165xx.pdf.coredownload.inline.pdf"
   ],
   "offen": [
     "Drei Varianten ohne Markierung der Gesellschaft; Reihenfolge nach Leistungsumfang (Immo, Standard, PLUS), Standard als mittlere Stufe. Kurzname „Standard“ ist von uns vergeben (Produkt heißt SI RisikofreiLeben).",
     "Immo ist die Variante mit fallender Versicherungssumme für Kredite (Wechseloption in konstante Summe); Standard und PLUS haben eine konstante Summe.",
     "PLUS zusätzlich: Hochzeits-, Bau- und Kinderbonus (Summe 6 Monate plus 25 %, max. 25.000 €). Kinderbonus ist keine Kinder-Nachversicherung im engeren Sinn.",
-    "Weltweiter Schutz, Umtauschrecht in eine Kapitalversicherung und höchstes Endalter auf Produktseite und Broschüre (Okt24) nicht genannt.",
+    "Weltweiter Schutz laut Bedingungen (2316305, 2316405, 2316503 Jan26, § 1). Umtauschrecht in eine Kapitalversicherung und höchstes Endalter auf Produktseite und Broschüre (Nov26) nicht genannt.",
     "Verbundene Leben: nur im Ratgebertext erklärt, nicht als Tarif belegt.",
     "Geprüft am 29.11.2026 an Tariftabelle bzw. Broschüre auf signal-iduna.de."
   ]

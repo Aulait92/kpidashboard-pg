@@ -24,11 +24,19 @@
         "gefaelligkeit": "ja",
         "neuwert": "nein",
         "drohne": "bis 250 g",
-        "sb": "150 € wählbar"
+        "sb": "150 € wählbar",
+        "nebenberuf": "nein",
+        "ehrenamt": "ja",
+        "mallorca": "ja",
+        "rabattretter": "nein"
       },
-      "bausteine": {},
+      "bausteine": {
+        "schluesselBeruf": "inklusive",
+        "oeltank": "inklusive",
+        "dienst": "optional"
+      },
       "quelle": "https://www.universa.de/produkte/sach-und-haftpflichtversicherung/private-haftpflichtversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "FLEXXprotect allround",
@@ -45,11 +53,19 @@
         "gefaelligkeit": "ja",
         "neuwert": "nein",
         "drohne": "bis 2 kg",
-        "sb": "150 € wählbar"
+        "sb": "150 € wählbar",
+        "nebenberuf": "bis 10.000 € Umsatz",
+        "ehrenamt": "ja",
+        "mallorca": "ja",
+        "rabattretter": "nein"
       },
-      "bausteine": {},
+      "bausteine": {
+        "schluesselBeruf": "inklusive",
+        "oeltank": "inklusive",
+        "dienst": "optional"
+      },
       "quelle": "https://www.universa.de/produkte/sach-und-haftpflichtversicherung/private-haftpflichtversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "FLEXXprotect best",
@@ -66,11 +82,19 @@
         "gefaelligkeit": "ja",
         "neuwert": "bis 10.000 €",
         "drohne": "bis 5 kg",
-        "sb": "150 € wählbar"
+        "sb": "150 € wählbar",
+        "nebenberuf": "bis 20.000 € Umsatz",
+        "ehrenamt": "ja",
+        "mallorca": "ja",
+        "rabattretter": "ja, max. 5 Jahre"
       },
-      "bausteine": {},
+      "bausteine": {
+        "schluesselBeruf": "inklusive",
+        "oeltank": "inklusive",
+        "dienst": "optional"
+      },
       "quelle": "https://www.universa.de/produkte/sach-und-haftpflichtversicherung/private-haftpflichtversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -79,8 +103,8 @@
   ],
   "offen": [
     "Werte aus der Tabelle der Produktseite und dem Leistungsvergleich 08.2026. Je geschädigte Person höchstens 15 Mio. €. Haken = bis zur gewählten Versicherungssumme.",
-    "Schlüssel easy mit 150 € Selbstbeteiligung. Forderungsausfall: Leistungsvergleich zeigt Vorsatz in easy und allround nicht versichert; Gewaltopferschutz nur best. Deliktunfähige: im Leistungsvergleich ohne Summe, Werte als Haken gelesen, bitte prüfen.",
-    "Neuwert best für Sachen bis 24 Monate. Mallorca-Deckung im Leistungsvergleich als Zeile vorhanden, Stufen nicht lesbar. Hundehalter und Dienst-Haftpflicht als Bausteine. Franke und Bornberg zeichnet best aus, keine Tarifmarkierung; allround als mittlere Stufe.",
-    "Geprüft am 18.11.2026, 29.11.2026 und 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Schlüssel easy mit 150 € Selbstbeteiligung. Forderungsausfall: Leistungsvergleich zeigt Vorsatz in easy und allround nicht versichert; Gewaltopferschutz nur best. Deliktunfähige: Haken in allen Stufen (am 27.12.2026 am Bild gelesen).",
+    "Neuwert best für Sachen bis 24 Monate. Mallorca-Deckung mit Haken in allen Stufen. Heizöltank bis 5.000 l, 10.000 l bzw. unbegrenzt. Hundehalter und Dienst-Haftpflicht als Bausteine. Franke und Bornberg zeichnet best aus, keine Tarifmarkierung; allround als mittlere Stufe.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

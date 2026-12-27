@@ -19,11 +19,12 @@
         "vorgezogen": "100 % der Summe",
         "verlaengerung": "nein",
         "kinder": "über Erhöhungsgarantie",
-        "laufzeit": "bis Alter 75"
+        "laufzeit": "bis Alter 75",
+        "weltweit": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.hannoversche.de/risikolebensversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Risikolebensversicherung Plus",
@@ -35,11 +36,12 @@
         "vorgezogen": "100 % der Summe",
         "verlaengerung": "ja, bis 15 Jahre",
         "kinder": "+20 % für 12 Monate",
-        "laufzeit": "bis Alter 75"
+        "laufzeit": "bis Alter 75",
+        "weltweit": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.hannoversche.de/risikolebensversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Risikolebensversicherung Exklusiv",
@@ -51,11 +53,12 @@
         "vorgezogen": "100 % der Summe",
         "verlaengerung": "ja, bis 15 Jahre",
         "kinder": "+20 % für 12 Monate",
-        "laufzeit": "bis Alter 75"
+        "laufzeit": "bis Alter 75",
+        "weltweit": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.hannoversche.de/risikolebensversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -70,7 +73,7 @@
     "Verlängerungsoption laut Produktseite nur Plus und Exklusiv; „bis 15 Jahre“ aus den Bedingungen BEDR25 (09.2025).",
     "Exklusiv zusätzlich: Sofortleistung 10 % der Summe bei Krebs sowie bei Herzinfarkt oder Schlaganfall (je einmal). Mit den Standardmerkmalen nicht abbildbar, Plus und Exklusiv sehen deshalb gleich aus.",
     "Plus und Exklusiv zusätzlich: Bau- und Hochzeits-Bonus, Extra-Pflegeleistung 10 %, Sofortauszahlung bei Sterbeurkunde, Extrahilfe bei Tod im Ausland 5 %.",
-    "Weltweiter Schutz und Umtauschrecht stehen nicht auf der Produktseite und nicht in der Broschüre.",
+    "Weltweiter Schutz laut Bedingungen („Ihr weltweiter Versicherungsschutz beginnt“). Umtauschrecht steht nicht auf der Produktseite und nicht in der Broschüre.",
     "Fallende Summe sowie Partner- und Über-Kreuz-Varianten gibt es als eigene Tarife (Rechner bzw. eigene Seiten); nicht als Baustein erfasst. Beitragsübernahme bei BU ist als Zusatzbaustein wählbar.",
     "Laufzeit 5 bis 45 Jahre, höchstens bis zum 75. Lebensjahr. Höchstsumme ohne Zusatzprüfung bewusst nicht erfasst (Gesundheitsprüfung).",
     "Vorgezogene Leistung bei schwerer Krankheit laut Bedingungen und Produktseite 100 % der Summe (die befristete Aktion mit 110 % ist am 30.11.2026 ausgelaufen; Produktseite 06.12.2026).",

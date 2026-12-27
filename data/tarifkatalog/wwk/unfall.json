@@ -20,7 +20,7 @@
         "abGrad": "ab jedem Grad",
         "unfallrente": "optional",
         "khtg": "optional",
-        "sofort": "ja",
+        "sofort": "mit Übergangsleistung",
         "kosmetik": "bis 10.000 €",
         "bergung": "bis 30.000 €",
         "zecken": "FSME"
@@ -30,7 +30,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wwk.de/versicherungen/freizeit-gesundheit/unfallschutz/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung plus",
@@ -43,7 +43,7 @@
         "abGrad": "ab jedem Grad",
         "unfallrente": "optional",
         "khtg": "optional",
-        "sofort": "ja",
+        "sofort": "mit Übergangsleistung",
         "kosmetik": "bis 50.000 €",
         "bergung": "bis 100.000 €",
         "zecken": "FSME"
@@ -53,7 +53,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.wwk.de/versicherungen/freizeit-gesundheit/unfallschutz/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -61,8 +61,9 @@
   ],
   "offen": [
     "Progression nur aus dem Preisbeispiel (225 %); wählbare Stufen nicht genannt. Invaliditätssumme frei wählbar.",
-    "Unfallrente und Krankenhaustagegeld sind Leistungsarten nach Wahl; bei plus progressive Rente ab 50 % Invalidität, Rentengarantie im Todesfall 5 bzw. 10 Jahre.",
+    "Unfallrente und Krankenhaustagegeld sind Leistungsarten nach Wahl; Basis lineare Rente ab 50 % Invalidität, plus progressive Rente (50 % der Rente ab 35 %, 100 % ab 50 %, 150 % ab 90 % Invalidität), Rentengarantie im Todesfall 5 bzw. 10 Jahre.",
     "Zusatzbausteine Unfallschutzbrief und XtraPaket (nur zu plus). Werte aus der Produktübersicht auf der Produktseite (AUB 2020). Die verlinkten Flugblätter und Bedingungen (vertrieb.wwk.de) sind seit 13.12.2026 erreichbar; Flugblätter ohne weitere Werte, Bedingungen nicht ausgewertet.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Sofortleistung bei schweren Verletzungen nur, wenn die Leistungsart Übergangsleistung vereinbart ist.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

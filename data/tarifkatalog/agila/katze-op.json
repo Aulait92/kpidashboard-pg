@@ -31,7 +31,7 @@
         "vorsorge": "optional"
       },
       "quelle": "https://www.agila.de/versicherungen/katzenversicherung/katzen-op-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "OP-Kostenschutz Komfort",
@@ -55,7 +55,7 @@
         "vorsorge": "optional"
       },
       "quelle": "https://www.agila.de/versicherungen/katzenversicherung/katzen-op-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "OP-Kostenschutz Exklusiv",
@@ -79,7 +79,7 @@
         "vorsorge": "optional"
       },
       "quelle": "https://www.agila.de/versicherungen/katzenversicherung/katzen-op-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -92,6 +92,6 @@
     "Zusätzlicher Schutz gegen Aufpreis in drei Stufen: Vorsorge 50, 100 oder 150 €, Physiotherapie und andere Heilmethoden 150, 250 oder 500 €, Zahnbehandlung 250, 500 oder 1.000 € im Jahr.",
     "Kastration und Sterilisation nur bei medizinischer Indikation (Vertragswerk).",
     "Wartezeit 1 Monat (Verkehrsunfall und Vorsorge-Baustein ohne), für besondere Krankheiten 6 Monate.",
-    "Zusätzlich gibt es einen Flex-Tarif mit frei wählbarer Summe (3.000 € bis unbegrenzt) und Kostenübernahme (80 bis 100 %); hier nicht als Stufe geführt."
+    "Zusätzlich gibt es einen Flex-Tarif mit frei wählbarer Summe (2.500 € bis unbegrenzt) und Kostenübernahme (80 bis 100 %); hier nicht als Stufe geführt."
   ]
 }

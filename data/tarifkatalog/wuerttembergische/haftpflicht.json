@@ -23,11 +23,12 @@
         "miete": "ja",
         "gefaelligkeit": "ja",
         "neuwert": "nein",
-        "drohne": "nein"
+        "drohne": "nein",
+        "ehrenamt": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.wuerttembergische.de/existenz/private-haftpflichtversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Privat-Haftpflicht Komfort",
@@ -43,11 +44,13 @@
         "miete": "ja",
         "gefaelligkeit": "ja",
         "neuwert": "nein",
-        "drohne": "nein"
+        "drohne": "nein",
+        "mallorca": "ja",
+        "ehrenamt": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.wuerttembergische.de/existenz/private-haftpflichtversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Privat-Haftpflicht Premium",
@@ -63,13 +66,16 @@
         "miete": "ja",
         "gefaelligkeit": "ja",
         "neuwert": "bis 10.000 €",
-        "drohne": "ja"
+        "drohne": "ja",
+        "mallorca": "ja",
+        "nebenberuf": "bis 25.000 € Umsatz",
+        "ehrenamt": "ja"
       },
       "bausteine": {
         "oeltank": "inklusive"
       },
       "quelle": "https://www.wuerttembergische.de/existenz/private-haftpflichtversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -83,7 +89,9 @@
     "Geliehene Sachen laut Produktseite „In Komfort und Premium“; Höhe in Komfort nicht genannt, Premium bis zur Versicherungssumme. Ausfalldeckung Kompakt und Komfort mit Mindestschadenhöhe.",
     "Neuwert in Premium nur für Sachen bis 2 Jahre alt. Baustein PremiumPlus (nur zu Premium): 100 Mio. €, Neuwert eigener Sachen, gemietete E-Scooter; nicht im Schema.",
     "Heizöltanks laut Tarifvergleich nur in Premium enthalten (als Baustein Öltank geführt).",
-    "Selbstbeteiligung wählbar (Beitragsbeispiel mit 250 € SB), Beträge je Stufe nicht veröffentlicht. Mallorca, Rabattretter, Ehrenamt, Nebenberuf nicht im Tarifvergleich.",
-    "Geprüft am 13.12.2026 am Tarifvergleich der Produktseite auf wuerttembergische.de."
+    "Selbstbeteiligung wählbar (Beitragsbeispiel mit 250 € SB), Beträge je Stufe nicht veröffentlicht. Rabattretter nicht genannt.",
+    "Aus den Bedingungen (AVB PHV Kompakt, Komfort, Premium 2026, Stand 01.06.2026): Mallorcadeckung nur in Komfort und Premium; Ehrenamt in allen Stufen (Ziffer 6.2); selbstständige Nebentätigkeit nur in Premium geregelt (Ziffer 6.26, bis 25.000 € Umsatz im Jahr).",
+    "Mallorcadeckung in KompaktSchutz: In den Bedingungen (AVB 3046) steht dazu kein Abschnitt, ein ausdrücklicher Ausschluss auch nicht; Wert deshalb offen.",
+    "Geprüft am 27.12.2026 am Tarifvergleich der Produktseite auf wuerttembergische.de."
   ]
 }

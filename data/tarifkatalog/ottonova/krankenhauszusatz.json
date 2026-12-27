@@ -20,11 +20,12 @@
         "krankenhauswahl": "ja",
         "ueber-hoechstsatz": "bis 5-fach GOÄ",
         "wartezeit": "3 Monate",
-        "ambulant-op": "stationsersetzend ja"
+        "ambulant-op": "stationsersetzend ja",
+        "ersatztagegeld": "nein"
       },
       "bausteine": {},
       "quelle": "https://www.ottonova.de/v/krankenhauszusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "ottonova Klinik Einbett",
@@ -42,7 +43,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.ottonova.de/v/krankenhauszusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -54,7 +55,7 @@
     "Empfehlung: ottonova markiert Klinik Zweibett als „Experten-Empfehlung“.",
     "Klinik Zweibett Flex: gleiche Leistungen wie Klinik Zweibett, ohne Alterungsrückstellungen bis 39 Jahre (danach automatisch Klinik Zweibett).",
     "Über Höchstsatz nur mit gültiger Honorarvereinbarung, max. 5-facher Satz (Tarifbedingungen). Wartezeit 3 Monate, Entbindung und Psychotherapie 8 Monate, bei Unfall keine.",
-    "Krankenhaustagegeld bei schwerer Erkrankung: 50 € (Zweibett) bzw. 70 € (Einbett). Einbett: 35 € je Tag, wenn kein Einbettzimmer verfügbar ist; Ersatztagegeld bei Zweibett nicht eindeutig belegt.",
+    "Krankenhaustagegeld bei schwerer Erkrankung: 50 € (Zweibett) bzw. 70 € (Einbett). Ersatz-Krankenhaustagegeld nur bei Einbett: 35 € je Tag, wenn kein Einbettzimmer verfügbar ist.",
     "Home-Assistance (z. B. Haushaltshilfe) nur in Klinik Einbett.",
     "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]

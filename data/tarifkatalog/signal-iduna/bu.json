@@ -23,14 +23,15 @@
         "teilzeit": "ja, 5 Jahre",
         "pflege": "ja",
         "dynamik": "optional 1 bis 5 %",
-        "infektion": "Heil- und Pflegeberufe"
+        "infektion": "Heil- und Pflegeberufe",
+        "rueckwirkend": "bis 3 Monate"
       },
       "bausteine": {
         "au": "nein",
         "dynamik": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/berufsunfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "SI WorkLife EXKLUSIV-PLUS",
@@ -47,27 +48,33 @@
         "pflege": "ja",
         "stundung": "bis 24 Monate",
         "dynamik": "optional 1 bis 5 %",
-        "infektion": "alle Berufe"
+        "infektion": "alle Berufe",
+        "rueckwirkend": "ja",
+        "umorganisation": "unter 10 Mitarbeitern"
       },
       "bausteine": {
         "au": "optional",
         "dynamik": "optional"
       },
       "quelle": "https://www.signal-iduna.de/produkte/berufsunfaehigkeitsversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
     "https://www.signal-iduna.de/produkte/berufsunfaehigkeitsversicherung/",
-    "https://www.signal-iduna.de/content/dam/si-documents/2/27/27099xx.pdf.coredownload.inline.pdf"
+    "https://www.signal-iduna.de/content/dam/si-documents/2/27/27099xx.pdf.coredownload.inline.pdf",
+    "https://www.signal-iduna.de/content/dam/si-documents/2/23/23195xx.pdf.coredownload.inline.pdf",
+    "https://www.signal-iduna.de/content/dam/si-documents/2/23/23196xx.pdf.coredownload.inline.pdf"
   ],
   "offen": [
     "SIGNAL IDUNA bietet zwei Tarife (EXKLUSIV, EXKLUSIV-PLUS) ohne Markierung; keine Empfehlung gesetzt. Stiftung Warentest 2026: SEHR GUT für EXKLUSIV-PLUS.",
-    "Rückwirkende Leistung bei verspäteter Meldung nicht auf Produktseite und Broschüre (Aug26) genannt; Bedingungen (2319505, 2319605 Jan26) bitte prüfen.",
-    "Verzicht auf Umorganisation nicht belegt: genannt ist nur eine Umorganisationshilfe für Selbstständige (EXKLUSIV-PLUS, bis 6 Monatsrenten, max. 12.000 €).",
-    "Zinslose Beitragsstundung bis 2 Jahre laut Broschüre nur bei EXKLUSIV-PLUS; die Produktseite nennt Stundung bis 24 Monate allgemein.",
+    "Rückwirkende Leistung laut Bedingungen (2319505, 2319605 Jan26): EXKLUSIV bei Meldung später als 3 Monate nach Eintritt erst ab dem Monat der Mitteilung (außer unverschuldet); EXKLUSIV-PLUS ab Ablauf des Monats des Eintritts, ohne Meldefrist.",
+    "Umorganisation bei Selbstständigen: EXKLUSIV-PLUS verzichtet auf die Prüfung bei durchgehend weniger als 10 sozialversicherungspflichtigen Mitarbeitern in den letzten 2 Jahren oder mindestens 90 % kaufmännischer bzw. organisatorischer Tätigkeit; EXKLUSIV ohne Verzicht. Umorganisationshilfe nur EXKLUSIV-PLUS (bis 6 Monatsrenten, max. 12.000 €).",
+    "Zinslose Beitragsstundung bis 24 Monate ohne Anlass laut Broschüre (Nov26) und Bedingungen (§ 21) bei EXKLUSIV-PLUS; die Produktseite nennt Stundung bis 24 Monate allgemein.",
     "Pflegerente als eigener Baustein nicht genannt (Leistung bei Pflege ist in der BU-Rente enthalten).",
     "Ausbaugarantie: anlassbezogen, in den ersten 5 Jahren auch ohne Anlass; Grenzen in den Besonderen Bedingungen (2320005).",
+    "Widerspruch Teilzeit: Broschüre (2709909, Nov26) nennt 10 Jahre nach Reduzierung der Arbeitszeit, die verlinkten Bedingungen beider Tarife (Jan26) nennen 5 Jahre; Wert folgt den Bedingungen.",
+    "Umorganisation bei EXKLUSIV: In den Bedingungen kein Verzicht gefunden, ein ausdrückliches „nein“ steht dort aber auch nicht; Wert deshalb offen.",
     "Geprüft am 29.11.2026 an Tariftabelle und Produktseite sowie Broschüre (Aug26) auf signal-iduna.de."
   ]
 }

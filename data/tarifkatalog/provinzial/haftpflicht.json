@@ -19,15 +19,24 @@
         "delikt": "nein",
         "geliehen": "nein",
         "miete": "ja",
-        "drohne": "bis 1 kg"
+        "drohne": "bis 1 kg",
+        "forderungsausfall": "ja",
+        "gefaelligkeit": "ja",
+        "ehrenamt": "ja",
+        "mallorca": "nein",
+        "rabattretter": "nein",
+        "nebenberuf": "nein",
+        "neuwert": "nein"
       },
       "bausteine": {
         "dienst": "optional",
         "tiere": "optional",
-        "wohnung": "optional"
+        "wohnung": "optional",
+        "schluesselBeruf": "nein",
+        "oeltank": "nein"
       },
       "quelle": "https://www.provinzial.de/west/versicherung/haftpflichtversicherung/privathaftpflichtversicherung.html",
-      "stand": "2026-12-13",
+      "stand": "2026-12-27",
       "ungeprueft": true
     },
     {
@@ -40,15 +49,24 @@
         "delikt": "bis 50.000 €",
         "geliehen": "bis 10.000 €, ohne SB",
         "miete": "ja",
-        "drohne": "bis 4 kg"
+        "drohne": "bis 4 kg",
+        "forderungsausfall": "ja",
+        "gefaelligkeit": "ja",
+        "ehrenamt": "ja",
+        "mallorca": "nein",
+        "rabattretter": "nein",
+        "nebenberuf": "nein",
+        "neuwert": "nein"
       },
       "bausteine": {
         "dienst": "optional",
         "tiere": "optional",
-        "wohnung": "optional"
+        "wohnung": "optional",
+        "schluesselBeruf": "inklusive",
+        "oeltank": "nein"
       },
       "quelle": "https://www.provinzial.de/dam/jcr:9231d3e1-d612-49fa-a98a-8b6fe5193c34",
-      "stand": "2026-12-13",
+      "stand": "2026-12-27",
       "ungeprueft": true
     },
     {
@@ -61,18 +79,24 @@
         "delikt": "bis 50.000 €",
         "geliehen": "bis 50.000 €, ohne SB",
         "miete": "ja, auch Küche und Glas",
-        "neuwert": "ja",
+        "neuwert": "bis 5.000 € über Zeitw.",
         "mallorca": "ja",
-        "drohne": "bis 4 kg"
+        "drohne": "bis 4 kg",
+        "forderungsausfall": "ja",
+        "gefaelligkeit": "ja",
+        "ehrenamt": "ja",
+        "rabattretter": "ja",
+        "nebenberuf": "bis 20.000 € Umsatz"
       },
       "bausteine": {
         "dienst": "optional",
         "tiere": "optional",
         "wohnung": "optional",
-        "oeltank": "inklusive"
+        "oeltank": "inklusive",
+        "schluesselBeruf": "inklusive"
       },
       "quelle": "https://www.provinzial.de/dam/jcr:9231d3e1-d612-49fa-a98a-8b6fe5193c34",
-      "stand": "2026-12-13",
+      "stand": "2026-12-27",
       "ungeprueft": true
     }
   ],
@@ -85,10 +109,10 @@
     "Provinzial Versicherung AG, Region Westfalen (provinzial.de/west); die Provinzial Nord veröffentlicht eigene Unterlagen.",
     "Quelle: Leistungsübersicht Privat-Haftpflichtversicherung (PDF, 11/2022), Produktseite und Produktinformationsblatt PIB PHV/7 (Stand 08.2026).",
     "Drei Stufen: Smart (Basisschutz), Komfort, Komfort mit Plus-Paket (nur zu Komfort). Keine Empfehlung markiert; Komfort als mittlere Stufe gesetzt.",
-    "Die Leistungsübersicht kennzeichnet versichert und nicht versichert mit Bildsymbolen, die sich nicht automatisch lesen lassen; erfasst sind nur Beträge sowie Aussagen der Produktseite und des Produktinformationsblatts.",
+    "Symbole der Leistungsübersicht (Haken und Kreuz) am 27.12.2026 im gerenderten PDF je Spalte abgelesen: Forderungsausfall in allen Stufen versichert; Mallorca-Deckung, Rabattretter, Neuwertentschädigung, Öltank und selbstständige Nebentätigkeit nur mit Plus-Paket.",
     "Deckungssumme: Produktseite nennt Versicherungssummen bis 50 Mio. € und ein Rechenbeispiel mit 15 Mio. €; Zuordnung je Stufe nicht belegt. Selbstbeteiligung wählbar (Beispiel 150 €).",
     "Schlüsselverlust laut Produktseite in Smart nicht versichert, in Komfort und Plus-Paket versichert (privat, beruflich, ehrenamtlich; Folgeschäden bis 100.000 €). Deliktunfähige Kinder und geliehenes Werkzeug laut Produktseite nicht in Smart.",
-    "Plus-Paket laut PIB u. a. mit Öltank, Neuwertentschädigung und Mallorca-Deckung; Rabattretter und Forderungsausfall nicht lesbar.",
+    "Neuwertentschädigung nur mit Plus-Paket: bis 5.000 € über Zeitwert, bis 5 Jahre (Brillen, Handys 1 Jahr). Reparatur bis 50 % (höchstens 5.000 €) über Zeitwert in allen Stufen. Höhe des Forderungsausfalls nicht genannt.",
     "Bausteine laut PIB: Weitere Angehörige, Vermieter, Dienst, Hund, Pferd. Eine eigene Hunde- bzw. Pferdehalter-Haftpflicht ist auf der Produktseite genannt, Leistungsübersicht nicht ausgewertet (siehe README)."
   ]
 }

@@ -27,7 +27,7 @@
         "prophylaxe": "optional"
       },
       "quelle": "https://www.inter.de/gesundheit/zahnzusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "INTER QualiMed Z Exklusiv (Z80)",
@@ -48,7 +48,7 @@
         "prophylaxe": "optional"
       },
       "quelle": "https://www.inter.de/gesundheit/zahnzusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "INTER QualiMed Z Premium (Z90Plus)",
@@ -69,7 +69,7 @@
         "prophylaxe": "inklusive"
       },
       "quelle": "https://www.inter.de/gesundheit/zahnzusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -80,6 +80,6 @@
     "Zahnbehandlung, Prophylaxe und Schmerzausschaltung in Basis und Exklusiv nur über den Zusatzbaustein ZPro (100 %, eine Zahnreinigung im Jahr, Schmerzausschaltung bis 250 €; Zahnstaffel ZPro 750/1.500/3.000 €).",
     "Zahnstaffel Z70 und Z80: 750 € im 1., 1.500 € im 2., 3.000 € im 3. Jahr, ab dem 4. Jahr unbegrenzt; Z90: 1.000 bis 5.000 € in den ersten fünf Jahren. Ob die Beträge je Jahr oder kumuliert gelten, ist auf der Seite nicht erklärt.",
     "Kieferorthopädie: Basis laut Tarifübersicht nicht versichert (Kreuz); Exklusiv KIG 1 bis 2 60 %, KIG 3 bis 5 60 % für Mehrleistungen bis 350 € je Kiefer; Premium einmalig 90 % bis 2.500 € (auch nach dem 18. Lebensjahr). Keine Empfehlung markiert; Exklusiv als mittlere Stufe.",
-    "Geprüft am 29.11.2026 an der Tarifübersicht der Produktseite (Tabelle mit Haken und Kreuzen)."
+    "Geprüft am 27.12.2026 an der Tarifübersicht der Produktseite (Tabelle mit Haken und Kreuzen)."
   ]
 }

@@ -15,6 +15,7 @@
       "stufe": 1,
       "empfohlen": false,
       "werte": {
+        "grundsumme": "wählbar, bis 500.000 €",
         "progression": "225 bis 1.000 %",
         "abGrad": "ab 1 %",
         "unfallrente": "optional",
@@ -31,7 +32,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.ideal-versicherung.de/idam2.0/Dokumente/Produkte/IUS/Produktbeschreibung%20IDEAL%20UnfallSchutz.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "IDEAL UnfallSchutz Exklusiv",
@@ -39,6 +40,7 @@
       "stufe": 2,
       "empfohlen": false,
       "werte": {
+        "grundsumme": "wählbar, bis 500.000 €",
         "progression": "225 bis 1.000 %",
         "abGrad": "ab 1 %",
         "unfallrente": "optional",
@@ -55,7 +57,7 @@
         "tagegeld": "optional"
       },
       "quelle": "https://www.ideal-versicherung.de/idam2.0/Dokumente/Produkte/IUS/Produktbeschreibung%20IDEAL%20UnfallSchutz.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -64,7 +66,7 @@
   ],
   "offen": [
     "Zwei Produktlinien Klassik und Exklusiv (Produktbeschreibung prod_ius_nt9_0823, Stand 08/2023); keine Linie hervorgehoben.",
-    "Invaliditätsgrundsumme individuell wählbar, auf Seite und in der Produktbeschreibung nicht beziffert.",
+    "Invaliditätsgrundsumme individuell wählbar von 20.000 bis 500.000 €; Höchstsumme je Progression: 225 % 440.000 €, 350 % 280.000 €, 500 % 200.000 €, 1.000 % 100.000 € (Produktbeschreibung, Summenbegrenzungen).",
     "Progression wählbar 225 %, 350 %, 500 % oder 1.000 %; Exklusiv zusätzlich Baustein Progression+, Mitwirkung+, Gliedertaxe+.",
     "Unfallrente ab 50 % Invalidität, Krankenhaustagegeld mit Genesungsgeld, Tagegeld, Todesfallleistung, Schmerzensgeld und Unfallhilfe sind Zusatzbausteine.",
     "Mitwirkung von Vorerkrankungen: Klassik 50 %, Exklusiv 75 % (100 % mit Mitwirkung+).",

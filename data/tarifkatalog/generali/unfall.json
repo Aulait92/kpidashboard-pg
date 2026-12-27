@@ -17,13 +17,14 @@
       "werte": {
         "grundsumme": "wählbar",
         "progression": "1.000 % Plus",
+        "abGrad": "ab 1 %",
         "maxInvaliditaet": "10-fache Summe",
         "kosmetik": "bis 100.000 €",
         "bergung": "bis 100.000 €"
       },
       "bausteine": {},
       "quelle": "https://www.generali.de/privatkunden/gesundheit-freizeit/unfallversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -33,6 +34,6 @@
     "Generali veröffentlicht einen Tarif (Unfall Aktiv, Highlights für Personen bis 69 Jahre).",
     "Progression verbesserte 1000 % Plus: bis zur 10-fachen Versicherungssumme bei 100 % Invalidität; zusätzlich Mehrleistung 100.000 € bei 100 % Invalidität.",
     "Impfschäden und bestimmte Infektionen versichert; ob Zeckenstich darunter fällt, ist nicht genannt.",
-    "Leistung ab Invaliditätsgrad, Unfallrente, Krankenhaustagegeld, Todesfall und Sofortleistung nicht genannt. Assistance XXL zuwählbar."
+    "Leistung ab 1 % Invalidität laut Produktseite („Kapitalleistungen ab dem ersten Prozent einer Invalidität“). Unfallrente, Krankenhaustagegeld, Todesfall und Sofortleistung nicht genannt. Assistance XXL zuwählbar."
   ]
 }

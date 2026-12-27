@@ -20,14 +20,15 @@
         "neuwert": "3 Monate",
         "marder": "nein",
         "mallorca": "nein",
-        "gap": "nein"
+        "gap": "nein",
+        "werkstatt": "wählbar"
       },
       "bausteine": {
         "schutzbrief": "optional",
         "rabattschutz": "nein"
       },
       "quelle": "https://www.vgh.de/de/auto-mobilitaet/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Kfz-Versicherung Komfort",
@@ -40,14 +41,15 @@
         "neuwert": "18 Monate",
         "marder": "bis 10.000 €",
         "mallorca": "ja",
-        "gap": "ja"
+        "gap": "ja",
+        "werkstatt": "wählbar"
       },
       "bausteine": {
         "schutzbrief": "optional",
         "rabattschutz": "optional"
       },
       "quelle": "https://www.vgh.de/de/auto-mobilitaet/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Kfz-Versicherung Premium",
@@ -60,14 +62,15 @@
         "neuwert": "36 Monate",
         "marder": "bis 20.000 €",
         "mallorca": "ja",
-        "gap": "ja"
+        "gap": "ja",
+        "werkstatt": "wählbar"
       },
       "bausteine": {
         "schutzbrief": "optional",
         "rabattschutz": "optional"
       },
       "quelle": "https://www.vgh.de/de/auto-mobilitaet/kfz-versicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -80,6 +83,7 @@
     "VGH nennt Premium „unsere Empfehlung für neuere Fahrzeuge“.",
     "Kaskoleistungen je Stufe: Kaufwertentschädigung Komfort 12, Premium 18 Monate; Premium zusätzlich Wertminderung, Autoinhalt 1.000 €, Eigenschäden bis 100.000 €. Rabattschutz nur mit Autoschutzbrief, in Komfort und Premium.",
     "Zeichen der Leistungsübersicht am Zeichensatz entschlüsselt (18.11.2026): GAP ab Komfort, All-Risk-Deckung für den Akku nur in der Variante E-Premium, Mallorca-Police nicht in Basis. Verzicht auf den Einwand grober Fahrlässigkeit steht nicht in der Übersicht.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Werkstatt: „Werkstattservice“ (Auswahl der Werkstatt durch die VGH im Schadenfall, nicht für Leasingfahrzeuge) laut Leistungsübersicht in jeder Stufe auf Wunsch.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

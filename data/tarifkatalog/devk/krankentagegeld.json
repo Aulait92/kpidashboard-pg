@@ -16,12 +16,15 @@
       "empfohlen": false,
       "werte": {
         "ab-tag": "ab 43. Tag (wählbar)",
-        "wartezeit": "keine bei Unfall",
+        "wartezeit": "3 Monate, Unfall keine",
         "dauer": "zeitlich unbegrenzt",
-        "selbststaendige": "nein"
+        "selbststaendige": "nein",
+        "hoehe": "bis Nettoeinkommen",
+        "bu-ende": "endet mit BU",
+        "ausland": "Europa, nur stationär"
       },
       "quelle": "https://www.devk.de/produkte/krankenversicherung/krankentagegeld/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Krankentagegeld für Selbstständige (KT 15, KT 29)",
@@ -30,22 +33,26 @@
       "empfohlen": false,
       "werte": {
         "ab-tag": "ab 15. oder 29. Tag",
-        "wartezeit": "keine bei Unfall",
+        "wartezeit": "3 Monate, Unfall keine",
         "dauer": "zeitlich unbegrenzt",
-        "selbststaendige": "ja"
+        "selbststaendige": "ja",
+        "hoehe": "bis Nettoeinkommen",
+        "bu-ende": "endet mit BU",
+        "ausland": "Europa, nur stationär"
       },
       "quelle": "https://www.devk.de/produkte/krankenversicherung/krankentagegeld/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
     "https://www.devk.de/produkte/krankenversicherung/krankentagegeld/",
-    "https://medien.devk.de/assets/content/download/produkte/kranken/devk-krankentagegeld-produktinfo-08506-205-2024-11.pdf"
+    "https://medien.devk.de/assets/content/download/produkte/kranken/devk-krankentagegeld-produktinfo-08506-205-2024-11.pdf",
+    "https://medien.devk.de/assets/content/download/produkte/kranken/devk-krankenzusatz-kundeninfo-90039-2024-07.pdf"
   ],
   "offen": [
     "Stufen sind Zielgruppen, keine Leistungsstufen. Arbeitnehmer: Karenz ab dem 43., 92., 183. oder 365. Tag; Selbstständige ab dem 15. oder 29. Tag, bei stationärer Behandlung ab dem 3. Tag.",
-    "Höchstes Tagegeld nicht genannt (Gehaltsnachweis erst über 20 € je Tag).",
-    "Allgemeine Wartezeit nicht beziffert, sie entfällt bei Unfall. Ende bei Berufsunfähigkeit nicht genannt.",
-    "Geprüft am 13.12.2026 an Produktseite und Produktinformation der DEVK."
+    "Höchstes Tagegeld in Euro nicht genannt; laut Bedingungen (§ 4 AVB/KT) zusammen mit Krankengeld höchstens das Nettoeinkommen (Gehaltsnachweis erst über 20 € je Tag).",
+    "Bedingungen (Kundeninformation 90039, 07/2024): allgemeine Wartezeit 3 Monate, entfällt bei Unfall, Psychotherapie 8 Monate; Ende mit Eintritt der Berufsunfähigkeit, bei laufender Arbeitsunfähigkeit spätestens 3 Monate danach; im europäischen Ausland nur bei akuter stationärer Behandlung.",
+    "Geprüft am 27.12.2026 an Produktseite und Produktinformation der DEVK."
   ]
 }

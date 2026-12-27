@@ -18,13 +18,14 @@
         "verweisung": "ja",
         "prognose": "6 Monate",
         "nachversicherung": "ja, bis Alter 50",
-        "rueckwirkend": "ja, ab Eintritt",
+        "rueckwirkend": "ja, ohne Meldefrist",
         "weltweit": "ja",
         "teilzeit": "ja",
         "umorganisation": "eingeschränkt",
         "pflege": "ja, auch Demenz",
         "dynamik": "bis 5 % wählbar",
         "infektion": "ja",
+        "stundung": "ja, in Leistungsprüfung",
         "au": "nein"
       },
       "bausteine": {
@@ -32,7 +33,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.stuttgarter.de/einkommensabsicherung/berufsunfaehigkeit",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Die Stuttgarter BU PLUS premium (Tarif 91A)",
@@ -43,13 +44,14 @@
         "verweisung": "ja",
         "prognose": "6 Monate",
         "nachversicherung": "ja, bis Alter 50",
-        "rueckwirkend": "ja, ab Eintritt",
+        "rueckwirkend": "ja, ohne Meldefrist",
         "weltweit": "ja",
         "teilzeit": "ja",
         "umorganisation": "eingeschränkt",
         "pflege": "ja, auch Demenz",
         "dynamik": "bis 5 % wählbar",
         "infektion": "ja",
+        "stundung": "ja, in Leistungsprüfung",
         "au": "ja, bis 24 Monate"
       },
       "bausteine": {
@@ -57,7 +59,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.stuttgarter.de/einkommensabsicherung/berufsunfaehigkeit",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -70,10 +72,10 @@
     "Zwei Tarife: BU PLUS und BU PLUS premium (zusätzlich Zahlung bei Arbeitsunfähigkeit). Die Stuttgarter empfiehlt premium nur für den Fall, dass schon bei längerer Krankheit Schutz gewünscht ist; keine allgemeine Markierung, daher keine Empfehlung gesetzt.",
     "AU (nur premium): Rente schon ab 3 Monaten Arbeitsunfähigkeit bei Prognose weiterer 3 Monate oder nach 6 Monaten, rückwirkend ab dem ersten Tag, bis 24 Monate.",
     "Nachversicherung (easilife): ereignisunabhängig in den ersten 5 Jahren bis Alter 35, bei bestimmten Ereignissen bis Alter 50.",
-    "Rückwirkend: Rentenzahlung rückwirkend ab Eintritt der Berufsunfähigkeit (Broschüre); ob ohne Meldefrist, in den Bedingungen nicht geprüft.",
+    "Rückwirkend: Rentenzahlung rückwirkend ab Eintritt der Berufsunfähigkeit (Broschüre 1/2027); laut Bedingungen V91 und V91A (Stand 10/2026) besteht für die Anzeige des Versicherungsfalls keine Meldefrist.",
     "Umorganisation: Verzicht bei Betrieben unter 10 Vollzeitmitarbeitern oder Akademikern mit mindestens 90 % Innendienst; Umorganisationshilfe 6 Monatsrenten, höchstens 12.000 €.",
     "Zusätzlich: Leistung bei bestimmten schweren Krankheiten bis 15 Monate, volle Erwerbsminderung ab Alter 55, Überbrückungshilfe bis 6 Monatsrenten, garantierte Rentensteigerung bis 3 % wählbar.",
-    "Stundung möglich (schriftliche Vereinbarung, Stundungszinsen); Dauer nicht beziffert. Eine Pflegerente als Baustein ist nicht genannt.",
+    "Stundung: auf Antrag zinslos bis zur Entscheidung über die Leistungspflicht, höchstens 5 Jahre (V91); sonst nach Vereinbarung. Eine Pflegerente als Baustein ist nicht genannt.",
     "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
   ]
 }

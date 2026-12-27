@@ -24,14 +24,16 @@
         "pflege": "ja",
         "stundung": "bis 36 Monate",
         "dynamik": "wählbar",
-        "au": "nein"
+        "au": "nein",
+        "umorganisation": "unter 10 Mitarbeitern",
+        "infektion": "ja"
       },
       "bausteine": {
         "au": "nein",
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Berufsunfähigkeitsversicherung Premium-Plus",
@@ -48,14 +50,16 @@
         "pflege": "ja",
         "stundung": "bis 36 Monate",
         "dynamik": "wählbar",
-        "au": "bis 24 Monate"
+        "au": "bis 24 Monate",
+        "umorganisation": "unter 10 Mitarbeitern",
+        "infektion": "ja"
       },
       "bausteine": {
         "au": "inklusive",
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Berufsunfähigkeitsversicherung Premium-Exklusiv",
@@ -72,14 +76,16 @@
         "pflege": "ja",
         "stundung": "bis 36 Monate",
         "dynamik": "wählbar",
-        "au": "bis 36 Monate"
+        "au": "bis 36 Monate",
+        "umorganisation": "unter 10 Mitarbeitern",
+        "infektion": "ja"
       },
       "bausteine": {
         "au": "inklusive",
         "dynamik": "optional"
       },
       "quelle": "https://www.hannoversche.de/berufsunfaehigkeitsversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -92,8 +98,8 @@
     "Hannoversche markiert keinen Tarif; Premium-Plus als mittlere Stufe gesetzt. Kurznamen Plus und Exklusiv wie im Fließtext der Produktseite.",
     "AU-Klausel widersprüchlich: Produktübersicht (Stand 08.2026) nennt höchstens 24 Monate in Premium-Plus und 36 Monate in Premium-Exklusiv, die Produktseite für Plus und Exklusiv 36 Monate. Wert aus der Produktübersicht.",
     "Exklusiv zusätzlich: Soforthilfe bei Unfall (6 Monatsrenten), Krisen-Airbag bis 2.000 €, Rente bei schwerer Krankheit (18 Monate) und bei Rollstuhlbedarf, Besserstellung bei Berufswechsel, RLV-Anwartschaft.",
-    "Verzicht auf Umorganisation nicht genannt; es gibt eine Umorganisationshilfe für Selbstständige (bis 20 Monatsrenten, höchstens 30.000 €).",
-    "Infektionsklausel auf Produktseite und in der Produktübersicht nicht genannt.",
+    "Verzicht auf Umorganisation laut Bedingungen (Stand 08.2026) bei weniger als 10 Vollzeitmitarbeitern oder mindestens 90 % kaufmännischer, planerischer, leitender oder organisatorischer Tätigkeit; dazu Umorganisationshilfe für Selbstständige (bis 20 Monatsrenten, höchstens 30.000 €).",
+    "Infektionsklausel nur in den Bedingungen genannt: Tätigkeitsverbot nach § 31 Infektionsschutzgesetz von mehr als 6 Monaten.",
     "Pflege: Rente bei voraussichtlich 6 Monaten Pflegebedürftigkeit. Stundung zinslos insgesamt bis 36 Monate. Dynamik: Beitragsdynamik 1 bis 5 %, Leistungsdynamik 1 bis 3 %, in allen drei Tarifen.",
     "Starter-Tarif bis 35 Jahre (geringere Beiträge in den ersten 5 Jahren) ist eine Beitragsvariante, keine Stufe.",
     "Geprüft am 29.11.2026 an Produktseite und Produktübersicht bzw. Broschüre."

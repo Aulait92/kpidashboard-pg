@@ -23,14 +23,15 @@
         "gap": "nein",
         "elektro": "nein",
         "mallorca": "ja",
-        "rabattschutz": "optional"
+        "rabattschutz": "optional",
+        "werkstatt": "optional"
       },
       "bausteine": {
         "schutzbrief": "optional",
         "rabattschutz": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/mobilitaet/kfz-versicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Kfz-Versicherung Premium",
@@ -54,7 +55,7 @@
         "rabattschutz": "optional"
       },
       "quelle": "https://www.wuerttembergische.de/mobilitaet/kfz-versicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -65,8 +66,8 @@
     "Quelle: Tarifvergleich der Produktseite (Abruf 17.11.2026); Württembergische markiert Premium mit „Tipp“.",
     "Grobe Fahrlässigkeit in Teil- und Vollkasko, gilt nicht bei Diebstahl, Alkohol oder Drogen. Personenschäden höchstens 15 Mio. € je Person.",
     "Neu- bzw. Kaufpreisentschädigung nach Totalschaden; Premium auch bei Leasing mit Reinvestitionsklausel, mit Kasko+ bis 48 Monate.",
-    "Werkstattbindung: Schadenservice+ im Premiumschutz zuwählbar (mit Nachlass auf den Kaskobeitrag); für Kompakt nicht ausdrücklich genannt.",
+    "Werkstattbindung: Schadenservice+ in beiden Produktlinien zuwählbar, Teil- und Vollkasko (15 % Nachlass auf den Kaskobeitrag). Rabattschutz ab Schadenfreiheitsklasse ½.",
     "Rabattschutz, Schutzbrief und Fahrerschutz als Zusatzbausteine genannt, Zuordnung je Stufe nicht ausdrücklich. Premium zusätzlich Ausland-Schaden-Schutz, Brems-, Betriebs- und Bruchschäden.",
-    "Geprüft am 13.12.2026 an der Leistungstabelle der Produktseite auf wuerttembergische.de."
+    "Geprüft am 27.12.2026 an der Leistungstabelle der Produktseite auf wuerttembergische.de."
   ]
 }

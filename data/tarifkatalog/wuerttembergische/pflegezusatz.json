@@ -20,13 +20,14 @@
         "dynamik": "4 % jährlich bis 70",
         "pg5": "1.500 € (amb. 1.100 €)",
         "ab-pg": "ab Pflegegrad 2",
-        "einmal": "nein"
+        "einmal": "nein",
+        "wartezeit": "keine"
       },
       "bausteine": {
         "dynamik": "inklusive"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-pflegezusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Pflegezusatz Komfort",
@@ -39,13 +40,14 @@
         "dynamik": "4 % jährlich bis 70",
         "pg5": "1.750 € (amb. 1.300 €)",
         "ab-pg": "ab Pflegegrad 2",
-        "einmal": "2.000 €"
+        "einmal": "2.000 €",
+        "wartezeit": "keine"
       },
       "bausteine": {
         "dynamik": "inklusive"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-pflegezusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Pflegezusatz Premium",
@@ -58,13 +60,14 @@
         "dynamik": "4 % jährlich bis 70",
         "pg5": "2.050 € (amb. 1.500 €)",
         "ab-pg": "ab Pflegegrad 1",
-        "einmal": "4.000 €"
+        "einmal": "4.000 €",
+        "wartezeit": "keine"
       },
       "bausteine": {
         "dynamik": "inklusive"
       },
       "quelle": "https://www.wuerttembergische.de/gesundheit/private-pflegezusatzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -75,7 +78,7 @@
     "Quelle: Tarifvergleich und Leistungen je Pflegegrad auf der Produktseite (Abruf 17.11.2026). Keine Stufe markiert, Komfort als mittlere Stufe.",
     "Monatsgeld stationär in Pflegegrad 2 bis 5 gleich (1.500, 1.750 bzw. 2.050 €); ambulant gestaffelt (Pflegegrad 2: 350, 550 bzw. 750 €). Pflegegrad 1 nur Premium 200 €.",
     "Pflege-Einmalleistung bei erstmaliger Pflegebedürftigkeit ab Pflegegrad 2. Premium zusätzlich Pflege-Airbag 1.500 €.",
-    "Dynamik ab dem 4. Versicherungsjahr auf Wunsch. Wartezeit und Demenzregelung nicht genannt.",
-    "Geprüft am 13.12.2026 an der Leistungstabelle der Produktseite auf wuerttembergische.de."
+    "Dynamik ab dem 4. Versicherungsjahr auf Wunsch. Wartezeiten entfallen laut Bedingungen (AVB Pflegezusatz, zu § 3). Demenzregelung nicht genannt.",
+    "Geprüft am 27.12.2026 an der Leistungstabelle der Produktseite auf wuerttembergische.de."
   ]
 }

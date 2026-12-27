@@ -25,7 +25,7 @@
         "lasik": "einmalig 200 €"
       },
       "quelle": "https://www.da-direkt.de/krankenzusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Krankenzusatzversicherung Premium",
@@ -43,7 +43,7 @@
         "lasik": "einmalig 300 €"
       },
       "quelle": "https://www.da-direkt.de/krankenzusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Krankenzusatzversicherung Premium Plus",
@@ -61,7 +61,7 @@
         "lasik": "einmalig 500 €"
       },
       "quelle": "https://www.da-direkt.de/krankenzusatzversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -71,9 +71,9 @@
   ],
   "offen": [
     "Drei Tarife Komfort, Premium, Premium Plus mit gleichen Leistungen; sie unterscheiden sich nur in der Höhe des jährlichen Gesundheitsbudgets.",
-    "Gesundheitsbudget ab dem 3. Jahr: Komfort 700 €, Premium 1.000 €, Premium Plus 2.000 € (1. Jahr 500, 600 bzw. 1.200 €).",
+    "Gesundheitsbudget (1., 2., ab 3. Jahr): Komfort 300, 400, 500 €, Premium 600, 800, 1.000 €, Premium Plus 1.200, 1.600, 2.000 € laut Budgettabelle der Produktseite und Tarifblatt (Fassung 01.04.2024). Widerspruch: Der Einleitungstext derselben Seite nennt für Komfort 500, 600, 700 €; bitte beim Anbieter klären.",
     "Alle ambulanten Leistungen (Vorsorge, Impfungen, Heil- und Hilfsmittel, Arzneimittel, Zuzahlungen) laufen über das Budget; Heilpraktiker als Naturheilverfahren mit eigener Grenze.",
     "Krankenhausleistungen (Notfall-Leistungen) desselben Tarifs siehe Datei krankenhauszusatz.",
-    "Geprüft am 13.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
+    "Geprüft am 27.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
   ]
 }

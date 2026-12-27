@@ -24,14 +24,15 @@
         "kosmetik": "bis 50.000 €",
         "bergung": "bis 50.000 €",
         "zecken": "ja",
-        "gliedertaxe": "nein"
+        "gliedertaxe": "nein",
+        "todesfall": "optional"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/existenzsicherung/unfallversicherung.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Classic mit Unfall PLUS",
@@ -48,14 +49,15 @@
         "kosmetik": "bis 100.000 €",
         "bergung": "bis 100.000 €",
         "zecken": "ja",
-        "gliedertaxe": "optional"
+        "gliedertaxe": "optional",
+        "todesfall": "optional"
       },
       "bausteine": {
         "rente": "optional",
         "tagegeld": "optional"
       },
       "quelle": "https://www.huk.de/gesundheit-vorsorge-vermoegen/existenzsicherung/unfallversicherung.html",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -67,6 +69,6 @@
     "Unfallrente ab 50 % Invalidität, auf Wunsch alternativ oder zusätzlich zur Invaliditätsleistung vereinbar; Höhe frei.",
     "Sofortleistung bei bestimmten schweren Verletzungen 20 % der Versicherungssumme, mindestens 10.000 €, höchstens 20.000 €; Unfall PLUS zusätzlich bis 1.500 € bei Knochenbrüchen.",
     "Verbesserte Gliedertaxe (mindestens 20 % höhere Werte) nur mit Unfall PLUS, auf Wunsch gegen Mehrbeitrag.",
-    "Todesfallleistung und Krankenhaustagegeld-Höhe nicht beziffert; weiterer Baustein Unfall-Schutzbrief."
+    "Todesfallleistung laut Produktseite vereinbar („Invaliditätsleistung, Todesfall-Leistung und Unfallrente können vereinbart werden“), Höhe wie beim Krankenhaustagegeld nicht beziffert; weiterer Baustein Unfall-Schutzbrief."
   ]
 }

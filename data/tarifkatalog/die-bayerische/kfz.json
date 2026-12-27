@@ -20,14 +20,15 @@
         "neuwert": "nein",
         "marder": "nein",
         "mallorca": "ja",
-        "werkstatt": "optional, 15 % günstiger"
+        "werkstatt": "optional, 15 % günstiger",
+        "gap": "optional"
       },
       "bausteine": {
         "schutzbrief": "optional",
         "rabattschutz": "optional"
       },
       "quelle": "https://www.diebayerische.de/kfz-versicherung/autoversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Autoversicherung Komfort",
@@ -40,14 +41,15 @@
         "neuwert": "18 Monate (optional)",
         "marder": "bis 3.000 € (Zuschlag)",
         "mallorca": "ja",
-        "werkstatt": "optional, 15 % günstiger"
+        "werkstatt": "optional, 15 % günstiger",
+        "gap": "optional"
       },
       "bausteine": {
         "schutzbrief": "optional",
         "rabattschutz": "optional"
       },
       "quelle": "https://www.diebayerische.de/kfz-versicherung/autoversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Autoversicherung Prestige",
@@ -60,14 +62,15 @@
         "neuwert": "36 Monate (optional)",
         "marder": "bis 20.000 € (Zuschlag)",
         "mallorca": "ja",
-        "werkstatt": "optional, 15 % günstiger"
+        "werkstatt": "optional, 15 % günstiger",
+        "gap": "optional"
       },
       "bausteine": {
         "schutzbrief": "optional",
         "rabattschutz": "optional"
       },
       "quelle": "https://www.diebayerische.de/kfz-versicherung/autoversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -79,6 +82,6 @@
     "Deckungssumme der Kfz-Haftpflicht steht im Versicherungsschein, auf Seite und in den AKB nicht beziffert.",
     "Grobe Fahrlässigkeit: Verzicht in der Kasko außer bei Entwendung und Alkohol oder Drogen (AKB A.2.9.1). Neupreisentschädigung „sofern abgeschlossen“ bei Totalschaden innerhalb 18 (Komfort) bzw. 36 Monaten (Prestige).",
     "Tierbiss-Folgeschäden auf Antrag gegen Zuschlag (Komfort 3.000 €, Prestige 20.000 €); Kurzschluss-Folgeschäden in Komfort und Prestige inklusive. Sonderzubehör 2.500/7.500/20.000 €. GAP-Deckung und Best-Leistungs-Garantie optional.",
-    "Geprüft am 13.12.2026 an Produktseite, Highlightblatt bzw. Leistungsübersicht des Risikoträgers."
+    "Geprüft am 27.12.2026 an Produktseite, Highlightblatt bzw. Leistungsübersicht des Risikoträgers."
   ]
 }

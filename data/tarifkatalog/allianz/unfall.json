@@ -29,7 +29,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/vorsorge/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Smart",
@@ -51,7 +51,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/vorsorge/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Komfort",
@@ -73,7 +73,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/vorsorge/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Unfallversicherung Premium",
@@ -95,7 +95,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.allianz.de/vorsorge/unfallversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -103,7 +103,7 @@
     "https://goa-eportale.allianz.de/MMS/--2/MMS--2465Z0.pdf.download.pdf"
   ],
   "offen": [
-    "Invaliditätssumme, Unfallrente und Krankenhaustagegeld wie im Tarifvergleich der Produktseite; ob sie im Rechner frei wählbar sind, ist nicht belegt.",
+    "Invaliditätssumme, Unfallrente und Krankenhaustagegeld wie im Tarifvergleich der Produktseite; laut Produktsteckbrief MMS--2465Z0 (01/2026) ist die Invaliditätssumme in jedem Tarif wählbar, Unfallrente und Krankenhaustagegeld sind als Ergänzung genannt.",
     "Verbesserte Gliedertaxe nicht belegt.",
     "Allianz kennzeichnet keine Empfehlung; Komfort als mittlere Stufe gesetzt."
   ]

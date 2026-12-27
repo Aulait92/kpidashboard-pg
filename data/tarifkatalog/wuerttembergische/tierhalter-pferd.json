@@ -21,10 +21,13 @@
         "flurschaden": "ja",
         "fohlen": "bis 36 Monate",
         "geliehen": "Anhänger 10.000 €",
-        "ausland": "weltweit bis 5 Jahre"
+        "ausland": "weltweit bis 5 Jahre",
+        "forderungsausfall": "ja",
+        "neuwert": "bis 10.000 €",
+        "nebenberuf": "bis 25.000 € Einnahmen"
       },
       "quelle": "https://www.wuerttembergische.de/freizeit/pferdehaftpflichtversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -35,7 +38,7 @@
   "offen": [
     "Ein Tarif mit wählbarer Versicherungssumme (10, 20 oder 50 Mio. € pauschal, höchstens 15 Mio. € je geschädigter Person). Werte von der Produktseite (Abruf 17.11.2026).",
     "Mietsachschäden an Gebäuden, Stall- und Pferdeboxen sowie Koppelzäunen; geliehene oder gemietete Pferdeanhänger bis 10.000 €. Hüter und Fremdreiter mitversichert.",
-    "Selbstbeteiligung nicht veröffentlicht. Forderungsausfall nur als Ratgeberthema erwähnt, nicht als Leistung der Pferdehaftpflicht.",
-    "Geprüft am 13.12.2026 an Produktseite und Bedingungen auf wuerttembergische.de."
+    "Selbstbeteiligung nicht veröffentlicht. Ausfalldeckung laut Produktseite und Bedingungen (Teil A3) enthalten. Neuwert bis 10.000 € für Sachen bis 2 Jahre alt (Ziffer 6.21); gewerbliche Nutzung bis 25.000 € Einnahmen im Jahr (Ziffer 6.20).",
+    "Geprüft am 27.12.2026 an Produktseite und Bedingungen auf wuerttembergische.de."
   ]
 }

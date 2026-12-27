@@ -23,7 +23,9 @@
         "vsWelt": "350.000 €",
         "telefon": "ja",
         "opfer": "ja",
-        "straf": "ja"
+        "straf": "ja",
+        "wartezeit": "3 Monate (teilweise)",
+        "kaution": "ja, Höhe laut Vertrag"
       },
       "bausteine": {
         "beruf": "optional",
@@ -32,7 +34,7 @@
         "vermieter": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/recht-haftpflicht/rechtsschutzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Rechtsschutz mit LeistungPlus",
@@ -49,7 +51,9 @@
         "privatPlus": "Beratung bis 1.000 €",
         "telefon": "ja",
         "opfer": "ja",
-        "straf": "ja"
+        "straf": "ja",
+        "wartezeit": "3 Monate (teilweise)",
+        "kaution": "ja, Höhe laut Vertrag"
       },
       "bausteine": {
         "beruf": "optional",
@@ -58,7 +62,7 @@
         "vermieter": "optional"
       },
       "quelle": "https://www.vpv.de/produkte/recht-haftpflicht/rechtsschutzversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -68,9 +72,9 @@
   ],
   "offen": [
     "VPV verkauft Rechtsschutz als Bausteinsystem (Privat, Beruf, Verkehr, Wohnen selbst genutzt, Wohnen vermietet) plus Baustein LeistungPlus; die beiden Stufen sind ohne bzw. mit LeistungPlus.",
-    "Strafkaution, Selbstbeteiligung und Wartezeiten (außer Verkehr ohne Wartezeit) nicht auf der Produktseite; Bedingungen ARB 2026 nicht ausgewertet.",
+    "Wartezeit 3 Monate für Arbeits-, Wohnungs- und Grundstücks- sowie Vertrags- und Sachenrecht, nicht im Verkehrsbereich (Bedingungen 8.1.1). Strafkaution als zinsloses Darlehen bis zur im Vertrag vereinbarten Höhe (6.3.6), Betrag und Selbstbeteiligung nicht genannt.",
     "Weltweit: ohne LeistungPlus bis 350.000 € bei Auslandsaufenthalt bis 3 Jahre, mit LeistungPlus bis 500.000 € bis 5 Jahre.",
     "LeistungPlus zusätzlich: Arbeitgeberinsolvenz bis 1.500 €, 500 € für Testament und Vorsorgevollmacht.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

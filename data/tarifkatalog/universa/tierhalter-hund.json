@@ -21,11 +21,12 @@
         "welpen": "bis 1 Jahr",
         "geliehen": "nein",
         "neuwert": "nein",
-        "ausland": "bis 5 Jahre weltweit"
+        "ausland": "bis 5 Jahre weltweit",
+        "forderungsausfall": "nein"
       },
       "bausteine": {},
       "quelle": "https://www.universa.de/site/assets/files/113024/076-108-leistungsvergleich-flexxprotect_08_2026.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "FLEXXprotect allround mit Hundehalter-Haftpflicht",
@@ -39,11 +40,12 @@
         "welpen": "bis 1 Jahr",
         "geliehen": "bis 10.000 €",
         "neuwert": "nein",
-        "ausland": "bis 5 Jahre weltweit"
+        "ausland": "bis 5 Jahre weltweit",
+        "forderungsausfall": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.universa.de/site/assets/files/113024/076-108-leistungsvergleich-flexxprotect_08_2026.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "FLEXXprotect best mit Hundehalter-Haftpflicht",
@@ -62,7 +64,7 @@
       },
       "bausteine": {},
       "quelle": "https://www.universa.de/site/assets/files/113024/076-108-leistungsvergleich-flexxprotect_08_2026.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -73,7 +75,7 @@
   "offen": [
     "Hundehalter-Haftpflicht als Baustein zur Privat-Haftpflicht FLEXXprotect (Werte aus dem Leistungsvergleich 08.2026). Daneben gibt es eine eigenständige Tierhalter-Haftpflicht mit 1 Mio. € (Vermögensschäden bis 25.000 €) oder 10 Mio. € pauschal.",
     "Selbstbeteiligung: in der Privat-Haftpflicht 150 € wählbar, für den Baustein nicht gesondert genannt. Welpen ab Geburt bis zum 1. Lebensjahr, wenn das Muttertier versichert ist.",
-    "Mietsachschäden an gemieteten Wohnräumen in allen Stufen (Haken gelesen). Forderungsausfall bei Schädigung des Hundes durch Dritte: allround nicht lesbar, best auch bei Vorsatz.",
-    "Geprüft am 18.11.2026, 29.11.2026 und 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Mietsachschäden an gemieteten Wohnräumen in allen Stufen (Haken gelesen). Forderungsausfall bei Schädigung des Hundes durch Dritte: easy nicht, allround ja, best auch bei Vorsatz (am 27.12.2026 am Bild gelesen).",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

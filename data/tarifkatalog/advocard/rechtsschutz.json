@@ -22,7 +22,10 @@
         "telefon": "ja",
         "beruf": "optional",
         "verkehr": "optional",
-        "wohnen": "optional"
+        "wohnen": "optional",
+        "vsWelt": "1 Mio. €",
+        "opfer": "ja",
+        "straf": "ja, erweitert"
       },
       "bausteine": {
         "beruf": "optional",
@@ -30,7 +33,7 @@
         "wohnen": "optional"
       },
       "quelle": "https://www.advocard.de/privatrechtsschutz/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "ADVOCARD-360°-PRIVAT",
@@ -45,27 +48,30 @@
         "telefon": "ja",
         "beruf": "ja",
         "verkehr": "ja",
-        "wohnen": "ja"
+        "wohnen": "ja",
+        "vsWelt": "1 Mio. €",
+        "opfer": "ja",
+        "straf": "ja, erweitert"
       },
       "bausteine": {
         "beruf": "inklusive",
         "verkehr": "inklusive",
         "wohnen": "inklusive"
       },
-      "quelle": "https://www.advocard.de/privatrechtsschutz/",
-      "stand": "2026-12-13"
+      "quelle": "https://www.advocard.de/360-grad/",
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
     "https://www.advocard.de/privatrechtsschutz/",
-    "https://www.advocard.de/privatrechtsschutz/?file=files/userdata/content/pdf/bfsg/advocard_bfsg-produktinfo.pdf&cid=4511"
+    "https://www.advocard.de/privatrechtsschutz/?file=files/userdata/content/pdf/bfsg/advocard_bfsg-produktinfo.pdf&cid=4511",
+    "https://www.advocard.de/360-grad/"
   ],
   "offen": [
-    "Quelle: Produktseite advocard.de (Abruf 16.11.2026, geprüft 29.11.2026). Leistungsübersicht und Bedingungen sind dort nicht als PDF verlinkt.",
+    "Quelle: Produktseite advocard.de (Privat-Rechtsschutz und Seite 360°, Abruf 27.12.2026). Leistungsübersicht und Bedingungen sind dort nicht als PDF verlinkt.",
     "Zwei Stufen: Privat-Modul mit wählbaren Modulen Beruf, Verkehr, Wohnung (Tarifcodes P, PB, PV, PW usw.) und das Komplettpaket ADVOCARD-360°-PRIVAT (PVW360, PBVW360). Die Produktseite empfiehlt 360°.",
-    "Unterschiede der 360°-Leistungen über die Module hinaus sind nicht im Einzelnen belegt.",
-    "Weltweite Deckung bis 1 Mio. € ohne zeitliche Begrenzung genannt, Zuordnung je Stufe nicht belegt.",
-    "Wartezeit 3 Monate, sofern nicht anders vermerkt; Verkehrs-Rechtsschutz ohne Wartezeit. Selbstbeteiligung nicht belegt.",
-    "Opfer-Rechtsschutz in der Leistungsliste genannt, Zuordnung je Stufe nicht belegt."
+    "360° enthält über die Module hinaus eine vorsorgliche anwaltliche Beratung bis 1.000 € pro Jahr, auch zu nicht versicherten Themen (Seite 360°).",
+    "Weltweit 1 Mio. € auf beiden Produktseiten genannt (Privat-Rechtsschutz und 360°). Der Privat-Rechtsschutz ist nicht einzeln abschließbar, nur mit Beruf, Verkehr oder Wohnung.",
+    "Wartezeit 3 Monate, sofern nicht anders vermerkt; Verkehrs-Rechtsschutz ohne Wartezeit. Selbstbeteiligung nicht belegt."
   ]
 }

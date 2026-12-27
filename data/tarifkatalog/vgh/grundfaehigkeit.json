@@ -23,7 +23,7 @@
         "ernst": "nein"
       },
       "quelle": "https://www.vgh.de/de/unfall-vorsorge/berufsunfaehigkeitsversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "GrundfähigkeitsSchutz ab 15 Jahre Komfort",
@@ -33,13 +33,16 @@
       "werte": {
         "prognose": "6 Monate",
         "psyche": "nein",
-        "pflege": "ab PG 3"
+        "pflege": "ab PG 3",
+        "nachversicherung": "ja",
+        "weltweit": "ja",
+        "dynamik": "optional"
       },
       "bausteine": {
         "ernst": "nein"
       },
       "quelle": "https://www.vgh.de/de/unfall-vorsorge/berufsunfaehigkeitsversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "GrundfähigkeitsSchutz ab 15 Jahre Premium",
@@ -49,13 +52,16 @@
       "werte": {
         "prognose": "6 Monate",
         "psyche": "ja, schwere Erkrankung",
-        "pflege": "ab PG 3"
+        "pflege": "ab PG 3",
+        "nachversicherung": "ja",
+        "weltweit": "ja",
+        "dynamik": "optional"
       },
       "bausteine": {
         "ernst": "inklusive"
       },
       "quelle": "https://www.vgh.de/de/unfall-vorsorge/berufsunfaehigkeitsversicherung",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -66,7 +72,7 @@
     "VGH Versicherungen (Niedersachsen, vgh.de). Werte aus dem Tarifvergleich der Produktseite, Abruf 17.11.2026.",
     "In den Tarifvergleichen steht ein Strich für „nicht enthalten“; so erfasst.",
     "Drei Varianten: Kinder (ab Geburt bis 14, zusätzlich Schwerbehinderung), ab 15 Komfort, ab 15 Premium (Psyche: schwere Depressionen und Schizophrenie; schwere Krankheiten als Kapitalzahlung). Keine Empfehlung; Komfort als mittlere Stufe.",
-    "Anzahl der versicherten Grundfähigkeiten, Nachversicherung und weltweiter Schutz nicht im Tarifvergleich. Leistung bei Krankschreibung ab 6 Jahren bis 36 Monate.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Anzahl der versicherten Grundfähigkeiten nicht beziffert. Weltweiter Schutz, Nachversicherung (erste 5 Jahre ohne Anlass bis 35, bei Ereignissen bis 50) und Dynamik laut Leistungsübersicht (Stand 06/2026, Spalten Komfort und Premium); für die Kindervariante nicht getrennt ausgewiesen. Leistung bei Krankschreibung ab 6 Jahren bis 36 Monate.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

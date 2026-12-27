@@ -20,7 +20,7 @@
         "kapital": "ja"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/private-rente/Prospekt-CleVesto-Favorites.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Helvetia CleVesto Select",
@@ -28,12 +28,12 @@
       "stufe": 2,
       "empfohlen": true,
       "werte": {
-        "anlage": "über 300 Fonds",
-        "flexibel": "Entnahmen jederzeit",
+        "anlage": "rund 300 Fonds",
+        "flexibel": "Zuzahlung, Entnahme",
         "kapital": "ja"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/private-rente/Prospekt-CleVesto-Select.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Baloise Best Invest (Fondsrente)",
@@ -54,7 +54,7 @@
         "dynamik": "optional"
       },
       "quelle": "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/private-rente-best-invest/Produktsteckbrief-Baloise-Best-Invest--BAL8813-.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -66,8 +66,8 @@
     "https://www.helvetia.de/dam/helvetia-de/privatkunden/de/documents/private-rente/L-FSX-bed-clevesto-select.pdf"
   ],
   "offen": [
-    "CleVesto Favorites und Select: Helvetia schweizerische Lebensversicherungs-AG (Prospekte 04.25 bzw. 11.24). Best Invest: Risikoträger Baloise Lebensversicherung AG Deutschland (früher Basler), seit der Fusion auf helvetia.de angeboten.",
-    "Die Stufen sind unterschiedliche Fondsrenten, keine Leistungsstufen. Keine Markierung; Select als mittlere Stufe gesetzt. Favorites ab 30 € im Monat mit flexibler Laufzeit; Select als Whole-Life-Tarif mit Auszahlplan und fünf gemanagten Anlagestrategien.",
+    "CleVesto Favorites und Select: Helvetia schweizerische Lebensversicherungs-AG (Prospekte BAL 8906, Stand 11.26, bzw. BAL 8898, Stand 09.26). Best Invest: Risikoträger Baloise Lebensversicherung AG Deutschland (früher Basler), seit der Fusion auf helvetia.de angeboten.",
+    "Die Stufen sind unterschiedliche Fondsrenten, keine Leistungsstufen. Keine Markierung; Select als mittlere Stufe gesetzt. Favorites ab 30 € im Monat mit flexibler Laufzeit; Select als Whole-Life-Tarif mit Auszahlplan und fünf gemanagten Anlagestrategien, dazu ein Sicherungsguthaben ohne direkte Kursschwankungen.",
     "CleVesto: Beitragsgarantie, Rentenfaktor, Hinterbliebenenschutz und Beitragspause in den Prospekten nicht beziffert (Bedingungen FSI, FSG, FSX nicht ausgewertet).",
     "Beitragsgarantie: bei Vertragsabschluss 0 bis 90 % des Anlagebeitrags im Garantievermögen, später bis 100 %; ohne Garantievermögen keine garantierte Mindestleistung. Garantierter Rentenfaktor ohne Zahl.",
     "Hinterbliebene: Rentengarantiezeit bis Alter 90, Hinterbliebenenrente 60 bis 100 % oder Kapitaloption wählbar. Effektivkosten nicht ausgewertet. Keine Renditeangaben."

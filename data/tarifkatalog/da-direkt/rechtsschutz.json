@@ -24,14 +24,15 @@
         "sb": "150, 250 oder 500 €",
         "wartezeit": "3 Monate",
         "opfer": "nein",
-        "telefon": "ja"
+        "telefon": "ja",
+        "straf": "ja"
       },
       "bausteine": {
         "verkehr": "optional",
         "wohnen": "optional"
       },
       "quelle": "https://www.da-direkt.de/rechtsschutzversicherung/privat-und-berufsrechtsschutz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Privat- und Berufs-Rechtsschutz Komfort",
@@ -48,14 +49,15 @@
         "sb": "150, 250 oder 500 €",
         "wartezeit": "3 Monate",
         "opfer": "ja",
-        "telefon": "ja"
+        "telefon": "ja",
+        "straf": "ja"
       },
       "bausteine": {
         "verkehr": "optional",
         "wohnen": "optional"
       },
       "quelle": "https://www.da-direkt.de/rechtsschutzversicherung/privat-und-berufsrechtsschutz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Privat- und Berufs-Rechtsschutz Top",
@@ -72,14 +74,15 @@
         "sb": "150, 250 oder 500 €",
         "wartezeit": "3 Monate",
         "opfer": "ja",
-        "telefon": "ja"
+        "telefon": "ja",
+        "straf": "ja"
       },
       "bausteine": {
         "verkehr": "optional",
         "wohnen": "optional"
       },
       "quelle": "https://www.da-direkt.de/rechtsschutzversicherung/privat-und-berufsrechtsschutz",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -94,6 +97,6 @@
     "Arbeits-Rechtsschutz ausschließbar. Selbstbeteiligung je Fall wählbar, geringer bei von DA Direkt vermitteltem Anwalt.",
     "Wartezeit 3 Monate für Arbeits-, Vertrags-, Steuer- und Sozial-Rechtsschutz; entfällt bei lückenloser Vorversicherung.",
     "Weltweit: Basis 6 Wochen privat, Komfort 3 Monate, Top 2 Jahre (auch beruflich).",
-    "Geprüft am 13.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
+    "Geprüft am 27.12.2026 an Tariftabellen der Produktseiten und den verlinkten Übersichten von DA Direkt."
   ]
 }

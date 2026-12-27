@@ -19,11 +19,12 @@
         "sb": "ohne oder 150 €",
         "miete": "ja",
         "welpen": "bis 12 Monate",
-        "ausland": "weltweit"
+        "ausland": "weltweit",
+        "fremdhueter": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.mecklenburgische.de/pdfs/produkte/kundeninformationen/privat/recht-haftung/tierhalterhaftpflicht_kundeninfo.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -32,9 +33,9 @@
     "https://www.mecklenburgische.de/pdfs/produkte/vertragsinformationen/haftpflichtversicherung_vertragsinformationen.pdf"
   ],
   "offen": [
-    "Ein Tarif laut Kundeninformation Tierhalter-Haftpflicht. Fremde Hüter in der Kundeninformation nicht ausdrücklich genannt (Halter und Hüter haften laut Gesetz). Forderungsausfall nur über den Baustein Eigenschäden der Privathaftpflicht.",
+    "Ein Tarif laut Kundeninformation Tierhalter-Haftpflicht. Nicht gewerbsmäßige Tierhüter laut Bedingungen (Ziffer 1.2) mitversichert. Forderungsausfall nur über den Baustein Eigenschäden der Privathaftpflicht.",
     "Mietsachschäden: gemietete Wohnräume; Einrichtung von Hotelzimmern und Ferienwohnungen bis 100.000 €. Selbstbeteiligung 150 € je Sach- und Vermögensschaden wählbar (20 % Nachlass).",
     "Nachlässe: 10 % in Kombination mit der Privathaftpflicht, 25 % ab 55 Jahren, 50 % für jeden weiteren Hund.",
-    "Geprüft am 18.11., 29.11., 06.12. und 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen; Widersprüche zwischen Quellen siehe oben."
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen; Widersprüche zwischen Quellen siehe oben."
   ]
 }

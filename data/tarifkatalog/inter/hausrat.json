@@ -22,7 +22,8 @@
         "bargeld": "1.500 €",
         "ueberspannung": "bis 10 % der VS",
         "auto": "bis 750 € (Inland)",
-        "hotel": "100 €/Tag, 200 Tage"
+        "hotel": "100 €/Tag, 200 Tage",
+        "diebstahl": "Trickdiebstahl 750 €"
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -31,7 +32,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.inter.de/produkte/sach-und-haftpflicht/hausratversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Hausrat Exklusiv",
@@ -46,7 +47,8 @@
         "bargeld": "1.500 €",
         "ueberspannung": "bis 30 % der VS",
         "auto": "bis 750 € (Inland)",
-        "hotel": "100 €/Tag, 200 Tage"
+        "hotel": "100 €/Tag, 200 Tage",
+        "diebstahl": "Trickdiebstahl bis VS"
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -55,7 +57,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.inter.de/produkte/sach-und-haftpflicht/hausratversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Hausrat Premium",
@@ -72,7 +74,8 @@
         "ueberspannung": "bis 100 % der VS",
         "auto": "bis 3.000 € weltweit",
         "hotel": "200 €/Tag, 365 Tage",
-        "aussen": "bis 12 Monate"
+        "aussen": "bis 12 Monate",
+        "diebstahl": "Trickdiebstahl bis VS"
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -81,7 +84,7 @@
         "notfall": "optional"
       },
       "quelle": "https://www.inter.de/produkte/sach-und-haftpflicht/hausratversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -89,8 +92,8 @@
   ],
   "offen": [
     "Grobe Fahrlässigkeit: Kopf der Seite „beitragsfrei mitversichert“, volle Leistung laut Vorteilsliste nur im Premium; Grenze in Basis und Exklusiv nicht genannt.",
-    "Einfacher Diebstahl in der Wohnung nicht als eigener Punkt genannt; Trickdiebstahl aus der Wohnung Basis bis 750 €, Exklusiv und Premium bis 100 % der VS.",
+    "Einfacher Diebstahl: nur Trickdiebstahl genannt, anderer einfacher Diebstahl in der Wohnung nicht; Trickdiebstahl aus der Wohnung Basis bis 750 €, Exklusiv und Premium bis 100 % der VS.",
     "Fahrraddiebstahl, Elementar, Glas und Notfall-Schutzbrief als Zusatzbausteine zu allen Tarifstufen. Phishing nur Premium. Keine Empfehlung markiert; Exklusiv als mittlere Stufe.",
-    "Geprüft am 29.11.2026 an der Tarifübersicht der Produktseite (Tabelle mit Haken und Kreuzen)."
+    "Geprüft am 27.12.2026 an der Tarifübersicht der Produktseite (Tabelle mit Haken und Kreuzen)."
   ]
 }

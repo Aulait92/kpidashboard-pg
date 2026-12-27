@@ -22,8 +22,8 @@
         "schutzbrief": "optional",
         "rabattschutz": "optional"
       },
-      "quelle": "https://www.zurich.de/-/media/project/zwp/germany/docs/privatkunden/fahrzeuge/zurichgruppe_vi_kfz_basis_top_213130280.pdf",
-      "stand": "2026-12-13",
+      "quelle": "https://www.zurich.de/-/media/project/zwp/germany/br/documents/verbraucherinformationen/213130280_kfz-basis-top_2019_10.pdf",
+      "stand": "2026-12-27",
       "ungeprueft": true
     },
     {
@@ -41,21 +41,22 @@
         "schutzbrief": "optional",
         "rabattschutz": "optional"
       },
-      "quelle": "https://www.zurich.de/-/media/project/zwp/germany/docs/privatkunden/fahrzeuge/zurichgruppe_vi_kfz_basis_top_213130280.pdf",
-      "stand": "2026-12-13",
+      "quelle": "https://www.zurich.de/-/media/project/zwp/germany/br/documents/verbraucherinformationen/213130280_kfz-basis-top_2019_10.pdf",
+      "stand": "2026-12-27",
       "ungeprueft": true
     }
   ],
   "quellen": [
+    "https://www.zurich.de/-/media/project/zwp/germany/br/documents/verbraucherinformationen/213130280_kfz-basis-top_2019_10.pdf",
     "https://www.zurich.de/-/media/project/zwp/germany/docs/privatkunden/fahrzeuge/zurichgruppe_vi_kfz_basis_top_213130280.pdf",
     "https://www.zurich.de/de-de/pk/fahrzeuge/kfz-versicherung"
   ],
   "offen": [
-    "Quelle sind die Versicherungsbedingungen Basis und Top mit Stand 01.10.2016, die zurich.de (Seite Fahrerschutz) weiterhin für Neuverträge verlinkt; die Produktseite war für automatische Abrufe gesperrt. Aktualität bitte prüfen.",
+    "Quelle sind die Versicherungsbedingungen Basis und Top mit Stand 01.10.2019 (neuere Fassung auf zurich.de, am 27.12.2026 gefunden; vorher Stand 01.10.2016). Ob dies die aktuelle Fassung ist, bitte prüfen; die Produktseite ist für automatische Abrufe gesperrt.",
     "Laut Suchtreffer zeigt die aktuelle Produktseite drei Stufen Basis-, Top- und Premium-Schutz; Premium-Schutz nicht aufgenommen, da keine Unterlage abrufbar.",
     "Deckungssumme Haftpflicht steht im Versicherungsschein, nicht in den Bedingungen; daher offen.",
-    "Neu- bzw. Kaufpreisentschädigung in der Vollkasko: Top 12 Monate. Top mit Schadenkomfortschutz erweitert weitere Leistungen.",
+    "Neu- bzw. Kaufpreisentschädigung: Top 12 Monate (Fassung 2019 auch bei Entwendung), mit Schadenkomfortschutz 24 Monate.",
     "Tarif- und Leistungsbausteine laut Bedingungen: Rabattschutz, Fahrerschutz, Schutzbrief, KH-Plus, Leasing-Differenz-Deckung, Werkstatt Plus, Akku-Ausgleich, Elektro-Plus.",
-    "Prüfung 29.11.2026: Bedingungen Basis/Top 10/2016 weiter abrufbar und unverändert, Werte daran bestätigt; die Produktseite (laut Suchtreffer Basis, Top, Premium) bleibt für Abrufe gesperrt. Deshalb weiter nicht als geprüft markiert, bitte am Bildschirm gegenprüfen."
+    "Geprüft am 27.12.2026 an den Bedingungen Basis/Top 10/2019 (Werte gleich wie in 10/2016); die Produktseite (laut Suchtreffer Basis, Top, Premium) bleibt für Abrufe gesperrt. Deshalb weiter nicht als geprüft markiert, bitte am Bildschirm gegenprüfen."
   ]
 }

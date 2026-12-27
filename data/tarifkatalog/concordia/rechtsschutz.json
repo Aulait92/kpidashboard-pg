@@ -23,11 +23,13 @@
         "sb": "300 € oder 400 €",
         "wartezeit": "3 Monate",
         "mediation": "ja, telefonisch",
-        "telefon": "ja"
+        "telefon": "ja",
+        "opfer": "ja",
+        "straf": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.concordia.de/produkte/recht-haftpflicht/rechtsschutz/sorglos-rechtsschutz/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Sorglos-Rechtsschutz mit SorglosPlusPrivat",
@@ -43,11 +45,13 @@
         "sb": "300 € oder 400 €",
         "wartezeit": "3 Monate",
         "mediation": "ja, telefonisch",
-        "telefon": "ja"
+        "telefon": "ja",
+        "opfer": "ja",
+        "straf": "ja"
       },
       "bausteine": {},
       "quelle": "https://www.concordia.de/produkte/recht-haftpflicht/rechtsschutz/sorglos-rechtsschutz/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -58,6 +62,6 @@
     "Versicherungssumme und Strafkaution auf der Produktseite nicht genannt.",
     "Selbstbeteiligung 300 € oder 400 €, halbiert bei Anwalt aus dem APRAXA-Netzwerk; entfällt u. a. bei Beratung, Mediation, Auslandsfällen. Wartezeit 3 Monate (z. B. Arbeit, Vertrag, Wohnen), 6 Monate für Vorsorgeverfügungen; SorglosPlusPrivat-Leistungen bis 3 Jahre.",
     "Vermieter-Rechtsschutz auf der Seite nicht genannt. Eigene Variante für Rentner und Pensionäre (Arbeits-Rechtsschutz begrenzt). Keine Empfehlung markiert (zwei Stufen).",
-    "Geprüft am 13.12.2026 an Produktseite und verlinkten Übersichten der Concordia."
+    "Geprüft am 27.12.2026 an Produktseite und verlinkten Übersichten der Concordia."
   ]
 }

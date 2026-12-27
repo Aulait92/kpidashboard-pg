@@ -10,30 +10,34 @@
   ],
   "tarife": [
     {
-      "name": "Sterbegeldversicherung Tarif 10S",
+      "name": "Sterbegeldversicherung Tarif 10Y",
       "kurz": "Tarif",
       "stufe": 1,
       "empfohlen": true,
       "werte": {
         "summe": "bis 15.000 €",
-        "wartezeit": "36 Monate",
+        "wartezeit": "12 Monate",
+        "unfall": "doppelte Summe",
         "ohne-gp": "ja",
-        "beitragsende": "bis Alter 85"
+        "beitragsende": "bis Alter 85",
+        "vorsorge": "ja, über Memovida"
       },
-      "bausteine": {},
+      "bausteine": {
+        "unfall": "inklusive"
+      },
       "quelle": "https://www.muenchener-verein.de/privatkunden/existenz/sterbegeldversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
     "https://www.muenchener-verein.de/privatkunden/existenz/sterbegeldversicherung/",
-    "https://www.muenchener-verein.de/fileadmin/mediadb/Homepage/07-Uebergreifend/10-AVB/SVG-AVB/A_2022_1_AVB_Teil_I_Tarif10.pdf"
+    "https://www.muenchener-verein.de/fileadmin/mediadb/Homepage/07-Uebergreifend/10-AVB/SVG-AVB/AVB_Tarif_10Y_2000203_18_FINAL.pdf"
   ],
   "offen": [
-    "Wartezeit: Text und FAQ der Seite nennen 36 Monate (Tod in der Wartezeit: eingezahlte Beiträge zurück); die Vergleichstabelle derselben Seite nennt 12 Monate. Bitte gegenprüfen.",
-    "Unfalltod: volle Summe von Anfang an; eine doppelte Leistung bei Unfalltod ist nicht genannt.",
+    "Neuer Tarif 10Y (27.12.2026) statt 10S: Wartezeit 12 statt 36 Monate, Seite und Bedingungen stimmen überein. Tod in der Wartezeit: eingezahlte Beiträge zurück, höchstens die Versicherungssumme.",
+    "Unfalltod: doppelte Todesfallleistung ohne Wartezeit, wenn der Tod innerhalb eines Jahres nach dem Unfall eintritt.",
     "Beiträge bis zum 85. Lebensjahr, danach beitragsfrei; nur laufende Zahlung, kein Einmalbeitrag.",
-    "Bestattungsvorsorge-Service nicht genannt; Auszahlung direkt an den Bestatter per Abtretung möglich.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen; Widersprüche zwischen Quellen siehe oben."
+    "Bestattungsvorsorge über den Kooperationspartner Memovida; Auszahlung direkt an den Bestatter per Abtretung möglich. Dynamik in den Bedingungen als Vereinbarung vorgesehen, auf der Seite nicht genannt.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen; Widersprüche zwischen Quellen siehe oben."
   ]
 }

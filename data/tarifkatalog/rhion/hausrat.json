@@ -20,7 +20,13 @@
         "elementar": "optional",
         "online": "nein",
         "bargeld": "bis 1.000 €",
-        "auto": "nein"
+        "auto": "nein",
+        "wert": "bis 130 €/m²",
+        "diebstahl": "nein",
+        "garten": "nein",
+        "ueberspannung": "bis 45 €/m²",
+        "hotel": "100 €/Tag, 100 Tage",
+        "aussen": "max. 10.000 €, 12 Mon."
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -28,7 +34,7 @@
         "smarthome": "optional"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/6-1_Hausrat/2_Vergleich_Leistungsuebersichten/SP2711_2024_08_Vergleich_Pauschaldekla_Hausrat_VHB2024_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Hausrat Plus",
@@ -41,7 +47,13 @@
         "elementar": "optional",
         "online": "bis 3.000 €",
         "bargeld": "bis 3.000 €",
-        "auto": "bis 3.000 €, Europa"
+        "auto": "bis 3.000 €, Europa",
+        "wert": "bis 325 €/m²",
+        "diebstahl": "Trickdiebstahl 1.500 €",
+        "garten": "bis 5.000 €",
+        "ueberspannung": "ja",
+        "hotel": "150 €/Tag, 1 Jahr",
+        "aussen": "bis 195 €/m², 12 Mon."
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -49,7 +61,7 @@
         "smarthome": "optional"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/6-1_Hausrat/2_Vergleich_Leistungsuebersichten/SP2711_2024_08_Vergleich_Pauschaldekla_Hausrat_VHB2024_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Hausrat Premium",
@@ -62,7 +74,13 @@
         "elementar": "optional",
         "online": "bis 10.000 €",
         "bargeld": "bis 3.500 €",
-        "auto": "bis 3.000 €, Europa"
+        "auto": "bis 3.000 €, Europa",
+        "wert": "bis 650 €/m²",
+        "diebstahl": "Trickdiebstahl 5.000 €",
+        "garten": "ja",
+        "ueberspannung": "ja",
+        "hotel": "200 €/Tag",
+        "aussen": "ja, 12 Monate"
       },
       "bausteine": {
         "fahrrad": "optional",
@@ -70,7 +88,7 @@
         "smarthome": "optional"
       },
       "quelle": "https://rhion.digital/fileadmin/redaktion/DOWNLOADS/Bedingungen/1_Privatkunden/6-1_Hausrat/2_Vergleich_Leistungsuebersichten/SP2711_2024_08_Vergleich_Pauschaldekla_Hausrat_VHB2024_Std_Plus_Premium.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -80,8 +98,8 @@
   ],
   "offen": [
     "Werte aus dem Vergleich der Pauschaldeklarationen Hausrat VHB 2024 (SP 2711, 08/2024) und der Produktseite. Rhion markiert keine Empfehlung; Plus als mittlere Stufe gesetzt.",
-    "Wertsachen nicht als Anteil der Summe, sondern je Art begrenzt (z. B. Schmuck außerhalb Tresor 20.000 / 30.000 / 50.000 €). Einfacher Diebstahl aus der Wohnung nicht ausdrücklich genannt; Trickdiebstahl Plus bis 1.500 €, Premium bis 5.000 €.",
+    "Wertsachen nicht als Anteil der Summe, sondern je m² Wohnfläche begrenzt, zusätzlich je Art (z. B. Schmuck außerhalb Tresor 20.000 / 30.000 / 50.000 €). Einfacher Diebstahl aus der Wohnung: nur Trickdiebstahl genannt (Plus und Premium). Außenversicherung Standard 65 €/m², höchstens 10.000 €.",
     "Grobe Fahrlässigkeit: Verzicht bei Herbeiführung in Plus und Premium, bei Obliegenheiten nur Premium. Fahrraddiebstahl, weitere Elementargefahren (Starkregen), Smart Home und Cyber als Bausteine wählbar; Stufen dafür nicht einzeln genannt.",
-    "Geprüft am 13.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht bzw. Bedingungen."
   ]
 }

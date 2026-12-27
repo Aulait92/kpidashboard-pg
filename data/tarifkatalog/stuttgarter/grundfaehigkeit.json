@@ -19,13 +19,14 @@
         "prognose": "6 Monate",
         "psyche": "optional (Paket smart)",
         "pflege": "ja, auch Demenz",
-        "nachversicherung": "ja"
+        "nachversicherung": "ja, bis Alter 50",
+        "weltweit": "ja"
       },
       "bausteine": {
         "ernst": "optional"
       },
       "quelle": "https://www.stuttgarter.de/einkommensabsicherung/grundfaehigkeit",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -36,8 +37,8 @@
   "offen": [
     "Ein Tarif mit 15 Grundfähigkeiten inklusive Pflegebedürftigkeit und Demenz; Zusatzpakete fit (Knien, Bücken, Heben), drive (Auto fahren), ride (Fahrrad, öffentlicher Verkehr) und smart (geistige Leistungsfähigkeit, schwere Depression, Schizophrenie).",
     "Eine Zusatzversicherung wählbar: Leistung bei Arbeitsunfähigkeit (bis 24 Monate), Schwere Krankheiten oder Beitragsbefreiung bei Tod des Versorgers.",
-    "Nachversicherung (easilife) ereignisunabhängig in den ersten Vertragsjahren und bei bestimmten Ereignissen; Altersgrenzen in der GF-Broschüre nicht ausgewiesen.",
-    "Weltweiter Schutz, Dynamik und eine Pflegerente als Baustein nicht auf der Produktseite genannt.",
+    "Nachversicherung (easilife, Broschüre 5.2.009 Stand 1/2027): ereignisunabhängig in den ersten 5 Vertragsjahren bis Alter 35, bei bestimmten Ereignissen bis Alter 50.",
+    "Weltweiter Schutz laut Bedingungen V95 (Stand 10/2026). Dynamik und eine Pflegerente als Baustein nicht auf der Produktseite genannt.",
     "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
   ]
 }

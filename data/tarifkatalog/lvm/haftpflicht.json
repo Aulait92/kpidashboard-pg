@@ -4,7 +4,7 @@
   "produkt": "LVM-Privat-Haftpflicht",
   "empfehlung": "keine",
   "inAllenTarifen": [
-    "Forderungsausfall inkl. Vorsatztaten",
+    "Deliktunfähige Kinder",
     "Ehrenamt in Vereinen",
     "Gefälligkeitsschäden"
   ],
@@ -26,13 +26,15 @@
         "rabattretter": "optional",
         "drohne": "bis 1 kg",
         "nebenberuf": "optional",
-        "ehrenamt": "ja"
+        "ehrenamt": "ja",
+        "neuwert": "nein"
       },
       "bausteine": {
-        "auto": "optional"
+        "auto": "optional",
+        "schluesselBeruf": "nein"
       },
       "quelle": "https://www.lvm.de/dam/jcr:a46064d2-a9be-499e-b9d0-82729159eaeb/021-privathaftpflicht-h700.2025-12-11-15-49-21.pdf",
-      "stand": "2026-12-13",
+      "stand": "2026-12-27",
       "ungeprueft": true
     },
     {
@@ -52,13 +54,15 @@
         "rabattretter": "optional",
         "drohne": "bis 5 kg",
         "nebenberuf": "optional",
-        "ehrenamt": "ja"
+        "ehrenamt": "ja",
+        "miete": "ja"
       },
       "bausteine": {
-        "auto": "optional"
+        "auto": "optional",
+        "schluesselBeruf": "inklusive"
       },
       "quelle": "https://www.lvm.de/dam/jcr:96eba700-8e33-42c9-9a52-42aff8dab146/021-privathaftpflicht-h700a.2025-12-11-15-49-41.pdf",
-      "stand": "2026-12-13",
+      "stand": "2026-12-27",
       "ungeprueft": true
     }
   ],
@@ -71,10 +75,10 @@
   "offen": [
     "Quelle: Broschüre Privathaftpflicht (W 2111, 09/2026), Leistungsvergleich „Komfort und Premium auf einen Blick“, sowie Produktseite lvm.de.",
     "Zwei Stufen (Komfort, Premium), keine Empfehlung markiert.",
-    "Die Broschüre kennzeichnet enthaltene und nicht enthaltene Leistungen mit Bildsymbolen, die sich nicht automatisch lesen lassen; erfasst sind nur Beträge und Angaben aus Text und Produktseite.",
+    "Bildsymbole der Vergleichstabelle (Seite 9 der Broschüre) am 27.12.2026 am Bild gelesen: Forderungsausfall, Neuwert und berufliche Schlüssel nur Premium.",
     "Versicherungssumme wählbar; LVM empfiehlt 100 Mio. €. Selbstbeteiligung vereinbar, Höhe nicht belegt.",
     "Schlüssel privat und ehrenamtlich: 100.000 € bzw. 500.000 €; berufliche Schlüssel in Premium bis 500.000 €. Premium zusätzlich Abhandenkommen geliehener Sachen bis 1.000 €.",
-    "Mietsachschäden an Wohnräumen: Komfort 500.000 €; Premium als Symbol dargestellt.",
+    "Mietsachschäden an Wohnräumen: Komfort 500.000 €; Premium ohne eigene Grenze (Haken).",
     "Mallorca-Deckung und Rabattretter nur im Ergänzungsbaustein Kfz; nebenberufliche Tätigkeiten im Ergänzungsbaustein Beruf (bis 10 Mio. €).",
     "Forderungsausfall: Die Bedingungen Komfort (H 700) enthalten Forderungsausfall nur für Mietsachschäden im Rahmen der Plus für Vermieter; Premium (H 700a) mit allgemeiner Forderungsausfalldeckung inkl. Vorsatztaten (Personenschäden bis 1 Mio. € laut Broschüre)."
   ]

@@ -27,7 +27,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/autoversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Haftpflicht + Teilkasko",
@@ -48,7 +48,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/autoversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Haftpflicht + Vollkasko",
@@ -69,7 +69,7 @@
         "schutzbrief": "optional"
       },
       "quelle": "https://www.barmeniagothaer.de/autoversicherung/",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -81,7 +81,7 @@
     "Elektro und Hybrid: Teilkasko u. a. Kurzschluss-, Überspannungs- und Tierbiss-Folgeschäden am Akku je bis 25.000 €; Vollkasko zusätzlich Allgefahrendeckung für den Akku bis 25.000 €.",
     "Rabattschutz und GAP-Deckung nicht genannt; Kaufpreisentschädigung für Gebrauchtwagen 24 bzw. 48 Monate als Zusatz erwähnt.",
     "Werkstattservice senkt den Beitrag. Mobilitäts-Schutzbrief und Auslandsschadenschutz gegen Beitrag.",
-    "BarmeniaGothaer markiert keine Stufe; Teilkasko als mittlere Stufe.",
-    "Geprüft am 13.12.2026 an Produkttabelle und Produktseite auf barmeniagothaer.de."
+    "Tierbiss- und Kurzschluss-Folgeschäden in Teil- und Vollkasko je bis 3.000 €. BarmeniaGothaer markiert keine Stufe; Teilkasko als mittlere Stufe.",
+    "Geprüft am 27.12.2026 an Produkttabelle und Produktseite auf barmeniagothaer.de."
   ]
 }

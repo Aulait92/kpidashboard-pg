@@ -1,4 +1,4 @@
-# Tarifkatalog (Stand 13.12.2026)
+# Tarifkatalog (Stand 27.12.2026)
 
 Tarifdaten für die Terminvorbereitung (Entwurf: `docs/ux/2026-11-15-aufraeumen-und-terminvorbereitung.md`, Teil 2 bis 4).
 Je Sparte bis zu 3 Tarife einer Gesellschaft auf der Vergleichsfolie, höchstens 5 Merkmale und 2 Bausteine.
@@ -78,7 +78,7 @@ erkennt „Barmenia“, „Gothaer“ und „BarmeniaGothaer“; früher gespeic
   als Bedingung genannt); AXA und SIGNAL IDUNA veröffentlichen keine Staffel. ERGO: Staffel nur für Wohngebäude
   (2: 8 %, 3: 10 %); R+V PrivatPolice (2: 3 %, 3: 6 %, ab 4: 9 %); HUK-COBURG Kombi-Bonus nur auf die Pkw-Versicherung
   (ab 3 Verträgen 5 %, 29.11.2026); Die Haftpflichtkasse nur auf die Unfall (5 % bei PHV oder Hausrat, 10 % bei beiden,
-  29.11.2026). Ohne Staffel (Grund in `offen`): DEVK, Generali, Zurich, BarmeniaGothaer, VHV, LVM, Provinzial, ARAG,
+  29.11.2026); EUROPA 5 % ab 2 Verträgen (27.12.2026). Ohne Staffel (Grund in `offen`): DEVK, Generali, Zurich, BarmeniaGothaer, VHV, LVM, Provinzial, ARAG,
   ROLAND, ADVOCARD.
 
 ## Quellenregel
@@ -86,7 +86,7 @@ erkennt „Barmenia“, „Gothaer“ und „BarmeniaGothaer“; früher gespeic
   (IPID), Leistungsvergleich. Vergleichsportale höchstens als Hinweis, nie als einzige Quelle.
 - Jeder Tarif hat `quelle` (exakte URL) und `stand` (Datum des Abrufs, hier 15.11.2026). Stand der Dokumente steht unten.
 - Nichts erfunden: Was nicht belegbar ist, fehlt und steht in `offen`. Lieber weniger, aber richtig.
-- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 13.12.2026 (Abschnitt „Änderungen 13.12.2026“).
+- Wöchentliche Quellprüfung (Ole, 16.11.2026; geplante Aufgabe „Tarifkatalog wöchentlich aktualisieren“, sonntags 21:17 Uhr): je Tarif `quelle` neu lesen und mit `werte` vergleichen, Änderungen deployen (nie werktags 8 bis 20 Uhr). Letzte Prüfung: 27.12.2026 (Abschnitt „Änderungen 27.12.2026“).
 
 ## Stand je Datei
 
@@ -113,9 +113,9 @@ Summen bzw. Selbstbeteiligung (Stufe „Tarif“).
 
 | Sparte | AGILA | BarmeniaGothaer | DFV | ERGO | HanseMerkur | R+V | Uelzener |
 |---|---|---|---|---|---|---|---|
-| katze-kranken | vollständig (3 Stufen) | vollständig (2 Stufen, neue Generation 11/2026) | fehlt (nur Hunde) | fehlt (kein Produkt) | vollständig (3 Stufen) | fehlt (kein Produkt) | vollständig (1 Tarif) |
+| katze-kranken | vollständig (4 Stufen, Start neu) | vollständig (2 Stufen, neue Generation 11/2026) | fehlt (nur Hunde) | fehlt (kein Produkt) | vollständig (3 Stufen) | fehlt (kein Produkt) | vollständig (1 Tarif) |
 | katze-op | vollständig (3 Stufen) | vollständig (3 Stufen, Unfall-OP neu) | fehlt (nur Hunde) | fehlt (kein Produkt) | teilweise (3 Stufen, Vorsorge nicht genannt) | fehlt (kein Produkt) | vollständig (1 Tarif) |
-| hund-kranken | vollständig (3 Stufen) | vollständig (2 Stufen, neue Generation 11/2026) | vollständig (1 Tarif) | fehlt (kein Produkt) | vollständig (3 Stufen) | fehlt (nur OP) | vollständig (1 Tarif) |
+| hund-kranken | vollständig (4 Stufen, Start neu) | vollständig (2 Stufen, neue Generation 11/2026) | vollständig (1 Tarif) | fehlt (kein Produkt) | vollständig (3 Stufen) | fehlt (nur OP) | vollständig (1 Tarif) |
 | hund-op | vollständig (3 Stufen) | vollständig (3 Stufen) | vollständig (1 Tarif) | fehlt (kein Produkt) | teilweise (3 Stufen, Vorsorge nicht genannt) | teilweise (3 Stufen, Vorsorge nicht genannt) | vollständig (1 Tarif) |
 | pferd-op | fehlt (nur Hund, Katze) | teilweise (2 Stufen, Erstattung %, Vorsorge offen) | fehlt (nur Hunde) | fehlt (kein Produkt) | fehlt (kein Pferdeprodukt) | teilweise (3 Stufen, Erstattung %, Vorsorge offen) | vollständig (1 Tarif) |
 | pferd-kranken | fehlt (nur Hund, Katze) | fehlt (kein Vollschutz für Pferde) | fehlt (nur Hunde) | fehlt (kein Produkt) | fehlt (kein Pferdeprodukt) | fehlt (kein Produkt) | vollständig (1 Tarif) |
@@ -140,7 +140,7 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 
 | Sparte | Zurich | BarmeniaGothaer | VHV (ungeprüft) | Die Haftpflichtkasse (ungeprüft) | LVM (ungeprüft) | Provinzial (ungeprüft) |
 |---|---|---|---|---|---|---|
-| haftpflicht | vollständig (2) | vollständig (3) | vollständig (2) | vollständig (3) | vollständig (2) | teilweise (3, Summe, Forderungsausfall) |
+| haftpflicht | vollständig (2) | vollständig (3) | vollständig (2) | vollständig (3) | vollständig (2) | teilweise (3, Summe) |
 | hausrat | teilweise (2, einf. Diebstahl) | teilweise (3, einf. Diebstahl) | teilweise (2, einf. Diebstahl, GF) | teilweise (2, einf. Diebstahl) | teilweise (2, einf. Diebstahl) | teilweise (3, einf. Diebstahl) |
 | rechtsschutz | vollständig (2) | teilweise (3, Strafkaution; ROLAND) | vollständig (2; NRV) | fehlt (kein Produkt) | teilweise (2, Klassik-Summen) | teilweise (2, Strafkaution; ÖRAG) |
 | wohngebaeude | vollständig (2) | vollständig (3) | teilweise (2, GF, Ableitung Klassik) | fehlt (kein Produkt) | teilweise (2, GF, Kosten) | teilweise (3, PV und Ableitung Kompakt) |
@@ -193,7 +193,7 @@ Privatschutz (Abruf 16.11.2026; Tierhalter von ERGO und R+V siehe Tierversichere
 
 ### AGILA
 - Quelle: Tariftabellen auf agila.de (Hunde- und Katzen-OP, -Krankenschutz, Hundehaftpflicht) und das Vertragswerk
-  07/2026 (Informationsblätter 11/2025). Stufen Basis, Komfort, Exklusiv (Summe und Kostenübernahme 80, 90, 100 %);
+  07/2026 (Informationsblätter 11/2025). Tierkranken seit 27.12.2026 zusätzlich Stufe Start (1.500 € im Jahr, 80 %). Stufen Basis, Komfort, Exklusiv (Summe und Kostenübernahme 80, 90, 100 %);
   Hundehaftpflicht Schutz 24, Schutz, Exklusiv. AGILA markiert Komfort bzw. den mittleren Haftpflichtschutz als „Beliebt“.
 - Zusätzlicher Schutz (Vorsorge, Physiotherapie, Zahn) gegen Aufpreis; der Flex-Tarif ist nicht als Stufe geführt.
 - Kein Pferdeprodukt, keine Pferdehaftpflicht.
@@ -503,7 +503,7 @@ Folien-Test misst jetzt jede Sparte jeder Gesellschaft.
 | neodigital | kfz 2 |
 | janitos | haftpflicht 3, hausrat 3, kfz 2, krankenhauszusatz 1, tierhalter-hund 2, tierhalter-pferd 1, unfall 3, wohngebaeude 2, zahnzusatz 3 |
 | ammerlaender | haftpflicht 2, hausrat 4, tierhalter-hund 2, unfall 2, wohngebaeude 2 |
-| interrisk | bu 3, haftpflicht 3, hausrat 2, rente 2, risikoleben 3, sterbegeld 1, tierhalter-hund 1, tierhalter-pferd 1, unfall 3, wohngebaeude 3 |
+| interrisk | bu 2, haftpflicht 3, hausrat 2, rente 2, risikoleben 3, sterbegeld 1, tierhalter-hund 1, tierhalter-pferd 1, unfall 3, wohngebaeude 3 |
 | rhion | haftpflicht 3, hausrat 3, kfz 3, tierhalter-hund 2, tierhalter-pferd 2, unfall 3, wohngebaeude 3 |
 | nv | haftpflicht 3, hausrat 3, tierhalter-hund 2, tierhalter-pferd 2, unfall 3, wohngebaeude 3 |
 | mecklenburgische | ambulant 4, basisrente 2, bu 1, grundfaehigkeit 1, haftpflicht 1, hausrat 2, kfz 2, krankenhauszusatz 2, krankentagegeld 1, pflegezusatz 2, pkv 3, rechtsschutz 2, reise-kranken 1, rente 2, risikoleben 1, sterbegeld 1, tierhalter-hund 1, tierhalter-pferd 1, unfall 1, wohngebaeude 2, zahnzusatz 4 |
@@ -671,3 +671,49 @@ Zurich-Produktseiten (Bot-Schutz; jetzt auch Wohngebäude-PDF per curl, per WebF
 Swiss-Life-Produktseiten (403; über die Bedingungen geprüft), Condor-Seite Einkommensabsicherung (nur Skript), Allianz
 Tierhalter-Merkblatt MMS--2108Z0 (404), Volkswohl-Bund-Bedingungen Risikoleben und Pflege (404). curl-Sperren bei
 allianz.de (PDFs), helvetia.de, devk.de, ukv.de, vkb.de, Domcura und wuerttembergische.de: dort per WebFetch gelesen.
+
+## Änderungen 27.12.2026
+
+Wöchentliche Quellprüfung (der Lauf vom 20.12. fehlt): 1032 Dateien, 82 Gesellschaften, rund 2.060 Quellen. 978 Dateien tragen
+den `stand` 2026-12-27, 54 nicht, weil die Hauptquelle nicht lesbar war (Liste unten). Prüftiefe: Zahlen mit Einheit
+automatisch gegen den Quelltext, Tariftabellen überwiegend spaltenweise; ja/nein-Symbole nur in Stichproben, Leben und Rente
+teils nur per automatischem Abgleich. 75 Korrekturen, rund 400 bisher leere Werte belegt.
+
+**Neue Tarife und Tarifgenerationen**
+- **AGILA:** Hunde- und Katzenkranken mit neuer Stufe Start (1.500 € im Jahr, 80 %), jetzt 4 Stufen.
+- **DFV:** Zahn „Premium 90“ statt „Premium 80“ (90 % statt 80 %, Prophylaxe bis 180 €, 1. Jahr max. 1.575 €).
+- **Münchener Verein:** Sterbegeld Tarif 10Y statt 10S (Wartezeit 12 statt 36 Monate, doppelte Summe bei Unfalltod).
+- **InterRisk:** BU nur noch XL und XXL (S-M.A.R.T steht in keiner Unterlage 12.26 mehr); AU-Leistung optional statt inklusive.
+- **EUROPA:** `buendel.json` neu, 5 % ab 2 Verträgen; Zahnstaffel beziffert.
+
+**Korrigierte Werte**
+- **Concordia:** Zahnbehandlung Prophylaxe 100 %, max. 150 € in 2 Jahren (vorher falsch „100 €“).
+- **Zurich:** Haftpflicht Basis Forderungsausfall bis 5 Mio. € (statt nein), Drohne Top bis 500 g, 5 kg optional; Unfall Top
+  Sofortleistung 10 %, max. 25.000 €.
+- **VKB:** Hausrat, Wohngebäude, Kfz und Risikoleben erstmals wieder belegt (Leitfäden und Flyer); Kfz TeilkaskoPLUS Neuwert
+  12 Monate (statt nein), Empfehlung der Gesellschaft Kfz VollkaskoPLUS und Risikoleben Premium.
+- **VGH:** Elementar immer mitversichert, abwählbar (Hausrat, Wohngebäude); viele Lücken aus den Leistungsübersichten.
+- **Württembergische:** Ambulant PremiumPlus Sehhilfen 250 € je 2 Jahre (statt nein); PKV Kompakt Hilfsmittel teils 80 %.
+- **DEVK:** Krankentagegeld Wartezeit 3 Monate, bei Unfall keine.
+- **Mecklenburgische:** Pflegeplus Wartezeit 3 Jahre bei Pflegegrad 1 und 2.
+- **BarmeniaGothaer:** Wohngebäude PV bis 20 kW. **Ammerländer, HanseMerkur:** Unfall-Progression beziffert.
+- **Dialog, WWK, Münchener Verein:** Unfall-Sofortleistung genauer. **NÜRNBERGER:** Unfall Zecken FSME in allen Stufen.
+- **Stuttgarter, INTER, LVM, Helvetia, SIGNAL IDUNA (Rente), ARAG (Grundfähigkeit):** einzelne Angaben genauer.
+- **Lücken geschlossen**, vor allem VGH, DA Direkt, Provinzial, Württembergische, uniVersa, Rhion, Mecklenburgische, LVM, VPV,
+  Concordia, DEVK, Münchener Verein, VKB, SIGNAL IDUNA. „Einfacher Diebstahl“ steht bei VGH, INTER, Rhion, Ostangler und
+  Ammerländer als „Trickdiebstahl …“, mehr nennen die Quellen nicht.
+- **Allianz:** alle Werte bestätigt, keine Änderung. **AXA:** nur Opferschutz im Rechtsschutz ergänzt.
+
+**Bitte klären**
+- **Münchener Verein BU Aktiv-Schutz:** volle Rente nur bei Unfall oder beeinträchtigtem Bewegungsapparat, sonst 25 %. Dafür
+  gibt es kein Merkmal, auf der Folie wirkt der Tarif dadurch zu gut (erster Punkt in `offen`).
+- **Evtl. eingestellt** (Produktseite leitet weiter, Dateien bleiben): ARAG Existenz-Schutz, NÜRNBERGER Risikoleben und
+  Pferdehaftpflicht. Generali Risikoleben: Tarife RN, RS, RFN stehen nicht mehr auf der Produktseite.
+- **Hallesche Reise-Kranken:** neuer Tarif ab 11.01.2027. **Generali Pflege:** neue Regelungen ab 01.01.2027.
+- **WGV, SV, Württembergische:** werben mit Bündelnachlass ohne vollständige Staffel, noch keine `buendel.json`.
+
+**Ohne neuen `stand`** (nicht umgangen): ERGO (23 Dateien, ergo.de HTTP 503, seit 06.12.), Domcura (7, HTTP 503), Die
+Haftpflichtkasse (6, HTTP 503), neue leben (7, Wartung, 28.12. 10 Uhr Ende angekündigt, erneut 30.12. bis 04.01.), VKB (4: Haftpflicht, Tierhalter
+Hund und Pferd, Unfall; Vergleich nicht lesbar), ERV (2, 403/503), NÜRNBERGER (2, Weiterleitung), HDI Pflege (Wartung bis
+28.12. 10 Uhr), Hallesche Reise-Kranken, Zurich `buendel.json` (Bot-Schutz). Weitere gesperrte Seiten: Zurich- und
+Swiss-Life-Produktseiten (über die PDFs geprüft), Condor (nur Skript), Allianz MMS--2108Z0 (404).

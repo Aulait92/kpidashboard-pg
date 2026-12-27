@@ -30,10 +30,12 @@
         "ehrenamt": "ja"
       },
       "bausteine": {
-        "tiere": "optional"
+        "tiere": "optional",
+        "wohnung": "optional",
+        "oeltank": "nein"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:5b8d8e25-06ba-48ca-a86e-c91e8cdccc86/leistungs%C3%BCbersicht-haftpflicht.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Private Haftpflicht Komfort",
@@ -56,10 +58,12 @@
         "ehrenamt": "ja"
       },
       "bausteine": {
-        "tiere": "optional"
+        "tiere": "optional",
+        "wohnung": "optional",
+        "oeltank": "nein"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:5b8d8e25-06ba-48ca-a86e-c91e8cdccc86/leistungs%C3%BCbersicht-haftpflicht.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     },
     {
       "name": "Private Haftpflicht Top",
@@ -83,10 +87,11 @@
       },
       "bausteine": {
         "tiere": "optional",
-        "oeltank": "inklusive"
+        "oeltank": "inklusive",
+        "wohnung": "inklusive"
       },
       "quelle": "https://www.sparkassenversicherung.de/dam/jcr:5b8d8e25-06ba-48ca-a86e-c91e8cdccc86/leistungs%C3%BCbersicht-haftpflicht.pdf",
-      "stand": "2026-12-13"
+      "stand": "2026-12-27"
     }
   ],
   "quellen": [
@@ -100,6 +105,7 @@
     "Drei Deckungsstufen Basis, Komfort, Top. Keine Empfehlung markiert; Komfort als mittlere Stufe.",
     "Vermögensschäden: Basis 10 Mio. € pauschal (P/S/V), Komfort und Top je 15 Mio. €; je geschädigter Person 10 bzw. 15 Mio. €. Top mit Best-Leistungs-, Besserstellungs- und Update-Garantie.",
     "Hunde, Pferde und andere Tiere als Zusatzbaustein; Heizöltank nur in Top. Selbstbeteiligung nicht genannt. Zusatzbaustein BeitragsSchutz (Beitragsbefreiung bei Arbeitslosigkeit oder Arbeitsunfähigkeit).",
-    "Geprüft am 18.11.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
+    "PrivatSchutz: „Vertrauens-Bonus mit bis zu 30 Prozent Rabatt“ bei mehreren Bausteinen (Seite PrivatSchutz, 27.12.2026); eine Staffel nach Anzahl ist nicht veröffentlicht, daher keine buendel.json.",
+    "Geprüft am 27.12.2026 an Produktseite und Leistungsübersicht, Broschüre bzw. Bedingungen."
   ]
 }
