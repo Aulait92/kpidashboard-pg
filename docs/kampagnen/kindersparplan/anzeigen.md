@@ -25,7 +25,7 @@ Ein paar Fragen antippen, rund 2 Minuten, dann siehst du, was bei euch möglich 
 
 👉 Jetzt Kindersparplan-Check starten
 
-Headline: Was wird aus 50 € bis zum 18.?
+Headline: Kindersparplan-Angebot anfordern
 Beschreibung: Kinder-Rentenversicherung ab 15 € im Monat
 
 ## V2 „Geld verschenken“ (Bild v2.png)
@@ -44,7 +44,7 @@ Wie viel es bei euch sein kann, hängt von Alter, Rate und Laufzeit ab. Genau da
 
 👉 Jetzt Check starten und eure Zahl sehen
 
-Headline: Gleiches Geld, mehr fürs Kind
+Headline: Jetzt Kindersparplan vergleichen
 Beschreibung: Kostenloser Check in 2 Minuten
 
 ## V3 „Mit 18 kommt alles auf einmal“ (Bild v3.png)
@@ -65,7 +65,7 @@ Ein paar Fragen, dann siehst du, was für euer Kind drin sein kann.
 
 👉 Jetzt Kindersparplan-Check starten
 
-Headline: Startkapital fürs Kind mit 18
+Headline: Kindersparplan ab 15 € anfragen
 Beschreibung: Ab 15 € im Monat, Check kostenlos
 
 ## V4 „Quizfrage“ (Bild v4.png)
@@ -82,7 +82,7 @@ Kein Fachchinesisch. Am Ende holst du dir eine persönliche Beratung, wenn du wi
 
 👉 Jetzt erste Frage beantworten
 
-Headline: Für wen möchtest du sparen?
+Headline: Dein Kindersparplan in 2 Minuten
 Beschreibung: Ein paar Fragen, dann deine Zahl
 
 ## Offen
@@ -101,7 +101,7 @@ Schon kleine Beträge können über 18 Jahre spürbar wachsen, wenn das Geld arb
 
 👉 Jetzt Startkapital-Check machen
 
-Headline: Startkapital fürs Kind mit 18
+Headline: Kindersparplan: Angebot anfordern
 Beschreibung: Kostenloser Check in 2 Minuten
 
 ## V6 „Mit 18 geht's los“ (Illustration, Bild v6.png)
@@ -112,7 +112,7 @@ Mit einem Kindersparplan legst du schon heute den Grundstein, ab 15 € im Monat
 
 👉 Jetzt Startkapital-Check machen
 
-Headline: Was braucht dein Kind mit 18?
+Headline: Kindersparplan für dein Kind
 Beschreibung: Ab 15 € im Monat vorsorgen
 
 ## V7 „Eltern A gegen Eltern B“ (Rot gegen Grün, Bild v7.png)
@@ -128,5 +128,5 @@ Welche Eltern willst du sein? Finde in 2 Minuten heraus, was bei euch drin ist.
 
 👉 Jetzt Kindersparplan-Check starten
 
-Headline: Eltern A oder Eltern B?
+Headline: Kindersparplan statt Sparbuch
 Beschreibung: Gleiche 50 €, bis zu 7.800 € mehr*
