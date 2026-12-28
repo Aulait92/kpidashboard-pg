@@ -141,6 +141,15 @@ Freiburg 14 bis 15 (anteilig ca. 13 bzw. 7 bis 8). Nichts angelegt; Start nur na
   Muster-Datenschutztext für Vermittler, ProductUpdate (audience software), Eintrag in `docs/webseite-offen.md`,
   Erklärvideos prüfen, `docs/recht/bestand-champions.md` anlegen.
 
+## Kindersparplan-Quiz-Funnel: Meta-Anzeigen (Creative Director, 28.12.2026)
+
+| Aufgabe | Wann | Wer |
+|---|---|---|
+| 4 Anzeigen-Varianten (V1 Zwei Geburtstage, V2 Geld verschenken, V3 Ziele, V4 Quizfrage) als Entwurf, pausiert; Freigabe Ole vor Start | nach Freigabe | Creative Director / Performance Marketer |
+| Bilder: HTML-Vorlage 1080 x 1350 mit Zahlen als Text-Overlay plus Pexels-Foto oder KI-Illustration (low/medium); eigene Kindersparplan-Layouts fehlen noch in `src/lib/kampagnen/anzeige-creative.ts` | vor Start | CTO / Creative Director |
+| Recht: Anzeige nennt „Kinder-Rentenversicherung“ (USt-Einordnung laut `docs/recht/ust-leadverkauf-2026-11-19.md`), Sparbuch-Annahme (rund 0,75 % p. a.) im Funnel nennen | vor Start | Recht |
+| Auswertung nach rund 50 Leads je Variante: Kosten je Lead und je Termin, Gewinner skalieren, Verlierer aus | 2 Wochen nach Start | Performance Marketer / Data |
+
 ## Fehlende Zugänge für das Team
 Diagnose-Schnittstelle (`app.performancegrowth.de/api/ops/diagnose`, nur lesend) ist seit 19.11.2026 in der Cloud-Umgebung
 „kpidashboard-pg“ freigeschaltet (Schlüssel als Netzwerk-Secret, kein Wert im Repo). Sitzungen für dieses Repo in dieser
