@@ -56,9 +56,10 @@ const QUELLE: Record<ErstanschreibenZweck, { source: string | null; formular: { 
   outreach_kfz: { source: "Kfz-Versicherung", formular: [] },
   outreach_kfz_wechsel: { source: "Kfz-Versicherung", formular: [{ label: "Worum geht es?", value: "Versicherung wechseln (jetziges Auto)" }] },
   outreach_kfz_neu: { source: "Kfz-Versicherung", formular: [{ label: "Worum geht es dir?", value: "Neues Auto versichern" }] },
+  outreach_kindersparplan: { source: "Kindersparplan", formular: [{ label: "Für wen sparen (KSP)", value: "Für mein Enkelkind" }] },
 };
 /** Formularfeld, das genau die feste Frage beantwortet (dann v9). Zahn: kein Formularfeld fragt den Tarifbaustein ab. */
-const BEANTWORTET: Record<Exclude<ErstanschreibenZweck, "outreach" | "outreach_zahn" | "outreach_kfz" | "outreach_kfz_wechsel" | "outreach_kfz_neu">, { label: string; value: string }> = {
+const BEANTWORTET: Record<Exclude<ErstanschreibenZweck, "outreach" | "outreach_zahn" | "outreach_kfz" | "outreach_kfz_wechsel" | "outreach_kfz_neu" | "outreach_kindersparplan">, { label: string; value: string }> = {
   outreach_tkv: { label: "Gewünschter Schutz", value: "OP-Schutz" },
   outreach_pkv: { label: "Situation", value: "Angestellt" },
   outreach_privatschutz: { label: "Bereits versichert", value: "nein" },
@@ -95,7 +96,9 @@ describe("v10/v11: Texte und Knöpfe", () => {
         expect((t.match(/\{\{\d+\}\}/g) ?? []).length, was).toBe(z === "outreach_tkv" || z === "outreach_privatschutz" ? 1 : 0);
       }
     }
-    // v11 „Frage zuerst“: die Frage steht direkt hinter der Anrede
+    // v11 „Frage zuerst“: die Frage steht direkt hinter der Anrede. Kindersparplan (A/B-Test-Labor 28.12.2026) testet
+    // eine andere Hypothese (b fragt nach „Ihrem Sparplan“ statt nach einem Gespräch), Dank steht in a und b vorn
+    if (z === "outreach_kindersparplan") return;
     for (const an of ["sie", "du"] as const) expect(ERSTANSCHREIBEN_V10[z].b[an].startsWith("*"), `${z} ${an}`).toBe(true);
   });
 

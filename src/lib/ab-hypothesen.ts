@@ -13,6 +13,9 @@ export const VORLAGEN_HYPOTHESE: Record<string, string> = {
   outreach_kfz: "Kfz: Steht die Einstiegsfrage (jetziges oder neues Auto) direkt hinter der Anrede, sehen Kfz-Leads sie schon in der Benachrichtigung und antworten öfter.",
   outreach_kfz_wechsel: "Kfz: Steht die Einstiegsfrage (wann läuft der jetzige Vertrag aus) direkt hinter der Anrede, sehen Kfz-Leads sie schon in der Benachrichtigung und antworten öfter.",
   outreach_kfz_neu: "Kfz: Steht die Einstiegsfrage (ist das neue Auto schon da) direkt hinter der Anrede, sehen Kfz-Leads sie schon in der Benachrichtigung und antworten öfter.",
+  // Kindersparplan (Ole 28.12.2026: „ja eigenes bauen“; A/B-Test-Labor, erstanschreiben.ts ERSTANSCHREIBEN_V10)
+  outreach_kindersparplan:
+    "Kindersparplan: Fragt die erste Nachricht, wann wir „Ihren Sparplan“ kurz durchgehen, statt nach „einem kurzen Gespräch“, wirkt der Termin wie die Übergabe dessen, was der Lead angefordert hat, nicht wie ein Verkaufsgespräch: Mehr Leads antworten (72 h) und buchen.",
   followup_last: "Eine rücksichtsvolle Frage („Ich möchte Sie nicht weiter stören“) holt mehr Rückmeldungen als ein weiteres Nachfassen.",
   campaign_cross_sell: "Ein konkretes, kleines Angebot („in 10 Minuten kurz prüfen“) bringt mehr Antworten.",
 };

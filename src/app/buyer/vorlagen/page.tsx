@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/buyer-shell";
 import { HilfeChatButton } from "@/components/hilfe-chat";
 import { einstellungenKontext } from "@/lib/buyer-context";
 import { prisma } from "@/lib/prisma";
-import { CUSTOMER_TITLES, exampleRestFor, exampleValuesFor, formOf, previewBodyFor, purposesFor, templateNameFor, templateNamesOf, TEMPLATE_VERSION, isTemplateRevisionOf } from "@/lib/whatsapp/template-plan";
+import { CUSTOMER_TITLES, KINDERSPARPLAN_BEZUG_SELECT, exampleRestFor, exampleValuesFor, formOf, previewBodyFor, purposesFor, templateNameFor, templateNamesOf, TEMPLATE_VERSION, isTemplateRevisionOf } from "@/lib/whatsapp/template-plan";
 import { AnspracheForm } from "@/components/ansprache-form";
 import { asAnsprache } from "@/lib/ansprache";
 import { rankTemplates, renderTemplate, TEMPLATE_BUTTONS, TEMPLATE_HEADER, templateVersionOfName, type NoticePurpose } from "@/lib/whatsapp/templates";
@@ -39,6 +39,7 @@ export default async function VorlagenPage() {
       existingCustomersEnabled: true,
       empfehlungEnabled: true,
       vermittlerTyp: true,
+      ...KINDERSPARPLAN_BEZUG_SELECT,
       leadAddress: true,
       whatsAppAccount: { select: { status: true } },
       erstinformation: { select: { name: true, anrede: true } },
@@ -50,7 +51,7 @@ export default async function VorlagenPage() {
   const connected = customer.whatsAppAccount?.status === "connected";
   // Vorname im Erstanschreiben wie beim Einreichen (Anbieterangaben, sonst Vorschlag)
   const names = templateNamesOf(customer.name, undefined, erstinfoName(customer.erstinformation?.name, (customer.onboarding?.websiteInfo ?? undefined) as ErstinfoWeb | undefined, customer.name), customer.erstinformation?.anrede);
-  const purposes = purposesFor({ bestand: customer.existingCustomersEnabled, empfehlung: customer.empfehlungEnabled, makler: customer.vermittlerTyp === "makler" });
+  const purposes = purposesFor({ bestand: customer.existingCustomersEnabled, empfehlung: customer.empfehlungEnabled, makler: customer.vermittlerTyp === "makler", kindersparplan: customer.leadSubscriptions.length > 0 });
 
   // Gespeicherte Ansprache (Sie/Du) bestimmt Fassung und Vorschau; Beispielkontakt: Julia Schneider, Anrede „Frau“
   const an = asAnsprache(customer.leadAddress);

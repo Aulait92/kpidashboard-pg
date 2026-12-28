@@ -133,8 +133,26 @@ export const EMPFEHLUNG_PURPOSES: NoticePurpose[] = ["review_request", "referral
  */
 export const MAKLER_PURPOSES: NoticePurpose[] = ["maklervollmacht", "maklervollmacht_erinnerung"];
 
-export function purposesFor(opts: { bestand: boolean; empfehlung?: boolean; makler?: boolean }): NoticePurpose[] {
-  return [...CORE_PURPOSES, ...(opts.bestand ? CAMPAIGN_PURPOSES : []), ...(opts.empfehlung ? EMPFEHLUNG_PURPOSES : []), ...(opts.makler ? MAKLER_PURPOSES : [])];
+/**
+ * Nur für Kunden mit Kindersparplan-Bezug (Ole, 28.12.2026: „ja eigenes bauen“): eigenes Erstanschreiben für Leads aus
+ * dem Kindersparplan-Quiz. Versicherungsvermittler ohne diesen Bezug bekommen die Vorlage weder eingereicht noch angezeigt.
+ * Bis Meta sie freigibt, geht das allgemeine Erstanschreiben raus (templates.ts outreachMaxVersion).
+ */
+export const KINDERSPARPLAN_PURPOSES: NoticePurpose[] = ["outreach_kindersparplan"];
+
+/** Prisma-Auswahl am Kunden: hat er einen Kindersparplan-Bezug (aktiv oder nicht)? Ergebnis an purposesFor. */
+export const KINDERSPARPLAN_BEZUG_SELECT = {
+  leadSubscriptions: { where: { productKey: { contains: "sparplan", mode: "insensitive" as const } }, select: { id: true }, take: 1 },
+} as const;
+
+export function purposesFor(opts: { bestand: boolean; empfehlung?: boolean; makler?: boolean; kindersparplan?: boolean }): NoticePurpose[] {
+  return [
+    ...CORE_PURPOSES,
+    ...(opts.kindersparplan ? KINDERSPARPLAN_PURPOSES : []),
+    ...(opts.bestand ? CAMPAIGN_PURPOSES : []),
+    ...(opts.empfehlung ? EMPFEHLUNG_PURPOSES : []),
+    ...(opts.makler ? MAKLER_PURPOSES : []),
+  ];
 }
 
 /** Fassung zu einer Ansprache bzw. Fassung (Kampagnen/Empfehlungen: immer Sie). */
@@ -457,6 +475,7 @@ export const CUSTOMER_TITLES: Record<NoticePurpose, { title: string; when: strin
   outreach_hausrat: { title: "Erste Nachricht: Hausrat", when: "Wenige Minuten nach dem Formular, wenn nur Hausrat angefragt wurde, mit der ersten Frage und der Erstinformation als PDF." },
   outreach_kfz: { title: "Erste Nachricht: Kfz", when: "Wenige Minuten nach dem Formular, wenn der Anlass nicht angegeben ist: jetziges oder neues Auto, mit der Erstinformation als PDF." },
   outreach_kfz_wechsel: { title: "Erste Nachricht: Kfz-Wechsel", when: "Wenige Minuten nach dem Formular bei einem Wechsel fürs jetzige Auto: wann der Vertrag ausläuft, mit der Erstinformation als PDF." },
+  outreach_kindersparplan: { title: "Erste Nachricht: Kindersparplan", when: "Wenige Minuten nach dem Kindersparplan-Quiz, wenn der Lead dort noch keinen Termin gebucht hat: wann ein kurzes Gespräch passt, mit der Erstinformation als PDF." },
   outreach_kfz_neu: { title: "Erste Nachricht: Kfz für ein neues Auto", when: "Wenige Minuten nach dem Formular bei einem neuen Auto: ob es schon da ist, mit der Erstinformation als PDF." },
   booking_confirmation: { title: "Terminbestätigung", when: "Sobald ein Lead einen Termin gebucht hat, mit der Frage, ob er den Termin sicher wahrnehmen kann." },
   booking_prep_nudge: { title: "Nachfrage zur Vorbereitung", when: "Einmal etwa 3 Stunden nach der Bestätigung (Mo bis Sa 8 bis 20 Uhr), wenn der Lead nicht geantwortet hat und noch Angaben fehlen." },
