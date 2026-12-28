@@ -450,3 +450,24 @@ Unverändert aus 30.11. (E1, E2). Die Frist zur Unterlassung (11.12.) ist abgela
 
 ## Rückmeldung an Ole (nach Umsetzung)
 Je Nummer: live ja oder nein, Commit, Deploy-Zeit (ab 20 Uhr), Tests, offene Punkte; bei A1, A10, A24 und A30 Einreichungsstand bei Meta; bei A19 die Antwort auf die Rückfrage. Teil B wird erst nach Oles Entscheidung umgesetzt.
+
+## Conversion-Fassungen A30, A34, A35, A36 (Marketing-Agent 28.12., Rechtsprüfung danach bestanden)
+
+Für jede Nummer gilt die mit [GEWÄHLT] markierte Fassung. Die minimale Fassung oben bleibt die Rückfallfassung. Bei allen vier ist geprüft, dass die Pflichtinhalte vollständig enthalten sind.
+
+**A30 Katzen-Formular, Eigener Hinweis [GEWÄHLT]**
+- Titel: „Letzter Schritt: Ihre Beratung zur Katzenversicherung“
+- Text: „Ein Versicherungsvermittler aus unserer Partnerliste meldet sich zu Ihrer Anfrage zur Katzenversicherung per Telefon, E-Mail oder WhatsApp. Mit Tippen auf „Senden“ willigen Sie in drei Dinge ein: Die Ole Kannapinn UG (haftungsbeschränkt) (performancegrowth) gibt Ihre Angaben an diesen einen Vermittler weiter, er kontaktiert Sie dazu, und Sie erhalten seine Erstinformation elektronisch per E-Mail oder Link. Partnerliste mit Name, Ort und Registernummer: https://app.performancegrowth.de/partner/katze. Widerruf jederzeit per E-Mail an ole.kannapinn@performancegrowth.de oder mit „STOPP“ an den Vermittler. Datenschutz: https://performancegrowth.de/datenschutz“
+- Vor dem Livegang prüfen: Zeigt die Meta-Vorschau den Text ungekürzt? Stimmt die Datenschutz-URL? Ist der Ort beim zweiten Abnehmer nachgetragen?
+
+**A34 /partner/kindersparplan [GEWÄHLT]**
+- Einleitung: „Bei Ihrer Anfrage zum Kindersparplan kümmert sich genau ein Vermittler aus dieser Liste um Sie. Nur an ihn geben wir Ihre Angaben weiter.“
+- Fuß: „Registernummer nach § 34d oder § 34f GewO, prüfbar unter vermittlerregister.info.“
+
+**A35 Policen-Karte [GEWÄHLT]**
+- Text: „{Lead} hat eine Kranken-, BU- oder Lebens-Police geschickt. Ihr Assistent legt sie für Sie ab, sobald Sie einmal unserer Datenschutz-Ergänzung zustimmen. Speicherung nur in der EU, Zugriff nur mit Zwei-Faktor-Anmeldung, Löschung 90 Tage nach dem Termin.“
+- Hauptknopf: „Zustimmen“. Nebenlink: „Ergänzung lesen“. Die Rechtsprüfung hat „Zustimmen und ablegen“ verworfen, damit die Zustimmung als eigener Schritt erkennbar bleibt.
+
+**A36 Mitentscheider [GEWÄHLT]**
+- Sie: „Entscheidet Ihr Partner oder Ihre Partnerin mit? Dann ist er oder sie beim Termin herzlich willkommen.“
+- Du: „Entscheidet dein Partner oder deine Partnerin mit? Dann ist er oder sie beim Termin herzlich willkommen.“
