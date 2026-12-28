@@ -115,7 +115,7 @@ Mit einem Kindersparplan legst du schon heute den Grundstein, ab 15 € im Monat
 Headline: Was braucht dein Kind mit 18?
 Beschreibung: Ab 15 € im Monat vorsorgen
 
-## V7 „Eltern A gegen Eltern B“ (Notizbuch-Skizze, Bild v7.png)
+## V7 „Eltern A gegen Eltern B“ (Rot gegen Grün, Bild v7.png)
 
 Zwei Eltern. Beide legen 50 € im Monat für ihr Kind zur Seite, ab Geburt bis zum 18. Geburtstag. Beide zahlen 10.800 € ein.
 
