@@ -128,3 +128,10 @@ Grundregel: Fragen stellen, zuhören, Zahlen des Gegenübers einsammeln. Redeant
 - WhatsApp über das Meta-Fenster verbinden: „Sie geben Ihre Nummer im Fenster von Meta für uns und 360dialog frei. Ihre Facebook-Zugangsdaten sehen und speichern wir nicht.“ Nicht sagen, Meta bekomme „keine Daten“: Meta erhält technische Daten des Browsers.
 - Impressum: Die App liest es von der Website vor, der Vermittler prüft und bestätigt es selbst; die Erstinformation bleibt seine Verantwortung.
 - Assistent: „Er kümmert sich nur um Termine und Vorbereitung, er ist kein allgemeiner Chatbot.“ (So verlangen es auch die WhatsApp-Regeln seit 15.01.2026.)
+
+## Wortwahl im Gespräch (Rechtsprüfung 28.12.2026)
+- Kindersparplan: Käufer nach seiner Erlaubnis fragen (§ 34d GewO für Versicherungen, § 34f GewO für Fondssparpläne) und die Registernummer notieren. Nicht sagen, für den Kindersparplan brauche man „keine Zulassung“.
+- Storno: nur so beschreiben, wie es im Angebot steht (Standard 7 Tage, vier Gründe, anerkannte Reklamationen werden nachgeliefert). Keine längeren Fristen oder weiteren Gründe zusagen.
+- Erste Woche per Rechnung: „Sie bekommen eine Rechnung mit Zahlungsziel, die Leads starten nach Zahlungseingang.“ Kein Versprechen zum Starttag.
+- Kranken, BU und Leben: Der Vermittler stimmt zu, wenn die erste solche Police kommt. Diese erste Police muss der Kunde danach noch einmal schicken. Nicht sagen, der Assistent lese Gesundheitspolicen schon aus.
+- Partnerliste: „Ihre Kunden sehen vor dem Absenden, an welche Vermittler wir weitergeben, mit Name, Ort und Registernummer.“ Deshalb Ort und Registernummer vollständig angeben lassen.

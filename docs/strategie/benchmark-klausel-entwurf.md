@@ -216,6 +216,23 @@ Nicht an PG gesendet, keine Kunden kontaktiert. Belege aus Legal Data Hunter, La
 
 **Ampel:** Klausel GELB (unverändert). Ist-Zustand ROT, bis A12 und A13 umgesetzt sind (Auftrag `docs/recht/auftrag-pg-2026-12-21.md`). Sofort ohne Code möglich: `vorlagenVon` nur mit Oles Konten oder Testkunden nutzen.
 
+## Stand 28.12.2026 (Rechtsprüfung KW 53)
+
+Nicht an PG gesendet, keine Kunden kontaktiert. Belege aus Legal Data Hunter, Lauf 28.12. [LDH]; Bewertung ohne Fundstelle, wo nicht anders vermerkt.
+
+**Neu belegt**
+- **EuGH 5.12.2023, C-683/21, Tenor gelesen** ([eur-lex.europa.eu](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62021CJ0683)): (1) Verantwortlicher kann sein, wer über Zwecke und Mittel mitentscheidet, auch ohne selbst zu verarbeiten; Rn. 30: wer aus eigenen Zwecken Einfluss auf die Verarbeitung nimmt, ist Verantwortlicher. (2) Gemeinsame Verantwortung setzt keine Vereinbarung voraus. (3) Personenbezogene Daten für Tests zu nutzen ist Verarbeitung, außer sie sind anonymisiert oder fiktiv. (4) Der Verantwortliche haftet für den Auftragsverarbeiter, außer dieser verarbeitet für eigene Zwecke oder außerhalb des gesetzten Rahmens.
+- **Folge für die Klausel (eigene Einschätzung):** Nutzt performancegrowth Muster aus Kundenkonten für eigene Zwecke (Anzeigen anderer Kunden, Produktverbesserung), ist es dafür nach Tenor 4 nicht mehr Auftragsverarbeiter, sondern selbst Verantwortlicher; das Risiko trifft dann performancegrowth direkt und nicht die Quellkunden. Das bestätigt den Ansatz der Klausel: nur anonymisierte Aggregate (ErwG 26, C-413/23 P) oder eigene Rechtsgrundlage mit Information der Quellkunden (A12). Tenor 3: Auch „Testläufe“ mit echten Kundendaten sind Verarbeitung; Lernen mit Testkunden hilft nur, wenn deren Daten fiktiv oder Oles eigene sind.
+- Digital-Omnibus KI (VO (EU) 2026/1744, [EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744)): für das Creative-Lernen ohne neue Pflicht; Art. 50 Abs. 2 (Markierung KI-Inhalte) trifft den Anbieter des Bildmodells, unsere Pflicht bleibt A5 (Meta-Kennzeichnung).
+- EDSA-Leitlinien 07/2020 weiter unlesbar (Queue Nr. 22).
+
+**Code-Prüfung 28.12. (Live 06f60721)**
+- Läuft das Creative-Lernen nur auf Oles Konten und Testkunden? **Weiterhin nein.** `src/lib/kampagnen/context.ts`, `src/lib/anzeigenlernen.ts`, `src/app/api/ops/kampagne/route.ts`, `src/lib/datennutzung.ts`, `src/lib/kampagnen/anzeige-creative.ts` und `anzeige-creative-server.ts` sind seit 07.12. bzw. 21.12. unverändert; `vorlagenVon` nimmt weiter jeden Kunden mit Werbekonto als Quelle, geprüft wird nur ein Widerspruch.
+- Neue Kampagnen-Automatik (Diagnose `kampagnen`, Zahlungssperre nachholen) trägt keine Muster zwischen Kundenkonten.
+- Splittest `mitentscheider_hinweis` (neu 28.12.) vergleicht nur Textvarianten über alle Leads: kein Benchmark-Thema.
+
+**Ampel:** Klausel GELB (unverändert). Ist-Zustand ROT, bis A12 und A13 umgesetzt sind (Auftrag `docs/recht/auftrag-pg-2026-12-28.md`). Sofort ohne Code möglich: `vorlagenVon` nur mit Oles Konten oder Testkunden mit fiktiven Daten nutzen.
+
 ## Fundstellen
 [LDH] Legal Data Hunter, Lauf 18.11.2026 Abend:
 - [Verordnung (EU) 2016/679, Art. 4 Nr. 1, Art. 5 Abs. 1 lit. b, Art. 6 Abs. 4, Art. 28, ErwG 26 und 50](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679)
@@ -241,3 +258,7 @@ Nicht an PG gesendet, keine Kunden kontaktiert. Belege aus Legal Data Hunter, La
 Ohne Fundstelle: § 2 UrhG, Inhalt EDSA-Leitlinien 07/2020.
 - [EuGH C-683/21](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62021CJ0683) (Tenor nicht gelesen)
 - [OLG Dresden 4 U 292/25](https://www.justiz.sachsen.de/esamosplus/pages/index.aspx)
+
+[LDH] Legal Data Hunter, Lauf 28.12.2026:
+- [EuGH C-683/21, Tenor](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62021CJ0683)
+- [VO (EU) 2026/1744](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744)

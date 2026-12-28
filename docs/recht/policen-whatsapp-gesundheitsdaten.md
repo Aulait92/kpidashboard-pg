@@ -619,3 +619,25 @@ Live `origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 711610c6 vom 20.12.202
 - Messenger-Rechtsprechung (case_law): weiter kein Treffer.
 
 **Offen:** Anlage 2 bei allen Kunden, Pilotliste v2 (Auftrag A19), ZDR-Nachweis, Team-Übernahme fremder Leads (B1).
+
+## Prüfung Live-Code 28.12.
+
+Live `origin/claude/facebook-ad-media-buyer-GdTgt`, Stand 06f60721 vom 28.12.2026; Staging `origin/claude/whatsapp-crm` 2f447fce. Vorprüfung, keine Rechtsberatung.
+
+**Ampel: unverändert GELB, Restrisiko gering bis mittel. A1 bis A9 im Code erfüllt.** Geändert seit 21.12.: 13703734 (22.12., Kranken, BU und Leben „just in time“): `src/lib/policen/freischaltung.ts`, `src/lib/policen/bitte.ts`, `src/lib/policen/server.ts`, `src/components/policen-freischaltung.tsx`, `docs/datenschutz-policen.md`. Auf Staging nur Fehlerbehandlung im Policen-Formular (08c9ad23: paralleler Cron-Lauf, Meta-Sperre 139002), kein Rechtsbezug.
+
+| Auflage | Stand 28.12. |
+|---|---|
+| A1 Mindestinhalt | erfüllt (Einwilligungstexte unverändert) |
+| A2 Tor | erfüllt, verbessert: Eine Einwilligung des Leads in der Sach-Fassung (`.s`) deckt keine Gesundheitsangaben (`decktGesundheit`, `bitte.ts`), auch nach späterer Freigabe nicht; solche Dateien werden nicht abgerufen und bei Meta gelöscht (`server.ts`). Entspricht Art. 9 Abs. 2 lit. a DSGVO (Einwilligung muss die besondere Kategorie umfassen). |
+| A3 Nachweis | erfüllt; Zustimmung des Vermittlers speichert Wortlaut, Fassung, Datenschutz-URL und Nutzer (`stimmeAvvZu`, `freischaltung.ts:86`). |
+| A4 Widerruf | erfüllt |
+| A5 Freischaltung | erfüllt. Der Einrichtungsschritt entfällt; die Karte „Policen mit Gesundheitsangaben annehmen?“ erscheint erst, wenn ein Lead die erste solche Police schickt, nur beim Inhaber. Bis zur Zustimmung bleibt alles wie ohne Freigabe (nicht abgerufen, bei Meta gelöscht, Hinweis an den Lead), die erste Police wird **nicht** aufbewahrt. Kartentext sagt „ablegen und auslesen“, ausgelesen wird ohne ZDR-Nachweis aber nicht (`freigegebeneSparten`, `auslesen/konfig.ts:101`): Auftrag A35. |
+| A6 Speicher | erfüllt |
+| A7 Logs | erfüllt. Push an den Inhaber ist neutral („{Lead} möchte Ihnen eine Police schicken“). Achtung Sentry: Messungen (Spans) laufen auf Live ohne Schwärzung geheimer Link-Tokens, also auch Upload-Links (Rechtsprüfung 28.12., M3, Auftrag A32). |
+| A8 Erinnerungen | erfüllt. Neu: Mitentscheider-Satz in Bestätigung und Erinnerungen (Rechtsprüfung M8), keine Policen-Einladung. |
+| A9 ohne KI | erfüllt |
+
+**Neue Belege [LDH, 28.12.]:** EuGH C-683/21, Tenor 3 ([eur-lex.europa.eu](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62021CJ0683)): Auch Tests mit echten personenbezogenen Daten sind Verarbeitung. Für Policen: Testkunden nur mit fiktiven Unterlagen.
+
+**Offen:** Anlage 2 bei allen Kunden (keine Änderung im Repo sichtbar), Pilotliste v2 (Auftrag A19, Antwort fehlt), ZDR-Nachweis (`zdrNachweisAm` nicht im Repo prüfbar; ohne ihn werden Kranken, BU, Leben nicht ausgelesen), Kartentext A35, Team-Übernahme fremder Leads (B1).
