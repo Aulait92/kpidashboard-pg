@@ -13,6 +13,8 @@ const PARTNER_PRODUKTE: Record<string, { produkt: string; bezeichnung: string }>
   privatschutz: { produkt: "Privatschutz", bezeichnung: "Privatschutz (Haftpflicht, Hausrat, Rechtsschutz)" },
   // Katze (Ole, 23.12.2026): Meta-Formular Pfotenschutz verweist in der Einwilligung hierher
   katze: { produkt: "Katzenkrankenversicherung", bezeichnung: "Katzenversicherung" },
+  // Kindersparplan (Ole, 27.12.2026): Quiz-Funnel in Perspective verweist in der Einwilligung hierher
+  kindersparplan: { produkt: "Kindersparplan", bezeichnung: "Kindersparplan" },
 };
 
 type Props = { params: Promise<{ produkt: string }> };
