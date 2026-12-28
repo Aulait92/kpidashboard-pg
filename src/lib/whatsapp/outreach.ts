@@ -197,6 +197,23 @@ export const CALLBACK_AFTER_MS = 24 * 60 * 60 * 1000;
 const CALLBACK_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const CALLBACK_STATUSES = ["Neuer Lead", "Nicht erreicht", "Im Gespräch"];
 
+/**
+ * Funnel mit eingebetteter Buchung (Ole, 28.12.2026, Kindersparplan-Quiz: nach den Fragen bucht der Lead direkt im
+ * Funnel über /book/…?von=formular). Der Lead kommt an, bevor er bucht; damit er nicht erst das Erstanschreiben mit
+ * Terminfrage und Minuten später die Buchungsbestätigung bekommt, wartet das Erstanschreiben kurz. Bucht er in der Zeit,
+ * kommt es wie bei jeder Buchung über die Dankeseite ohne Terminfrage (Ole, 18.11.2026); sonst danach wie gewohnt.
+ * Erkannt am Quiz-Feld „Wer entscheidet mit?“ beim Kindersparplan (lib/ppl/perspective.ts).
+ */
+export const FUNNEL_BUCHUNG_WARTEN_MS = 15 * 60 * 1000;
+
+/** Wartet das Erstanschreiben noch auf eine mögliche Buchung im Funnel? Rein. */
+export function wartetAufFunnelBuchung(o: { source: string | null | undefined; formData: unknown; createdAt: Date; gebucht: boolean; now: number }): boolean {
+  if (o.gebucht || !/kindersparpl/i.test(o.source ?? "")) return false;
+  if (o.now - o.createdAt.getTime() >= FUNNEL_BUCHUNG_WARTEN_MS) return false;
+  const felder = Array.isArray(o.formData) ? o.formData : [];
+  return felder.some((f) => !!f && typeof f === "object" && typeof (f as { label?: unknown }).label === "string" && /entscheid/i.test((f as { label: string }).label));
+}
+
 async function hasAppointment(leadId: string, conversationId?: string | null) {
   const n = await prisma.appointment.count({
     where: {
@@ -272,7 +289,7 @@ export async function runOutreach(onlyCustomerId?: string, only?: { leadIds: str
             // Vermittler telefoniert gerade bzw. Ergebnis fehlt noch (lib/telefonat.ts): Erstanschreiben wartet
             AND: [{ OR: [{ callStartedAt: null }, { callStartedAt: { lt: new Date(now - CALL_PAUSE_MAX_MS) } }] }],
           },
-      select: { id: true, name: true, phone: true, waConsent: true, source: true, waUnavailableAt: true, isTest: true },
+      select: { id: true, name: true, phone: true, waConsent: true, source: true, waUnavailableAt: true, isTest: true, createdAt: true, formData: true },
       take: 50,
     });
 
@@ -322,6 +339,12 @@ export async function runOutreach(onlyCustomerId?: string, only?: { leadIds: str
       // 18.11.2026: Daten und Komplettcheck werden noch abgefragt), aber ohne Terminfrage (outreachMessage, gebucht);
       // nach der Antwort bereitet der Assistent den Termin vor (bot.ts, Strecke nach der Buchung)
       const booked = await hasAppointment(lead.id, conv?.id);
+      // Funnel mit Buchung (Kindersparplan-Quiz): kurz warten, ob der Lead im Funnel bucht (der Cron schreibt danach an)
+      if (!only && wartetAufFunnelBuchung({ source, formData: lead.formData, createdAt: lead.createdAt, gebucht: booked, now })) {
+        logTestLead(lead, "outreach wartet", { reason: "buchung_im_funnel" });
+        result.skipped++;
+        continue;
+      }
       // Gebucht mit einer anderen Handynummer als im Formular (Ole, 19.12.2026, Fall Barg): kein Erstanschreiben mehr an
       // die Formular-Nummer; Bestätigung und Erinnerungen laufen über die Nummer aus der Buchung
       if (booked && erstanschreibenNachBuchung({ formPhone: phone, buchungsNummern: await buchungsNummern(lead.id) }) === "ueberspringen") {

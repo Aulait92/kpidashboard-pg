@@ -13,6 +13,7 @@ import { advisorDisplayName } from "@/lib/advisor-name";
 import { splitHealthAnswers } from "@/lib/gesundheitsdaten";
 import { WhatsAppKeinLeadError } from "@/lib/whatsapp/nur-leads";
 import { terminNutzenSatz, vermittlerName, zeitKurz } from "@/lib/whatsapp/gespraech";
+import { mitentscheiderHinweis } from "@/lib/whatsapp/mitentscheider-server";
 import { ERINNERUNG, erinnerungFaellig, gleichText, terminArtWort, uhrKurz, vortagParams, zugangText } from "@/lib/showup";
 import { ersatzGrund, type ErsatzArt } from "@/lib/termin-ersatz";
 import { kurzVorherAngebotText, kurzVorherAngebotZugang, morgenFaellig, morgenText, MORGEN, vortagAngebotParams, vortagAngebotText, type AngebotErinnerung } from "@/lib/termin-zusage";
@@ -130,7 +131,12 @@ export async function sendBookingConfirmation(opts: {
   // Kfz-Unterlagen nicht mehr in der Bestätigung (Ole, 26.11.2026: „zu früh, erstmal den Lead zum Antworten bringen“).
   // Die Bitte um Fahrzeugschein und Rechnung kommt in der Strecke nach „Ja, gern“ (lib/policen/bitte.ts).
   const kfz: string | null = null;
-  const params = [firstNameOf(opts.name), formatWhenDE(opts.startsAt), modeLabel(opts.mode), [linkOrHint(opts.mode, opts.meetUrl, an, opts.ort), kfz].filter(Boolean).join(" ")];
+  // Mitentscheider laut Funnel bzw. Chat (Ole, 28.12.2026): Satz, dass er beim Termin dabei sein soll. Im Freitext und in
+  // den Vorlagen bis v7 ({{4}}); v8 hat keinen freien Platzhalter, dort kommt der Satz nach „Ja, ich bin da“ (dabeiAntwort)
+  const mitentscheider = await import("@/lib/whatsapp/mitentscheider-server")
+    .then((m) => m.mitentscheiderHinweisFuerLead({ customerId: opts.customerId, leadId: opts.leadId ?? termin?.leadId ?? null, phone: opts.to, an }))
+    .catch(() => null);
+  const params = [firstNameOf(opts.name), formatWhenDE(opts.startsAt), modeLabel(opts.mode), [linkOrHint(opts.mode, opts.meetUrl, an, opts.ort), kfz, mitentscheider].filter(Boolean).join(" ")];
   const legacyParams = [...params.slice(0, 3), `${params[3]} ${chatHint(an)}`];
   // „Guten Tag Frau Schneider, Ihr Videocall mit Herrn Kannapinn ist bestätigt: …“ (Nennungsregel, lib/vermittler-nennung.ts)
   const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
@@ -144,7 +150,7 @@ export async function sendBookingConfirmation(opts: {
       : opts.mode === "onsite"
         ? linkOrHint("onsite", null, an, opts.ort)
         : (anrufnummerSatz(an, person.nom, anrufnummer) ?? a(an, `${person.nom} ruft dich zur vereinbarten Zeit an.`, `${person.nom} ruft Sie zur vereinbarten Zeit an.`));
-  const text = `${anredeZeile(an, kontakt)} ${satz} ${zugang}\n\n${kfz ?? prepHint(an)} Bis dann! 🙂`;
+  const text = `${anredeZeile(an, kontakt)} ${satz} ${zugang}${mitentscheider ? `\n\n${mitentscheider}` : ""}\n\n${kfz ?? prepHint(an)} Bis dann! 🙂`;
   const r = await sendWhatsAppNotice({
     customerId: opts.customerId,
     to: opts.to,
@@ -436,7 +442,9 @@ export async function runSoonReminders(now = new Date()): Promise<ReminderResult
     const alt = [firstNameOf(k.conv.contactName), uhr, modeLabel(appt.mode), linkOrHint(appt.mode, appt.meetUrl, k.an, appt.ort)];
     // v6 (Ole, 19.12.2026): „in einer Stunde“ bzw. „in 30 Minuten“, Zugang mit Anrufnummer beim Telefontermin
     const anrufnummer = appt.mode === "phone" ? await import("@/lib/termin-strecke-server").then((m) => m.anrufnummerFuer({ customerId: appt.customerId, leadId: appt.leadId, calendarKey: appt.calendarKey })).catch(() => null) : null;
-    const zugang = (appt.mode === "phone" ? anrufnummerSatz(k.an, k.person.nom, anrufnummer) : null) ?? zugangText(k.an, k.person, appt.mode, appt.meetUrl, appt.ort);
+    // Mitentscheider laut Funnel bzw. Chat (Ole, 28.12.2026): Satz im freien Platzhalter {{4}} (keine neue Vorlage)
+    const mitentscheider = await mitentscheiderHinweis({ an: k.an, formular: k.formular, angaben: k.angaben, leadId: appt.leadId }).catch(() => null);
+    const zugang = [(appt.mode === "phone" ? anrufnummerSatz(k.an, k.person.nom, anrufnummer) : null) ?? zugangText(k.an, k.person, appt.mode, appt.meetUrl, appt.ort), mitentscheider].filter(Boolean).join(" ");
     const v6 = { bis: bisTerminText(appt.startsAt, now), terminMit: `${terminArtWort(appt.mode)} mit ${k.person.dat}`, zugang };
     const text = kurzVorherText(k.an, k.hi, v6);
     const neu6 = [alt[0], v6.bis, v6.terminMit, v6.zugang];
@@ -607,14 +615,16 @@ export async function runReminders(now = new Date()): Promise<ReminderResult> {
     const eingabe = { an: k.an, hi: k.hi, wann: zeitKurz(appt.startsAt, now), nutzen, komplettcheck: appt.komplettcheck === true, mode: appt.mode, meetUrl: appt.meetUrl, ort: appt.ort, person: k.person, policen };
     // v6 (Ole, 19.12.2026): „morgen um 10 Uhr schaut Herr Schmidt mit Ihnen, wo Sie … sparen können“, Anrufnummer beim Telefontermin
     const anrufnummer = appt.mode === "phone" ? await import("@/lib/termin-strecke-server").then((m) => m.anrufnummerFuer({ customerId: appt.customerId, leadId: appt.leadId, calendarKey: appt.calendarKey })).catch(() => null) : null;
-    const p6 = vortagV6Params(k.an, { startsAt: appt.startsAt, beraterNom: k.person.nom, komplettcheck: appt.komplettcheck === true, nutzen, zusatz: [appt.mode === "phone" ? anrufnummerSatz(k.an, k.person.nom, anrufnummer) : null, policen] });
+    // Mitentscheider laut Funnel bzw. Chat (Ole, 28.12.2026): Satz im freien Platzhalter {{4}} (keine neue Vorlage)
+    const mitentscheider = await mitentscheiderHinweis({ an: k.an, formular: k.formular, angaben: k.angaben, leadId: appt.leadId }).catch(() => null);
+    const p6 = vortagV6Params(k.an, { startsAt: appt.startsAt, beraterNom: k.person.nom, komplettcheck: appt.komplettcheck === true, nutzen, zusatz: [appt.mode === "phone" ? anrufnummerSatz(k.an, k.person.nom, anrufnummer) : null, policen, mitentscheider] });
     // Bisherige Vorlage v4: Datum/Uhrzeit, Art, Link bzw. Hinweis (ältere mit Satz im Parameter)
     const params = [firstNameOf(k.conv.contactName), formatWhenDE(appt.startsAt), modeLabel(appt.mode), linkOrHint(appt.mode, appt.meetUrl, k.an, appt.ort)];
     const legacyParams = [...params.slice(0, 3), `${params[3]} ${chatHint(k.an)}`];
     // Angaben vollständig (Ole, 20.12.2026): „morgen um 11 Uhr bekommen Sie Ihr Angebot von Herrn Schmidt. …“ (ohne
     // Policen-Satz: die Angaben sind da), Anrufnummer beim Telefontermin wie bisher
     const angebot = await angebotFuer(appt, now);
-    const pa = angebot ? vortagAngebotParams(k.an, { ...angebot, startsAt: appt.startsAt, beraterNom: k.person.nom, zusatz: [appt.mode === "phone" ? anrufnummerSatz(k.an, k.person.nom, anrufnummer) : null] }) : null;
+    const pa = angebot ? vortagAngebotParams(k.an, { ...angebot, startsAt: appt.startsAt, beraterNom: k.person.nom, zusatz: [appt.mode === "phone" ? anrufnummerSatz(k.an, k.person.nom, anrufnummer) : null, mitentscheider] }) : null;
     let mitAngebot = false;
     // WhatsApp + E-Mail; als erledigt gilt die Erinnerung, sobald EIN Kanal
     // zugestellt hat (sonst nächster Cron-Lauf erneut, ohne Doppel-Mails).

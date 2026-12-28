@@ -155,6 +155,18 @@ export const EXPERIMENTE = {
     min: 150,
     nurReif: "termin_nach_zuteilung",
   },
+  // Mitentscheider beim Termin dabei (Ole, 28.12.2026, sofort Standard; Lernbuch docs/firma/ab-tests.md, Hypothese
+  // lib/ab-hypothesen.ts). Nur Leads, bei denen laut Funnel bzw. Chat jemand mitentscheidet (gespraech.ts
+  // mitentscheiderBekannt). Einheit Lead-ID, zugeteilt beim ersten Satz (Terminvorschlag, Bestätigung, „Ja, ich bin da“,
+  // Vortag, 1 Stunde vorher; lib/whatsapp/mitentscheider-server.ts). Texte gespraech.ts mitentscheiderSatz.
+  mitentscheider_hinweis: {
+    titel: "Mitentscheider beim Termin: Bitte oder Nutzen",
+    ziel: "erschienen",
+    a: "Standard (Ole): „Wichtig: Ihr Partner oder Ihre Partnerin sollte beim Termin mit dabei sein, damit Sie direkt gemeinsam entscheiden können.“",
+    b: "Neu: „Tipp: Ist Ihr Partner oder Ihre Partnerin gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.“",
+    min: 150,
+    nurReif: "termin_nach_zuteilung",
+  },
   // Buchungslink nach dem 2. „Andere Zeit“ im WhatsApp-Assistenten (Ole, 20.11.2026 beauftragt: Fassung a sofort
   // Standard; Lernbuch docs/firma/ab-tests.md, Hypothese lib/ab-hypothesen.ts). Einheit Lead-ID (sonst Chat-ID),
   // zugeteilt nur beim Senden des Links (lib/whatsapp/knopf.ts buchungslinkSenden), Texte lib/whatsapp/buchungslink.ts.

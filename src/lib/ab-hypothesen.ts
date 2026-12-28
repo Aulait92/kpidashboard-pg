@@ -59,6 +59,9 @@ export const SPLITTEST_HYPOTHESE: Record<string, string> = {
   // Ole 20.12.2026 (lib/experimente.ts termin_morgen, lib/whatsapp/reminders.ts runMorgenNachricht): b = keine Nachricht
   termin_morgen:
     "Eine kurze, persönliche Nachricht des Beraters am Morgen des Termins („Bis später um 11 Uhr, ich freue mich auf unser Gespräch“) macht aus dem Termin eine Verabredung mit einem Menschen: Es erscheinen mehr Leads als ohne diese Nachricht.",
+  // Ole 28.12.2026 (lib/experimente.ts mitentscheider_hinweis, Texte lib/whatsapp/gespraech.ts mitentscheiderSatz)
+  mitentscheider_hinweis:
+    "Nennt der Hinweis zum Mitentscheider den eigenen Nutzen (gleich gemeinsam entscheiden, kein zweiter Termin) statt einer Bitte, wirkt er weniger wie eine Auflage: Weniger Leads verschieben, weil der Partner nicht kann, und mehr erscheinen.",
   // Ole 26.11.2026 (lib/experimente.ts wa_weiter_knopf, Block src/app/book/[slug]/wa-weiter.tsx)
   wa_weiter_knopf:
     "Sieht der Knopf aus wie WhatsApp, nennt er die Aufgabe mit Zeitaufwand („Jetzt Fragen beantworten (1 Minute)“) und steht er mit einem fast fertigen Fortschritt direkt unter der Terminkarte im ersten Bildschirm, klicken mehr Leads nach der Buchung weiter auf WhatsApp.",

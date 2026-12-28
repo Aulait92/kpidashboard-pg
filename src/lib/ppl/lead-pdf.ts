@@ -129,6 +129,7 @@ const ANGABEN: Record<Category, { label: string; fields: Field[] }> = {
       { k: "Zielbetrag zum 18.", from: ["Zielbetrag (KSP)"], big: true },
       { k: "Monatliche Sparrate", from: ["Monatliche Sparrate (KSP)"] },
       { k: "Zeithorizont", from: ["Zeithorizont (KSP)"] },
+      { k: "Wer entscheidet mit", from: ["Wer entscheidet mit?"] },
     ],
   },
   zahnzusatz: {

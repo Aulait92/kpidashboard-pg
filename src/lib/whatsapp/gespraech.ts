@@ -492,12 +492,80 @@ function lebenText(formular: Form, angaben?: unknown): string {
 const SINGLE_RE = /\b(single|alleinstehend|alleinerziehend|allein ?lebend|verwitwet)\b/i;
 const PARTNER_RE = /partner|ehe|verheiratet|\bpaar\b|zu zweit|familie|frau|mann|freundin|freund\b|lebensgef/i;
 
+// ─── Mitentscheider schon im Funnel beantwortet (Ole, 28.12.2026, Kindersparplan-Quiz) ─────────────────────────────
+// Der Quiz-Funnel fragt „Wer entscheidet beim Geld fürs Kind mit?“ (Feld „Wer entscheidet mit?“, lib/ppl/perspective.ts)
+// mit „Ich entscheide allein“ / „Mein Partner oder meine Partnerin entscheidet mit“ / „Oma, Opa oder jemand anderes
+// entscheidet mit“. Dann fragt der Assistent nicht noch einmal (partnerFrageNoetig), und Bestätigung, Terminvorschlag
+// und Erinnerungen sagen, dass der Mitentscheider beim Termin dabei sein soll (mitentscheiderSatz). Gilt für jedes
+// Formular mit einer Frage, deren Bezeichnung „entscheid“ enthält.
+
+/** Wer entscheidet mit: der Partner bzw. die Partnerin oder jemand anderes (Oma, Opa …). */
+export type Mitentscheider = "partner" | "andere";
+
+const ENTSCHEIDER_LABEL_RE = /entscheid/i;
+const ENTSCHEIDER_PARTNER_RE = /partner|\behe|\bfrau\b|\bmann\b|freund|lebensgef|gemeinsam|zu zweit|beide/i;
+
+/** Antwort aus einem Freitext bzw. einer Formularantwort: allein, Partner, jemand anderes; null = unklar. Rein. */
+export function mitentscheiderAusWert(wert: string | null | undefined): Mitentscheider | "allein" | null {
+  const t = (wert ?? "").trim();
+  if (!t) return null;
+  if (/nicht (allein|alleine)/i.test(t)) return ENTSCHEIDER_PARTNER_RE.test(t) ? "partner" : "andere";
+  if (/\b(allein|alleine|nur ich|ich selbst)\b/i.test(t)) return "allein";
+  if (ENTSCHEIDER_PARTNER_RE.test(t)) return "partner";
+  if (/\b(oma|opa|gro(ß|ss)eltern|eltern|mutter|vater|mama|papa|jemand|andere)\b|entscheidet mit|entscheiden mit/i.test(t)) return "andere";
+  return null;
+}
+
+/** Antwort auf die Mitentscheider-Frage aus dem Leadformular (Funnel); null = nicht gefragt bzw. unklar. Rein. */
+export function mitentscheiderAusFormular(formular: Form): Mitentscheider | "allein" | null {
+  for (const f of formular) {
+    if (!ENTSCHEIDER_LABEL_RE.test(f.label)) continue;
+    const art = mitentscheiderAusWert(f.value);
+    if (art) return art;
+  }
+  return null;
+}
+
 /**
- * Frage stellen? Nicht, wenn die Antwort schon bekannt ist (entscheidung, z. B. vom Assistenten festgehalten) und nicht
- * bei Alleinstehenden bzw. Alleinerziehenden laut Formular oder Chat.
+ * Wer soll beim Termin mit dabei sein? Erst die Angabe aus dem Chat (qualificationData.entscheidung), sonst das Formular.
+ * null = niemand bzw. unbekannt (dann kein Satz). Rein.
+ */
+export function mitentscheiderBekannt(formular: Form, angaben?: unknown): Mitentscheider | null {
+  const chat = qualificationPoints(angaben).find((p) => p.key === "entscheidung")?.value;
+  const art = chat ? (chat === ENTSCHEIDUNG.mit ? "partner" : (mitentscheiderAusWert(chat) ?? "andere")) : mitentscheiderAusFormular(formular);
+  return art === "partner" || art === "andere" ? art : null;
+}
+
+/**
+ * Satz für Bestätigung und Erinnerungen, dass der Mitentscheider beim Termin dabei sein soll (Ole, 28.12.2026: „dass der
+ * Entscheider mit dabei sein muss beim Termin“). Splittest mitentscheider_hinweis (lib/experimente.ts): a = Bitte mit
+ * Grund (Standard, Ole), b = Nutzen zuerst („kein zweiter Termin“). Keine Gedankenstriche, beide Ansprachen.
+ */
+export function mitentscheiderSatz(an: Ansprache, wer: Mitentscheider, v: Variante = "a"): string {
+  if (v === "b") {
+    return wer === "partner"
+      ? a(an, "Tipp: Ist dein Partner oder deine Partnerin gleich mit dabei, entscheidet ihr direkt gemeinsam und braucht keinen zweiten Termin.", "Tipp: Ist Ihr Partner oder Ihre Partnerin gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.")
+      : a(an, "Tipp: Ist die Person, die bei dir mitentscheidet, gleich mit dabei, entscheidet ihr direkt gemeinsam und braucht keinen zweiten Termin.", "Tipp: Ist die Person, die bei Ihnen mitentscheidet, gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.");
+  }
+  return wer === "partner"
+    ? a(an, "Wichtig: Dein Partner oder deine Partnerin sollte beim Termin mit dabei sein, damit ihr direkt gemeinsam entscheiden könnt.", "Wichtig: Ihr Partner oder Ihre Partnerin sollte beim Termin mit dabei sein, damit Sie direkt gemeinsam entscheiden können.")
+    : a(an, "Wichtig: Wer bei dir mitentscheidet, sollte beim Termin mit dabei sein, damit ihr direkt gemeinsam entscheiden könnt.", "Wichtig: Wer bei Ihnen mitentscheidet, sollte beim Termin mit dabei sein, damit Sie direkt gemeinsam entscheiden können.");
+}
+
+/** Satz am Ende des ersten Terminvorschlags, wenn der Mitentscheider schon aus dem Formular bekannt ist. */
+export function mitentscheiderVorschlagSatz(an: Ansprache, wer: Mitentscheider, v: Variante = "a"): string {
+  const wen = wer === "partner" ? a(an, "dein Partner oder deine Partnerin", "Ihr Partner oder Ihre Partnerin") : a(an, "wer bei dir mitentscheidet", "wer bei Ihnen mitentscheidet");
+  const basis = a(an, `Wähl gern eine Zeit, zu der ${wen} auch dabei sein kann`, `Wählen Sie gern eine Zeit, zu der ${wen} auch dabei sein kann`);
+  return v === "b" ? `${basis}, ${a(an, "dann braucht ihr keinen zweiten Termin.", "dann brauchen Sie keinen zweiten Termin.")}` : `${basis}.`;
+}
+
+/**
+ * Frage stellen? Nicht, wenn die Antwort schon bekannt ist (entscheidung, z. B. vom Assistenten festgehalten, bzw. die
+ * Mitentscheider-Frage im Funnel), und nicht bei Alleinstehenden bzw. Alleinerziehenden laut Formular oder Chat.
  */
 export function partnerFrageNoetig(formular: Form, angaben?: unknown): boolean {
   if (qualificationPoints(angaben).some((p) => p.key === "entscheidung")) return false;
+  if (mitentscheiderAusFormular(formular)) return false;
   return !SINGLE_RE.test(lebenText(formular, angaben));
 }
 

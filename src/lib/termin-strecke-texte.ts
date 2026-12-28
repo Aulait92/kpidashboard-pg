@@ -102,9 +102,11 @@ export function istDabeiFrage(body: string | null | undefined): boolean {
  * Antwort auf „Ja, ich bin da“: bedanken und, solange Angaben fehlen, direkt die Frage nach den Angaben vorab (C), sonst
  * nur der Dank mit der Zeit.
  */
-export function dabeiDankText(an: Ansprache, o: { beraterNom: string; startsAt: Date; now: Date; fragenOffen: boolean }): string {
-  if (o.fragenOffen) return `Super, danke! ${vorbereitungFrageSatz(an, o.beraterNom, true)}`;
-  return `Super, danke! Dann bis ${wochentagKurz(o.startsAt, o.now)}, ${uhrText(o.startsAt)}.`;
+export function dabeiDankText(an: Ansprache, o: { beraterNom: string; startsAt: Date; now: Date; fragenOffen: boolean; mitentscheider?: string | null }): string {
+  // Mitentscheider (Ole, 28.12.2026): Satz direkt nach dem Dank, die Frage bleibt am Schluss
+  const dank = o.mitentscheider ? `Super, danke! ${o.mitentscheider}` : "Super, danke!";
+  if (o.fragenOffen) return `${dank} ${vorbereitungFrageSatz(an, o.beraterNom, true)}`;
+  return `${dank} Dann bis ${wochentagKurz(o.startsAt, o.now)}, ${uhrText(o.startsAt)}.`;
 }
 
 // ─── C: Frage nach den Angaben vorab ────────────────────────────────────────────────────────────────────────────────
