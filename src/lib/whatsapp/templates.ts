@@ -44,6 +44,8 @@ export type NoticePurpose =
   | "outreach_kfz"
   | "outreach_kfz_wechsel"
   | "outreach_kfz_neu"
+  // Kindersparplan (Ole, 28.12.2026, erstanschreiben.ts istKindersparplanProdukt)
+  | "outreach_kindersparplan"
   | "booking_confirmation"
   // Nachfassen nach etwa 3 Stunden, wenn der Lead auf die Frage in der Bestätigung (ab v5) nicht geantwortet hat (Ole, 26.11.2026)
   | "booking_prep_nudge"
@@ -92,6 +94,7 @@ export const PURPOSE_LABELS: Record<NoticePurpose, string> = {
   outreach_kfz: "Erstanschreiben Kfz (Anlass offen)",
   outreach_kfz_wechsel: "Erstanschreiben Kfz (Wechsel, jetziges Auto)",
   outreach_kfz_neu: "Erstanschreiben Kfz (neues Auto)",
+  outreach_kindersparplan: "Erstanschreiben Kindersparplan",
   booking_confirmation: "Buchungsbestätigung",
   booking_prep_nudge: "Terminvorbereitung: Nachfrage nach etwa 3 Stunden",
   reminder: "Termin-Erinnerung",
@@ -137,6 +140,7 @@ export const OUTREACH_PURPOSES = [
   "outreach_kfz",
   "outreach_kfz_wechsel",
   "outreach_kfz_neu",
+  "outreach_kindersparplan",
 ] as const satisfies readonly NoticePurpose[];
 export const isOutreachPurpose = (p: string): boolean => (OUTREACH_PURPOSES as readonly string[]).includes(p);
 
@@ -147,7 +151,9 @@ export const isOutreachPurpose = (p: string): boolean => (OUTREACH_PURPOSES as r
  */
 export function outreachMaxVersion(purpose: NoticePurpose, v10: boolean): Partial<Record<NoticePurpose, number>> {
   if (!v10) return Object.fromEntries(OUTREACH_PURPOSES.map((x) => [x, 9]));
-  return purpose === "outreach" || istKfzZweck(purpose) ? {} : { outreach: 9 };
+  // Kindersparplan (Ole, 28.12.2026): bis zur Freigabe bei Meta das bisherige allgemeine Erstanschreiben (Telefonat, v12),
+  // wie bisher für diese Leads; v9 der allgemeinen Fassung ist bei neueren Kunden oft gar nicht mehr freigegeben
+  return purpose === "outreach" || istKfzZweck(purpose) || purpose === "outreach_kindersparplan" ? {} : { outreach: 9 };
 }
 
 /**
@@ -209,6 +215,9 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   outreach_kfz: "v13",
   outreach_kfz_wechsel: "v12",
   outreach_kfz_neu: "v12",
+  // Kindersparplan (Ole, 28.12.2026): neu, Fußzeile wie v12, nur {{1}} Anrede; bis zur Freigabe bei Meta geht
+  // das allgemeine Erstanschreiben raus (outreach.ts fallbackPurposes, outreachMaxVersion)
+  outreach_kindersparplan: "v12",
   // Show-up-Paket (Ole, freigegeben 17.11.2026, docs/vorlagen-showup.md): Vortag und 1 Stunde mit neuen Platzhaltern
   // (bis zur Freigabe bei Meta die bisherige v4, PLATZHALTER_AB), 15 Minuten und „wartet im Videoraum“ neu
   // Bestätigung v5 (Ole, 26.11.2026, Kundenfall Schwarzkopf): Vermittler als Person („bei Herrn Schwarzkopf“ statt
@@ -325,6 +334,7 @@ export const REST_PARAMS: Record<NoticePurpose, string[]> = {
   outreach_kfz: [],
   outreach_kfz_wechsel: [],
   outreach_kfz_neu: [],
+  outreach_kindersparplan: [],
   // Ab v8 (Ole, 19.12.2026): Termin und Dauer; v4 bis v7 Datum/Uhrzeit, Art, Link (PLATZHALTER_AB)
   booking_confirmation: ["Termin (Wochentag, Datum, Uhrzeit)", "Dauer in Minuten"],
   // Ab v4 (Ole, 19.12.2026): nur der Berater; v3 mit dem Termin (PLATZHALTER_AB)
@@ -472,6 +482,7 @@ export const TEMPLATE_BODY: Record<NoticePurpose, { du?: string; sie: string }> 
   outreach_kfz: erstanschreibenV10("outreach_kfz"),
   outreach_kfz_wechsel: erstanschreibenV10("outreach_kfz_wechsel"),
   outreach_kfz_neu: erstanschreibenV10("outreach_kfz_neu"),
+  outreach_kindersparplan: erstanschreibenV10("outreach_kindersparplan"),
   // Service (UTILITY), v5 (Ole, 26.11.2026): Bestätigung mit dem Vermittler als Person und der Frage nach der Vorbereitung
   // (Knöpfe [Ja, gern] [Lieber im Termin], knopf.ts vorbereitung:ja|termin). Die freigegebene v4 hatte „bei [Firma]“, den
   // Satz zum Bereitlegen der Unterlagen und den Knopf „Termin verschieben“.
@@ -691,6 +702,8 @@ export const TEMPLATE_BODY_B: Partial<Record<NoticePurpose, { du?: string; sie: 
   outreach_kfz: erstanschreibenV11("outreach_kfz"),
   outreach_kfz_wechsel: erstanschreibenV11("outreach_kfz_wechsel"),
   outreach_kfz_neu: erstanschreibenV11("outreach_kfz_neu"),
+  // Kindersparplan (A/B-Test-Labor 28.12.2026): b fragt, wann wir „Ihren Sparplan“ kurz durchgehen, statt nach einem Gespräch
+  outreach_kindersparplan: erstanschreibenV11("outreach_kindersparplan"),
   followup_last: {
     du: "hier ist nochmal der digitale KI-Assistent von [Firma]. Ich möchte dich nicht weiter stören: Soll [BeraterNom] sich noch um deine Anfrage kümmern?",
     sie: "hier ist nochmal der digitale KI-Assistent von [Firma]. Ich möchte Sie nicht weiter stören: Soll [BeraterNom] sich noch um Ihre Anfrage kümmern?",
@@ -771,6 +784,7 @@ export const PLATZHALTER_AB: Partial<Record<NoticePurpose, { version: number; fr
   outreach_kfz: { version: 10, frueher: ERSTANSCHREIBEN_V9_PARAMS("outreach_kfz") },
   outreach_kfz_wechsel: { version: 10, frueher: ERSTANSCHREIBEN_V9_PARAMS("outreach_kfz_wechsel") },
   outreach_kfz_neu: { version: 10, frueher: ERSTANSCHREIBEN_V9_PARAMS("outreach_kfz_neu") },
+  outreach_kindersparplan: { version: 10, frueher: ERSTANSCHREIBEN_V9_PARAMS("outreach_kindersparplan") },
   // Maklervollmacht v6 (Ole, 04.12.2026): Berater als Platzhalter; v4 (Name fest eingesetzt) und v5 („damit wir“) nur der Link
   maklervollmacht: { version: 6, frueher: ["Vollmacht-Link"] },
   maklervollmacht_erinnerung: { version: 6, frueher: ["Vollmacht-Link"] },
@@ -1322,6 +1336,7 @@ export const TEMPLATE_BUTTONS: Partial<Record<NoticePurpose, string[]>> = {
   outreach_kfz: [...ERSTANSCHREIBEN_V10.outreach_kfz.knoepfe],
   outreach_kfz_wechsel: [...ERSTANSCHREIBEN_V10.outreach_kfz_wechsel.knoepfe],
   outreach_kfz_neu: [...ERSTANSCHREIBEN_V10.outreach_kfz_neu.knoepfe],
+  outreach_kindersparplan: [...ERSTANSCHREIBEN_V10.outreach_kindersparplan.knoepfe],
   // ab v5 (Ole, 26.11.2026): Frage nach der Vorbereitung; v4 trug „Termin verschieben“ (bleibt an der freigegebenen v4)
   // ab v8 (Ole, 19.12.2026): Zusage; v5 bis v7 trugen [Ja, gern] [Lieber im Termin] (bleibt an der freigegebenen Vorlage)
   booking_confirmation: [KNOPF.dabei, KNOPF.andererTermin],

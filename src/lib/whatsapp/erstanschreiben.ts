@@ -78,7 +78,15 @@ export const V8_THEMA: Record<"outreach" | "outreach_tkv" | "outreach_zahn" | "o
  * Zwecke des Erstanschreibens ab v8 (je Produkt und für reine Hausrat-Leads). Kfz (Ole, 21.11.2026) je Anlass aus dem
  * Kfz-Leadformular („Worum geht es?“): Wechsel fürs jetzige Auto, neues Auto, Anlass unbekannt (KFZ_ZWECKE).
  */
-export type ErstanschreibenZweck = keyof typeof V8_THEMA | "outreach_hausrat" | KfzZweck;
+export type ErstanschreibenZweck = keyof typeof V8_THEMA | "outreach_hausrat" | KfzZweck | "outreach_kindersparplan";
+
+/**
+ * Kindersparplan (Ole, 28.12.2026: „ja eigenes bauen“): Leads aus dem Perspective-Quiz „Kindersparplan“ (Pay-per-Lead,
+ * Lead.source = Produkt „Kindersparplan“). Eigenes Erstanschreiben outreach_kindersparplan statt der allgemeinen
+ * Telefonatsfrage. Kein Produkt im Frageplan (outreachProdukt): das Quiz hat alles gefragt, die feste Frage führt direkt
+ * zum Termin (wie die allgemeine Fassung, Knöpfe Heute/Morgen/Lieber schriftlich).
+ */
+export const istKindersparplanProdukt = (source: string | null | undefined): boolean => /kinderspar/i.test(source ?? "");
 
 /** Erstanschreiben Kfz (Ole, 21.11.2026: „Einstiegsfrage, die nicht direkt auf den Termin geht“), je Anlass. */
 export const KFZ_ZWECKE = ["outreach_kfz", "outreach_kfz_wechsel", "outreach_kfz_neu"] as const;
@@ -102,6 +110,7 @@ export const HAUSRAT_THEMA = { sie: " zu Ihrer Hausratversicherung", du: " zu de
 /** Thema des Erstanschreibens ab v8 je Zweck und Ansprache („ zum Privatschutz“, „ zu Ihrer Hausratversicherung“). */
 export function v8Thema(purpose: ErstanschreibenZweck, an: Ansprache): string {
   if (istKfzZweck(purpose)) return " zur Kfz-Versicherung";
+  if (purpose === "outreach_kindersparplan") return " zum Kindersparplan";
   return purpose === "outreach_hausrat" ? HAUSRAT_THEMA[an] : V8_THEMA[purpose];
 }
 
@@ -281,6 +290,22 @@ export const ERSTANSCHREIBEN_V10: Record<ErstanschreibenZweck, V10Frage> = {
     planKey: null,
     werte: { "Jetziges Auto": "Versicherungswechsel für das jetzige Auto", "Neues Auto": "neues Auto versichern" },
     freitext: kfzAnlassFrei,
+  },
+  // Kindersparplan (Ole, 28.12.2026: „ja eigenes bauen“; A/B-Test-Labor 28.12.2026, docs/firma/ab-tests.md). Beide
+  // Fassungen nennen das Produkt, das der Lead angefordert hat (Ole: klar machen, dass man einen Kindersparplan
+  // anfordert), dann eine feste Terminfrage mit den Knöpfen der allgemeinen Fassung (der Assistent schlägt danach Zeiten
+  // an dem Tag vor, ersteFrageRegel). Keine Zahlen, keine Rendite. Kein Platzhalter „für Ihr Enkelkind“: mit dem Wort
+  // wird die Nachricht länger als 90 Zeichen („Mehr lesen“), „Kindersparplan“ passt für Eltern wie Großeltern.
+  // Hypothese b („Besitz statt Gespräch“, aus der Lehre zu erinnerung_angebot): Fragt die Nachricht, wann wir „Ihren
+  // Sparplan“ kurz durchgehen, wirkt der Termin wie die Übergabe dessen, was der Lead angefordert hat, nicht wie ein
+  // Verkaufsgespräch: Mehr Leads antworten (72 h) und buchen. Eine Änderung: nur die fette Frage.
+  outreach_kindersparplan: {
+    a: { sie: "danke für Ihre Anfrage zum Kindersparplan! *Wann passt Ihnen ein kurzes Gespräch?*", du: "danke für deine Anfrage zum Kindersparplan! *Wann passt dir ein kurzes Gespräch?*" },
+    b: { sie: "danke für Ihre Anfrage zum Kindersparplan! *Wann gehen wir Ihren Sparplan kurz durch?*", du: "danke für deine Anfrage zum Kindersparplan! *Wann gehen wir deinen Sparplan kurz durch?*" },
+    knoepfe: ["Heute", "Morgen", "Lieber schriftlich"],
+    feld: "wunsch",
+    planKey: null,
+    werte: { Heute: "Gespräch heute", Morgen: "Gespräch morgen", "Lieber schriftlich": "lieber schriftlich im Chat" },
   },
   outreach: {
     a: { sie: "danke für Ihre Anfrage! *Wann passt Ihnen ein kurzes Telefonat?*", du: "danke für deine Anfrage! *Wann passt dir ein kurzes Telefonat?*" },
@@ -645,6 +670,8 @@ export function erstanschreibenZweck(source: string | null | undefined, formular
   const p = outreachProdukt(source);
   // Kfz (Ole, 21.11.2026): eigene Einstiegsfrage je Anlass; Gespräch und Strecke bleiben beim Kfz-Produkt (produkt-fragen.ts)
   if (!p && istKfzProdukt(source)) return kfzZweck(formular);
+  // Kindersparplan (Ole, 28.12.2026): eigenes Erstanschreiben mit Terminfrage
+  if (!p && istKindersparplanProdukt(source)) return "outreach_kindersparplan";
   if (!p) return "outreach";
   return nurHausrat(source, formular) ? "outreach_hausrat" : p.purpose;
 }
@@ -756,10 +783,15 @@ export function ersteFrageRegel(
     if (plan.gestellt?.key === "termin") return `Erste Frage (stand schon in unserer ersten WhatsApp): „${terminFrage(an, advisorName)}“.\n- Sagt der Lead ja oder nennt er einen Tag: ${termine}`;
     // v10/v11 (Ole, 19.11.2026): feste Frage „Wann passt Ihnen ein kurzes Telefonat?“, Wortlaut wie gesendet
     const frage = plan.gestellt?.key === "telefonat" ? plan.gestellt.sie : `Wann erreicht ${opts.personNom || advisorName} ${a(an, "dich", "Sie")} am besten für ein kurzes Telefonat?`;
+    const knoepfe = (plan.gestellt?.key === "telefonat" && plan.gestellt.knoepfe) || OUTREACH_ALLGEMEIN.knoepfe;
+    // Kindersparplan (Ole, 28.12.2026): die Quiz-Antworten liegen vor, bei „Lieber schriftlich“ nichts erneut abfragen
+    const ksp = istKindersparplanProdukt(source);
     return [
-      `Erste Frage (stand schon in unserer ersten WhatsApp): „${frage}“ mit den Knöpfen ${OUTREACH_ALLGEMEIN.knoepfe.map((k) => `„${k}“`).join(", ")}.`,
+      `Erste Frage (stand schon in unserer ersten WhatsApp): „${frage}“ mit den Knöpfen ${knoepfe.map((k) => `„${k}“`).join(", ")}.`,
       "- Antwortet der Lead „Heute“ oder „Morgen“ (Knopf oder frei): halte das als Wunsch fest (angaben.wunsch) und mach den Terminvorschlag mit zwei freien Zeiten an diesem Tag (gibt es keine, die nächsten).",
-      "- „Lieber schriftlich“: kein Problem, mach im Chat weiter: frag in einem Satz, worum es genau geht, dann der Terminvorschlag.",
+      ksp
+        ? "- „Lieber schriftlich“: kein Problem, mach im Chat weiter. Die Antworten aus dem Quiz zum Kindersparplan liegen vor, frag sie nicht erneut ab. Beantworte Fragen kurz und ohne Zahlen- oder Renditeversprechen; Einzelheiten zeigt der Berater im Termin. Dann der Terminvorschlag."
+        : "- „Lieber schriftlich“: kein Problem, mach im Chat weiter: frag in einem Satz, worum es genau geht, dann der Terminvorschlag.",
     ].join("\n");
   }
   const zahn =
@@ -850,6 +882,8 @@ export function enthaeltErsteFrage(text: string | null | undefined, source: stri
   const p = outreachProdukt(source);
   // Kfz (Ole, 21.11.2026): feste Einstiegsfrage je Anlass
   if (!p && text && istKfzProdukt(source)) return istKfzZweck(v10FrageIn(text, erstanschreibenZweck(source))?.zweck);
+  // Kindersparplan (Ole, 28.12.2026): feste Terminfrage des eigenen Erstanschreibens
+  if (!p && text && istKindersparplanProdukt(source)) return v10FrageIn(text, "outreach_kindersparplan")?.zweck === "outreach_kindersparplan";
   if (!p || !text) return false;
   return (
     [p.frage1, p.frage1Du, p.frage2Sie, p.frage2Du].some((f) => text.includes(f)) ||

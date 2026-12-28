@@ -165,8 +165,10 @@ describe("A) Erstnachricht v9 (seit v10 Rückfall)", () => {
   });
 
   it("die neuen Vorlagen werden je Kunde eingereicht (CORE_PURPOSES), je Fassung a und b", () => {
-    const geplant = plannedTemplates(purposesFor({ bestand: false }));
+    // Kindersparplan (Ole, 28.12.2026) nur bei Kunden mit Kindersparplan-Bezug (KINDERSPARPLAN_PURPOSES)
+    const geplant = plannedTemplates(purposesFor({ bestand: false, kindersparplan: true }));
     for (const p of OUTREACH_PURPOSES) expect(geplant.filter((x) => x.purpose === p).length).toBe(6);
+    expect(plannedTemplates(purposesFor({ bestand: false })).some((x) => x.purpose === "outreach_kindersparplan")).toBe(false);
   });
 
   it("Freitext im offenen Fenster: gleicher Aufbau, Frage fett, KI-Kennzeichnung als Zeile darunter (keine Fußzeile)", () => {
