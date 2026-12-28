@@ -2577,9 +2577,13 @@ export async function dabeiAntwort(conversationId: string, now = new Date()): Pr
   await prisma.message.create({ data: { conversationId, direction: "internal", kind: "appointment_confirmed", body: JSON.stringify({ appointmentId: k.termin.id, via: "dabei" }), sentBy: "system" } });
   const v = await vorbereitungStand(conversationId, k.termin.id);
   const fragen = !v.antwort && (await angabenOffen(k));
+  // Mitentscheider laut Funnel bzw. Chat (Ole, 28.12.2026): die Bestätigung ab v8 hat keinen Platz dafür, also hier
+  const mitentscheider = await import("@/lib/whatsapp/mitentscheider-server")
+    .then((m) => m.mitentscheiderHinweis({ an: k.an, formular: k.formular, angaben: k.angaben, leadId: k.leadId }))
+    .catch(() => null);
   await sende(
     k,
-    dabeiDankText(k.an, { beraterNom: k.person.nom, startsAt: k.termin.startsAt, now, fragenOffen: fragen }),
+    dabeiDankText(k.an, { beraterNom: k.person.nom, startsAt: k.termin.startsAt, now, fragenOffen: fragen, mitentscheider }),
     fragen
       ? [
           { id: "vorbereitung:ja", title: "Ja, los" },

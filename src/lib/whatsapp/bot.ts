@@ -54,6 +54,7 @@ import {
   partnerAusText,
   partnerBekannt,
   partnerFrageNoetig,
+  mitentscheiderAusFormular,
   partnerSatzImVorschlag,
   partnerVorFrageText,
   partnerVorschlagEinleitung,
@@ -1240,6 +1241,22 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: ZugKontro
         return "Die App fragt zuerst kurz, ob noch jemand mitentscheidet, und schickt die Zeiten nach der Antwort selbst. Schreib nichts weiter.";
       }
       partnerSatz = partnerSatzImVorschlag(ansprache, bekannt, lead?.source ?? null);
+    }
+    // Mitentscheider schon im Funnel genannt (Ole, 28.12.2026, Kindersparplan-Quiz): keine Frage, aber im ersten
+    // Terminvorschlag „Wählen Sie gern eine Zeit, zu der Ihr Partner oder Ihre Partnerin auch dabei sein kann.“
+    if (
+      !partnerSatz &&
+      !upcoming &&
+      input.erneut !== true &&
+      !!partnerVor &&
+      !partnerVor.frageAt &&
+      partnerVor.vorschlaege === 0 &&
+      !partnerJetzt &&
+      mitentscheiderAusFormular(form.normal) &&
+      mitentscheiderAusFormular(form.normal) !== "allein"
+    ) {
+      const { mitentscheiderVorschlagHinweis } = await import("@/lib/whatsapp/mitentscheider-server");
+      partnerSatz = await mitentscheiderVorschlagHinweis({ an: ansprache, formular: form.normal, angaben: angabenJetzt, leadId: lead?.id ?? null }).catch(() => null);
     }
     let starts: string[] = Array.isArray(input.starts) ? input.starts.filter((x): x is string => typeof x === "string" && new Date(x).getTime() > now.getTime() + 30 * 60 * 1000) : [];
     if (starts.length < 2) {

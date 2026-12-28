@@ -71,6 +71,18 @@ const MAP: Record<Category, [string, string][]> = {
     ["question_eaybwd", "Alter der Kinder (KSP)"],
     ["question_r5mv5l", "Monatliche Sparrate (KSP)"],
     ["question_tcq67l", "Zeithorizont (KSP)"],
+    // Quiz-Funnel „Kindersparplan Quiz - Meta“ (Ole, 27.12.2026): eigene Feldnamen. „Wer entscheidet mit?“ steuert den
+    // Assistenten (keine erneute Partnerfrage, Hinweis in Bestätigung und Erinnerungen, lib/whatsapp/gespraech.ts).
+    ["p0s0_fuer_wen", "Für wen sparen (KSP)"],
+    ["p1s0_alter", "Alter der Kinder (KSP)"],
+    ["q3_bisher", "Bisher fürs Kind (KSP)"],
+    ["q5_18_geburtstag", "18. Geburtstag (KSP)"],
+    ["q7_geldgeschenke", "Geldgeschenke (KSP)"],
+    ["q8_sparbetrag", "Monatliche Sparrate (KSP)"],
+    ["q9_wichtiger", "Wichtiger beim Geld fürs Kind (KSP)"],
+    ["q10_mehr_als_sparen", "Mehr als sparen (KSP)"],
+    ["q11_erfahrung", "Erfahrung mit Geldanlage (KSP)"],
+    ["q12_entscheider", "Wer entscheidet mit?"],
   ],
   zahnzusatz: [
     ["question_lcbt58", "Fehlende Zähne (Zahnzusatz)"],
@@ -118,12 +130,15 @@ export function translatePerspective(body: Obj, productSlug: string): { external
   const fields: Record<string, string> = {
     Vorname: get("firstName", "first_name", "vorname"),
     Nachname: get("lastName", "last_name", "nachname"),
+    // Ein Feld „Vor- und Nachname“ (Quiz-Funnel): nur, wenn Vor- und Nachname fehlen (lib/lead-intake.ts extract)
+    Name: "",
     "E-Mail": get("email"),
     Telefonnummer: get("phone", "telefon", "telefonnummer"),
     Geburtsdatum: formatBirthday(get("birthday", "geburtsdatum")),
     Postleitzahl: get("zip", "address#postalCode", "postleitzahl", "plz").replace(/\D/g, "").slice(0, 5),
     Ort: get("city", "address#city", "ort"),
   };
+  if (!fields.Vorname && !fields.Nachname) fields.Name = get("name", "fullName", "full_name");
   const cat = categoryOf(productSlug);
   if (cat === "pkv") {
     fields["Aktuelle Versicherung"] = get("input_1w2ux1");
