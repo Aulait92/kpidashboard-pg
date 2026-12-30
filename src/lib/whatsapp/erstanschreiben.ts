@@ -84,7 +84,8 @@ export type ErstanschreibenZweck = keyof typeof V8_THEMA | "outreach_hausrat" | 
  * Kindersparplan (Ole, 28.12.2026: „ja eigenes bauen“): Leads aus dem Perspective-Quiz „Kindersparplan“ (Pay-per-Lead,
  * Lead.source = Produkt „Kindersparplan“). Eigenes Erstanschreiben outreach_kindersparplan statt der allgemeinen
  * Telefonatsfrage. Kein Produkt im Frageplan (outreachProdukt): das Quiz hat alles gefragt, die feste Frage führt direkt
- * zum Termin (wie die allgemeine Fassung, Knöpfe Heute/Morgen/Lieber schriftlich).
+ * zum Termin. Knöpfe ab v13 nur Heute/Morgen (Ole, 30.12.2026: „es muss ein Termin mit den Leuten ausgemacht werden“);
+ * die freigegebene v12 trug noch „Lieber schriftlich“ (fruehereKnoepfe, Klicks darauf werden weiter erkannt).
  */
 export const istKindersparplanProdukt = (source: string | null | undefined): boolean => /kinderspar/i.test(source ?? "");
 
@@ -155,6 +156,11 @@ export type V10Frage = {
   feld: string;
   /** Frage im Frageplan, die diese Frage ersetzt (null = allgemeine Fassung, Telefonat) */
   planKey: "frage1" | "frage2" | "vorhanden" | null;
+  /**
+   * Knöpfe älterer, bei Meta freigegebener Fassungen derselben Frage, die nicht mehr eingereicht werden (bis zur Freigabe
+   * der neuen Fassung geht die ältere weiter raus): Klicks darauf werden weiter erkannt und mit `werte` festgehalten.
+   */
+  fruehereKnoepfe?: string[];
   /** Gespeicherter Wert je Knopf (Standard: der Knopftext) */
   werte?: Record<string, string>;
   /**
@@ -299,10 +305,14 @@ export const ERSTANSCHREIBEN_V10: Record<ErstanschreibenZweck, V10Frage> = {
   // Hypothese b („Besitz statt Gespräch“, aus der Lehre zu erinnerung_angebot): Fragt die Nachricht, wann wir „Ihren
   // Sparplan“ kurz durchgehen, wirkt der Termin wie die Übergabe dessen, was der Lead angefordert hat, nicht wie ein
   // Verkaufsgespräch: Mehr Leads antworten (72 h) und buchen. Eine Änderung: nur die fette Frage.
+  // v13 (Ole, 30.12.2026: „es muss ein Termin mit den Leuten ausgemacht werden“): nur noch [Heute] [Morgen], in a und b
+  // gleich, Texte unverändert (templates.ts PURPOSE_VERSION). Bis zur Freigabe bei Meta geht die v12 mit ihren drei Knöpfen
+  // raus; „Lieber schriftlich“ aus der v12 wird weiter erkannt (fruehereKnoepfe).
   outreach_kindersparplan: {
     a: { sie: "danke für Ihre Anfrage zum Kindersparplan! *Wann passt Ihnen ein kurzes Gespräch?*", du: "danke für deine Anfrage zum Kindersparplan! *Wann passt dir ein kurzes Gespräch?*" },
     b: { sie: "danke für Ihre Anfrage zum Kindersparplan! *Wann gehen wir Ihren Sparplan kurz durch?*", du: "danke für deine Anfrage zum Kindersparplan! *Wann gehen wir deinen Sparplan kurz durch?*" },
-    knoepfe: ["Heute", "Morgen", "Lieber schriftlich"],
+    knoepfe: ["Heute", "Morgen"],
+    fruehereKnoepfe: ["Lieber schriftlich"],
     feld: "wunsch",
     planKey: null,
     werte: { Heute: "Gespräch heute", Morgen: "Gespräch morgen", "Lieber schriftlich": "lieber schriftlich im Chat" },
@@ -369,7 +379,7 @@ export function erstfrageKnopfWert(gesendet: string | null | undefined, knopf: s
   const v = v10FrageIn(gesendet, bevorzugt);
   const k = (knopf ?? "").trim().toLowerCase().replace(/[.!]+$/, "");
   if (!v || !k) return null;
-  const titel = v.def.knoepfe.find((x) => x.toLowerCase() === k);
+  const titel = [...v.def.knoepfe, ...(v.def.fruehereKnoepfe ?? [])].find((x) => x.toLowerCase() === k);
   if (!titel) return null;
   return { feld: v.def.feld, wert: v.def.werte?.[titel] ?? titel, frage: v.frage, knopf: titel };
 }
@@ -784,13 +794,14 @@ export function ersteFrageRegel(
     // v10/v11 (Ole, 19.11.2026): feste Frage „Wann passt Ihnen ein kurzes Telefonat?“, Wortlaut wie gesendet
     const frage = plan.gestellt?.key === "telefonat" ? plan.gestellt.sie : `Wann erreicht ${opts.personNom || advisorName} ${a(an, "dich", "Sie")} am besten für ein kurzes Telefonat?`;
     const knoepfe = (plan.gestellt?.key === "telefonat" && plan.gestellt.knoepfe) || OUTREACH_ALLGEMEIN.knoepfe;
-    // Kindersparplan (Ole, 28.12.2026): die Quiz-Antworten liegen vor, bei „Lieber schriftlich“ nichts erneut abfragen
+    // Kindersparplan (Ole, 28.12.2026): die Quiz-Antworten liegen vor, nichts erneut abfragen. Ab v13 (Ole, 30.12.2026)
+    // ohne Knopf „Lieber schriftlich“: es muss ein Termin ausgemacht werden; der Knopf kann noch aus der v12 kommen.
     const ksp = istKindersparplanProdukt(source);
     return [
       `Erste Frage (stand schon in unserer ersten WhatsApp): „${frage}“ mit den Knöpfen ${knoepfe.map((k) => `„${k}“`).join(", ")}.`,
       "- Antwortet der Lead „Heute“ oder „Morgen“ (Knopf oder frei): halte das als Wunsch fest (angaben.wunsch) und mach den Terminvorschlag mit zwei freien Zeiten an diesem Tag (gibt es keine, die nächsten).",
       ksp
-        ? "- „Lieber schriftlich“: kein Problem, mach im Chat weiter. Die Antworten aus dem Quiz zum Kindersparplan liegen vor, frag sie nicht erneut ab. Beantworte Fragen kurz und ohne Zahlen- oder Renditeversprechen; Einzelheiten zeigt der Berater im Termin. Dann der Terminvorschlag."
+        ? "- Möchte der Lead lieber schriftlich schreiben (Knopf „Lieber schriftlich“ aus einer älteren Nachricht oder frei): kein Problem, beantworte seine Fragen kurz im Chat. Die Antworten aus dem Quiz zum Kindersparplan liegen vor, frag sie nicht erneut ab. Ohne Zahlen- oder Renditeversprechen; den Sparplan selbst geht der Berater in einem kurzen Termin mit ihm durch. Ziel bleibt der Termin: schließ mit dem Terminvorschlag."
         : "- „Lieber schriftlich“: kein Problem, mach im Chat weiter: frag in einem Satz, worum es genau geht, dann der Terminvorschlag.",
     ].join("\n");
   }

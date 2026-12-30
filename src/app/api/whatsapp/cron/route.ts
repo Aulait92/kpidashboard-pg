@@ -58,6 +58,14 @@ async function handle(req: Request): Promise<Response> {
     reportError(e, "cron-outreach");
     return { error: e instanceof Error ? e.message : String(e) };
   });
+  // Neuer Versuch nach vorübergehendem Kontofehler (Ole, 30.12.2026, z. B. Meta 131031): Erstanschreiben bzw. mit Termin
+  // die Terminbestätigung, je Lead alle 2 Stunden bis Eingang + 72 h, Mo bis Sa 8 bis 20 Uhr (lib/whatsapp/konto-retry-server.ts)
+  const kontoRetry = await import("@/lib/whatsapp/konto-retry-server")
+    .then((m) => m.runKontoRetry())
+    .catch((e: unknown) => {
+      reportError(e, "cron-konto-retry");
+      return { error: e instanceof Error ? e.message : String(e) };
+    });
   // Mail-Strecke für Leads ohne WhatsApp (lib/mail-strecke): eigener Minuten-Cron /api/mail-strecke/cron; hier als
   // Rückfall, falls dieser noch nicht eingerichtet ist (Ablauf ist idempotent)
   after(() => import("@/lib/mail-strecke/server").then((m) => m.runMailStrecke()).catch((e: unknown) => reportError(e, "cron-mail-strecke")));
@@ -630,7 +638,7 @@ async function handle(req: Request): Promise<Response> {
     reportError(e, "cron-d360-connect");
     return null;
   });
-  const failed = Object.entries({ outreach, responses, reminders, soonReminders, morgenNachricht, startReminders, onboarding, sequences })
+  const failed = Object.entries({ outreach, kontoRetry, responses, reminders, soonReminders, morgenNachricht, startReminders, onboarding, sequences })
     .filter(([, r]) => r && typeof r === "object" && "error" in r)
     .map(([k]) => k);
   await beat("cron", failed.length === 0, failed.length ? `Fehler in: ${failed.join(", ")}` : null);
@@ -675,7 +683,7 @@ async function handle(req: Request): Promise<Response> {
       return null;
     });
   if (nachher.length) nextAfter(() => Promise.allSettled(nachher.map(async (fn) => fn())));
-  return Response.json({ ok: true, outreach, responses, reminders, soonReminders, morgenNachricht, startReminders, terminBeginn, onboarding, pruned, fees, ppl, campaigns, consentAsks, empfehlungen, spaeterFortgesetzt, sequences, angebotVorab, anrufAusloeser, strecke, partnerVorTermin, buchungsseite, vorbereitungNachfrage, einladungen, kalenderFrage, policenErinnerung, abTests, funnelReife, vertriebAbZiele, experimente, naechsterSchritt, terminErgebnisPush, antwortEskalation, abschlussFrage, vollmachtErinnerung, telefonate, vertraege, terminNachfragen, vertriebErinnerungen, zahlungserinnerung, bonusErinnerung, mahnwesen, whatsappConnect, templates, metaVerifizierung, policenFlows, botStumm, supportTemplates, status });
+  return Response.json({ ok: true, outreach, kontoRetry, responses, reminders, soonReminders, morgenNachricht, startReminders, terminBeginn, onboarding, pruned, fees, ppl, campaigns, consentAsks, empfehlungen, spaeterFortgesetzt, sequences, angebotVorab, anrufAusloeser, strecke, partnerVorTermin, buchungsseite, vorbereitungNachfrage, einladungen, kalenderFrage, policenErinnerung, abTests, funnelReife, vertriebAbZiele, experimente, naechsterSchritt, terminErgebnisPush, antwortEskalation, abschlussFrage, vollmachtErinnerung, telefonate, vertraege, terminNachfragen, vertriebErinnerungen, zahlungserinnerung, bonusErinnerung, mahnwesen, whatsappConnect, templates, metaVerifizierung, policenFlows, botStumm, supportTemplates, status });
 }
 
 export const GET = handle;

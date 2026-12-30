@@ -1,6 +1,6 @@
 // Eigenes Erstanschreiben für Kindersparplan-Leads (Ole, 28.12.2026: „ja eigenes bauen“). Leads aus dem Perspective-Quiz
 // „Kindersparplan“ bekommen statt der allgemeinen Telefonatsfrage outreach_kindersparplan mit fester Terminfrage und den
-// Knöpfen Heute/Morgen/Lieber schriftlich, Fassung b „Ihren Sparplan durchgehen“. Schon gebucht: ohne Terminfrage. Bis zur
+// Knöpfen Heute/Morgen (ab v13, Ole 30.12.2026; die freigegebene v12 trug noch „Lieber schriftlich“), Fassung b „Ihren Sparplan durchgehen“. Schon gebucht: ohne Terminfrage. Bis zur
 // Freigabe bei Meta das bisherige allgemeine Erstanschreiben. Rein, ohne Datenbank.
 import { describe, expect, it } from "vitest";
 import {
@@ -17,8 +17,20 @@ import {
   v10FrageIn,
   v10Moeglich,
 } from "@/lib/whatsapp/erstanschreiben";
-import { CORE_PURPOSES, CUSTOMER_TITLES, KINDERSPARPLAN_PURPOSES, purposesFor } from "@/lib/whatsapp/template-plan";
-import { OUTREACH_PURPOSES, outreachMaxVersion, rankOutreach, TEMPLATE_BODY, TEMPLATE_BODY_B, TEMPLATE_BUTTONS, TEMPLATE_HEADER, templateTextFor, type NoticePurpose } from "@/lib/whatsapp/templates";
+import { buildTemplateRequest, CORE_PURPOSES, CUSTOMER_TITLES, KINDERSPARPLAN_PURPOSES, purposesFor, requestShape } from "@/lib/whatsapp/template-plan";
+import {
+  OUTREACH_PURPOSES,
+  outreachMaxVersion,
+  rankOutreach,
+  TEMPLATE_BODY,
+  TEMPLATE_BODY_B,
+  TEMPLATE_BUTTONS,
+  TEMPLATE_HEADER,
+  templateComponents,
+  templateTextFor,
+  templateVersionFor,
+  type NoticePurpose,
+} from "@/lib/whatsapp/templates";
 import { knopfAktion } from "@/lib/whatsapp/knopf";
 import { wartetAufFunnelBuchung } from "@/lib/whatsapp/outreach";
 import { vermittlerName } from "@/lib/vermittler-nennung";
@@ -51,7 +63,7 @@ describe("Kindersparplan: Zweck und Texte", () => {
     expect(TEMPLATE_BODY_B.outreach_kindersparplan?.du).toBe("danke für deine Anfrage zum Kindersparplan! *Wann gehen wir deinen Sparplan kurz durch?*");
     // Keine Zahlen-, Rendite- oder Ergebnisversprechen
     for (const v of ["a", "b"] as const) for (const an of ["sie", "du"] as const) expect(ERSTANSCHREIBEN_V10.outreach_kindersparplan[v][an]).not.toMatch(/\d|%|€|rendite|mehr geld|garant|sicher/i);
-    expect(TEMPLATE_BUTTONS.outreach_kindersparplan).toEqual(["Heute", "Morgen", "Lieber schriftlich"]);
+    expect(TEMPLATE_BUTTONS.outreach_kindersparplan).toEqual(["Heute", "Morgen"]);
     expect(TEMPLATE_HEADER.outreach_kindersparplan).toBe("DOCUMENT");
     expect(VORLAGEN_HYPOTHESE.outreach_kindersparplan).toMatch(/Sparplan/);
   });
@@ -59,7 +71,7 @@ describe("Kindersparplan: Zweck und Texte", () => {
   it("Freitext im offenen Fenster: zugeteilte Fassung mit Knöpfen, Fußzeile wie v12", () => {
     expect(text()).toBe("Hallo Frau Mustermann, danke für Ihre Anfrage zum Kindersparplan! *Wann passt Ihnen ein kurzes Gespräch?*\n\n_Digitaler KI-Assistent_");
     expect(text({ variant: "b", an: "du" })).toBe("Hallo Erika, danke für deine Anfrage zum Kindersparplan! *Wann gehen wir deinen Sparplan kurz durch?*\n\n_Digitaler KI-Assistent_");
-    expect(ersteFrageKnoepfe("Kindersparplan", QUIZ)).toEqual(["Heute", "Morgen", "Lieber schriftlich"]);
+    expect(ersteFrageKnoepfe("Kindersparplan", QUIZ)).toEqual(["Heute", "Morgen"]);
     for (const k of ERSTANSCHREIBEN_V10.outreach_kindersparplan.knoepfe) expect(knopfAktion("button", k, k), k).toBeNull();
   });
 
@@ -92,8 +104,11 @@ describe("Kindersparplan: Antwort und Assistent", () => {
     expect(plan.offen).toEqual([]);
     const regel = ersteFrageRegel("Kindersparplan", "Herr Kannapinn", { gesendet: text({ variant: "b" }), formular: QUIZ });
     expect(regel).toContain("„Wann gehen wir Ihren Sparplan kurz durch?“");
-    expect(regel).toContain("„Heute“, „Morgen“, „Lieber schriftlich“");
+    expect(regel).toContain("mit den Knöpfen „Heute“, „Morgen“.");
     expect(regel).toMatch(/Quiz zum Kindersparplan liegen vor/);
+    // „Lieber schriftlich“ kann noch aus der v12 kommen: im Chat antworten, Ziel bleibt der Termin
+    expect(regel).toMatch(/Lieber schriftlich“ aus einer älteren Nachricht/);
+    expect(regel).toMatch(/Ziel bleibt der Termin/);
     // Allgemeine Fassung unverändert
     expect(ersteFrageRegel(null, "Herr Kannapinn", { gesendet: "Hallo, danke für Ihre Anfrage! *Wann passt Ihnen ein kurzes Telefonat?*" })).toMatch(/frag in einem Satz, worum es genau geht/);
   });
@@ -119,5 +134,38 @@ describe("Kindersparplan: Einreichung bei Meta und Rückfall", () => {
     const mit = [...nur, t("pg_outreach_kindersparplan_v12_sie", "outreach_kindersparplan")];
     const k = rankOutreach(mit, ["outreach_kindersparplan", "outreach"], "sie", kontakt, { pdf: "vollstaendig", maxVersion: max });
     expect(k && "tpl" in k ? k.tpl.name : k).toBe("pg_outreach_kindersparplan_v12_sie");
+  });
+
+  it("v13 nur mit [Heute] [Morgen]: bis zur Freigabe geht die v12 mit ihren drei Knöpfen raus, ohne Payloads", () => {
+    expect(templateVersionFor("outreach_kindersparplan")).toBe("v13");
+    const req = buildTemplateRequest("outreach_kindersparplan", { firm: "Agentur Meier", advisor: "Susanne Meier" }, templateVersionFor("outreach_kindersparplan"), "sie", {
+      documentExample: "https://example.com/erstinfo.pdf",
+    });
+    expect(req.name).toMatch(/^pg_outreach_kindersparplan_v13_/);
+    expect(requestShape(req).buttons).toEqual(["Heute", "Morgen"]);
+    for (const variant of ["a", "b"] as const) {
+      const b = buildTemplateRequest("outreach_kindersparplan", "Agentur Meier", "v13", "du", { variant, documentExample: "https://example.com/erstinfo.pdf" });
+      expect(requestShape(b).buttons).toEqual(["Heute", "Morgen"]);
+    }
+    // Nur v12 freigegeben (v13 eingereicht, noch nicht freigegeben): die v12 der eigenen Vorlage
+    const t = (name: string, purpose: NoticePurpose) => ({ name, purpose, body: "Hallo {{1}}, x", headerFormat: "DOCUMENT" });
+    const liste = [t("pg_outreach_v12_sie", "outreach"), t("pg_outreach_kindersparplan_v12_sie", "outreach_kindersparplan")];
+    const r = rankOutreach(liste, ["outreach_kindersparplan", "outreach"], "sie", kontakt, { pdf: "vollstaendig", maxVersion: outreachMaxVersion("outreach_kindersparplan", true) });
+    expect(r && "tpl" in r ? [r.tpl.name, r.current] : r).toEqual(["pg_outreach_kindersparplan_v12_sie", false]);
+    // Das Erstanschreiben sendet keine Knopf-Payloads: die Knöpfe kommen aus der freigegebenen Vorlage selbst (v12: drei)
+    const comps = templateComponents({ params: ["Frau Mustermann"], document: { link: "https://x/y.pdf", filename: "Erstinformation.pdf" }, buttonPayloads: null, buttonCount: 3 }) as { type: string }[];
+    expect(comps.map((c) => c.type)).toEqual(["header", "body"]);
+    // Nach der Freigabe: v13
+    const neu = rankOutreach([...liste, t("pg_outreach_kindersparplan_v13_sie", "outreach_kindersparplan")], ["outreach_kindersparplan", "outreach"], "sie", kontakt, { pdf: "vollstaendig" });
+    expect(neu && "tpl" in neu ? [neu.tpl.name, neu.current] : neu).toEqual(["pg_outreach_kindersparplan_v13_sie", true]);
+  });
+
+  it("Klick auf „Lieber schriftlich“ aus der freigegebenen v12 (a und b) wird weiter erkannt", () => {
+    for (const variant of ["a", "b"] as const) {
+      const w = erstfrageKnopfWert(text({ variant }), "Lieber schriftlich", "outreach_kindersparplan");
+      expect(w).toMatchObject({ feld: "wunsch", wert: "lieber schriftlich im Chat", knopf: "Lieber schriftlich" });
+      expect(erstfrageKnopfWert(text({ variant }), "Morgen", "outreach_kindersparplan")?.wert).toBe("Gespräch morgen");
+    }
+    expect(knopfAktion("button", "Lieber schriftlich", "Lieber schriftlich")).toBeNull();
   });
 });

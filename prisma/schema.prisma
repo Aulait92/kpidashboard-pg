@@ -851,6 +851,11 @@ model Lead {
   // Nummer, für die „kein WhatsApp“ gilt (Ole, 19.12.2026, Fall Barg): Die Sperre gilt je Nummer, nicht je Lead. Bucht
   // der Lead mit einer anderen Handynummer, gehen Termin-Nachrichten dorthin weiter. null = ältere Sperre (Lead.phone).
   waUnavailablePhone   String?
+  // Neuer Versuch nach vorübergehendem Kontofehler (Ole, 30.12.2026, Fall Valtureon, lib/whatsapp/konto-retry.ts): Das
+  // Erstanschreiben bzw. die Terminbestätigung scheiterte z. B. an Meta 131031 (Konto gesperrt). Bis waRetryUntil (Eingang
+  // + 72 h) versucht der WhatsApp-Cron es alle 2 Stunden erneut (Mo bis Sa 8 bis 20 Uhr); waRetryAt = letzter Versuch.
+  waRetryUntil         DateTime?
+  waRetryAt            DateTime?
   // „Nur Betreuung“: Lead per E-Mail an den Kunden zugestellt
   emailedAt            DateTime?
   // E-Mail „Neuer Lead“ an das Team (lib/lead-benachrichtigung.ts) verschickt: höchstens einmal je Lead
@@ -1070,6 +1075,7 @@ model Lead {
   @@index([adSetId])
   @@index([adId])
   @@index([nachrichtenPausiertBis])
+  @@index([waRetryUntil])
 }
 
 model Revenue {
