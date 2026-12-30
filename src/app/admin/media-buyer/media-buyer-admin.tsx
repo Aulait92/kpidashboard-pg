@@ -710,8 +710,8 @@ function PoolDetail({
         badgeCls: "border border-[color:var(--border)] bg-white text-zinc-600",
         text:
           remaining > 0
-            ? `Autopilot aus — keine automatische Steuerung. ${remaining} Leads offen, manuelle Freigabe nötig.`
-            : "Autopilot aus — keine automatische Steuerung. Ziel bereits erreicht.",
+            ? `Autopilot aus, keine automatische Steuerung. ${remaining} Leads offen, manuelle Freigabe nötig.`
+            : "Autopilot aus, keine automatische Steuerung. Ziel bereits erreicht.",
       }
     : pool.latestReason
       ? {

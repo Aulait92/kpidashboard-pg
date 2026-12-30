@@ -42,7 +42,7 @@ export async function callInsteadAction(_prev: ReportActionState, fd: FormData):
   const res = await callInstead(id, a);
   if (!res.ok) return { error: res.error };
   done(id);
-  return { ok: true, message: "Nicht gesendet – Anruf-Aufgabe liegt in Heute." };
+  return { ok: true, message: "Nicht gesendet. Anruf-Aufgabe liegt in Heute." };
 }
 
 export async function skipReportAction(_prev: ReportActionState, fd: FormData): Promise<ReportActionState> {
@@ -67,9 +67,9 @@ export async function toggleCustomerReportsAction(_prev: ReportActionState, fd: 
 export async function generateNowAction(_prev: ReportActionState, fd: FormData): Promise<ReportActionState> {
   await actor();
   const month = String(fd.get("month") ?? "") || undefined;
-  if (!process.env.ANTHROPIC_API_KEY) return { error: "ANTHROPIC_API_KEY fehlt – Berichte können nicht geschrieben werden." };
+  if (!process.env.ANTHROPIC_API_KEY) return { error: "ANTHROPIC_API_KEY fehlt, Berichte können nicht geschrieben werden." };
   after(() => runMonthlyReports(new Date(), { month, limit: 30 }).then(() => revalidatePath("/admin/neu/kunden/berichte")).catch((e: unknown) => reportError(e, "bericht-manuell")));
-  return { ok: true, message: "Läuft im Hintergrund – Seite in 1–2 Minuten neu laden." };
+  return { ok: true, message: "Läuft im Hintergrund. Seite in 1–2 Minuten neu laden." };
 }
 
 export async function saveReportSettingsAction(_prev: ReportActionState, fd: FormData): Promise<ReportActionState> {

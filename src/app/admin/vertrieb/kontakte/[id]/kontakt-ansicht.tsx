@@ -437,7 +437,7 @@ export default async function ContactPage({ params, searchParams }: { params: Pr
               <div>
                 <label className="label">Gewonnen über{suggested && !c.customerSource ? " (Vorschlag)" : ""}</label>
                 <select name="customerSource" defaultValue={c.customerSource ?? suggested?.source ?? ""} className="input">
-                  <option value="">– bitte wählen –</option>
+                  <option value="">Bitte wählen</option>
                   {SOURCES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
                 </select>
               </div>

@@ -1256,7 +1256,7 @@ export function describe(e: SequenceLogEntry, total: number): string {
     case "template":
       return `Nachfassen: WhatsApp gesendet ${n}`;
     case "call_task":
-      return `WhatsApp nicht möglich${e.detail ? ` (${e.detail.replace(/ – .*$/, "")})` : ""} – Anruf-Aufgabe angelegt ${n}`;
+      return `WhatsApp nicht möglich${e.detail ? ` (${e.detail.replace(/ – .*$/, "")})` : ""}, Anruf-Aufgabe angelegt ${n}`;
     case "kept_followup":
       return `WhatsApp nicht möglich, Ihre Wiedervorlage bleibt ${n}`;
     case "skipped":

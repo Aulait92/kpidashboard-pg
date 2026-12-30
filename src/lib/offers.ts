@@ -230,7 +230,7 @@ async function angebotsDaten(owner: OfferOwner, input: OfferFormInput) {
     input = { ...input, startDate: start, customerChoice: false, billingDay: null, billingFreeStart: false, paymentInArrears: false };
   }
   if (!input.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.startDate)) {
-    throw new Error("Bitte ein Startdatum angeben – ab dann läuft die Monatsgebühr.");
+    throw new Error("Bitte ein Startdatum angeben, ab dann läuft die Monatsgebühr.");
   }
   const term = normalizeTerm(input.term);
   if (ppl && !PPL_SOFTWARE_TERMS.includes(term)) throw new Error(`${PACKAGE_LABEL[pkg]} gibt es nur ohne Mindestlaufzeit (monatlich kündbar).`);

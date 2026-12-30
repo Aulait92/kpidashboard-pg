@@ -114,7 +114,7 @@ export async function goLiveAction(fd: FormData) {
   if (!undo) {
     await setContactCustomerStage(ref, "TEST");
     await sendGoLiveMail(ob.id);
-    await logOfferActivity(ref, "Onboarding abgeschlossen – Kunde ist live", "Kunden-Pipeline: Test · Go-live-Mail verschickt");
+    await logOfferActivity(ref, "Onboarding abgeschlossen, Kunde ist live", "Kunden-Pipeline: Test · Go-live-Mail verschickt");
   }
   refresh(ob.salesContactId);
 }

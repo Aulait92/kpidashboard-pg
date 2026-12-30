@@ -329,7 +329,7 @@ export async function deleteOfferAction(offerId: string): Promise<OfferActionRes
   });
   if (!offer) return { ok: false, error: "Angebot nicht gefunden." };
   if (offer.status === "accepted" || offer.acceptedAt) return { ok: false, error: "Angenommene Angebote lassen sich nicht löschen." };
-  if (offer.paymentStatus && offer.paymentStatus !== "none") return { ok: false, error: "Zu diesem Angebot gibt es schon eine Zahlung – bitte nicht löschen." };
+  if (offer.paymentStatus && offer.paymentStatus !== "none") return { ok: false, error: "Zu diesem Angebot gibt es schon eine Zahlung, bitte nicht löschen." };
   if (await prisma.onboarding.findFirst({ where: { offerId: offer.id }, select: { id: true } })) {
     return { ok: false, error: "An diesem Angebot hängt bereits ein Onboarding." };
   }
