@@ -14,7 +14,8 @@ concurrency:
 jobs:
   pruefung:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Einmessen der leeren Datenbank (rund 580 Migrationen einzeln) dauert allein etwa 9 Minuten
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:17
