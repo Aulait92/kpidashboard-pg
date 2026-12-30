@@ -64,7 +64,7 @@ export async function ansprechpartner(opts: {
   phone?: string | null;
   name?: string | null;
 }): Promise<LeadAnsprechpartner> {
-  const [lead, customer, profil] = await Promise.all([
+  const [lead, customer, profil, agent] = await Promise.all([
     opts.leadId
       ? prisma.lead
           .findUnique({ where: { id: opts.leadId }, select: { name: true, formData: true, contactOverrides: true, phone: true, assignedUser: { select: { displayName: true, teamRole: true } } } })
@@ -73,6 +73,8 @@ export async function ansprechpartner(opts: {
     prisma.customer.findUnique({ where: { id: opts.customerId }, select: { name: true, onboarding: { select: { websiteInfo: true } } } }).catch(() => null),
     // Anbieterangaben (Erstinformation): Vor- und Nachname des Vermittlers
     prisma.erstinformation.findUnique({ where: { customerId: opts.customerId }, select: { name: true, anrede: true } }).catch(() => null),
+    // Berater gegenüber Leads (Ole, 30.12.2026): eigener Name statt der Person der Anbieterangaben
+    prisma.agentConfig.findUnique({ where: { customerId: opts.customerId }, select: { beraterName: true, beraterAnrede: true } }).catch(() => null),
   ]);
   const kontakt = kontaktFromLead(lead, opts.name);
   const phone = opts.phone ?? lead?.phone ?? null;
@@ -95,22 +97,34 @@ export async function ansprechpartner(opts: {
   // Team (Ole, 17.11.2026): Zuständiger ohne Anzeigenamen → nie den Inhaber nennen, sondern neutral die Agentur
   // (der Inhaber selbst bleibt die Person der Anbieterangaben)
   const ohneName = !!lead?.assignedUser && !zustaendig && lead.assignedUser.teamRole !== "owner";
-  // Anrede gilt nur für die Person der Anbieterangaben (anderer Berater im Team: Vor- und Nachname)
+  // Berater gegenüber Leads (AgentConfig.beraterName, z. B. Verkäufer statt Inhaber): gilt, solange der Lead keinem
+  // anderen Teammitglied zugeordnet ist; die Erstinformation selbst bleibt unverändert
+  const berater = beraterFuerLeads(agent);
+  const anderer = !!zustaendig && zustaendig !== profilName;
+  // Anrede gilt nur für die Person der Anbieterangaben bzw. den eingestellten Berater (anderer Berater im Team: Vor- und Nachname)
   const vermittler = ohneName
     ? { name: null, anrede: null }
-    : zustaendig && zustaendig !== profilName
+    : anderer
       ? { name: zustaendig, anrede: null }
-      : { name: profilName, anrede: salutationOf(profil?.anrede) };
+      : berater ?? { name: profilName, anrede: salutationOf(profil?.anrede) };
+  const genannt = anderer ? lead?.assignedUser?.displayName : (berater?.name ?? lead?.assignedUser?.displayName);
   return {
     kontakt,
     vermittler,
-    advisor: ohneName ? firmDisplayName(customer?.name) : advisorPerson(customer?.name, lead?.assignedUser?.displayName),
+    advisor: ohneName ? firmDisplayName(customer?.name) : advisorPerson(customer?.name, genannt),
     firm: firmDisplayName(customer?.name),
     kurz: kurzNameFuerLeads({
-      assignedDisplayName: lead?.assignedUser?.displayName,
+      assignedDisplayName: genannt,
       // wie in den Anbieterangaben (gespeichert bzw. Vorschlag), damit Vorlage und Freitext denselben Vornamen tragen
       profilName: ohneName ? null : erstinfoName(profil?.name, (customer?.onboarding?.websiteInfo ?? undefined) as ErstinfoWeb | undefined, customer?.name),
       customerName: ohneName ? firmDisplayName(customer?.name) : customer?.name,
     }),
   };
+}
+
+/** Eingestellter Berater gegenüber Leads (AgentConfig.beraterName/beraterAnrede); null = keiner (Vor- und Nachname nötig). Rein. */
+export function beraterFuerLeads(agent: { beraterName?: string | null; beraterAnrede?: string | null } | null | undefined): { name: string; anrede: Salutation | null } | null {
+  const name = (agent?.beraterName ?? "").replace(/\s+/g, " ").trim();
+  if (name.split(" ").length < 2) return null;
+  return { name, anrede: salutationOf(agent?.beraterAnrede) };
 }

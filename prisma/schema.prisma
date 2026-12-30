@@ -1462,6 +1462,12 @@ model AgentConfig {
   // Microsoft verbunden, aber beim letzten Videotermin kam kein Teams-Link zurück (keine Teams-Lizenz, 26.11.2026):
   // Hinweis im Kalender-Schritt, Push nur beim ersten Mal. Wird beim nächsten Termin mit Teams-Link wieder leer.
   teamsLinkFehltAt         DateTime?
+  // Berater gegenüber Leads (Ole, 30.12.2026, Kunde Valtureon: Verkäufer ist nicht der Vermittler der Erstinformation):
+  // Name und Anrede (Herr | Frau | keine), die der Assistent und die Nachrichten an Leads nennen, wenn der Lead keinem
+  // Teammitglied zugeordnet ist (lib/lead-anrede.ts ansprechpartner). Leer = Person der Anbieterangaben (Erstinformation).
+  // Die Erstinformation (§ 15 VersVermV) bleibt davon unberührt.
+  beraterName              String?
+  beraterAnrede            String?
   // Berater-Adresse (z. B. Allianz-Mail): bekommt jeden gebuchten Termin als
   // Kalendereinladung → landet direkt in seinem Firmenkalender (Outlook).
   advisorEmail             String?

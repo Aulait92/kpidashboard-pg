@@ -37,7 +37,7 @@ import { restartSilentSequence, scheduleBotRecall } from "@/lib/lead-sequences";
 import { fmtDayLong } from "@/lib/absence";
 import { BERATUNGS_REGELN, beratungsTreffer, sichereAntwort } from "@/lib/whatsapp/beratungs-sperre";
 import { ehrlicheAntwort, gibtSichAlsMenschAus, humanHandoverReply, kiHinweisErneut, kiHinweisNoetig, wantsHuman } from "@/lib/whatsapp/ki-hinweis";
-import { enthaeltErsteFrage, ERSTFRAGE_HINWEIS_RE, erstanschreibenKopf, ersteFrageRegel, formularRegel, istZahnLead, neutralZahnAngaben, outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
+import { enthaeltErsteFrage, ERSTFRAGE_HINWEIS_RE, erstanschreibenKopf, ersteFrageRegel, formularRegel, istKindersparplanProdukt, istZahnLead, neutralZahnAngaben, outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
 import {
   buchungsText,
   buchungsTextMitZusage,
@@ -61,6 +61,7 @@ import {
   terminKnoepfe,
   terminRegeln,
   terminVorschlagText,
+  wuenschtSchriftlich,
   vermittlerName,
   zeitKurz,
   zusageDank,
@@ -1304,7 +1305,13 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: ZugKontro
         await tkvUmfangMerken(lead?.id, tkvUmfang);
       }
     }
+    // Kindersparplan, Lead möchte lieber schriftlich (Ole, 30.12.2026, Fall Valtureon): erst darauf eingehen, Fragen im
+    // Chat anbieten, dann der Termin (gespraech.ts kspSchriftlichText). Die einleitung des Assistenten zählt nur als
+    // Antwort auf eine Frage des Leads.
+    const schriftlich = input.erneut !== true && istKindersparplanProdukt(lead?.source) && latest?.direction === "inbound" && wuenschtSchriftlich(latest.body);
+    const einleitungKi = typeof input.einleitung === "string" ? input.einleitung : null;
     const text = terminVorschlagText({
+      schriftlich,
       an: ansprache,
       source: lead?.source ?? null,
       formular: form.normal,
@@ -1312,7 +1319,7 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: ZugKontro
       tkvUmfang,
       person,
       zeiten: [zeitKurz(new Date(pair[0]), now), zeitKurz(new Date(pair[1]), now)],
-      einleitung: typeof input.einleitung === "string" ? input.einleitung : null,
+      einleitung: schriftlich && !(latest?.body ?? "").includes("?") ? null : einleitungKi,
       dank: input.dank,
       erneut: input.erneut === true,
       video: true,
