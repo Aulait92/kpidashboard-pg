@@ -20,6 +20,7 @@ import { sendToAdmins } from "@/lib/push";
 import { decryptSecret } from "@/lib/encryption";
 import { isContactLabel, machineMail, parseAddresses } from "@/lib/ppl/lead-mail";
 import { poolEinwilligung, type PoolEinwilligung } from "@/lib/ppl/einwilligung-nachweis";
+import { feldLabel } from "@/lib/lead-fields";
 
 type Sub = Prisma.LeadSubscriptionGetPayload<object>;
 type Answer = { label: string; value: string };
@@ -243,7 +244,7 @@ export async function deliverTo(sub: Sub, lead: DeliveryLead): Promise<DeliveryR
             `Name: ${lead.name ?? "nicht angegeben"}`,
             `Telefon: ${phone ?? "nicht angegeben"}`,
             `E-Mail: ${lead.email ?? "nicht angegeben"}`,
-            ...answers.filter((a) => !isContactLabel(a.label)).map((a) => `${a.label}: ${a.value}`),
+            ...answers.filter((a) => !isContactLabel(a.label)).map((a) => `${feldLabel(a.label)}: ${a.value}`),
             ...(einw.nachweis ? [`Einwilligung (${einw.detail ?? ""}, ${einw.nachweis.at}): „${einw.nachweis.text}“`] : []),
             `Lead-ID: ${lead.id}`,
           ],

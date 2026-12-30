@@ -153,7 +153,10 @@ describe("Lead-PDF", () => {
     ]);
     expect(leadPdfData(testLead("hundefutter", now)).angaben.find((c) => c.k === "Gewicht")?.v).toBe("20 kg");
     expect(leadPdfData(testLead("sterbegeldversicherung", now)).angabenLabel).toBe("Angaben zur Sterbegeldvorsorge");
-    expect(leadPdfData(testLead("kindersparplaene", now)).angaben[2]).toEqual({ k: "Zielbetrag zum 18.", v: "10.000 bis 20.000 €", big: true });
+    const ksp = leadPdfData(testLead("kindersparplaene", now)).angaben;
+    expect(ksp.find((c) => c.k === "Zielbetrag zum 18.")).toEqual({ k: "Zielbetrag zum 18.", v: "10.000 bis 20.000 €", big: true });
+    // Alle Quiz-Fragen mit kurzen Bezeichnungen, ohne „(KSP)“ (Ole, 30.12.2026)
+    expect(ksp.map((c) => c.k).slice(0, 13)).toEqual(["Für wen", "Anzahl Kinder", "Alter des Kindes", "Bisher", "18. Geburtstag", "Geldgeschenke", "Sparrate pro Monat", "Zielbetrag zum 18.", "Zeithorizont", "Wichtiger", "Extras", "Erfahrung", "Mitentscheider"]);
     const zahn = leadPdfData(testLead("zahnzusatz", now));
     expect(zahn.angabenLabel).toBe("Angaben zur Zahnzusatzversicherung");
     expect(zahn.angaben[0]).toEqual({ k: "Geburtsdatum", v: "01.01.1980", big: true });

@@ -498,9 +498,12 @@ const PARTNER_RE = /partner|ehe|verheiratet|\bpaar\b|zu zweit|familie|frau|mann|
 // entscheidet mit“. Dann fragt der Assistent nicht noch einmal (partnerFrageNoetig), und Bestätigung, Terminvorschlag
 // und Erinnerungen sagen, dass der Mitentscheider beim Termin dabei sein soll (mitentscheiderSatz). Gilt für jedes
 // Formular mit einer Frage, deren Bezeichnung „entscheid“ enthält.
+// Neue Antworten (Ole, 30.12.2026: „Oma, Opa oder eine andere Person“ ist zu vage): „Ich entscheide allein“, „Mein
+// Partner oder meine Partnerin“, „Oma oder Opa“, „Der andere Elternteil (getrennt lebend)“. Der Satz nennt die Person
+// dann konkret; die alten Antworten werden weiter erkannt („Oma, Opa oder jemand anderes“ bleibt allgemein).
 
-/** Wer entscheidet mit: der Partner bzw. die Partnerin oder jemand anderes (Oma, Opa …). */
-export type Mitentscheider = "partner" | "andere";
+/** Wer entscheidet mit: Partner bzw. Partnerin, Oma oder Opa, der andere (getrennt lebende) Elternteil oder jemand anderes. */
+export type Mitentscheider = "partner" | "grosseltern" | "elternteil" | "andere";
 
 const ENTSCHEIDER_LABEL_RE = /entscheid/i;
 const ENTSCHEIDER_PARTNER_RE = /partner|\behe|\bfrau\b|\bmann\b|freund|lebensgef|gemeinsam|zu zweit|beide/i;
@@ -511,7 +514,11 @@ export function mitentscheiderAusWert(wert: string | null | undefined): Mitentsc
   if (!t) return null;
   if (/nicht (allein|alleine)/i.test(t)) return ENTSCHEIDER_PARTNER_RE.test(t) ? "partner" : "andere";
   if (/\b(allein|alleine|nur ich|ich selbst)\b/i.test(t)) return "allein";
+  // Vor dem Partner prüfen: „Ex-Partner“ bzw. „Vater des Kindes (getrennt)“ ist der andere Elternteil
+  if (/elternteil|getrennt|\bex\b|\bex-|kinds(vater|mutter)|(vater|mutter) (des|meines|unseres) kind/i.test(t)) return "elternteil";
   if (ENTSCHEIDER_PARTNER_RE.test(t)) return "partner";
+  // „Oma oder Opa“ konkret; die alte Antwort „Oma, Opa oder jemand anderes“ bleibt allgemein
+  if (/\b(oma|opa|gro(ß|ss)eltern|gro(ß|ss)mutter|gro(ß|ss)vater)\b/i.test(t) && !/jemand|andere/i.test(t)) return "grosseltern";
   if (/\b(oma|opa|gro(ß|ss)eltern|eltern|mutter|vater|mama|papa|jemand|andere)\b|entscheidet mit|entscheiden mit/i.test(t)) return "andere";
   return null;
 }
@@ -533,7 +540,7 @@ export function mitentscheiderAusFormular(formular: Form): Mitentscheider | "all
 export function mitentscheiderBekannt(formular: Form, angaben?: unknown): Mitentscheider | null {
   const chat = qualificationPoints(angaben).find((p) => p.key === "entscheidung")?.value;
   const art = chat ? (chat === ENTSCHEIDUNG.mit ? "partner" : (mitentscheiderAusWert(chat) ?? "andere")) : mitentscheiderAusFormular(formular);
-  return art === "partner" || art === "andere" ? art : null;
+  return art && art !== "allein" ? art : null;
 }
 
 /**
@@ -543,19 +550,41 @@ export function mitentscheiderBekannt(formular: Form, angaben?: unknown): Mitent
  */
 export function mitentscheiderSatz(an: Ansprache, wer: Mitentscheider, v: Variante = "a"): string {
   if (v === "b") {
-    return wer === "partner"
-      ? a(an, "Tipp: Ist dein Partner oder deine Partnerin gleich mit dabei, entscheidet ihr direkt gemeinsam und braucht keinen zweiten Termin.", "Tipp: Ist Ihr Partner oder Ihre Partnerin gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.")
-      : a(an, "Tipp: Ist die Person, die bei dir mitentscheidet, gleich mit dabei, entscheidet ihr direkt gemeinsam und braucht keinen zweiten Termin.", "Tipp: Ist die Person, die bei Ihnen mitentscheidet, gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.");
+    switch (wer) {
+      case "partner":
+        return a(an, "Tipp: Ist dein Partner oder deine Partnerin gleich mit dabei, entscheidet ihr direkt gemeinsam und braucht keinen zweiten Termin.", "Tipp: Ist Ihr Partner oder Ihre Partnerin gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.");
+      case "grosseltern":
+        return a(an, "Tipp: Sind Oma oder Opa gleich mit dabei, entscheidet ihr direkt gemeinsam und braucht keinen zweiten Termin.", "Tipp: Sind Oma oder Opa gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.");
+      case "elternteil":
+        return a(an, "Tipp: Ist der andere Elternteil gleich mit dabei, entscheidet ihr direkt gemeinsam und braucht keinen zweiten Termin.", "Tipp: Ist der andere Elternteil gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.");
+      default:
+        return a(an, "Tipp: Ist die Person, die bei dir mitentscheidet, gleich mit dabei, entscheidet ihr direkt gemeinsam und braucht keinen zweiten Termin.", "Tipp: Ist die Person, die bei Ihnen mitentscheidet, gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.");
+    }
   }
-  return wer === "partner"
-    ? a(an, "Wichtig: Dein Partner oder deine Partnerin sollte beim Termin mit dabei sein, damit ihr direkt gemeinsam entscheiden könnt.", "Wichtig: Ihr Partner oder Ihre Partnerin sollte beim Termin mit dabei sein, damit Sie direkt gemeinsam entscheiden können.")
-    : a(an, "Wichtig: Wer bei dir mitentscheidet, sollte beim Termin mit dabei sein, damit ihr direkt gemeinsam entscheiden könnt.", "Wichtig: Wer bei Ihnen mitentscheidet, sollte beim Termin mit dabei sein, damit Sie direkt gemeinsam entscheiden können.");
+  const damit = a(an, "damit ihr direkt gemeinsam entscheiden könnt.", "damit Sie direkt gemeinsam entscheiden können.");
+  switch (wer) {
+    case "partner":
+      return `${a(an, "Wichtig: Dein Partner oder deine Partnerin sollte", "Wichtig: Ihr Partner oder Ihre Partnerin sollte")} beim Termin mit dabei sein, ${damit}`;
+    case "grosseltern":
+      return `Wichtig: Oma oder Opa sollten beim Termin mit dabei sein, ${damit}`;
+    case "elternteil":
+      return `Wichtig: Der andere Elternteil sollte beim Termin mit dabei sein, ${damit}`;
+    default:
+      return `${a(an, "Wichtig: Wer bei dir mitentscheidet, sollte", "Wichtig: Wer bei Ihnen mitentscheidet, sollte")} beim Termin mit dabei sein, ${damit}`;
+  }
 }
 
 /** Satz am Ende des ersten Terminvorschlags, wenn der Mitentscheider schon aus dem Formular bekannt ist. */
 export function mitentscheiderVorschlagSatz(an: Ansprache, wer: Mitentscheider, v: Variante = "a"): string {
-  const wen = wer === "partner" ? a(an, "dein Partner oder deine Partnerin", "Ihr Partner oder Ihre Partnerin") : a(an, "wer bei dir mitentscheidet", "wer bei Ihnen mitentscheidet");
-  const basis = a(an, `Wähl gern eine Zeit, zu der ${wen} auch dabei sein kann`, `Wählen Sie gern eine Zeit, zu der ${wen} auch dabei sein kann`);
+  const zeit = a(an, "Wähl gern eine Zeit, zu der", "Wählen Sie gern eine Zeit, zu der");
+  const basis =
+    wer === "partner"
+      ? `${zeit} ${a(an, "dein Partner oder deine Partnerin", "Ihr Partner oder Ihre Partnerin")} auch dabei sein kann`
+      : wer === "grosseltern"
+        ? `${zeit} auch Oma oder Opa dabei sein können`
+        : wer === "elternteil"
+          ? `${zeit} auch der andere Elternteil dabei sein kann`
+          : `${zeit} ${a(an, "wer bei dir mitentscheidet", "wer bei Ihnen mitentscheidet")} auch dabei sein kann`;
   return v === "b" ? `${basis}, ${a(an, "dann braucht ihr keinen zweiten Termin.", "dann brauchen Sie keinen zweiten Termin.")}` : `${basis}.`;
 }
 

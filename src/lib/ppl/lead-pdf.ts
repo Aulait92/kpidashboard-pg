@@ -124,12 +124,20 @@ const ANGABEN: Record<Category, { label: string; fields: Field[] }> = {
   ksp: {
     label: "Angaben zum Kindersparplan",
     fields: [
+      // Alle Fragen des Kindersparplan-Quiz (lib/ppl/perspective.ts), Bezeichnungen wie im Kundenbereich (lib/lead-fields.ts)
+      { k: "Für wen", from: ["Für wen sparen (KSP)"] },
       { k: "Anzahl Kinder", from: ["Anzahl Kinder (KSP)"] },
-      { k: "Alter der Kinder", from: ["Alter der Kinder (KSP)"] },
+      { k: "Alter des Kindes", from: ["Alter der Kinder (KSP)"] },
+      { k: "Bisher", from: ["Bisher fürs Kind (KSP)"] },
+      { k: "18. Geburtstag", from: ["18. Geburtstag (KSP)"] },
+      { k: "Geldgeschenke", from: ["Geldgeschenke (KSP)"] },
+      { k: "Sparrate pro Monat", from: ["Monatliche Sparrate (KSP)"], big: true },
       { k: "Zielbetrag zum 18.", from: ["Zielbetrag (KSP)"], big: true },
-      { k: "Monatliche Sparrate", from: ["Monatliche Sparrate (KSP)"] },
       { k: "Zeithorizont", from: ["Zeithorizont (KSP)"] },
-      { k: "Wer entscheidet mit", from: ["Wer entscheidet mit?"] },
+      { k: "Wichtiger", from: ["Wichtiger beim Geld fürs Kind (KSP)"] },
+      { k: "Extras", from: ["Mehr als sparen (KSP)"] },
+      { k: "Erfahrung", from: ["Erfahrung mit Geldanlage (KSP)"] },
+      { k: "Mitentscheider", from: ["Wer entscheidet mit?"] },
     ],
   },
   zahnzusatz: {
