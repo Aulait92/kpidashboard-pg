@@ -109,6 +109,11 @@ export async function handleFailedStatus(waMessageId: string, errors: StatusErro
     if (conv.leadId) out.lead = await markLeadOutreachFailed(conv.leadId, conv.id, { now, code: error.code, optOut: true });
     return out;
   }
+  // Terminbestätigung an einem vorübergehenden Kontofehler gescheitert (z. B. 131031): automatisch neu versuchen (Ole,
+  // 30.12.2026, lib/whatsapp/konto-retry-server.ts); das Erstanschreiben merkt markLeadOutreachFailed vor
+  if (conv.leadId && msg.purpose === "booking_confirmation") {
+    await (await import("@/lib/whatsapp/konto-retry-server")).kontoRetryVormerken(conv.leadId, error.code, now).catch(() => false);
+  }
   if (conv.leadId && (msg.purpose ?? "").startsWith("outreach")) {
     out.lead = await markLeadOutreachFailed(conv.leadId, conv.id, { now, code: error.code });
   }
@@ -137,12 +142,18 @@ export async function markLeadOutreachFailed(
     select: { id: true, customerId: true, name: true, phone: true, source: true, status: true, outreachAt: true, outreachStatus: true, erasedAt: true, waUnavailableAt: true },
   });
   if (!lead || lead.erasedAt || lead.waUnavailableAt) return "skipped";
+  // Vorübergehender Kontofehler (Ole, 30.12.2026, z. B. 131031): die App versucht es automatisch erneut. War der Lead schon
+  // vorgemerkt, ist das ein gescheiterter neuer Versuch: Status ja, aber kein weiterer Verlaufseintrag und kein Push
+  const { kontoRetryVorgemerkt, kontoRetryVormerken } = await import("@/lib/whatsapp/konto-retry-server");
+  const wiederholung = !opts.optOut && (await kontoRetryVorgemerkt(leadId, now));
   const status = opts.optOut ? OPTOUT_STATUS : `failed: Meta ${opts.code ?? "ohne Code"}`;
   const r = await prisma.lead.updateMany({
     where: { id: leadId, OR: [{ outreachStatus: null }, { outreachStatus: { in: ["", "sent", "sent_booked", "no_template"] } }] },
     data: { outreachStatus: status, outreachAt: lead.outreachAt ?? now, callbackSnoozedUntil: null },
   });
   if (r.count === 0) return "already";
+  const neuerVersuch = !opts.optOut && (await kontoRetryVormerken(leadId, opts.code, now));
+  if (wiederholung && neuerVersuch) return "flagged";
 
   const { logLeadHistory } = await import("@/lib/lead-history");
   await logLeadHistory(
@@ -150,7 +161,7 @@ export async function markLeadOutreachFailed(
     "status",
     opts.optOut
       ? "WhatsApp abgemeldet: Der Lead hat Nachrichten von Ihnen bei WhatsApp abbestellt. Der Assistent schreibt nicht mehr, bitte anrufen."
-      : `WhatsApp nicht zustellbar: Die erste Nachricht kam nicht an${opts.code ? ` (Meta ${opts.code})` : ""}. Bitte anrufen.`,
+      : `WhatsApp nicht zustellbar: Die erste Nachricht kam nicht an${opts.code ? ` (Meta ${opts.code})` : ""}.${neuerVersuch ? " Die App versucht es automatisch erneut." : ""} Bitte anrufen.`,
     { customerId: lead.customerId, userId: null },
   );
 

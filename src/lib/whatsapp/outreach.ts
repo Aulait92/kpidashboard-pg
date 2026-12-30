@@ -423,6 +423,11 @@ export async function runOutreach(onlyCustomerId?: string, only?: { leadIds: str
             where: { id: lead.id },
             data: { outreachAt: new Date(), outreachStatus: `failed: ${msg.slice(0, 180)}` },
           });
+          // Vorübergehender Kontofehler (z. B. Meta 131031, Konto gesperrt; Ole, 30.12.2026): automatisch neu versuchen
+          // (lib/whatsapp/konto-retry-server.ts); anderer Fehler: eine laufende Vormerkung endet
+          const { kontoRetryVormerken } = await import("@/lib/whatsapp/konto-retry-server");
+          const vorgemerkt = await kontoRetryVormerken(lead.id, msg).catch(() => false);
+          if (!vorgemerkt) await prisma.lead.updateMany({ where: { id: lead.id, waRetryUntil: { not: null } }, data: { waRetryUntil: null } });
         }
         result.failed++;
         result.errors.push(`${lead.id}: ${msg}`);

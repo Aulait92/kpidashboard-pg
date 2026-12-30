@@ -433,15 +433,31 @@ export const AKTIONEN: Record<string, Aktion> = {
     },
   },
   whatsapp_neu_versuchen: {
-    beschreibung: "Lead galt als „kein WhatsApp“ (z. B. falsche Nummer, inzwischen korrigiert): Sperre aufheben und neu versuchen, mit Termin die Terminbestätigung, sonst das Erstanschreiben",
+    beschreibung:
+      "Lead galt als „kein WhatsApp“ (z. B. falsche Nummer, inzwischen korrigiert): Sperre aufheben und neu versuchen, mit Termin die Terminbestätigung, sonst das Erstanschreiben. Ohne Sperre, aber Erstanschreiben bzw. Bestätigung gescheitert (z. B. Meta 131031, Konto gesperrt): sofort neu versuchen (nur neuer Lead ohne Antwort, mit Termin die Terminbestätigung)",
     felder: { customerId: "Kunden-ID", name: "Teil des Lead-Namens" },
     run: async (p) => {
       const name = text(p.name);
       if (name.length < 3) return { ok: false, error: "Name zu kurz." };
-      const leads = await prisma.lead.findMany({ where: { customerId: text(p.customerId), name: { contains: name, mode: "insensitive" }, erasedAt: null }, select: { id: true }, take: 3 });
+      const leads = await prisma.lead.findMany({
+        where: { customerId: text(p.customerId), name: { contains: name, mode: "insensitive" }, erasedAt: null },
+        select: { id: true, waUnavailableAt: true, waRetryUntil: true, outreachStatus: true },
+        take: 3,
+      });
       if (leads.length !== 1) return { ok: false, error: `${leads.length} passende Leads, bitte genauer.` };
-      const r = await (await import("@/lib/whatsapp/kein-whatsapp")).nachNummernKorrektur(leads[0].id);
-      await audit("lead.whatsapp_neu", { entity: "Lead", entityId: leads[0].id, details: { ergebnis: r }, actor: OPS_ACTOR });
+      const l = leads[0];
+      // Ohne „kein WhatsApp“ (Ole, 30.12.2026, Fall Valtureon): Erstanschreiben bzw. Bestätigung kam wegen eines Konto- bzw.
+      // Sendefehlers nicht an (outreachStatus „failed: …“ oder für den automatischen neuen Versuch vorgemerkt)
+      if (!l.waUnavailableAt) {
+        if (!l.waRetryUntil && !(l.outreachStatus ?? "").startsWith("failed")) return { ok: false, error: "Nichts versucht (weder „kein WhatsApp“ noch gescheitertes Erstanschreiben)." };
+        const r = await (await import("@/lib/whatsapp/konto-retry-server")).kontoRetryLead(l.id);
+        await audit("lead.whatsapp_neu", { entity: "Lead", entityId: l.id, details: { ergebnis: r.ergebnis, grund: r.grund ?? null, weg: "konto_retry" }, actor: OPS_ACTOR });
+        if (r.ergebnis === "erstanschreiben") return { ok: true, info: "Erstanschreiben per WhatsApp gesendet." };
+        if (r.ergebnis === "termin") return { ok: true, info: "Terminbestätigung per WhatsApp versucht." };
+        return { ok: false, error: r.ergebnis === "fertig" ? `Nicht mehr nötig (${r.grund}).` : `Nicht gesendet: ${r.grund ?? "Fehler"}` };
+      }
+      const r = await (await import("@/lib/whatsapp/kein-whatsapp")).nachNummernKorrektur(l.id);
+      await audit("lead.whatsapp_neu", { entity: "Lead", entityId: l.id, details: { ergebnis: r }, actor: OPS_ACTOR });
       return r === "nichts" ? { ok: false, error: "Nichts versucht (keine Sperre „kein WhatsApp“ oder keine Nummer)." } : { ok: true, info: r === "termin" ? "Terminbestätigung per WhatsApp versucht." : "Erstanschreiben per WhatsApp versucht." };
     },
   },

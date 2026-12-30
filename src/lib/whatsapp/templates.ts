@@ -217,7 +217,11 @@ export const PURPOSE_VERSION: Partial<Record<NoticePurpose, string>> = {
   outreach_kfz_neu: "v12",
   // Kindersparplan (Ole, 28.12.2026): neu, Fußzeile wie v12, nur {{1}} Anrede; bis zur Freigabe bei Meta geht
   // das allgemeine Erstanschreiben raus (outreach.ts fallbackPurposes, outreachMaxVersion)
-  outreach_kindersparplan: "v12",
+  // v13 (Ole, 30.12.2026: „es muss ein Termin mit den Leuten ausgemacht werden“): Texte a und b gleich, nur noch die Knöpfe
+  // [Heute] [Morgen] ohne „Lieber schriftlich“ (erstanschreiben.ts). Wird automatisch eingereicht (syncTemplates); bis zur
+  // Freigabe bei Meta sendet die App die freigegebene v12 mit deren drei Knöpfen (rankOutreach; Knopfzahl laut
+  // MessageTemplate.buttons, ohne Payloads). Klicks auf „Lieber schriftlich“ aus der v12 erkennt erstfrageKnopfWert weiter.
+  outreach_kindersparplan: "v13",
   // Show-up-Paket (Ole, freigegeben 17.11.2026, docs/vorlagen-showup.md): Vortag und 1 Stunde mit neuen Platzhaltern
   // (bis zur Freigabe bei Meta die bisherige v4, PLATZHALTER_AB), 15 Minuten und „wartet im Videoraum“ neu
   // Bestätigung v5 (Ole, 26.11.2026, Kundenfall Schwarzkopf): Vermittler als Person („bei Herrn Schwarzkopf“ statt

@@ -173,6 +173,10 @@ export async function sendBookingConfirmation(opts: {
   }).catch(async (err) => {
     // WhatsApp nicht möglich: Bestätigung per E-Mail (Einladung) und am Termintag per SMS, dann wie bisher weiterwerfen
     await terminNachrichtErsatz({ appointmentId: opts.appointmentId, customerId: opts.customerId, leadId: opts.leadId, to: opts.to, startsAt: opts.startsAt }, "bestaetigung", err).catch(() => null);
+    // Vorübergehender Kontofehler (z. B. Meta 131031, Konto gesperrt; Ole, 30.12.2026): später automatisch neu versuchen
+    if (opts.leadId) {
+      await (await import("@/lib/whatsapp/konto-retry-server")).kontoRetryVormerken(opts.leadId, err instanceof Error ? err.message : String(err)).catch(() => false);
+    }
     throw err;
   });
   // Freitext beim Telefontermin: Kontaktkarte des Beraters gleich hinterher (im offenen Fenster)
