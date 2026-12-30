@@ -270,6 +270,9 @@ describe("Erinnerung (followup_nudge): neuer Wortlaut, ohne KI-Hinweis", () => {
   });
 });
 
+/** Bestätigung mit den Platzhaltern der v4 (Termin, Art, Link), wie bei Meta freigegeben. */
+const BESTAETIGUNG_V4 = "Guten Tag {{1}}, Ihr Termin bei Henrik Lohmann ist bestätigt: {{2}} ({{3}}). {{4}}";
+
 describe("Jede erste Nachricht an einen Lead trägt den KI-Hinweis", () => {
   it("Erstanschreiben als Vorlage: jede freigegebene Fassung, auf die die App zurückfällt (v4 bis v12), und der Freitext", async () => {
     const names = templateNamesOf(KUNDE);
@@ -327,8 +330,8 @@ describe("Jede erste Nachricht an einen Lead trägt den KI-Hinweis", () => {
 
   it("Lead hat schon gebucht: die Terminbestätigung als erste Nachricht geht mit KI-Fußzeile raus, spätere ohne", async () => {
     const start = new Date(Date.now() + 3 * 24 * HOUR);
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v4_sie", "sie");
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v4_ki_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v4_sie", "sie", { body: BESTAETIGUNG_V4 });
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v4_ki_sie", "sie", { body: BESTAETIGUNG_V4 });
     const { lead: l, phone } = await lead({ ohneChat: true });
     await sendBookingConfirmation({ customerId, to: phone, name: l.name, leadId: l.id, startsAt: start, mode: "video", meetUrl: "https://meet.example.de/abc" });
     expect(vorlage(phone)?.name).toBe("pg_booking_confirmation_v4_ki_sie");
@@ -350,14 +353,14 @@ describe("Jede erste Nachricht an einen Lead trägt den KI-Hinweis", () => {
 
   it("Terminbestätigung: bis Meta die Fassung mit Fußzeile freigibt, die bisherige; im offenen Fenster die kursive Zeile, nur beim ersten Mal", async () => {
     const start = new Date(Date.now() + 3 * 24 * HOUR);
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v4_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v4_sie", "sie", { body: BESTAETIGUNG_V4 });
     const zu = await lead({ ohneChat: true });
     await sendBookingConfirmation({ customerId, to: zu.phone, name: zu.lead.name, leadId: zu.lead.id, startsAt: start, mode: "video", meetUrl: "https://meet.example.de/abc" });
     expect(vorlage(zu.phone)?.name).toBe("pg_booking_confirmation_v4_sie");
 
     const offen = await lead({ fensterOffen: true });
     await sendBookingConfirmation({ customerId, to: offen.phone, name: offen.lead.name, leadId: offen.lead.id, startsAt: start, mode: "video", meetUrl: "https://meet.example.de/abc" });
-    expect(freitext(offen.phone)).toMatch(/^Guten Tag Herr Kranert, Ihr Videocall mit .+ ist bestätigt: /);
+    expect(freitext(offen.phone)).toMatch(/^Guten Tag Herr Kranert, Henrik Lohmann hält sich .+ Minuten nur für Sie frei\. /);
     expect(freitext(offen.phone)).toMatch(/Bis dann! 🙂\n\n_Digitaler KI-Assistent_$/);
     await sendBookingConfirmation({ customerId, to: offen.phone, name: offen.lead.name, leadId: offen.lead.id, startsAt: start, mode: "video", meetUrl: "https://meet.example.de/abc" });
     expect(freitext(offen.phone)).toMatch(/Bis dann! 🙂$/);

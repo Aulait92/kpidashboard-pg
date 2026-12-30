@@ -370,10 +370,10 @@ describe("Zahlung nachträglich: Texte", () => {
     expect(t).toContain("Monatlich nachträglich: 990 € netto jeweils für den abgelaufenen Leistungsmonat, erstmals am 01.01.2027 für 01.12.2026 bis 31.12.2026.");
     expect(t).toContain("3 Monate ab Start, danach monatlich kündbar zum Ende des jeweiligen Leistungsmonats.");
     expect(t).toContain("Ab diesem Tag läuft die Leistung, bezahlt wird jeweils nachträglich für den abgelaufenen Monat, erstmals am 01.01.2027.");
-    expect(t).not.toContain("monatlich im Voraus, per SEPA");
+    expect(t).not.toContain("monatlich im Voraus, per");
     // Ohne Schalter: wie bisher
     const normal = text(renderToStaticMarkup(createElement(OfferDocument, { offer: { ...doc, paymentInArrears: false, setupFee: 990 } })));
-    expect(normal).toContain("monatlich im Voraus, per SEPA");
+    expect(normal).toContain("monatlich im Voraus, per Karte");
     expect(normal).not.toContain("Monatlich nachträglich");
   });
 

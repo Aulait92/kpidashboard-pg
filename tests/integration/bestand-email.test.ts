@@ -142,7 +142,7 @@ describe("Bestandskampagnen per E-Mail und Einwilligung", () => {
     expect(st.mails).toHaveLength(3);
     const m = st.mails[0];
     expect(m.userId).toBe(owner.id);
-    expect(m.text.startsWith("Guten Tag Frau Muster")).toBe(true);
+    expect(m.text.startsWith("Hallo Frau Muster")).toBe(true);
     expect(m.text).toMatch(/https:\/\/app\.test\/abmelden\/r\S+/);
     expect(m.text).toContain("Hauptstr. 1, 12345 Ort");
     expect(m.text).not.toMatch(/[–—]/);

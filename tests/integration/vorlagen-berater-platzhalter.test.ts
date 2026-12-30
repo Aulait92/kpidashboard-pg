@@ -25,7 +25,7 @@ vi.mock("@/lib/push", () => ({
 
 import { prisma } from "@/lib/prisma";
 import { encryptSecret } from "@/lib/encryption";
-import { sendWhatsAppNotice, type NoticePurpose, type TemplateForm } from "@/lib/whatsapp/templates";
+import { FRUEHERER_TEXT, mitBeraterPlatzhaltern, sendWhatsAppNotice, type NoticePurpose, type TemplateForm } from "@/lib/whatsapp/templates";
 import { sendBookingConfirmation } from "@/lib/whatsapp/reminders";
 import { templateBodyFor, templateNameFor, templateNamesOf, TEMPLATE_VERSION } from "@/lib/whatsapp/template-plan";
 import { cleanupCustomer, makeBuyer, makeCustomer, requireTestDb } from "./db";
@@ -208,7 +208,9 @@ describe("Vorlagen mit dem zuständigen Berater als Platzhalter", () => {
 
   it("Terminbestätigung v7: Berater zweimal (Dativ und Nominativ), aus dem Absender sendBookingConfirmation", async () => {
     const l = await lead(sie, { assignedUserId: lisa });
-    await freigeben(sie, "booking_confirmation", ["sie", "sie_ohne_name"]);
+    // v7 noch freigegeben, v8 noch nicht: Text und Reihenfolge der v7 (FRUEHERER_TEXT)
+    const v7 = mitBeraterPlatzhaltern(`Guten Tag {{1}}, ${FRUEHERER_TEXT.booking_confirmation![7].sie}`);
+    await freigeben(sie, "booking_confirmation", ["sie"], { version: "v7", body: () => v7 });
     await sendBookingConfirmation({
       customerId: sie,
       to: l.phone!,

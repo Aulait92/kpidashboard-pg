@@ -7,9 +7,7 @@ vi.mock("@/lib/auth", async (orig) => ({
   ...(await orig<typeof import("@/lib/auth")>()),
   getCurrentSession: async () => (st.userId ? { userId: st.userId, email: st.email, role: "BUYER", customerId: st.customerId } : null),
 }));
-vi.mock("@/lib/buyer-context", () => ({
-  getBuyerContext: async () => ({ customerId: st.customerId, email: st.email, preview: st.preview, userId: st.userId, teamRole: st.teamRole }),
-}));
+vi.mock("@/lib/buyer-context", async () => (await import("./buyer-context-mock")).kontextMock(async () => ({ customerId: st.customerId, email: st.email, preview: st.preview, userId: st.userId, teamRole: st.teamRole })));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 
 import { prisma } from "@/lib/prisma";

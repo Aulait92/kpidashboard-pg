@@ -4,9 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 // ihr Konto und hat sie keinen eigenen, speichert sie Lead-Zeiten, Blockierungen und den Kalender-Link (ICS) am
 // Agentur-Kalender (Schlüssel = customerId). Fremde Berater und die Vorschau nicht; der Inhaber wie bisher.
 const st = vi.hoisted(() => ({ userId: "" as string | null, customerId: "", email: "", teamRole: "owner" as "owner" | "advisor", preview: false }));
-vi.mock("@/lib/buyer-context", () => ({
-  getBuyerContext: async () => ({ customerId: st.customerId, email: st.email, preview: st.preview, userId: st.userId, teamRole: st.teamRole }),
-}));
+vi.mock("@/lib/buyer-context", async () => (await import("./buyer-context-mock")).kontextMock(async () => ({ customerId: st.customerId, email: st.email, preview: st.preview, userId: st.userId, teamRole: st.teamRole })));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/lib/push", () => ({ sendToAdmins: vi.fn(async () => {}) }));
 vi.mock("@/lib/calendar/ics", async (orig) => ({ ...(await orig<typeof import("@/lib/calendar/ics")>()), fetchIcsBusy: vi.fn(async () => []) }));

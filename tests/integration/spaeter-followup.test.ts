@@ -120,7 +120,7 @@ describe("Später-Follow-up", () => {
     expect(body.body.html).toContain("blockquote");
     expect(body.body.html).toContain("Aktuell nicht, aber ab März gerne.");
     expect(body.body.html).toContain("Ole Muster<br/>performancegrowth");
-    expect(body.body.text).toMatch(/^Guten Tag Herr Muster\d+,/);
+    expect(body.body.text).toMatch(/^Hallo Herr Muster\d+,/);
     expect(body.body.text).toContain("https://termin.test/ole");
     expect(body.body.text).not.toMatch(/[–—]/);
     const after = await prisma.salesFollowup.findUniqueOrThrow({ where: { id: f!.id } });

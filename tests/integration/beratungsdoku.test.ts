@@ -244,8 +244,7 @@ describe("Beratungsdokumentation (Paket B)", () => {
       expect((await bdSenden(eins.t.id, c, inhalt, { now: T0 })).ok).toBe(true);
       const tok = (await prisma.beratungsdoku.findFirstOrThrow({ where: { customerId: c4.id } })).token!;
       await bdBestaetigen(tok, T0);
-      const jetzt = new Date();
-      const nutz = await bdNutzung(30, new Date(Math.max(jetzt.getTime(), T0.getTime() + 86_400_000)));
+      const nutz = await bdNutzung(30, new Date(T0.getTime() + 86_400_000));
       const k = nutz.kunden.find((x) => x.id === c4.id)!;
       expect(k).toMatchObject({ termine: 2, dokumentiert: 1, bestaetigt: 1 });
       expect(nutz.eingeschaltet).toBeGreaterThanOrEqual(2);

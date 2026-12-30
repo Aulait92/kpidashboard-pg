@@ -59,7 +59,8 @@ describe("AGB-Nachweis bei der Annahme", () => {
     const saved = await prisma.offer.findUniqueOrThrow({ where: { id: offer.id } });
     expect(saved.agbVersion).toBe(LEGAL_VERSION);
     expect(saved.agbMerkmale).toMatchObject({ paket: "software", ppl: false, kampagnen: true, vorauszahlung: "nein", archiv: false });
-    expect((saved.agbMerkmale as { abschnitte: string[] }).abschnitte).toHaveLength(17);
+    // ohne „Testphasen und kostenlose Zeiträume“ (seit 27.11.2026 nur mit Testphase im Angebot)
+    expect((saved.agbMerkmale as { abschnitte: string[] }).abschnitte).toHaveLength(16);
     expect(saved.agbHash).toBe(vorher.agbHash);
     const log = await prisma.auditLog.findFirst({ where: { action: "offer.accept", entityId: offer.id } });
     expect(log?.details).toMatchObject({ agbVersion: LEGAL_VERSION, agbHash: vorher.agbHash, agbMerkmale: { paket: "software", vorauszahlung: "nein" } });

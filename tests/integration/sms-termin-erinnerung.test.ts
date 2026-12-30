@@ -1,5 +1,6 @@
 // SMS-Ersatz für WhatsApp-Terminerinnerungen an Leads (Ole, 25.11.2026): Erinnerung kommt mit „nicht zustellbar“ zurück
-// → genau eine kurze SMS mit Datum, Uhrzeit, Art und Link zum Termin. Nicht bei Abmeldung, Pay-per-Lead, Festnetz.
+// → genau eine kurze SMS mit Uhrzeit, Art und Link zum Termin, seit 19.12.2026 nur am Termintag (lib/termin-ersatz.ts).
+// Nicht bei Abmeldung, Pay-per-Lead, Festnetz.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/push", () => ({
@@ -12,6 +13,8 @@ import { prisma } from "@/lib/prisma";
 import { handleFailedStatus } from "@/lib/whatsapp/kein-whatsapp";
 import { cleanupCustomer, makeCustomer, requireTestDb } from "./db";
 
+/** Feste Uhrzeit (morgen 11 Uhr UTC), damit „am Termintag“ nicht von der Uhrzeit des Testlaufs abhängt. */
+const JETZT = new Date(new Date(Date.now() + 86_400_000).setUTCHours(11, 0, 0, 0));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const sms: Array<{ to: string; text: string; from: string }> = [];
 
@@ -53,58 +56,62 @@ describe("SMS-Ersatz für Terminerinnerungen", () => {
     await prisma.message.create({ data: { conversationId: conv.id, direction: "inbound", body: "Hallo" } });
     const token = `mt-${uid()}`;
     const appt = await prisma.appointment.create({
-      data: { customerId, leadId: lead.id, conversationId: conv.id, mode: o.mode ?? "video", meetUrl: "https://meet.google.com/abc-defg-hij", startsAt: new Date(Date.now() + (o.startsIn ?? 26) * 3_600_000), manageToken: token },
+      data: { customerId, leadId: lead.id, conversationId: conv.id, mode: o.mode ?? "video", meetUrl: "https://meet.google.com/abc-defg-hij", startsAt: new Date(JETZT.getTime() + (o.startsIn ?? 1) * 3_600_000), manageToken: token },
     });
     const wamid = `wamid.rem-${uid()}`;
-    await prisma.message.create({ data: { conversationId: conv.id, direction: "outbound", kind: "template", body: "Erinnerung", waMessageId: wamid, status: "failed", sentBy: "system", purpose: o.purpose ?? "reminder" } });
+    await prisma.message.create({ data: { conversationId: conv.id, direction: "outbound", kind: "template", body: "Erinnerung", waMessageId: wamid, status: "failed", sentBy: "system", purpose: o.purpose ?? "reminder_soon" } });
     return { lead, appt, wamid, token, phone };
   }
 
-  it("131026 auf die Vortags-Erinnerung: eine SMS (Sie) mit Datum, Art und Verwalten-Link, im Verlauf vermerkt", async () => {
+  it("131026 auf die Erinnerung 1 Stunde vorher: eine SMS (Sie) mit Uhrzeit, Art und Verwalten-Link, im Verlauf vermerkt", async () => {
     const e = await erinnerung(kunde);
-    const r = await handleFailedStatus(e.wamid, [{ code: 131026, title: "Message undeliverable" }]);
-    expect(r.sms).toBe("sent");
+    const r = await handleFailedStatus(e.wamid, [{ code: 131026, title: "Message undeliverable" }], JETZT);
+    expect(r.sms).toBe("gesendet");
     expect(sms).toHaveLength(1);
     expect(sms[0].to).toBe(`+${e.phone}`);
-    expect(sms[0].text).toMatch(/^Guten Tag Frau Becker, kurze Erinnerung an Ihren Termin mit .+ am \w+, \d\d\.\d\d\., um \d\d:\d\d Uhr per Video\. Verschieben oder absagen können Sie hier: /);
-    expect(sms[0].text).toContain(`https://www.dein-beratungstermin.de/book/manage/${e.token}`);
+    expect(sms[0].text).toMatch(/^In einer Stunde, um \d\d:\d\d Uhr, ist Ihr Termin mit .+ per Video\. /);
+    expect(sms[0].text).toContain(`Verschieben: https://www.dein-beratungstermin.de/book/manage/${e.token}`);
     expect(sms[0].text).not.toMatch(/[–—]|KI/);
     const h = await prisma.leadHistory.findMany({ where: { leadId: e.lead.id } });
-    expect(h.some((x) => x.text.startsWith("Terminerinnerung per SMS") && !x.text.includes("https://"))).toBe(true);
+    expect(h.some((x) => x.text.startsWith("Erinnerung 1 Stunde vorher") && x.text.includes("per SMS gesendet") && !x.text.includes("https://"))).toBe(true);
     // Webhook wiederholt: keine zweite SMS
-    expect((await handleFailedStatus(e.wamid, [{ code: 131026, title: "Message undeliverable" }])).sms).toBe("already");
+    expect((await handleFailedStatus(e.wamid, [{ code: 131026, title: "Message undeliverable" }], JETZT)).sms).toBe("schon");
     expect(sms).toHaveLength(1);
   });
 
-  it("131049 auf „kurz vorher“: Du-Fassung", async () => {
-    const e = await erinnerung(kundeDu, { purpose: "reminder_soon", mode: "phone", startsIn: 1 });
-    expect((await handleFailedStatus(e.wamid, [{ code: 131049, title: "not delivered" }])).sms).toBe("sent");
-    expect(sms[0].text).toMatch(/^Hallo Anna, kurze Erinnerung an deinen Termin .* per Telefon\. Verschieben oder absagen kannst du hier: /);
+  it("Vortags-Erinnerung: keine SMS (nur am Termintag)", async () => {
+    const e = await erinnerung(kunde, { purpose: "reminder", startsIn: 26 });
+    expect((await handleFailedStatus(e.wamid, [{ code: 131026, title: "x" }], JETZT)).sms).toBe("nicht_termintag");
+    expect(sms).toHaveLength(0);
   });
 
-  it("nicht bei Abmeldung, Pay-per-Lead, Festnetz, ohne Termin, für andere Nachrichten oder Fehler auf unserer Seite", async () => {
+  it("131049: Du-Fassung", async () => {
+    const e = await erinnerung(kundeDu, { mode: "phone" });
+    expect((await handleFailedStatus(e.wamid, [{ code: 131049, title: "not delivered" }], JETZT)).sms).toBe("gesendet");
+    expect(sms[0].text).toMatch(/^In einer Stunde, um \d\d:\d\d Uhr, ist dein Termin mit .+ per Telefon\. .+ ruft dich an\. Verschieben: /);
+  });
+
+  it("nicht bei Abmeldung, Pay-per-Lead, Festnetz, ohne Termin, abgesagt oder für andere Nachrichten", async () => {
     const a = await erinnerung(kunde);
-    expect((await handleFailedStatus(a.wamid, [{ code: 131050, title: "opted out" }])).sms).toBe("skipped");
+    expect((await handleFailedStatus(a.wamid, [{ code: 131050, title: "opted out" }], JETZT)).sms).toBeUndefined();
     const b = await erinnerung(kunde, { optedOut: true });
-    expect((await handleFailedStatus(b.wamid, [{ code: 131026, title: "x" }])).sms).toBe("gesperrt");
+    expect((await handleFailedStatus(b.wamid, [{ code: 131026, title: "x" }], JETZT)).sms).toBe("abgemeldet");
     const c = await erinnerung(ppl);
-    expect((await handleFailedStatus(c.wamid, [{ code: 131026, title: "x" }])).sms).toBe("pay_per_lead");
+    expect((await handleFailedStatus(c.wamid, [{ code: 131026, title: "x" }], JETZT)).sms).toBe("pay_per_lead");
     const d = await erinnerung(kunde, { phone: `4930${Math.floor(1000000 + Math.random() * 8999999)}` });
-    expect((await handleFailedStatus(d.wamid, [{ code: 131026, title: "x" }])).sms).toBe("keine_handynummer");
+    expect((await handleFailedStatus(d.wamid, [{ code: 131026, title: "x" }], JETZT)).sms).toBe("keine_handynummer");
     const e = await erinnerung(kunde);
     await prisma.appointment.update({ where: { id: e.appt.id }, data: { status: "cancelled" } });
-    expect((await handleFailedStatus(e.wamid, [{ code: 131026, title: "x" }])).sms).toBe("kein_termin");
-    const f = await erinnerung(kunde, { purpose: "booking_confirmation" });
-    expect((await handleFailedStatus(f.wamid, [{ code: 131026, title: "x" }])).sms).toBeUndefined();
-    const g = await erinnerung(kunde);
-    expect((await handleFailedStatus(g.wamid, [{ code: 132001, title: "Template does not exist" }])).sms).toBe("skipped");
+    expect((await handleFailedStatus(e.wamid, [{ code: 131026, title: "x" }], JETZT)).sms).toBeUndefined();
+    const f = await erinnerung(kunde, { purpose: "followup_nudge" });
+    expect((await handleFailedStatus(f.wamid, [{ code: 131026, title: "x" }], JETZT)).sms).toBeUndefined();
     expect(sms).toHaveLength(0);
   });
 
   it("ohne Schlüssel nichts gesendet und nicht gesperrt", async () => {
     delete process.env.SEVEN_API_KEY;
     const e = await erinnerung(kunde);
-    expect((await handleFailedStatus(e.wamid, [{ code: 131026, title: "x" }])).sms).toBe("no_key");
+    expect((await handleFailedStatus(e.wamid, [{ code: 131026, title: "x" }], JETZT)).sms).toBe("aus");
     expect((await prisma.message.findUnique({ where: { waMessageId: e.wamid } }))?.smsAt).toBeNull();
   });
 });

@@ -13,6 +13,7 @@ describe("Agentur-Kalender = Kalender einer Beraterin", () => {
 
   beforeAll(async () => {
     requireTestDb();
+    process.env.ENCRYPTION_KEY ||= Buffer.alloc(32, 7).toString("base64");
     customerId = (await makeCustomer()).id;
     await makeBuyer(customerId, "owner", false);
     advisorId = (await makeBuyer(customerId, "advisor")).id;

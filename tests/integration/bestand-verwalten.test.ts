@@ -212,7 +212,7 @@ describe("Bestandskunden verwalten, Kampagnen beenden, Ansprache", () => {
     const e = await ec(c.id, { email: `sie${uid()}@kunde.test`, emailConsent: "ja" });
     await createCampaign({ customerId: c.id, occasion: "review", segment: {}, topic: null, dailyLimit: 50, createdById: owner.id, now: NOW });
     await runCampaigns(NOW, { sleep: noSleep });
-    expect(st.mails[0].text).toMatch(/^Guten Tag Frau Muster/);
+    expect(st.mails[0].text).toMatch(/^Hallo Frau Muster/);
     expect(st.mails[0].text).toContain("Ihr");
     expect(st.mails[0].text).toContain("Sie erhalten diese E-Mail");
     const page = await loadConsentPage(e.id);

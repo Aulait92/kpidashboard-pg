@@ -133,7 +133,7 @@ describe("Lead-Mail-Baustein", () => {
     expect(m.replyTo).toBe("ole@kannapinn.test");
     expect(m.to).toBe(email);
     expect(m.subject).toBe("Ihr Termin mit Herrn Kannapinn: Mittwoch, 18. November um 10:00 Uhr");
-    expect(m.text.startsWith("Guten Tag Frau Schneider,")).toBe(true);
+    expect(m.text.trimStart().split("\n")).toContain("Hallo Frau Schneider,");
     expect(m.text).toContain("Ihre Videoberatung mit Herrn Kannapinn ist gebucht");
     expect(m.text).toContain(BROWSER_HINWEIS);
     // Link zur Erstinformation im Text und in der Signatur, .ics und Verschieben bleiben

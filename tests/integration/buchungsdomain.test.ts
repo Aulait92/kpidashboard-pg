@@ -100,7 +100,7 @@ describe("Termin-Mail an den Lead und Kalender-Einladung", () => {
     expect(await sendLeadEmail(appt.id, "booked")).toEqual({ sent: true });
     const m = h.mails[0];
     expect(m.text).toContain(`Verschieben oder absagen: ${PUB}/book/manage/${appt.manageToken}`);
-    expect(m.text).toContain(`Zum Kalender hinzufügen: ${PUB}/book/manage/${appt.manageToken}/ics`);
+    expect(m.text).toContain(`In meinen Kalender: ${PUB}/book/manage/${appt.manageToken}/ics`);
     expect(m.html).toContain(`${PUB}/book/manage/${appt.manageToken}`);
     expect(`${m.text}${m.html}`).not.toContain(APP);
     // Einladung (ICS): Beschreibung und URL auf der Buchungsadresse

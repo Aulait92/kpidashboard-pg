@@ -26,9 +26,7 @@ vi.mock("@/lib/push", () => {
   return { sendToAdmins: rec, sendToBuyersOfCustomer: rec, sendToUser: rec };
 });
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
-vi.mock("@/lib/buyer-context", () => ({
-  getBuyerContext: async () => ({ customerId: st.customerId, email: st.email, preview: false, userId: st.userId, teamRole: "owner" }),
-}));
+vi.mock("@/lib/buyer-context", async () => (await import("./buyer-context-mock")).kontextMock(async () => ({ customerId: st.customerId, email: st.email, preview: false, userId: st.userId, teamRole: "owner" })));
 vi.mock("@/lib/auth", async (orig) => ({
   ...(await orig<typeof import("@/lib/auth")>()),
   getCurrentSession: async () => ({ userId: st.userId, email: st.email, role: "BUYER", customerId: st.customerId }),
@@ -97,7 +95,7 @@ describe("Vorlagen-Mails zentral", () => {
     expect(m.from).toBe(`"Ole Kannapinn | Kannapinn Versicherungen GmbH" <${FROM}>`);
     expect(m.replyTo).toBe("ole@kannapinn.test");
     expect(m.subject).toBe("Frau Schneider, kurz zu Ihrer Zahnzusatzversicherung");
-    expect(m.text.startsWith("Guten Tag Frau Schneider,\n\nich habe gerade versucht, Sie anzurufen")).toBe(true);
+    expect(m.text.startsWith("Hallo Frau Schneider,\n\nich habe gerade versucht, Sie anzurufen")).toBe(true);
     expect(m.text).toContain("Viele Grüße\nOle Kannapinn\nKannapinn Versicherungen GmbH\nHauptstraße 1, 80331 München\nTelefon: 089 123456");
     expect(m.text).not.toContain("{");
     expect(m.text).not.toContain(ABMELDE_TEXT);

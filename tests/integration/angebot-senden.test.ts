@@ -170,6 +170,8 @@ describe("Angebot senden und nachfassen (P3)", () => {
 
   it("Heute: „Angebote senden“ bis zum Versand, danach weg", async () => {
     const { lead, t } = await terminMitLead({ status: "Angebot gesendet" });
+    // Heute zeigt nur Termine der letzten 14 Tage (echte Uhrzeit, T0 liegt fest im November)
+    await prisma.appointment.update({ where: { id: t.id }, data: { startsAt: new Date(Date.now() - 2 * 60 * 60 * 1000), endsAt: new Date(Date.now() - 60 * 60 * 1000) } });
     const vorher = await loadInbox(ctx());
     expect(vorher.angebote?.map((g) => g.id)).toContain(t.id);
     await angebotSelbst(t.id, ctx(), {}, { now: new Date() });

@@ -121,7 +121,7 @@ describe("Rechnungsangaben", () => {
     expect((p.payment_intent_data as { setup_future_usage: string }).setup_future_usage).toBe("off_session");
   });
 
-  it("Checkout ohne Wahl: Lastschrift vor Karte, keine exotischen Zahlarten", async () => {
+  it("Checkout ohne Wahl: nur Karte, keine Lastschrift (Ole, 09.12.2026) und keine exotischen Zahlarten", async () => {
     const contact = await prisma.salesContact.create({ data: { name: "Zahlart Test", email: `zahlart-${uid()}@example.test` } });
     contacts.push(contact.id);
     const offer = await createOffer(
@@ -131,7 +131,7 @@ describe("Rechnungsangaben", () => {
     );
     await acceptOffer(offer.token, { name: "Zora Zahl", ip: "127.0.0.1", agent: "vitest", termsAccepted: true, business: { company: "Agentur Test", confirmed: true } });
     await createCheckoutForOffer(offer.id);
-    expect(s.sessions[0].allowed_payment_method_types).toEqual(["sepa_debit", "card"]);
+    expect(s.sessions[0].allowed_payment_method_types).toEqual(["card"]);
   });
 
   it("nach dem Speichern zieht das Nachziehen bestehende Kunden auf den neuen Stand", async () => {

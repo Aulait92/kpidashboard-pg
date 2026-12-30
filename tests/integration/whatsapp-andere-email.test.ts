@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const st = vi.hoisted(() => ({ ctx: null as null | Record<string, unknown>, calls: [] as { email: string }[], kind: "ok" as "ok" | "exists" | "error" }));
-vi.mock("@/lib/buyer-context", () => ({ getBuyerContext: async () => st.ctx }));
+vi.mock("@/lib/buyer-context", async () => (await import("./buyer-context-mock")).kontextMock(async () => st.ctx));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/lib/whatsapp/dialog360-partner", async (orig) => ({
   ...(await orig<typeof import("@/lib/whatsapp/dialog360-partner")>()),

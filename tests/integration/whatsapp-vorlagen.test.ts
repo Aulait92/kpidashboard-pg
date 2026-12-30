@@ -106,7 +106,7 @@ afterAll(() => {
 });
 
 describe("WhatsApp-Vorlagen automatisch einreichen", () => {
-  it("nach dem Selbst-Verbinden: 23 Zwecke in je 3 Fassungen (plus A/B) eingereicht, lokal „in Prüfung“, Beratername eingesetzt", async () => {
+  it("nach dem Selbst-Verbinden: alle Zwecke in je 3 Fassungen (plus A/B) eingereicht, lokal „in Prüfung“, Beratername eingesetzt", async () => {
     const res = await completeSelfConnect({ customerId, userId: null, clientId: "cl1", channels: ["chV1"] });
     expect(res.status).toBe("connected");
     expect(created.map((c) => c.name).sort()).toEqual(plannedNames(false).sort());
@@ -116,7 +116,8 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
     // seit 23.11.2026 dazu „Nachfassen nach Absage“ (followup_absage, +3, 528f70f);
     // seit 24.11.2026 dazu die Fassungen mit KI-Fußzeile für die erste Nachricht (Terminbestätigung und Erinnerung, +6)
     // seit 26.11.2026 dazu die Nachfrage zur Vorbereitung am Folgetag (booking_prep_nudge, +3)
-    expect(created).toHaveLength(117);
+    // seit 19./20.12.2026 dazu „gerade angerufen“, Nachricht am Termintag und beide Erinnerungen mit Angebot (+12)
+    expect(created).toHaveLength(129);
     const outreach = created.find((c) => c.name === "pg_outreach_v12")!;
     expect(outreach.category).toBe("MARKETING");
     // Erstanschreiben v10: eine Zeile ohne Vermittler, feste Frage fett mit Knöpfen, nur „KI-Assistent“ in der Fußzeile
@@ -142,17 +143,22 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
     expect(created.find((c) => c.name === "pg_outreach_tkv_v12_sie")!.components.find((c) => c.type === "BODY")?.example).toEqual({ body_text: [["Frau Schneider", "Minka"]] });
     // ohne Namen und ohne Tier: kein Platzhalter, also kein Beispiel
     expect(created.find((c) => c.name === "pg_outreach_pkv_v12_sie_ohne_name")!.components.find((c) => c.type === "BODY")?.example).toBeUndefined();
-    expect(created.find((c) => c.name === "pg_reminder_v5")!.category).toBe("UTILITY");
-    // Berater als Platzhalter (Ole, 08.12.2026): Verschoben v6, Bestätigung v7, Nachfrage v3, Kategorie wie bisher
+    expect(created.find((c) => c.name === "pg_reminder_v6")!.category).toBe("UTILITY");
+    // Berater als Platzhalter (Ole, 08.12.2026): Verschoben v6, Bestätigung v8, Nachfrage v4, Kategorie wie bisher
     expect(created.find((c) => c.name === "pg_reschedule_v6_sie")!.category).toBe("UTILITY");
     expect(bodyText(created.find((c) => c.name === "pg_reschedule_v6_sie")!)).toContain("Ihr Termin bei {{2}} musste leider verschoben werden");
     expect(created.find((c) => c.name === "pg_reschedule_v6_sie")!.components.find((c) => c.type === "BODY")?.example?.body_text?.[0]?.[1]).toBe("Herrn Schmidt");
-    expect(created.find((c) => c.name === "pg_reminder_soon_v5")!.category).toBe("UTILITY");
-    // Bestätigung v5 und Nachfrage zur Vorbereitung (Ole, 26.11.2026): UTILITY mit [Ja, gern] [Lieber im Termin]
-    for (const n of ["pg_booking_confirmation_v7_sie", "pg_booking_confirmation_v7_ki_sie", "pg_booking_prep_nudge_v3_sie", "pg_booking_prep_nudge_v3_sie_ohne_name"]) {
+    expect(created.find((c) => c.name === "pg_reminder_soon_v6")!.category).toBe("UTILITY");
+    // Bestätigung v8 [Ja, ich bin da] [Lieber anderer Termin], Nachfrage v4 [Ja, los] [Lieber im Termin] (Ole, 19.12.2026): UTILITY
+    for (const [n, knoepfe] of [
+      ["pg_booking_confirmation_v8_sie", ["Ja, ich bin da", "Lieber anderer Termin"]],
+      ["pg_booking_confirmation_v8_ki_sie", ["Ja, ich bin da", "Lieber anderer Termin"]],
+      ["pg_booking_prep_nudge_v4_sie", ["Ja, los", "Lieber im Termin"]],
+      ["pg_booking_prep_nudge_v4_sie_ohne_name", ["Ja, los", "Lieber im Termin"]],
+    ] as const) {
       const t = created.find((c) => c.name === n);
       expect(t?.category, n).toBe("UTILITY");
-      expect(t?.components.find((c) => c.type === "BUTTONS"), n).toEqual({ type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "Ja, gern" }, { type: "QUICK_REPLY", text: "Lieber im Termin" }] });
+      expect(t?.components.find((c) => c.type === "BUTTONS"), n).toEqual({ type: "BUTTONS", buttons: knoepfe.map((text) => ({ type: "QUICK_REPLY", text })) });
     }
     // Show-up-Paket (freigegeben 17.11.2026): 15 Minuten vorher und „wartet im Videoraum“ werden mit eingereicht
     for (const n of ["pg_reminder_start_v5", "pg_reminder_start_v5_sie", "pg_reminder_start_v5_sie_ohne_name", "pg_appt_waiting_v5", "pg_appt_waiting_v5_sie", "pg_appt_waiting_v5_sie_ohne_name"]) {
@@ -179,9 +185,9 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
       ["pg_followup_nudge_v5", "pg_followup_nudge_v5_ki"],
       ["pg_followup_nudge_v5_sie", "pg_followup_nudge_v5_ki_sie"],
       ["pg_followup_nudge_v5_sie_ohne_name", "pg_followup_nudge_v5_ki_sie_ohne_name"],
-      ["pg_booking_confirmation_v7", "pg_booking_confirmation_v7_ki"],
-      ["pg_booking_confirmation_v7_sie", "pg_booking_confirmation_v7_ki_sie"],
-      ["pg_booking_confirmation_v7_sie_ohne_name", "pg_booking_confirmation_v7_ki_sie_ohne_name"],
+      ["pg_booking_confirmation_v8", "pg_booking_confirmation_v8_ki"],
+      ["pg_booking_confirmation_v8_sie", "pg_booking_confirmation_v8_ki_sie"],
+      ["pg_booking_confirmation_v8_sie_ohne_name", "pg_booking_confirmation_v8_ki_sie_ohne_name"],
     ]) {
       const a = created.find((c) => c.name === normal)!;
       const b = created.find((c) => c.name === ki)!;
@@ -193,17 +199,17 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
     }
     // sonst hat keine Vorlage ohne PDF-Kopf eine Fußzeile
     expect(created.filter((c) => c.components.some((x) => x.type === "FOOTER") && !c.components.some((x) => x.type === "HEADER")).map((c) => c.name).sort()).toHaveLength(6);
-    expect(created.find((c) => c.name === "pg_reminder_v5")!.components.find((c) => c.type === "BUTTONS")).toEqual({
+    expect(created.find((c) => c.name === "pg_reminder_v6")!.components.find((c) => c.type === "BUTTONS")).toEqual({
       type: "BUTTONS",
       buttons: [{ type: "QUICK_REPLY", text: "Ja, passt" }, { type: "QUICK_REPLY", text: "Bitte verschieben" }],
     });
 
     const local = await prisma.messageTemplate.findMany({ where: { customerId } });
-    expect(local).toHaveLength(117);
+    expect(local).toHaveLength(129);
     // Kopf und Knöpfe gespeichert (beim Senden: PDF-Link bzw. Knopf-Payloads)
     expect(local.find((t) => t.name === "pg_outreach_tkv_v12")).toMatchObject({ headerFormat: "DOCUMENT", buttons: ["Nur Operationen", "Auch Behandlungen", "Noch unsicher"] });
     expect(local.find((t) => t.name === "pg_outreach_zahn_v12_b_sie")).toMatchObject({ headerFormat: "DOCUMENT", buttons: ["Starker Zahnersatz", "Mit Zahnreinigung", "Beides vergleichen"] });
-    expect(local.find((t) => t.name === "pg_reminder_v5")?.headerFormat).toBeNull();
+    expect(local.find((t) => t.name === "pg_reminder_v6")?.headerFormat).toBeNull();
     expect(local.every((t) => t.auto && t.status === "pending" && t.submittedAt && t.language === "de")).toBe(true);
     const acc = await prisma.whatsAppAccount.findUniqueOrThrow({ where: { customerId } });
     expect(acc.templatesCheckedAt).not.toBeNull();
@@ -217,15 +223,14 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
     const s = await submitTemplatesForCustomer(customerId);
     // 21 Zwecke × 3 Fassungen + A/B followup_last (3) + A/B Erstanschreiben (18) + 4 Kampagnen × 2 (nur gesiezt) + A/B Cross-Selling (2)
     // + Fassungen mit KI-Fußzeile für Terminbestätigung und Erinnerung (6, Ole 24.11.2026)
-    expect(s.submitted).toHaveLength(127);
+    expect(s.submitted).toHaveLength(139);
     expect(created.map((c) => c.name).sort()).toEqual(plannedNames(true).sort());
-    // Kampagnen v5 (08.12.2026): die Person als Platzhalter („hier ist {{2}}“), Rolle fest
+    // Kampagnen v5 (08.12.2026): „hier ist {{2}} von <Firma>“, die Person als Platzhalter
     const camp = created.find((c) => c.name === "pg_campaign_review_v5_sie")!;
-    // Selbstbezeichnung nach Status laut Erstinformation, nie „Versicherungsberater“
+    // Firma statt fester Rolle (Ole, 08.12.2026), nie „Versicherungsberater“
     expect(camp.components[0].text).not.toContain("Versicherungsberater");
     expect(camp.components[0].text).not.toContain("[Rolle]");
-    expect(camp.components[0].text).toMatch(/^Guten Tag \{\{1\}\}, hier ist \{\{2\}\}( von der |, Ihr Versicherungs)/);
-    expect(camp.components[0].text).not.toContain("Anid Brand");
+    expect(camp.components[0].text).toMatch(/^Guten Tag \{\{1\}\}, hier ist \{\{2\}\} von Anid Brand\./);
     expect(camp.components[0].text).not.toContain("STOPP");
     expect(camp.components[1]).toEqual({
       type: "BUTTONS",
@@ -240,18 +245,18 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
   it("zweiter Lauf reicht nichts doppelt ein; Freigabe → approved, Ablehnung → Aufgabe + Push", async () => {
     await connect();
     await submitTemplatesForCustomer(customerId);
-    expect(created).toHaveLength(117);
+    expect(created).toHaveLength(129);
 
     remote.find((t) => t.name === "pg_outreach_v12")!.status = "APPROVED";
-    Object.assign(remote.find((t) => t.name === "pg_reminder_v5")!, { status: "REJECTED", rejected_reason: "INVALID_FORMAT" });
+    Object.assign(remote.find((t) => t.name === "pg_reminder_v6")!, { status: "REJECTED", rejected_reason: "INVALID_FORMAT" });
     const s = await submitTemplatesForCustomer(customerId);
-    expect(created).toHaveLength(117);
+    expect(created).toHaveLength(129);
     expect(s.approved).toEqual(["pg_outreach_v12"]);
-    expect(s.rejected).toEqual(["pg_reminder_v5"]);
+    expect(s.rejected).toEqual(["pg_reminder_v6"]);
 
     const outreach = await prisma.messageTemplate.findFirstOrThrow({ where: { customerId, name: "pg_outreach_v12" } });
     expect(outreach.status).toBe("approved");
-    const reminder = await prisma.messageTemplate.findFirstOrThrow({ where: { customerId, name: "pg_reminder_v5" } });
+    const reminder = await prisma.messageTemplate.findFirstOrThrow({ where: { customerId, name: "pg_reminder_v6" } });
     expect(reminder.status).toBe("rejected");
     expect(reminder.rejectionReason).toBe("INVALID_FORMAT");
     const task = await prisma.salesTask.findFirst({ where: { title: "WhatsApp-Vorlage abgelehnt: Allianz Anid Brand" } });
@@ -266,10 +271,10 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
 
     // Neu einreichen → Revision mit neuem Namen
     const r = await resubmitTemplate(customerId, "reminder");
-    expect(r).toMatchObject({ ok: true, name: "pg_reminder_v5_r2" });
-    expect((await prisma.messageTemplate.findFirstOrThrow({ where: { customerId, name: "pg_reminder_v5_r2" } })).status).toBe("pending");
+    expect(r).toMatchObject({ ok: true, name: "pg_reminder_v6_r2" });
+    expect((await prisma.messageTemplate.findFirstOrThrow({ where: { customerId, name: "pg_reminder_v6_r2" } })).status).toBe("pending");
     // Einzelne Fassung gezielt neu einreichen
-    expect(await resubmitTemplate(customerId, "reminder", new Date(), "sie")).toMatchObject({ ok: true, name: "pg_reminder_v5_sie_r2" });
+    expect(await resubmitTemplate(customerId, "reminder", new Date(), "sie")).toMatchObject({ ok: true, name: "pg_reminder_v6_sie_r2" });
 
     // Erstanschreiben mit PDF im Kopf abgelehnt → Revision wieder MIT Kopf (nie ohne Erstinformation, Live-Test 17.11.2026)
     Object.assign(remote.find((t) => t.name === "pg_outreach_zahn_v12")!, { status: "REJECTED", rejected_reason: "INVALID_FORMAT" });
@@ -288,7 +293,7 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
     const s = await submitTemplatesForCustomer(customerId);
     expect(s.skipped).toEqual(["outreach"]);
     expect(created.map((c) => c.name).filter((n) => /^pg_outreach_v\d/.test(n))).toEqual([]);
-    expect(created).toHaveLength(111);
+    expect(created).toHaveLength(123);
   });
 
   it("Cron: gedrosselt, Liste nicht abrufbar → Fehler nur gemeldet", async () => {
@@ -520,7 +525,7 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
   it("Live-Test 17.11.2026: Liste seitenweise; bei Meta vorhandene Vorlagen nie erneut einreichen, Status übernehmen", async () => {
     await connect();
     await submitTemplatesForCustomer(customerId);
-    expect(created).toHaveLength(117);
+    expect(created).toHaveLength(129);
     // Server liefert je Abruf höchstens 20: früher fehlten die neuesten Vorlagen, sie wurden bei jedem Lauf neu eingereicht
     listCap = 20;
     remote.find((t) => t.name === "pg_outreach_privatschutz_v14_sie")!.status = "APPROVED";
@@ -553,8 +558,8 @@ describe("WhatsApp-Vorlagen automatisch einreichen", () => {
     await connect();
     const [a, b] = await Promise.all([submitTemplatesForCustomer(customerId), submitTemplatesForCustomer(customerId)]);
     expect(a).toBe(b);
-    expect(posts).toHaveLength(117);
-    expect(new Set(posts).size).toBe(117);
+    expect(posts).toHaveLength(129);
+    expect(new Set(posts).size).toBe(129);
   });
 
   it("nicht verbunden → nichts eingereicht", async () => {

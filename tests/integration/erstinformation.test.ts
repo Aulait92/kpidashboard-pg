@@ -5,9 +5,7 @@ import zlib from "node:zlib";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const st = vi.hoisted(() => ({ customerId: "", userId: "", script: [] as Array<{ content: unknown[] }> }));
-vi.mock("@/lib/buyer-context", () => ({
-  getBuyerContext: async () => ({ customerId: st.customerId, userId: st.userId, email: "inhaber@example.test", preview: false, teamRole: "owner" }),
-}));
+vi.mock("@/lib/buyer-context", async () => (await import("./buyer-context-mock")).kontextMock(async () => ({ customerId: st.customerId, userId: st.userId, email: "inhaber@example.test", preview: false, teamRole: "owner" })));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/lib/push", () => ({
   sendToUser: vi.fn(async () => {}),

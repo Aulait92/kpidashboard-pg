@@ -485,6 +485,7 @@ export function TodayInbox({
       wunsch = false;
     }
     autoStart.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Wunsch steht in der Adresse, nur im Browser lesbar, einmalig
     if (wunsch) setCallMode({ queue: anrufbar, i: 0 });
   }, [newUi, anrufbar]);
 

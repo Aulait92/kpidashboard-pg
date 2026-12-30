@@ -29,7 +29,7 @@ import { encryptSecret } from "@/lib/encryption";
 import { handleInboundPayload } from "@/lib/whatsapp/gateway";
 import { sendBookingConfirmation } from "@/lib/whatsapp/reminders";
 import { templateBodyFor, templateNamesOf } from "@/lib/whatsapp/template-plan";
-import type { NoticePurpose } from "@/lib/whatsapp/templates";
+import { FRUEHERER_TEXT, type NoticePurpose } from "@/lib/whatsapp/templates";
 import { runVorbereitungNachfassen, STRECKE, bisWann, nachfassAb } from "@/lib/whatsapp/termin-strecke";
 import { VORAB_TEXT } from "@/lib/whatsapp/vorab";
 import { waWeiterKlick, waWeiterMoeglich } from "@/lib/whatsapp/buchung-whatsapp";
@@ -83,6 +83,11 @@ async function freigeben(purpose: NoticePurpose, name: string, form: "du" | "sie
     data: { customerId, name, language: "de", purpose, category: "utility", status: "approved", auto: true, body: body ?? templateBodyFor(purpose, names, form), buttons: ["Ja, gern", "Lieber im Termin"] },
   });
 }
+/** Text, mit dem Meta die ältere Fassung freigegeben hat (v6 = Text der v7, Vermittler fest statt Platzhalter). */
+const frueher = (purpose: "booking_confirmation" | "booking_prep_nudge", version: number) =>
+  `Guten Tag {{1}}, ${FRUEHERER_TEXT[purpose]![version].sie.replaceAll("[BeraterDat]", "Herrn Testkopf").replaceAll("[BeraterNom]", "Herr Testkopf")}`;
+const V6_SIE = frueher("booking_confirmation", 7);
+const NACHFRAGE_V2_SIE = frueher("booking_prep_nudge", 3);
 const V4_SIE = "Guten Tag {{1}}, Ihr Termin bei Anid Testkopf ist bestätigt: {{2}} ({{3}}). {{4}} Zur Vorbereitung: Legen Sie sich gern Ihre bisherigen Unterlagen zum Thema bereit, falls vorhanden.";
 
 /** Lead (Privatschutz) mit Chat ohne offenes Fenster und Termin am Montag. */
@@ -153,7 +158,7 @@ describe("Bestätigung mit Frage nach der Vorbereitung (Vorlage v5)", () => {
 
   it("v5 freigegeben: „Ihr Termin bei Herrn Testkopf“, Frage am Ende, Knöpfe mit Payload, Merker; Anrede aus dem Formular", async () => {
     await freigeben("booking_confirmation", "pg_booking_confirmation_v4_sie", "sie", V4_SIE);
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead({ formData: [{ label: "Anrede", value: "Herr" }] });
     await bestaetigen(x);
     const m = letzte(x.phone);
@@ -168,7 +173,7 @@ describe("Bestätigung mit Frage nach der Vorbereitung (Vorlage v5)", () => {
   });
 
   it("Anrede ohne Formularangabe nur bei eindeutigem Vornamen (Peter → Herr Kranert, Andrea → voller Name)", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead();
     await bestaetigen(x);
     expect(params(letzte(x.phone))[0]).toBe("Herr Kranert");
@@ -180,20 +185,20 @@ describe("Bestätigung mit Frage nach der Vorbereitung (Vorlage v5)", () => {
     expect(params(letzte(y.phone))[0]).toBe("Frau Becker");
   });
 
-  it("offenes Fenster: Freitext wie bisher mit „Termin verschieben“, Vermittler im Dativ", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+  it("offenes Fenster: Freitext (Text der v8 ohne Frage) mit „Termin verschieben“, Vermittler im Nominativ", async () => {
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead({ fensterOffen: true, formData: [{ label: "Anrede", value: "Herr" }] });
     await bestaetigen(x);
     const m = letzte(x.phone);
     expect(m?.type).toBe("interactive");
-    expect(textVon(m)).toContain("Guten Tag Herr Kranert, Ihr Videocall mit Herrn Testkopf ist bestätigt");
+    expect(textVon(m)).toMatch(/^Guten Tag Herr Kranert, Herr Testkopf hält sich .+ Minuten nur für Sie frei\./);
     expect(m?.interactive?.action.buttons?.map((b) => [b.reply.id, b.reply.title])).toEqual([["Termin verschieben", "Termin verschieben"]]);
   });
 });
 
 describe("Antwort auf die Frage", () => {
   it("„Lieber im Termin“: „Alles klar, bis Montag!“, keine weiteren Fragen, auch nicht durch den Cron", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead();
     await bestaetigen(x);
     sent.length = 0;
@@ -209,7 +214,7 @@ describe("Antwort auf die Frage", () => {
   });
 
   it("„Ja, gern“ (Fragen-Engine aus): die Strecke startet mit dem Komplettcheck", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead();
     await bestaetigen(x);
     sent.length = 0;
@@ -223,7 +228,7 @@ describe("Antwort auf die Frage", () => {
   });
 
   it("Komplettcheck schon auf der Buchungsseite gewählt: „Ja, gern“ fragt ihn nicht noch einmal", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead();
     await prisma.appointment.update({ where: { id: x.termin.id }, data: { komplettcheck: true } });
     await bestaetigen(x);
@@ -236,7 +241,7 @@ describe("Antwort auf die Frage", () => {
   });
 
   it("„Ja, gern“ ohne Payload (Knopftext) bzw. getippt „Ja gerne“ zählt nur direkt nach der Frage", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead();
     await bestaetigen(x);
     sent.length = 0;
@@ -250,6 +255,12 @@ describe("Antwort auf die Frage", () => {
 });
 
 describe("Nachfrage nach etwa 3 Stunden", () => {
+  // Seit 19.12.2026 nur, solange Angaben offen sind: Fragen-Engine an (wie im Betrieb) und eine Sparte mit offenen Fragen
+  const HAUSRAT = { label: "Welche Versicherungen interessieren Sie?", value: "Hausrat" };
+  beforeEach(() => {
+    process.env.VORBEREITUNG_FRAGEN = "1";
+  });
+
   /** Merker der Frage auf eine feste Zeit (Samstag vor dem Termin, Berliner Zeit hh:mm, Winterzeit) legen. */
   async function frageAm(conversationId: string, startsAt: Date, uhrzeitUtc: string): Promise<Date> {
     const samstag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(startsAt.getTime() - 2 * DAY));
@@ -259,9 +270,9 @@ describe("Nachfrage nach etwa 3 Stunden", () => {
   }
 
   it("einmal etwa 3 Std. nach der Frage (Geschäftszeit) mit eigener Vorlage und denselben Knöpfen, dann Ruhe", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
-    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie");
-    const x = await lead({ formData: [{ label: "Anrede", value: "Herr" }] });
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
+    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie", NACHFRAGE_V2_SIE);
+    const x = await lead({ formData: [{ label: "Anrede", value: "Herr" }, HAUSRAT] });
     await bestaetigen(x);
     // Samstag 10 Uhr gefragt → Samstag 13 Uhr nachgefragt
     const frage = await frageAm(x.conversationId, x.termin.startsAt, "09:00");
@@ -279,9 +290,9 @@ describe("Nachfrage nach etwa 3 Stunden", () => {
   });
 
   it("Frage am Samstagabend: nicht nachts und nicht sonntags, sondern Montag ab 8 Uhr (Termin noch mindestens 2 Std. entfernt)", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
-    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie");
-    const x = await lead();
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
+    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie", NACHFRAGE_V2_SIE);
+    const x = await lead({ formData: [HAUSRAT] });
     await bestaetigen(x);
     // Samstag 18:30 Uhr gefragt
     const frage = await frageAm(x.conversationId, x.termin.startsAt, "17:30");
@@ -295,17 +306,19 @@ describe("Nachfrage nach etwa 3 Stunden", () => {
   });
 
   it("nicht, wenn der Lead geantwortet hat; ohne freigegebene Vorlage nichts", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
-    const x = await lead();
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
+    const x = await lead({ formData: [HAUSRAT] });
     await bestaetigen(x);
     const frage = await frageAm(x.conversationId, x.termin.startsAt, "09:00");
     const r = await runVorbereitungNachfassen(new Date(frage.getTime() + 4 * HOUR));
     expect(r.gesendet).toBe(0);
     await knopf(x.phone, "Lieber im Termin", "vorbereitung:termin");
     expect(await merker(x.conversationId, STRECKE.vorbereitungNachfrage)).toHaveLength(0);
+    // Die Antwort kam nach der (in die Zukunft gelegten) Frage: „hat geschrieben“ zählt
+    await prisma.message.updateMany({ where: { conversationId: x.conversationId, direction: "inbound" }, data: { createdAt: new Date(frage.getTime() + HOUR) } });
     // mit Vorlage, aber der Lead hat geschrieben: keine Nachfrage
-    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie");
-    const y = await lead();
+    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie", NACHFRAGE_V2_SIE);
+    const y = await lead({ formData: [HAUSRAT] });
     await bestaetigen(y);
     const f2 = await frageAm(y.conversationId, y.termin.startsAt, "09:00");
     await prisma.message.create({ data: { conversationId: y.conversationId, direction: "inbound", kind: "text", body: "Hallo", createdAt: new Date(f2.getTime() + HOUR) } });
@@ -322,8 +335,8 @@ describe("Nachfrage nach etwa 3 Stunden", () => {
 
 describe("„Weiter auf WhatsApp“ von der Buchungsseite", () => {
   it("vorbefüllte Nachricht nach dem Komplettcheck auf der Seite: Strecke startet sofort, ohne Komplettcheck-Frage, nie doppelt", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
-    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
+    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie", NACHFRAGE_V2_SIE);
     const x = await lead();
     await prisma.appointment.update({ where: { id: x.termin.id }, data: { komplettcheck: true } });
     await bestaetigen(x);
@@ -347,7 +360,7 @@ describe("„Weiter auf WhatsApp“ von der Buchungsseite", () => {
   });
 
   it("auch ohne gestellte Frage (Bestätigung noch nicht raus): startet mit dem Komplettcheck; Bestätigung danach geht raus, Strecke nicht zweimal", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead();
     await schreibt(x.phone, "Ja gerne beantworte ich die Fragen vorab");
     const m = letzte(x.phone);
@@ -452,7 +465,7 @@ describe("Fragen-Engine (Allianz-Sparten, Privatschutz als Bündel)", () => {
   const knoepfe = (m: Gesendet | undefined) => m?.interactive?.action.buttons?.map((b) => b.reply.title) ?? [];
 
   it("Bündel ohne Dubletten: Liste, Fortschritt, Folgefragen, Mehrfachauswahl, gemeinsame Vorvertragsfrage, Adresse, dann Komplettcheck", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     // Geburtsdatum und PLZ aus dem Formular (nicht gefragt)
     const x = await lead({
       formData: [
@@ -524,7 +537,7 @@ describe("Fragen-Engine (Allianz-Sparten, Privatschutz als Bündel)", () => {
   });
 
   it("„Rest im Termin“: freundlich stoppen, offene Punkte am Lead und im Verlauf, keine weiteren Fragen", async () => {
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead({ formData: [{ label: "Welche Versicherungen interessieren Sie?", value: "Hausrat" }] });
     await bestaetigen(x);
     await knopf(x.phone, "Ja, gern", "vorbereitung:ja");
@@ -547,7 +560,7 @@ describe("Fragen-Engine (Allianz-Sparten, Privatschutz als Bündel)", () => {
 
   it("Schalter aus (VORBEREITUNG_FRAGEN=0): „Ja, gern“ startet direkt mit dem Komplettcheck", async () => {
     process.env.VORBEREITUNG_FRAGEN = "0";
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const x = await lead({ formData: [{ label: "Welche Versicherungen interessieren Sie?", value: "Hausrat" }] });
     await bestaetigen(x);
     await knopf(x.phone, "Ja, gern", "vorbereitung:ja");
@@ -564,7 +577,7 @@ describe("Ops-Aktion buchung_vorbereitung_nachsenden", () => {
     expect(ohne).toMatchObject({ ok: false });
     expect((ohne as { error: string }).error).toContain("freigegeben");
     expect(an(x.phone)).toHaveLength(0);
-    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie");
+    await freigeben("booking_confirmation", "pg_booking_confirmation_v6_sie", "sie", V6_SIE);
     const vorschau = await fuehreAktionAus("buchung_vorbereitung_nachsenden", { customerId, name: "Kranertneu", vorschau: "true" });
     expect(vorschau).toMatchObject({ ok: true });
     expect((vorschau as { info: string }).info).toMatch(/^Vorschau: Bestätigung pg_booking_confirmation_v6_sie/);
@@ -579,7 +592,7 @@ describe("Ops-Aktion buchung_vorbereitung_nachsenden", () => {
   });
 
   it("Bestätigung schon da: bevorzugt die kurze Nachfrage (booking_prep_nudge), danach keine zweite Nachfrage", async () => {
-    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie");
+    await freigeben("booking_prep_nudge", "pg_booking_prep_nudge_v2_sie", "sie", NACHFRAGE_V2_SIE);
     const x = await lead({ name: "Rachid El Oufy" });
     const vorschau = await fuehreAktionAus("buchung_vorbereitung_nachsenden", { customerId, leadId: x.lead.id, vorschau: "true" });
     expect((vorschau as { info: string }).info).toMatch(/^Vorschau: Nachfrage pg_booking_prep_nudge_v2_sie/);

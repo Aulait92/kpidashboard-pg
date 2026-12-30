@@ -350,7 +350,7 @@ describe("Löschung, Auskunft und Antwortvorlagen", () => {
 
     calls = [];
     const r = await rechtsVorlageSenden(c.id, { fallId: fall.fallId, vorlage: "loeschung", betreff: e.betreff, text: e.text, wer: "admin@growth.test" });
-    expect(r).toEqual({ ok: true });
+    expect(r).toEqual({ ok: true, meldung: "Gesendet." });
     expect(posts("/emails/reply")).toHaveLength(1);
     expect(posts("/emails/reply")[0].body).toMatchObject({ eaccount: BOX });
     const danach = (await rechtsFaelleVon(c.id))[0];
@@ -419,7 +419,7 @@ describe("Löschung, Auskunft und Antwortvorlagen", () => {
     const [fall] = await rechtsFaelleVon(c.id);
     expect(fall.art).toBe("auskunft");
     calls = [];
-    expect(await rechtsVorlageSenden(c.id, { fallId: fall.fallId, vorlage: "auskunft", betreff: e.betreff, text: `${e.text} – Ende`, wer: "admin@growth.test" })).toEqual({ ok: true });
+    expect(await rechtsVorlageSenden(c.id, { fallId: fall.fallId, vorlage: "auskunft", betreff: e.betreff, text: `${e.text} – Ende`, wer: "admin@growth.test" })).toEqual({ ok: true, meldung: "Gesendet." });
     const gesendet = posts("/emails/reply")[0].body as { body: { text: string } };
     expect(gesendet.body.text).not.toMatch(/[–—]/); // Sicherheitsnetz beim Versand
     expect((await rechtsFaelleVon(c.id))[0].status).toBe("beantwortet");

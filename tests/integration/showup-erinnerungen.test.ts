@@ -11,12 +11,18 @@ import { prisma } from "@/lib/prisma";
 import { runReminders, runSoonReminders, runStartReminders } from "@/lib/whatsapp/reminders";
 import { handleButtonReply } from "@/lib/whatsapp/knopf";
 import { NoTemplateError } from "@/lib/whatsapp/templates";
-import { cleanupCustomer, makeCustomer, requireTestDb } from "./db";
+import { cleanupCustomer, makeCustomer, ohneSplittest, requireTestDb } from "./db";
 
 const MIN = 60 * 1000;
 const H = 60 * MIN;
 
 describe("Show-up: drei Erinnerungen", () => {
+  // Splittest erinnerung_angebot festhalten auf b (Texte ohne Angebot); die Fassung mit Angebot prüfen die Tests zu termin-zusage
+  ohneSplittest("erinnerung_angebot");
+  beforeAll(async () => {
+    await prisma.experiment.update({ where: { key: "erinnerung_angebot" }, data: { winner: "b" } });
+    (await import("@/lib/experimente")).experimenteCacheLeeren();
+  });
   let customerId = "";
   let n = 0;
   const termin = async (opts: { startsIn: number; bookedAgo: number; mode?: string; komplettcheck?: boolean; meetUrl?: string | null }) => {
@@ -64,23 +70,24 @@ describe("Show-up: drei Erinnerungen", () => {
     send.mockResolvedValue({ mode: "text", conversationId: "c" });
   });
 
-  it("Vortag: Nutzensatz, Komplettcheck-Satz, Link, „Passt es weiterhin?“, Herr Kannapinn", async () => {
+  it("Vortag (v6, 19.12.2026): Uhrzeit, Herr Kannapinn, Spar-Satz beim Komplettcheck, Unterlagen, „Passt es weiterhin?“", async () => {
     const { appt, phone } = await termin({ startsIn: 23 * H, bookedAgo: 30 * H, komplettcheck: true });
     await runReminders();
     const [c] = callsFor(phone);
     expect(c.purpose).toBe("reminder");
-    expect(c.text).toContain("Guten Tag Frau Becker, kurze Erinnerung an Ihren Termin");
-    expect(c.text).toContain("zeigt Ihnen Herr Kannapinn, was Haftpflicht und Hausrat für Ihre Familie kosten");
-    expect(c.text).toContain("Legen Sie gern Ihre bestehenden Verträge bereit.");
-    expect(c.text).toContain("So geht es los: https://meet.google.com/abc-defg-hij");
-    expect(c.text).toMatch(/Passt es weiterhin\?$/);
-    // Vorlage: v5 (aktuell) mit Wann, Nutzen, Zugang
-    const v5 = c.paramsFor!({ version: 5, current: true, ansprache: "sie", purpose: "reminder" });
+    expect(c.text).toMatch(
+      /^Guten Tag Frau Becker, morgen um \d{1,2}(:\d{2})? Uhr schaut Herr Kannapinn mit Ihnen, wo Sie bei Ihren Versicherungen sparen können\. Legen Sie sich gern Ihre Unterlagen bereit\. Passt es weiterhin\?$/,
+    );
+    // Vorlage v6 (aktuell): Uhrzeit, Vermittler, Nebensatz
+    const v6 = c.paramsFor!({ version: 6, current: true, ansprache: "sie", purpose: "reminder" });
+    expect(v6).toEqual(["Anna", expect.stringMatching(/ Uhr$/), "Herr Kannapinn", "wo Sie bei Ihren Versicherungen sparen können."]);
+    // Rückfall v5 (bis zur Freigabe der v6) mit Wann, Nutzen, Zugang
+    const v5 = c.paramsFor!({ version: 5, current: false, ansprache: "sie", purpose: "reminder" });
     expect(v5).toHaveLength(4);
     expect(v5[1]).toMatch(/^morgen um /);
     expect(v5[2]).toContain("Legen Sie gern Ihre bestehenden Verträge bereit.");
     expect(v5[3]).toBe("https://meet.google.com/abc-defg-hij");
-    // Rückfall, solange Meta v5 für den Kunden nicht freigegeben hat: v4 (nicht mehr aktuell) mit bisheriger Belegung
+    // Rückfall, solange Meta auch v5 für den Kunden nicht freigegeben hat: v4 (nicht mehr aktuell) mit bisheriger Belegung
     const v4 = c.paramsFor!({ version: 4, current: false, ansprache: "sie", purpose: "reminder" });
     expect(v4).toHaveLength(4);
     expect(v4[2]).toBe("Videocall");
@@ -96,22 +103,23 @@ describe("Show-up: drei Erinnerungen", () => {
     expect(callsFor(phone)).toHaveLength(0);
   });
 
-  it("1 Stunde vorher: Text ohne Link; weniger als 2 h vorher gebucht: keine", async () => {
+  it("1 Stunde vorher: Text mit Zugang (v6); weniger als 2 h vorher gebucht: noch nicht", async () => {
     const a = await termin({ startsIn: 55 * MIN, bookedAgo: 3 * H });
     const b = await termin({ startsIn: 55 * MIN, bookedAgo: 60 * MIN });
     await runSoonReminders();
     const [c] = callsFor(a.phone);
     expect(c.purpose).toBe("reminder_soon");
     expect(c.text).toBe(
-      "Guten Tag Frau Becker, in einer Stunde ist Ihr Videotermin mit Herrn Kannapinn. Passt bei Ihnen alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
+      "Guten Tag Frau Becker, in einer Stunde ist Ihr Videotermin mit Herrn Kannapinn. https://meet.google.com/abc-defg-hij Passt bei Ihnen alles? Falls etwas dazwischengekommen ist, finden wir gern eine neue Zeit.",
     );
-    expect(c.paramsFor!({ version: 5, current: true, ansprache: "sie", purpose: "reminder_soon" })).toEqual(["Anna", "Videotermin", "Herrn Kannapinn"]);
+    expect(c.paramsFor!({ version: 5, current: false, ansprache: "sie", purpose: "reminder_soon" })).toEqual(["Anna", "Videotermin", "Herrn Kannapinn"]);
     // Rückfall v4 (noch nicht freigegeben): Uhrzeit, Art, Link
     const v4 = c.paramsFor!({ version: 4, current: false, ansprache: "sie", purpose: "reminder_soon" });
     expect(v4.slice(2)).toEqual(["Videocall", "https://meet.google.com/abc-defg-hij"]);
     expect(v4[1]).toMatch(/^\d{2}:\d{2} Uhr$/);
+    // Kurzer Vorlauf (Ole, 19.12.2026): wartet bis 30 Minuten vorher
     expect(callsFor(b.phone)).toHaveLength(0);
-    expect((await prisma.appointment.findUniqueOrThrow({ where: { id: b.appt.id } })).soonReminderSentAt).not.toBeNull();
+    expect((await prisma.appointment.findUniqueOrThrow({ where: { id: b.appt.id } })).soonReminderSentAt).toBeNull();
   });
 
   it("15 Minuten vorher: Link und „Bitte verschieben“, genau einmal; ohne freigegebene Vorlage still", async () => {

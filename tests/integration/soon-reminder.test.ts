@@ -59,12 +59,18 @@ describe("Termin: kurz vorher nachfragen", () => {
     expect(send.mock.calls.filter((c) => (c[0] as { to: string }).to.endsWith(String(n).padStart(4, "0")))).toHaveLength(0);
   });
 
-  it("nicht bei kurzfristiger Buchung oder gerade erst verschickter Erinnerung", async () => {
+  it("kurzfristige Buchung wartet bis 30 Minuten vorher; nicht nach gerade erst verschickter Erinnerung", async () => {
     const fresh = await appt({ startsIn: 50 * MIN, bookedAgo: 60 * MIN });
     const justReminded = await appt({ startsIn: 50 * MIN, bookedAgo: 10 * 60 * MIN, reminderAgo: 20 * MIN });
     await runSoonReminders();
     expect(send).not.toHaveBeenCalled();
-    for (const x of [fresh, justReminded]) expect((await prisma.appointment.findUniqueOrThrow({ where: { id: x.id } })).soonReminderSentAt).not.toBeNull();
+    const gesendetAm = async (id: string) => (await prisma.appointment.findUniqueOrThrow({ where: { id } })).soonReminderSentAt;
+    // Kurzer Vorlauf (Ole, 19.12.2026): noch offen, geht erst 30 Minuten vorher raus
+    expect(await gesendetAm(fresh.id)).toBeNull();
+    expect(await gesendetAm(justReminded.id)).not.toBeNull();
+    await runSoonReminders(new Date(fresh.startsAt.getTime() - 29 * MIN));
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(await gesendetAm(fresh.id)).not.toBeNull();
   });
 
   it("ohne freigegebene Vorlage „Kurz vor dem Termin“: normale Erinnerungs-Vorlage", async () => {

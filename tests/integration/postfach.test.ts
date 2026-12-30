@@ -106,9 +106,9 @@ describe("Ansprache, Terminlink und Erinnerung (14.11.2026)", () => {
     const link = "https://app.example/book/abc?lead=l1";
     const sie = fuelle(STANDARD_VORLAGEN_JE.sie[0].body, werteFuer({ name: "Kim Pohl", source: "TKV" }, "Jana", { ansprache: "sie", terminlink: link }));
     expect(sie.startsWith("Guten Tag,")).toBe(true);
-    // Anrede aus dem Formular: „Guten Tag Frau Pohl,“
+    // Anrede aus dem Formular, E-Mails mit „Hallo“ (Ole, 16.12.2026)
     const mitAnrede = fuelle(STANDARD_VORLAGEN_JE.sie[0].body, werteFuer({ name: "Eva Pohl", source: "TKV", salutation: "Frau" }, "Jana", { ansprache: "sie" }));
-    expect(mitAnrede.startsWith("Guten Tag Frau Pohl,")).toBe(true);
+    expect(mitAnrede.startsWith("Hallo Frau Pohl,")).toBe(true);
     expect(sie).toContain(`direkt einen Termin aus: ${link}`);
     const ohneNachname = fuelle(STANDARD_VORLAGEN_JE.sie[0].body, werteFuer({ name: "Eva", source: "TKV" }, "Jana", { ansprache: "sie" }));
     expect(ohneNachname.startsWith("Guten Tag,")).toBe(true);

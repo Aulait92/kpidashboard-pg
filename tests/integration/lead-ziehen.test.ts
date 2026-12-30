@@ -8,7 +8,7 @@ const st = vi.hoisted(() => ({
   push: [] as { userId: string; title: string; body: string }[],
   sync: [] as string[],
 }));
-vi.mock("@/lib/buyer-context", () => ({ getBuyerContext: async () => st.ctx }));
+vi.mock("@/lib/buyer-context", async () => (await import("./buyer-context-mock")).kontextMock(async () => st.ctx));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/lib/push", () => ({
   sendToUser: async (userId: string, p: { title: string; body: string }) => {

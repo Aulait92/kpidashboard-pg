@@ -1,4 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+// Ohne Tagesziel (Ole, 14.12.2026: Leads gleichmäßig bis Freitag), sonst hängt das Ergebnis vom Wochentag des Laufs ab;
+// das Tagesziel selbst prüft tests/unit
+vi.mock("@/lib/ppl/verteilung", async (orig) => ({ ...(await orig<typeof import("@/lib/ppl/verteilung")>()), tagesZiel: () => null }));
+
 import { prisma } from "@/lib/prisma";
 import { DUPLICATE_ACROSS_PRODUCTS, ingestPoolLead } from "@/lib/ppl/engine";
 import { weekRange } from "@/lib/ppl/periods";

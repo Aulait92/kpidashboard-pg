@@ -103,6 +103,7 @@ vi.mock("@/lib/mail-guard", () => ({
 
 import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
+import { weekRange } from "@/lib/ppl/periods";
 import { acceptOffer, createOffer } from "@/lib/offers";
 import { createCheckoutForOffer } from "@/lib/billing";
 import { handleStripeEvent } from "@/lib/billing-webhook";
@@ -204,19 +205,14 @@ describe("Erste Woche und Umsatzsteuer beim Leadverkauf", () => {
     expect(tasks.map((t) => t.title).join("|")).not.toMatch(/Bezug einrichten/);
 
     // Kunde bestellt selbst, solange geprüft wird: nur vorgemerkt, keine Abbuchung
-    const vor = await placeOrder({ subscriptionId: sub.id, weekOffset: sub.orders[0].periodStart.getTime() > Date.now() ? 1 : 0, quantity: 25, autoRenew: false });
+    const vor = await placeOrder({ subscriptionId: sub.id, weekOffset: Math.round((sub.orders[0].periodStart.getTime() - weekRange().start.getTime()) / (7 * 86_400_000)), quantity: 25, autoRenew: false });
     expect(vor).toMatchObject({ ok: true });
     expect(s.invoices).toHaveLength(0);
 
     // Registerprüfung (Makler) → Abbuchung steuerfrei mit Hinweis, Betrag = Anzeige
     await prisma.customer.update({ where: { id: kunde.id }, data: { vermittlerRegisterStatus: "makler", vermittlerGeprueftAt: new Date(), vermittlerGeprueftVon: "ole@test" } });
-    // Start liegt 10 Tage in der Zukunft: erst in der Startwoche abbuchen (Ole, 23.11.2026), vorher nur vorgemerkt
-    const fr0 = await registerGeprueft(kunde.id);
-    expect(fr0).toMatchObject({ released: 0, waiting: 1, failed: 0 });
-    expect(s.invoices).toHaveLength(0);
-    const wartend = await prisma.leadOrder.findFirstOrThrow({ where: { subscriptionId: sub.id, status: "wartet" }, orderBy: { periodStart: "asc" } });
-    const fr = await wartendeFreigeben(kunde.id, undefined, new Date(wartend.periodStart.getTime() + 3_600_000));
-    expect(fr).toMatchObject({ released: 1, failed: 0 });
+    // Abbuchung gleich nach der Prüfung, auch wenn der Start in der Zukunft liegt (Ole, 15.12.2026)
+    expect(await registerGeprueft(kunde.id)).toMatchObject({ released: 1, waiting: 0, failed: 0 });
     expect(s.invoices).toHaveLength(1);
     const inv = s.invoices[0];
     expect(inv.params.metadata).toMatchObject({ kind: "ppl_order", steuer: "steuerfrei_4_11" });

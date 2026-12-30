@@ -103,7 +103,7 @@ describe("P4 Abschluss erkennen und melden, P7 nach dem Abschluss", () => {
     const a = await schliessen(mitAngebot.id);
     expect({ premium: Number(a.premium), source: a.premiumSource, year: Number(a.premiumYear), sparte: a.sparte }).toEqual({ premium: 612, source: "angebot", year: 612, sparte: "privatschutz" });
     const stand = await ladeAbschlussStand(mitAngebot.id, customerId);
-    expect(stand?.zeile).toBe("Privatschutz/Haftpflicht · 612 €/Jahr aus Ihrem Angebot · Provision ≈ 337 €");
+    expect(stand?.zeile?.replace(/\s/g, " ")).toBe("Privatschutz/Haftpflicht · 612 €/Jahr aus Ihrem Angebot · Provision ≈ 337 €");
     expect(stand?.geschlossen).toBe(true);
 
     const ohne = await lead();

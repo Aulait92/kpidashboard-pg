@@ -190,7 +190,6 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
   const target = weekRange(now, offset);
   let released = 0;
   let failed = 0;
-  let spaeter = 0;
   for (const o of freigebbar) {
     // Spätere Startwoche: trotzdem gleich nach der Prüfung abbuchen (Ole, 15.12.2026, „fällig bei Annahme“), geliefert
     // wird ab der Startwoche (Bestellung bleibt in ihrer Woche)
@@ -220,8 +219,8 @@ export async function wartendeFreigeben(customerId: string, actor: AuditActor = 
       await sendToAdmins({ title: `⚠️ Erste Woche nicht abgebucht: ${kunde.name}`, body: r.error, url: bezugAdminPfad(o.subscriptionId) }).catch(() => {});
     }
   }
-  if (ungeprueft) return { released, waiting: spaeter + ungeprueft, failed, reason: "Registernummer noch nicht geprüft" };
-  return { released, waiting: spaeter, failed, ...(spaeter ? { reason: "Start der ersten Woche liegt in der Zukunft, Abbuchung zum Start" } : {}) };
+  if (ungeprueft) return { released, waiting: ungeprueft, failed, reason: "Registernummer noch nicht geprüft" };
+  return { released, waiting: 0, failed };
 }
 
 /**

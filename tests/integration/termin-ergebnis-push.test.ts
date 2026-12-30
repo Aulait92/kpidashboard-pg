@@ -1,4 +1,4 @@
-// Termin ohne Ergebnis (Ole, 25.11.2026): am nächsten Werktag ab 8 Uhr ein Push „Wie lief der Termin mit …?“ an den
+// Termin ohne Ergebnis (Ole, 25.11.2026): ab 30 Minuten nach Terminende (seit 19.12.2026) ein Push „Wie lief der Termin mit …?“ an den
 // zuständigen Berater, sonst den Inhaber; höchstens einmal je Termin, nicht nachts, nicht bei erfasstem Ergebnis.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
@@ -35,10 +35,12 @@ describe("Push „Wie lief der Termin?“", () => {
     await cleanupCustomer(ppl);
   });
 
-  it("je Termin ohne Ergebnis von gestern ein Push an den Berater bzw. Inhaber, nie doppelt", async () => {
+  it("je Termin ohne Ergebnis ab 30 Minuten nach dem Ende ein Push an den Berater bzw. Inhaber, nie doppelt", async () => {
     const zugeteilt = await termin(kunde, { startsAt: new Date(NOW.getTime() - 20 * H), assigned: berater });
     const offen = await termin(kunde, { startsAt: new Date(NOW.getTime() - 22 * H) });
+    // ohne Ende zählt Beginn plus 30 Minuten: heute 8 Uhr ist um 9 Uhr fällig, 8:15 Uhr noch nicht
     const heute = await termin(kunde, { startsAt: new Date(NOW.getTime() - 1 * H) });
+    const geradeVorbei = await termin(kunde, { startsAt: new Date(NOW.getTime() - 0.75 * H) });
     const erledigt = await termin(kunde, { startsAt: new Date(NOW.getTime() - 20 * H), status: "completed" });
     const nichtDa = await termin(kunde, { startsAt: new Date(NOW.getTime() - 20 * H), attendance: "nicht_erschienen" });
     const verloren = await termin(kunde, { startsAt: new Date(NOW.getTime() - 20 * H), leadStatus: "Verloren" });
@@ -51,7 +53,8 @@ describe("Push „Wie lief der Termin?“", () => {
     expect(an.get(zugeteilt.id)?.[0]).toEqual([berater]);
     expect(an.get(zugeteilt.id)?.[2]).toEqual({ title: "Wie lief der Termin mit Anna?", body: "Das Ergebnis fehlt noch. Ein Tipp genügt, den Rest trägt die App ein.", url: `/buyer/termine/${zugeteilt.id}`, tag: `termin-ergebnis:${zugeteilt.id}` });
     expect(an.get(offen.id)?.[0]).toEqual([inhaber]);
-    for (const t of [heute, erledigt, nichtDa, verloren, alt, pplTermin]) expect(an.has(t.id)).toBe(false);
+    expect(an.get(heute.id)?.[0]).toEqual([inhaber]);
+    for (const t of [geradeVorbei, erledigt, nichtDa, verloren, alt, pplTermin]) expect(an.has(t.id)).toBe(false);
     const z = await prisma.appointment.findUnique({ where: { id: zugeteilt.id } });
     expect(z?.ergebnisPushAt).not.toBeNull();
     expect(z?.ergebnisPushOkAt).not.toBeNull();
