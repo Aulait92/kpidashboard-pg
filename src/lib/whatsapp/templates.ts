@@ -426,8 +426,8 @@ export const BERATER_PARAM = {
 } as const;
 type BeraterMarke = keyof typeof BERATER_PARAM;
 /** Person je Nachricht: nom „Herr Schmidt“, dat „Herrn Schmidt“ (Du: Vorname), voll „Thomas Schmidt“. */
-export type BeraterWerte = { nom: string; dat: string; voll: string };
-const BERATER_WERT: Record<BeraterMarke, keyof BeraterWerte> = { BeraterNom: "nom", BeraterDat: "dat", Berater: "voll" };
+export type BeraterWerte = { nom: string; dat: string; akk?: string; voll: string };
+const BERATER_WERT: Record<BeraterMarke, "nom" | "dat" | "voll"> = { BeraterNom: "nom", BeraterDat: "dat", Berater: "voll" };
 
 /**
  * Passen die Werte des Absenders (params, Knopf-Payloads) zu dieser freigegebenen Vorlage? Die aktuelle Fassung, bei
@@ -952,13 +952,13 @@ export type TemplateNames = {
   role?: string;
   kurz?: string;
   person?: { sie: VermittlerName; du: VermittlerName };
-  vermittler?: { name: string | null; anrede: Salutation | null };
+  vermittler?: { name: string | null; anrede: Salutation | null; experte?: boolean };
 };
 
 /** Vermittler als Person für Ansprache an (aus person bzw. vermittler, sonst der Beratername). */
 export function personAus(names: TemplateNames, an: Ansprache): VermittlerName {
   if (names.person) return names.person[an];
-  if (names.vermittler) return vermittlerName(an, { name: names.vermittler.name, anrede: names.vermittler.anrede, fallback: an === "du" ? names.kurz || names.advisor : names.advisor });
+  if (names.vermittler) return vermittlerName(an, { ...names.vermittler, fallback: an === "du" ? names.kurz || names.advisor : names.advisor });
   return { nom: names.advisor, dat: names.advisor };
 }
 /** Ohne bekannten Status: neutral und immer zutreffend. */

@@ -212,7 +212,7 @@ async function leadKontext(streckeId: string) {
   const lead = s.lead;
   const an = asAnsprache(lead.customer.leadAddress);
   const who = await ansprechpartner({ customerId: lead.customerId, leadId: lead.id, phone: lead.phone, name: lead.name });
-  const person: VermittlerName = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const person: VermittlerName = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
   const formular = formularAus(lead.formData);
   return { s, lead, an, who, person, formular };
 }

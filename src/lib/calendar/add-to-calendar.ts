@@ -84,7 +84,7 @@ async function loadCustomerEvent(
   const person = await (async () => {
     const [{ ansprechpartner }, { vermittlerName }] = await Promise.all([import("@/lib/lead-anrede"), import("@/lib/vermittler-nennung")]);
     const who = await ansprechpartner({ customerId: appt.customerId, leadId: appt.leadId });
-    return vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: advisor });
+    return vermittlerName(an, { ...who.vermittler, fallback: advisor });
   })().catch(() => ({ nom: advisor, dat: advisor }));
   return {
     uid: `${appt.id}@termin`,

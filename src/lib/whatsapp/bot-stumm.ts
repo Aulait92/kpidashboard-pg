@@ -272,7 +272,7 @@ async function sendeStummAntwort(conv: Chat): Promise<void> {
   const { advisorDisplayName } = await import("@/lib/advisor-name");
   const who = await ansprechpartner({ customerId: conv.customerId, leadId: conv.leadId, phone: conv.contactPhone, name: conv.contactName });
   const fallback = who.advisor || advisorDisplayName(customer?.name) || (an === "du" ? "dein Berater" : "Ihr Berater");
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback });
+  const person = vermittlerName(an, { ...who.vermittler, fallback });
   const { sendWhatsAppMessage } = await import("@/lib/whatsapp/gateway");
   await sendWhatsAppMessage({ customerId: conv.customerId, to: conv.contactPhone, body: stummAntwort(an, person), sentBy: "bot" });
 }

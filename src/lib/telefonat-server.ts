@@ -237,7 +237,7 @@ export async function runOffeneFragen(now = new Date(), deps: { botTurn?: (conve
     const berater = await (async () => {
       const [{ ansprechpartner }, { vermittlerName }, { asAnsprache }] = await Promise.all([import("@/lib/lead-anrede"), import("@/lib/vermittler-nennung"), import("@/lib/ansprache")]);
       const who = await ansprechpartner({ customerId: l.customerId, leadId: l.id });
-      return vermittlerName(asAnsprache(customer?.leadAddress), { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback }).nom;
+      return vermittlerName(asAnsprache(customer?.leadAddress), { ...who.vermittler, fallback }).nom;
     })().catch(() => fallback);
     const anstoss = anstossNachTelefonat({ berater, termin: termin.startsAt, offen, stand: (l.needState as NeedState | null) ?? null });
     try {

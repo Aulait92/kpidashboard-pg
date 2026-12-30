@@ -10,7 +10,7 @@
 //     Online-Buchung, die Erinnerung selbst), trägt sie die Kennzeichnung als Fußzeile bzw. kursive Zeile (KI_FUSSZEILE,
 //     templates.ts KI_ERST und kiKennzeichnungOffen). Wege zur ersten Nachricht: docs/recht/2026-11-24-ki-hinweis-erste-nachricht.md.
 
-import { vermittlerBeruf } from "@/lib/vermittler-nennung";
+import { istExperte, vermittlerBeruf } from "@/lib/vermittler-nennung";
 import { a, anredeZeile, type AnredeKontakt, type Ansprache } from "@/lib/ansprache";
 
 /** Ab so vielen Tagen Pause wird der Hinweis wiederholt. */
@@ -34,7 +34,7 @@ export const KI_HINWEIS_KERN: Record<Ansprache, string> = {
 };
 
 /** person: Vermittler nach der Nennungsregel (lib/vermittler-nennung.ts, Sie „Herr/Herrn Kannapinn“); ohne: advisor. */
-export type KiNamen = { firm: string; advisor: string; person?: { nom: string; dat: string } };
+export type KiNamen = { firm: string; advisor: string; person?: { nom: string; dat: string; experte?: boolean } };
 
 const nom = (n: KiNamen) => n.person?.nom ?? n.advisor;
 const dat = (n: KiNamen) => n.person?.dat ?? n.advisor;
@@ -45,6 +45,8 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Satz zur Erstinformation (§ 15 VersVermV) mit Link. */
 /** advisor im Dativ nach der Nennungsregel („zu Herrn Kannapinn“, lib/vermittler-nennung.ts). */
 export function erstinfoZeile(advisor: string, url: string): string {
+  // Kindersparplan-Experte: die Erstinformation gehört zum Vermittler der Anbieterangaben, keine Person nennen
+  if (istExperte(advisor)) return `Unsere Erstinformation als Versicherungsvermittler: ${url}`;
   return `Erstinformation zu ${advisor} als ${vermittlerBeruf(advisor)}: ${url}`;
 }
 
@@ -227,5 +229,7 @@ export function humanHandoverReply(an: Ansprache, names: KiNamen, kontakt?: Anre
   const wer = opts.greet
     ? `${anredeZeile(an, kontakt)} ${fill(kurzKlein, names)}`
     : `Ich bin der digitale KI-Assistent von ${names.firm}, kein Mensch.`;
-  return `${wer} ${a(an, `Ich habe ${dat(names)} Bescheid gegeben, ${nom(names)} meldet sich persönlich bei dir.`, `Ich habe ${dat(names)} Bescheid gegeben, ${nom(names)} meldet sich persönlich bei Ihnen.`)}`;
+  // Kindersparplan-Experte: „…, er meldet sich …“ statt den Experten zweimal zu nennen
+  const er = names.person?.experte ? "er" : nom(names);
+  return `${wer} ${a(an, `Ich habe ${dat(names)} Bescheid gegeben, ${er} meldet sich persönlich bei dir.`, `Ich habe ${dat(names)} Bescheid gegeben, ${er} meldet sich persönlich bei Ihnen.`)}`;
 }

@@ -145,7 +145,7 @@ export async function sendeWartetNachricht(appointmentId: string): Promise<Warte
   ]);
   const an = await anspracheOf(t.customerId);
   const who = await ansprechpartner({ customerId: t.customerId, leadId: t.leadId, phone: conv.contactPhone, name: conv.contactName });
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
   try {
     const r = await templates.sendWhatsAppNotice({
       customerId: t.customerId,

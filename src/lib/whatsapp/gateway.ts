@@ -13,6 +13,7 @@ import { linkLeadToConversation } from "@/lib/whatsapp/lead-link";
 import { profilNameErlaubt } from "@/lib/lead-name";
 import type { StatusError } from "@/lib/whatsapp/zustellfehler";
 import { waOhneMarker } from "@/lib/wa-format";
+import { expertenSatzanfang } from "@/lib/vermittler-nennung";
 import { OHNE_ANTWORT_ARTEN } from "@/lib/whatsapp/bot-stumm";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000; // 24-Stunden-Service-Fenster
@@ -741,7 +742,8 @@ export async function sendWhatsAppMessage(opts: {
 
   const apiKey = decryptSecret(account.apiKeyEnc);
   // Keine Gedankenstriche an Leads (auch KI-Antworten des Assistenten)
-  opts = { ...opts, body: ohneGedankenstriche(opts.body) };
+  // „Ein Kindersparplan-Experte“ am Satzanfang groß (lib/vermittler-nennung.ts, Ole 30.12.2026)
+  opts = { ...opts, body: expertenSatzanfang(ohneGedankenstriche(opts.body)) };
   // Nie dieselbe Nachricht noch einmal (Fall Zosel, 29.11.2026): gleicher Text wie eine der letzten 3 ausgehenden im Chat
   // geht nicht raus. Nur für Assistent und App (nicht von Hand), nicht für Vorlagen (Erinnerungen) und Formulare.
   if (opts.sentBy !== "agent" && !opts.vorlage && !opts.flow && (await schonGesendet(opts.customerId, opts.to, opts.body, opts.footer ? ohneGedankenstriche(opts.footer) : null))) {

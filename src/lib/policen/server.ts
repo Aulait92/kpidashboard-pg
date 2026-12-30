@@ -125,7 +125,7 @@ async function sprecher(chat: Chat): Promise<Sprecher> {
   const an = asAnsprache(customer?.leadAddress);
   const who = await ansprechpartner({ customerId: chat.customerId, leadId: chat.leadId, phone: chat.contactPhone, name: chat.contactName });
   const advisor = who.advisor || advisorDisplayName(customer?.name) || (an === "du" ? "deinem Berater" : "Ihrem Berater");
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: advisor });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: advisor });
   const eigeneUrl = (customer?.policenDatenschutzUrl ?? "").trim();
   const datenschutzUrl = /^https:\/\//i.test(eigeneUrl)
     ? eigeneUrl

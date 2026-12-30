@@ -1097,7 +1097,7 @@ async function sendStep(
     // Angebot: Thema aus der Auswahl im Termin („Haftpflicht und Hausrat“), sonst aus dem Leadformular
     topic: (angebot ? await import("@/lib/angebot-senden-server").then((m) => m.angebotThemaFuerLead(seq.leadId)).catch(() => null) : null) ?? topicOf(lead.formData, lead.source, an),
     an,
-    person: (await import("@/lib/whatsapp/gespraech")).vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm }),
+    person: (await import("@/lib/whatsapp/gespraech")).vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm }),
     firm: who.firm,
     // Erinnerung: die Anfrage samt Sparte aus dem Produkt des Leads („Ihrer Anfrage zur Kfz-Versicherung“)
     anfrage: anfrageMitSparte(an, anfrageLead),

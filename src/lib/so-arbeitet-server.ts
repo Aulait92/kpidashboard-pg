@@ -35,7 +35,7 @@ export async function ladeSoArbeitet(customerId: string, wunsch?: string | null,
     loadLeadTimes(customerId).catch(() => DEFAULT_LEAD_TIMES),
   ]);
   const an = asAnsprache(customer?.leadAddress);
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || advisorDisplayName(customer?.name) || a(an, "dein Berater", "Ihr Berater") });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || advisorDisplayName(customer?.name) || a(an, "dein Berater", "Ihr Berater") });
   // Ohne gebuchte oder genutzte Produkte kein fremdes Beispielprodukt („Privatschutz“), sondern eine allgemeine Anfrage
   // (Usability-Check 25.11.2026, KLEIN 3)
   const produkte = produkteRoh.length ? produkteRoh : [OHNE_PRODUKT];
@@ -45,7 +45,7 @@ export async function ladeSoArbeitet(customerId: string, wunsch?: string | null,
   const zeilen = beispielVerlauf({
     an,
     person,
-    vermittler: { name: who.vermittler.name, anrede: who.vermittler.anrede },
+    vermittler: { ...who.vermittler },
     produkt,
     formular: testLeadAnswers(produkt),
     firma,

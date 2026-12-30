@@ -43,6 +43,7 @@ import { displayProduct } from "@/lib/products";
 import { a, anredeName, type AnredeKontakt, type Ansprache } from "@/lib/ansprache";
 import type { NoticePurpose } from "@/lib/whatsapp/templates";
 import { istKfzProdukt, KFZ_FORMULAR } from "@/lib/whatsapp/produkt-fragen";
+import { istExperte } from "@/lib/vermittler-nennung";
 import { INTERESSE_LABEL_RE, interesseAusFormular } from "@/lib/interesse-formular";
 
 /**
@@ -946,7 +947,8 @@ export function erstGruss(an: Ansprache, kontakt?: AnredeKontakt | null): string
  */
 export function erstanschreibenKopf(o: ErstanschreibenOpts): string {
   const an = o.an;
-  const von = o.vermittler || o.name;
+  // Kindersparplan-Experte (vermittler-nennung.ts kspExperte): „KI-Assistent von [Firma]“ statt einer Person
+  const von = (!istExperte(o.vermittler) && o.vermittler) || o.name;
   const was = o.herkunft === "nachricht" ? a(an, "deine Nachricht", "Ihre Nachricht") : a(an, "deine Anfrage", "Ihre Anfrage");
   if (o.ohneLead) return `${erstGruss(an, o.kontakt)} danke für ${was}! Ich bin der digitale KI-Assistent von ${von} und helfe ${a(an, "dir", "Ihnen")} gern weiter.`;
   // v8 (Ole, 17.11.2026): „danke für Ihre Anfrage zum Privatschutz! Hier schreibt der digitale KI-Assistent von Herrn

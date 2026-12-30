@@ -107,7 +107,7 @@ export async function outreachMessage(opts: { customerId: string; leadId: string
   const kurz = who.kurz || who.firm;
   const first = firstNameOf(opts.name);
   // v6 (Ole, 17.11.2026): Vermittler als Person im Dativ („von Herrn Kannapinn“, Du Vorname), Rückfall Agentur
-  const person = (an: Ansprache) => vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.firm || kurz });
+  const person = (an: Ansprache) => vermittlerName(an, { ...who.vermittler, fallback: who.firm || kurz });
   // v10 (Ole, 19.11.2026): feste Frage je Zweck. Beantwortet das Formular genau diese Frage schon (bzw. allgemein: schon
   // gebucht), bekommt der Lead weiter v9 mit der ersten offenen Frage als Platzhalter (maxVersion)
   const v10 = v10Moeglich(opts.source, formular, { gebucht });
@@ -184,7 +184,7 @@ export async function sendOutreach(opts: { customerId: string; leadId: string; p
   // Fenster offen (Freitext): Erstinformation unmittelbar als PDF hinterher (Nachricht 2, § 16 VersVermV; unvollständig
   // im aktuellen Stand, Rückfall Link). Als Vorlage geht das Erstanschreiben nur mit dem PDF im Kopf (rankOutreach).
   if (notice.mode === "text") {
-    await sendErstinfo({ conversationId: notice.conversationId, an: opts.an, advisorName: vermittlerName(opts.an, { name: m.who.vermittler.name, anrede: m.who.vermittler.anrede, fallback: m.who.advisor || m.who.firm }).dat });
+    await sendErstinfo({ conversationId: notice.conversationId, an: opts.an, advisorName: vermittlerName(opts.an, { ...m.who.vermittler, fallback: m.who.advisor || m.who.firm }).dat });
   }
   return notice;
 }

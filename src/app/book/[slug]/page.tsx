@@ -210,7 +210,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
       const { ansprechpartner } = await import("@/lib/lead-anrede");
       const lead = appt.leadId ? await prisma.lead.findUnique({ where: { id: appt.leadId }, select: { formData: true, name: true, needData: true, source: true } }) : null;
       const who = await ansprechpartner({ customerId: conn.customerId, leadId: appt.leadId, phone: null, name: lead?.name ?? null });
-      const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || advisor });
+      const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || advisor });
       let kcFrage: string | null = null;
       if (kcOffen) {
         const v = await variante("komplettcheck_text", appt.leadId ?? appt.conversationId ?? appt.id);

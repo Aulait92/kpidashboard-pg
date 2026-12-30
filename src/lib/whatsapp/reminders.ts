@@ -139,7 +139,7 @@ export async function sendBookingConfirmation(opts: {
   const params = [firstNameOf(opts.name), formatWhenDE(opts.startsAt), modeLabel(opts.mode), [linkOrHint(opts.mode, opts.meetUrl, an, opts.ort), kfz, mitentscheider].filter(Boolean).join(" ")];
   const legacyParams = [...params.slice(0, 3), `${params[3]} ${chatHint(an)}`];
   // „Guten Tag Frau Schneider, Ihr Videocall mit Herrn Kannapinn ist bestätigt: …“ (Nennungsregel, lib/vermittler-nennung.ts)
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
   // Ab v8 (Ole, 19.12.2026): „Herr Schmidt hält sich Montag, 21.12., 10 Uhr, 30 Minuten nur für Sie frei. Können Sie …?“
   const v8 = [params[0], wochentagUhrzeit(opts.startsAt), String(dauer)];
   // Freitext im offenen Fenster: gleicher Satz ohne Frage (die Strecke stellt im Chat selbst die nächste Frage), mit Zugang
@@ -206,7 +206,7 @@ export async function sendVorbereitungNachfrage(opts: { customerId: string; to: 
   const an = await anspracheOf(opts.customerId);
   const who = await ansprechpartner({ customerId: opts.customerId, leadId: opts.leadId, phone: opts.to, name: opts.name });
   const kontakt = who.kontakt;
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
   const wann = terminFuerNachfrage(opts.startsAt);
   // v4 (Ole, 19.12.2026): „damit Herr Schmidt im Termin schon konkrete Zahlen für Sie hat: Haben Sie eine Minute für 3 kurze Fragen?“
   const text = `${anredeZeile(an, kontakt)} ${vorbereitungFrageSatz(an, person.nom)}`;
@@ -247,7 +247,7 @@ export async function sendRescheduleNotice(opts: {
   // v4: Frage „Passt die neue Zeit?“ mit Knöpfen „Ja, passt“/„Bitte verschieben“; ältere Vorlagen mit Satz im Parameter
   const params = [firstNameOf(opts.name), formatWhenDE(opts.startsAt), modeLabel(opts.mode), linkOrHint(opts.mode, opts.meetUrl, an)];
   const legacyParams = [...params.slice(0, 3), `${params[3]} ${change}`];
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
   const text =
     `${anredeZeile(an, who.kontakt)} wir mussten ${a(an, "deinen", "Ihren")} Termin mit ${person.dat} leider verschieben. Neue Zeit: ${params[1]} (${params[2]}).` +
     `\n\n${a(an, "Danke für dein Verständnis! Passt dir die neue Zeit?", "Danke für Ihr Verständnis! Passt Ihnen die neue Zeit?")}`;
@@ -386,7 +386,7 @@ async function erinnerungsKontext(appt: TerminZeile) {
   const who = await ansprechpartner({ customerId: appt.customerId, leadId: appt.leadId, phone: conv.contactPhone, name: lead?.name ?? conv.contactName });
   // Vermittler wie im Assistenten (Ole, 17.11.2026): „Herr Kannapinn“, Du „Ole“; Team: der zuständige Berater
   const fallback = who.advisor || advisorDisplayName(customer?.name) || a(an, "dein Berater", "Ihr Berater");
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback });
+  const person = vermittlerName(an, { ...who.vermittler, fallback });
   const formular = splitHealthAnswers(formAnswers(lead?.formData)).normal;
   return { conv, an, who, person, source: lead?.source ?? null, tkvUmfang: lead?.tkvUmfang ?? null, formular, angaben: conv.qualificationData, hi: anredeZeile(an, who.kontakt), optedOut: !!conv.optedOutAt };
 }

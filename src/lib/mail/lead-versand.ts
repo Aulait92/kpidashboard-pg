@@ -22,6 +22,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { ohneGedankenstriche } from "@/lib/gedankenstriche";
+import { expertenSatzanfang } from "@/lib/vermittler-nennung";
 import { firmDisplayName } from "@/lib/advisor-name";
 import { erstinfoDaten, type ErstinfoWeb } from "@/lib/erstinformation-shared";
 import { ansprechpartner, type LeadAnsprechpartner } from "@/lib/lead-anrede";
@@ -201,9 +202,9 @@ export async function sendeLeadMail(
   const { sendeKontaktMailResend } = await import("@/lib/mail/kontakt-mail");
   const from = leadFromKopf(k.daten.name, k.daten.agentur, adresse);
   const attachments = o.attachments?.length ? { attachments: o.attachments.map((a) => ({ filename: a.fileName, content: a.data, contentType: a.contentType })) } : {};
-  const subject = ohneGedankenstriche(m.subject);
-  const text = ohneGedankenstriche(m.text);
-  const html = m.html ? ohneGedankenstriche(m.html) : null;
+  const subject = expertenSatzanfang(ohneGedankenstriche(m.subject));
+  const text = expertenSatzanfang(ohneGedankenstriche(m.text));
+  const html = m.html ? expertenSatzanfang(ohneGedankenstriche(m.html)) : null;
   // Antwortadresse nur, wenn kein Postfach verbunden ist (auch nicht, wenn es gerade gescheitert ist)
   const replyTo = (!k.postfach && k.antwortAdresse) || k.replyTo;
   const res = await sendeKontaktMailResend(

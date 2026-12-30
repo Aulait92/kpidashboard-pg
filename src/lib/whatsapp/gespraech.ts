@@ -24,7 +24,7 @@ import { INTERESSE_LABEL_RE } from "@/lib/interesse-formular";
 import { alsTkvUmfang, tkvBaustein, tkvUmfangAusText, tkvUmfangVon, tkvWasKostet } from "@/lib/tkv-umfang";
 
 // Vermittler-Nennung zentral (Ole, 17.11.2026, lib/vermittler-nennung.ts): Sie „Herr/Frau Nachname“, gebeugt; Du Vorname
-import type { VermittlerName } from "@/lib/vermittler-nennung";
+import { akkVon, type VermittlerName } from "@/lib/vermittler-nennung";
 export { vermittlerName, type VermittlerName } from "@/lib/vermittler-nennung";
 
 type Form = { label: string; value: string }[];
@@ -145,7 +145,7 @@ export function terminNutzenSatz(o: { source: string | null | undefined; formula
   return `${zeigt} was ein passender Schutz für ${a(an, "dich", "Sie")} kostet ${achten}.`;
 }
 
-/** Kindersparplan: „In einem kurzen Videotermin zeigt Ihnen Herr Wendt, wie Sie mit einer passenden Sparrate Startkapital zum 18. Geburtstag aufbauen.“ */
+/** Kindersparplan: „In einem kurzen Videotermin zeigt Ihnen ein Kindersparplan-Experte, wie Sie mit einer passenden Sparrate Startkapital zum 18. Geburtstag aufbauen.“ */
 function kspNutzenSatz(an: Ansprache, person: VermittlerName, art: string): string {
   return a(
     an,
@@ -891,16 +891,16 @@ export function abschlussText(o: {
   /** Policen-Bitte (P2: jeder Lead einmal), wenn sie noch nicht kam (lib/policen/regeln.ts policenBitteKurz/-Eng) */
   policen?: string | null;
 }): string {
-  const erst = o.einleitung ?? (o.nachFragen ? `Danke, damit sind alle wichtigen Angaben für ${o.person.dat} notiert.` : null);
+  const erst = o.einleitung ?? (o.nachFragen ? `Danke, damit sind alle wichtigen Angaben für ${akkVon(o.person)} notiert.` : null);
   const teile = [[erst, bereitlegenKurz(o.bereitlegen, o.an)].filter(Boolean).join(" "), o.policen ?? "", o.email ? emailBestaetigenFrage(o.email) : emailFrageFreiwillig(o.an)];
   return teile.filter(Boolean).join("\n\n");
 }
 
 /** Erster Satz des Abschlusses nach dem Komplettcheck: „Nein, danke“, Verträge genannt bzw. keine Antwort. */
 export function abschlussEinleitung(an: Ansprache, person: VermittlerName, art: "komplett_nein" | "vertraege" | "ohne_antwort"): string {
-  if (art === "komplett_nein") return `Alles klar, damit ist alles Wichtige für ${person.dat} notiert.`;
+  if (art === "komplett_nein") return `Alles klar, damit ist alles Wichtige für ${akkVon(person)} notiert.`;
   if (art === "vertraege") return `Danke, das schaut sich ${person.nom} im Termin mit an.`;
-  return a(an, `Damit ist alles Wichtige für ${person.dat} notiert.`, `Damit ist alles Wichtige für ${person.dat} notiert.`);
+  return a(an, `Damit ist alles Wichtige für ${akkVon(person)} notiert.`, `Damit ist alles Wichtige für ${akkVon(person)} notiert.`);
 }
 
 /** Knöpfe, die zu einer Nachricht von uns gehören (Adresse am Schluss, Komplettcheck, Ja/Nein-Angabe). Rein. */

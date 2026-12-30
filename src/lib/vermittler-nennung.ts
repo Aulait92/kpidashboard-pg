@@ -11,14 +11,69 @@
 import type { Ansprache, Salutation } from "@/lib/ansprache";
 import { vornameAus } from "@/lib/advisor-name";
 
-/** Der Vermittler gegenüber Leads: nom „Herr Kannapinn“, dat „Herrn Kannapinn“ (mit, von, für), Du „Ole“. */
-export type VermittlerName = { nom: string; dat: string };
+/**
+ * Der Vermittler gegenüber Leads: nom „Herr Kannapinn“, dat „Herrn Kannapinn“ (mit, von, für), Du „Ole“.
+ * Kindersparplan (kspExperte): ohne Personennamen, akk eigens („für einen Kindersparplan-Experten“), von = Firma für
+ * „KI-Assistent von …“.
+ */
+export type VermittlerName = { nom: string; dat: string; akk?: string; experte?: boolean; von?: string };
+
+/**
+ * Kindersparplan (Ole, 30.12.2026: „statt einem namen, wie herr wendt einfach ein kindersparplan-experte schreiben“):
+ * gegenüber Kindersparplan-Leads nennen Assistent und Nachrichten keine Person, sondern „ein Kindersparplan-Experte“,
+ * in Du und Sie gleich. Die Erstinformation (§ 15 VersVermV) bleibt unverändert.
+ */
+export const KSP_EXPERTE = { nom: "ein Kindersparplan-Experte", dat: "einem Kindersparplan-Experten", akk: "einen Kindersparplan-Experten" } as const;
+
+/** „ein Kindersparplan-Experte“ als Vermittler; von = Firma („digitaler KI-Assistent von Valtureon“). Rein. */
+export function kspExperte(von?: string | null): VermittlerName {
+  return { ...KSP_EXPERTE, experte: true, ...(von?.trim() && !istExperte(von) ? { von: von.trim() } : {}) };
+}
+
+/** Steht für den Vermittler „ein Kindersparplan-Experte“ (in einem der Fälle)? Rein. */
+export function istExperte(s: string | null | undefined): boolean {
+  return /\bKindersparplan-Experten?\b/i.test(s ?? "");
+}
+
+/** Vermittler im Akkusativ („für Herrn Kannapinn“, „für einen Kindersparplan-Experten“). */
+export function akkVon(person: VermittlerName): string {
+  return person.akk ?? person.dat;
+}
+
+/** Nach „KI-Assistent von …“: die Person im Dativ, beim Kindersparplan-Experten die Firma. */
+export function assistentVon(person: VermittlerName, firm?: string | null): string {
+  return person.experte ? person.von || firm?.trim() || "uns" : person.dat;
+}
+
+/**
+ * „die Erstinformation zu Herrn Kannapinn als Versicherungsvermittler“; beim Kindersparplan-Experten ohne Person
+ * („unsere Erstinformation als Versicherungsvermittler“), denn sie gehört zum Vermittler der Anbieterangaben. Rein.
+ */
+export function erstinfoBezug(dat: string): string {
+  return istExperte(dat) ? "unsere Erstinformation als Versicherungsvermittler" : `die Erstinformation zu ${dat} als ${vermittlerBeruf(dat)}`;
+}
+
+/** Erster Buchstabe groß (Satzanfang). */
+export function gross(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
+ * Sicherheitsnetz beim Versand: „ein Kindersparplan-Experte“ am Satzanfang groß („Ein Kindersparplan-Experte hält sich
+ * …“). Nach einer Begrüßung mit Komma bleibt es klein. Rein.
+ */
+export function expertenSatzanfang(text: string): string {
+  if (!text || !/Kindersparplan-Experte/.test(text)) return text;
+  return text.replace(/(^|[.!?]\s+)([*_]?)ein(?=(?:em|en)? Kindersparplan-Experte)/g, "$1$2Ein");
+}
 
 /**
  * Vermittler als Person: Sie „Herr/Frau Nachname“ mit Anrede aus den Anbieterangaben, ohne Anrede Vor- und Nachname;
  * Du der Vorname. Der Agenturname (fallback) nur, wenn kein Personenname bekannt ist.
  */
-export function vermittlerName(an: Ansprache, opts: { name?: string | null; anrede?: Salutation | null; fallback: string }): VermittlerName {
+export function vermittlerName(an: Ansprache, opts: { name?: string | null; anrede?: Salutation | null; fallback: string; experte?: boolean }): VermittlerName {
+  // Kindersparplan (lead-anrede.ts ansprechpartner, vermittler.experte): fallback ist dann die Firma
+  if (opts.experte) return kspExperte(opts.fallback);
   const name = (opts.name ?? "").replace(/\s+/g, " ").trim();
   const words = name.split(" ").filter(Boolean);
   const person = words.length >= 2 && !!vornameAus(name);
@@ -73,6 +128,11 @@ export function vermittlerNennungKorrigieren(text: string, o: { voll: string | n
  */
 export function nennungsRegel(an: Ansprache, person: VermittlerName, voll: string | null | undefined): string {
   const name = (voll ?? "").trim();
+  if (person.experte)
+    return [
+      `- Feste Regel (hat Vorrang): Beim Kindersparplan nennst du keinen Personennamen für den Berater, auch keinen aus dem Wissen, den Anweisungen oder der Erstinformation. Schreib stattdessen „${person.nom}“ (am Satzanfang „Ein Kindersparplan-Experte“), nach mit, von, bei: „${person.dat}“, nach für: „${akkVon(person)}“.`,
+      `  Beispiele: „In einem kurzen Videotermin zeigt ${an === "du" ? "dir" : "Ihnen"} ${person.nom}, wie …“, „Termin mit ${person.dat}“.`,
+    ].join("\n");
   if (an === "du") return `- Den Vermittler nennst du beim Vornamen („${person.nom}“), nie mit Vor- und Nachnamen.`;
   if (!mitAnrede(person)) return `- Den Vermittler nennst du „${person.nom}“.`;
   return [

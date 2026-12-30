@@ -8,7 +8,7 @@
 // Antwortseite /t/<token>; gespeichert wird dort erst mit einem Klick im Browser (Link-Scanner rufen Links nur ab).
 
 import { istRuhetag } from "@/lib/versandruhe";
-import { vermittlerBeruf } from "@/lib/vermittler-nennung";
+import { assistentVon, erstinfoBezug, gross } from "@/lib/vermittler-nennung";
 import { a, type AnredeKontakt, type Ansprache } from "@/lib/ansprache";
 import { erstanschreibenZweck, frageplan, outreachProdukt, v8Thema, type ErstanschreibenZweck, type FormAntwort } from "@/lib/whatsapp/erstanschreiben";
 import { erstanschreibenThema } from "@/lib/whatsapp/erstanschreiben";
@@ -135,7 +135,7 @@ export function erstmailInhalt(o: ErstmailInput): { subject: string; text: strin
   const an = o.an;
   const thema = anfrageThema(o.source, an, o.formular);
   const art = o.art ?? "erst";
-  const ki = a(an, `Hier schreibt der digitale KI-Assistent von ${o.person.dat}.`, `Hier schreibt der digitale KI-Assistent von ${o.person.dat}.`);
+  const ki = `Hier schreibt der digitale KI-Assistent von ${assistentVon(o.person)}.`;
   const einleitung =
     art === "erst"
       ? [`${a(an, "danke für deine Anfrage", "danke für Ihre Anfrage")}${thema}! ${ki}`, warumMail(an, o.ausloeser)].filter(Boolean).join(" ")
@@ -165,9 +165,9 @@ export function erstmailInhalt(o: ErstmailInput): { subject: string; text: strin
     art !== "erst"
       ? null
       : o.erstinfoPdf
-        ? a(an, `Im Anhang findest du die Erstinformation zu ${o.person.dat} als ${vermittlerBeruf(o.person.dat)} (PDF).`, `Im Anhang finden Sie die Erstinformation zu ${o.person.dat} als ${vermittlerBeruf(o.person.dat)} (PDF).`)
+        ? a(an, `Im Anhang findest du ${erstinfoBezug(o.person.dat)} (PDF).`, `Im Anhang finden Sie ${erstinfoBezug(o.person.dat)} (PDF).`)
         : o.erstinfoUrl
-          ? a(an, `Die Erstinformation zu ${o.person.dat} als ${vermittlerBeruf(o.person.dat)} findest du hier: ${o.erstinfoUrl}`, `Die Erstinformation zu ${o.person.dat} als ${vermittlerBeruf(o.person.dat)} finden Sie hier: ${o.erstinfoUrl}`)
+          ? a(an, `${gross(erstinfoBezug(o.person.dat))} findest du hier: ${o.erstinfoUrl}`, `${gross(erstinfoBezug(o.person.dat))} finden Sie hier: ${o.erstinfoUrl}`)
           : null;
   // Nachfassen: KI-Kennzeichnung klein unter dem Text (KI-VO Art. 50)
   const kiZeile = art === "erst" ? null : `${ki.replace(/\.$/, "")}.`;
@@ -265,7 +265,7 @@ export function smsText(o: { an: Ansprache; anredeName: string | null; person: V
   const thema = anfrageThema(o.source, an);
   const kern =
     o.art === "erst"
-      ? `${hallo}${a(an, "danke für deine Anfrage", "danke für Ihre Anfrage")}${thema}. Hier ist der KI-Assistent von ${o.person.dat}. ${a(an, "Termin wählen", "Termin wählen")}: ${o.link}`
+      ? `${hallo}${a(an, "danke für deine Anfrage", "danke für Ihre Anfrage")}${thema}. Hier ist der KI-Assistent von ${assistentVon(o.person)}. ${a(an, "Termin wählen", "Termin wählen")}: ${o.link}`
       : `${hallo}${a(an, `${o.person.nom} hat noch Zeit für dich. Termin wählen`, `${o.person.nom} hat noch Zeit für Sie. Termin wählen`)}: ${o.link}`;
   // Antworten auf SMS mit Namen als Absender geht nicht (Ole, 18.11.2026): zweiter Weg ist die Nummer des Vermittlers
   const tel = (o.telefon ?? "").replace(/[^\d+ ]/g, "").replace(/\s+/g, " ").trim();
