@@ -155,9 +155,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
               ))}
             </ul>
           </Card>
-        ) : (
+        ) : gesamt ? (
           <Card className="px-5 py-4 text-sm">Alle Ausgaben haben einen Beleg.</Card>
-        )}
+        ) : null}
 
         {o.belegeOhneZahlung ? (
           <p className="px-1 text-sm text-[color:var(--muted)]">
