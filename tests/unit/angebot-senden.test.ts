@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   ANGEBOT_AUFGABE,
   angebotAnrufTag,
+  angebotNochZuSenden,
+  istAngebotsWiedervorlage,
   naechsterVersand,
   vorabCheckFaellig,
   vorabCheckPush,
@@ -255,5 +257,29 @@ describe("Vorlagen und öffentliche Seiten", () => {
     for (const p of ["/ihr-angebot", "/rueckruf"] as const) expect(END_CUSTOMER_PREFIXES).toContain(p);
     expect(RESERVED_SEGMENTS.has("ihr-angebot")).toBe(true);
     expect(RESERVED_SEGMENTS.has("rueckruf")).toBe(true);
+  });
+});
+
+describe("Heute: „Angebote senden“ nur ohne laufendes Nachfassen (Wochentest 30.12.2026)", () => {
+  const frei = { followUpAt: null, followUpNote: null, nachfassenLaeuft: false, angebotVermerkt: false };
+  const bald = new Date("2027-01-04T08:00:00Z");
+  it("zeigt den Kontakt, solange zum Angebot nichts läuft", () => {
+    expect(angebotNochZuSenden(frei)).toBe(true);
+    // Andere Wiedervorlagen stören nicht
+    expect(angebotNochZuSenden({ ...frei, followUpAt: bald, followUpNote: "Rückruf: Unterlagen besprechen" })).toBe(true);
+  });
+  it("nicht bei laufendem Nachfassen zum Angebot (auch offer_status nach dem Statuswechsel)", () => {
+    expect(angebotNochZuSenden({ ...frei, nachfassenLaeuft: true })).toBe(false);
+  });
+  it("nicht bei offener Wiedervorlage zum Angebot", () => {
+    for (const note of ["Angebot nachfassen", "Bedenkzeit vorbei: Angebot nachfassen", "Angebot nachfassen: anrufen"]) {
+      expect(istAngebotsWiedervorlage(note)).toBe(true);
+      expect(angebotNochZuSenden({ ...frei, followUpAt: bald, followUpNote: note })).toBe(false);
+    }
+    // Erledigte Wiedervorlage (ohne Datum) zählt nicht
+    expect(angebotNochZuSenden({ ...frei, followUpAt: null, followUpNote: "Angebot nachfassen" })).toBe(true);
+  });
+  it("nicht, wenn an einem Termin schon ein gesendetes Angebot vermerkt ist", () => {
+    expect(angebotNochZuSenden({ ...frei, angebotVermerkt: true })).toBe(false);
   });
 });

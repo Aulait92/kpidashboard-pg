@@ -16,7 +16,8 @@ import { isErneutNote } from "@/lib/lead-erneut";
 import { CALL_PAUSE_MAX_MS } from "@/lib/telefonat";
 import { kontaktFromLead } from "@/lib/lead-anrede";
 import { leadLabel } from "@/lib/showup";
-import { ohneDoppeltesNachfassen } from "@/lib/angebot-senden";
+import { angebotNochZuSenden } from "@/lib/angebot-senden";
+import { ANGEBOT_KINDS } from "@/lib/lead-phase";
 import { wartetStand } from "@/lib/showup-server";
 
 const TZ = "Europe/Berlin";
@@ -276,20 +277,47 @@ export async function loadInbox(ctx: TeamCtx & { preview?: boolean; demo?: boole
     take: 20,
     select: { id: true, name: true, source: true, callStartedAt: true },
   });
-  // Angebot ablegen und senden (Paket P3): Ergebnis „Angebot gesendet“, noch nicht gesendet, kein Nachfassen läuft
-  const angebote = await prisma.appointment.findMany({
+  // Angebot ablegen und senden (Paket P3): Ergebnis „Angebot gesendet“, noch nicht gesendet; ob schon ein Nachfassen
+  // bzw. eine Wiedervorlage zum Angebot läuft, entscheidet angebotNochZuSenden (lib/angebot-senden.ts)
+  const angeboteRoh = await prisma.appointment.findMany({
     where: {
       ...apptScope,
       leadId: { not: null },
       status: { in: ["completed", "booked"] },
       angebotGesendetAt: null,
       startsAt: { lte: now, gt: new Date(now.getTime() - 14 * DAY) },
-      lead: { status: "Angebot gesendet", erasedAt: null, sequences: { none: { stoppedAt: null, kind: { in: ["offer", "offer_selbst", "offer_bedenkzeit", "offer_selbst_bedenkzeit"] } } } },
+      lead: { status: "Angebot gesendet", erasedAt: null },
     },
     orderBy: { startsAt: "desc" },
-    take: 20,
-    select: { id: true, startsAt: true, mode: true, leadId: true, lead: { select: { name: true } } },
+    take: 60,
+    select: {
+      id: true,
+      startsAt: true,
+      mode: true,
+      leadId: true,
+      lead: {
+        select: {
+          name: true,
+          followUpAt: true,
+          followUpNote: true,
+          sequences: { where: { stoppedAt: null, kind: { in: ANGEBOT_KINDS } }, select: { id: true }, take: 1 },
+          appointments: { where: { angebotGesendetAt: { not: null } }, select: { id: true }, take: 1 },
+        },
+      },
+    },
   });
+  const angebote = angeboteRoh
+    .filter((t) =>
+      t.lead
+        ? angebotNochZuSenden({
+            followUpAt: t.lead.followUpAt,
+            followUpNote: t.lead.followUpNote,
+            nachfassenLaeuft: t.lead.sequences.length > 0,
+            angebotVermerkt: t.lead.appointments.length > 0,
+          })
+        : false,
+    )
+    .slice(0, 20);
   // „X Leads ohne nächsten Schritt“: Termine ohne Ergebnis, die schon unter „Wie lief's?“ stehen, nicht doppelt
   const noStep = await listWithoutNextStep(leadScope(ctx), { now, take: 30 });
   const outcomeLeadIds = new Set(past.filter((a) => !POST_STATUSES.includes(a.lead?.status ?? "")).map((a) => a.leadId));
@@ -300,11 +328,9 @@ export async function loadInbox(ctx: TeamCtx & { preview?: boolean; demo?: boole
   const zeigen = (f: { id: string; followUpNote: string | null; appointments: unknown[] }) => !(wiedervorlageHinterTermin(f.followUpNote) && (f.appointments.length > 0 || mitTermin.has(f.id)));
   // Je Lead nur der neueste Termin
   const angeboteJeLead = angebote.filter((t, i) => angebote.findIndex((x) => x.leadId === t.leadId) === i);
-  // Wer unter „Angebote senden“ steht, nicht zusätzlich mit „Angebot nachfassen“ (Usability-Check 25.11.2026)
-  const wiedervorlagen = ohneDoppeltesNachfassen(
-    followUps.filter(zeigen),
-    angeboteJeLead.map((t) => t.leadId).filter((x): x is string => !!x),
-  );
+  // Kein Kontakt doppelt unter „Angebote senden“ und „Angebot nachfassen“: wer eine Wiedervorlage zum Angebot hat,
+  // steht schon nicht unter „Angebote senden“ (angebotNochZuSenden)
+  const wiedervorlagen = followUps.filter(zeigen);
 
   // Auch für die Anrufliste: was der Assistent schon weiß (Ole, 16.11.2026)
   const convIds = [

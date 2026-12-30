@@ -30,15 +30,18 @@ export const SELBST_UPLOAD_HINWEIS = "Freiwillig, hilft bei Ihren Zahlen.";
 /** Notiz der klassischen Wiedervorlage (lib/lead-followup.ts), die mit dem Versand entfällt. */
 export const ANGEBOT_WIEDERVORLAGE = "Angebot nachfassen";
 
+/** Wiedervorlage zum Angebot: „Angebot nachfassen“, „Bedenkzeit vorbei: Angebot nachfassen“, „Angebot nachfassen: anrufen“ … */
+export const istAngebotsWiedervorlage = (note: string | null | undefined) => /angebot nachfassen/i.test(note ?? "");
+
 /**
- * Doppelter Kontakt auf „Heute“ (Usability-Check 25.11.2026): Steht ein Kontakt unter „Angebote senden“, ist das der
- * dringendere Schritt (Nachfassen setzt ein gesendetes Angebot voraus). Seine Wiedervorlage „Angebot nachfassen“ bzw.
- * „Bedenkzeit vorbei: Angebot nachfassen“ erscheint dann nicht zusätzlich. Andere Wiedervorlagen bleiben. Rein.
+ * Gehört der Kontakt unter „Angebote senden“ auf „Heute“? Nur, solange zum Angebot noch nichts läuft (Wochentest
+ * 30.12.2026, ersetzt ohneDoppeltesNachfassen vom 25.11.2026): Läuft schon ein Nachfassen zum Angebot (auch
+ * „offer_status“ nach dem Statuswechsel), steht eine Wiedervorlage zum Angebot an oder ist an einem Termin schon ein
+ * gesendetes Angebot vermerkt, ist das Angebot raus; der Kontakt steht dann nur mit seinem Nachfassen da. Rein.
  */
-export function ohneDoppeltesNachfassen<T extends { id: string; followUpNote: string | null }>(wiedervorlagen: T[], angebotSendenLeadIds: Iterable<string>): T[] {
-  const senden = new Set(angebotSendenLeadIds);
-  if (!senden.size) return wiedervorlagen;
-  return wiedervorlagen.filter((f) => !(senden.has(f.id) && /angebot nachfassen\s*$/i.test((f.followUpNote ?? "").trim())));
+export function angebotNochZuSenden(lead: { followUpAt: Date | null; followUpNote: string | null; nachfassenLaeuft: boolean; angebotVermerkt: boolean }): boolean {
+  if (lead.nachfassenLaeuft || lead.angebotVermerkt) return false;
+  return !(lead.followUpAt && istAngebotsWiedervorlage(lead.followUpNote));
 }
 /** Gültigkeit des Links auf das Angebots-PDF. */
 export const ANGEBOT_LINK_TAGE = 60;
