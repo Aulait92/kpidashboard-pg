@@ -10,6 +10,9 @@ export type ReadOnlyField = {
   // weil derselbe Wert je nach Funnel-Version unter verschiedenen Feldnamen
   // liegt (z. B. „Alter (Futter)" vs. „Altersklasse Hund (Futter)").
   fallbackKeys?: string[];
+  // Frühere Anzeigenamen: Lead.formData aus dem Airtable-Abgleich (extractFormAnswers) trägt den Anzeigenamen als
+  // label; ältere Leads behalten den alten, fieldsFromLead ordnet sie damit weiter dem Feld zu.
+  alteLabels?: string[];
 };
 
 // Immer relevante Kontaktfelder.
@@ -100,14 +103,25 @@ const KIWU_FIELDS: ReadOnlyField[] = [
   { key: "Vorbehandlung", label: "Vorbehandlung" },
 ];
 
-// Kindersparpläne (KSP-Funnel). Feldnamen tragen in Airtable das Suffix
-// „(KSP)".
+// Kindersparpläne (KSP-Funnel und Kindersparplan-Quiz aus Perspective, lib/ppl/perspective.ts). Die Feldnamen tragen
+// intern das Suffix „(KSP)“ (Erkennung der Kategorie, PDF, Airtable); Vermittler sehen kurze Bezeichnungen ohne Kürzel
+// (Ole, 30.12.2026: „einige Felder, die im Funnel sind, tauchen noch nicht in der App unter dem Lead auf“).
+// Reihenfolge wie im Quiz; ältere Funnel-Felder (Anzahl, Zielbetrag, Zeithorizont) an passender Stelle.
 const KSP_FIELDS: ReadOnlyField[] = [
+  { key: "Für wen sparen (KSP)", label: "Für wen" },
   { key: "Anzahl Kinder (KSP)", label: "Anzahl Kinder" },
-  { key: "Alter der Kinder (KSP)", label: "Alter der Kinder" },
-  { key: "Monatliche Sparrate (KSP)", label: "Monatliche Sparrate" },
+  { key: "Alter der Kinder (KSP)", label: "Alter des Kindes", alteLabels: ["Alter der Kinder"] },
+  { key: "Bisher fürs Kind (KSP)", label: "Bisher" },
+  { key: "18. Geburtstag (KSP)", label: "18. Geburtstag" },
+  { key: "Geldgeschenke (KSP)", label: "Geldgeschenke" },
+  { key: "Monatliche Sparrate (KSP)", label: "Sparrate pro Monat", alteLabels: ["Monatliche Sparrate"] },
   { key: "Zielbetrag (KSP)", label: "Zielbetrag (zum 18. Geburtstag)" },
   { key: "Zeithorizont (KSP)", label: "Zeithorizont" },
+  { key: "Wichtiger beim Geld fürs Kind (KSP)", label: "Wichtiger" },
+  { key: "Mehr als sparen (KSP)", label: "Extras" },
+  { key: "Erfahrung mit Geldanlage (KSP)", label: "Erfahrung" },
+  // Ohne Suffix: der Assistent erkennt die Frage am Wort „entscheid“ (lib/whatsapp/gespraech.ts)
+  { key: "Wer entscheidet mit?", label: "Mitentscheider" },
 ];
 
 // Zahnzusatzversicherung (Zahnzusatz-Funnel). Feldnamen tragen in Airtable das
@@ -185,10 +199,7 @@ export function detectLeadKind(
     firstString(fields["Aktivitätslevel (Futter)"]) != null;
   if (hay.includes("futter") || hasFutterField) return "hundefutter";
   // Kindersparpläne: Produktname („sparplan") oder ein gesetztes KSP-Funnelfeld.
-  const hasKspField =
-    firstString(fields["Anzahl Kinder (KSP)"]) != null ||
-    firstString(fields["Zielbetrag (KSP)"]) != null ||
-    firstString(fields["Monatliche Sparrate (KSP)"]) != null;
+  const hasKspField = Object.entries(fields).some(([k, v]) => k.endsWith("(KSP)") && firstString(v) != null);
   if (hay.includes("sparplan") || hasKspField) return "kindersparplan";
   // Zahnzusatz: Produktname („zahnzusatz") oder ein gesetztes Zahnzusatz-Feld.
   const hasZahnField =
@@ -248,6 +259,20 @@ export const ALL_GROUP_KEYS: string[] = [
 
 export type FormAnswer = { label: string; value: string };
 
+const ALLE_GRUPPEN = [TIER_FIELDS, PKV_FIELDS, KIWU_FIELDS, HUNDEFUTTER_FIELDS, KSP_FIELDS, ZAHNZUSATZ_FIELDS, PRIVATSCHUTZ_FIELDS];
+
+/**
+ * Bezeichnung für Vermittler zu einem gespeicherten Feldnamen (z. B. „Für wen sparen (KSP)“ → „Für wen“). Unbekannte
+ * Namen bleiben, wie sie sind. Für Listen, die Lead.formData direkt zeigen (Chat-Seitenleiste, PDF).
+ */
+export function feldLabel(key: string): string {
+  for (const g of ALLE_GRUPPEN) {
+    const f = g.find((x) => x.key === key || x.fallbackKeys?.includes(key));
+    if (f) return f.label;
+  }
+  return key;
+}
+
 /**
  * Formularangaben eines Leads als Label/Wert-Liste — nur die Felder der
  * erkannten Produktgruppe (Datenminimierung: keine internen/Abrechnungsfelder,
@@ -295,8 +320,9 @@ export function fieldsFromLead(lead: {
   if (Array.isArray(lead.formData)) {
     for (const a of lead.formData as { label?: unknown; value?: unknown }[]) {
       if (typeof a?.label !== "string" || typeof a?.value !== "string") continue;
-      const def = group.find((f) => f.label === a.label);
-      fields[def?.key ?? a.label] = a.value;
+      const label = a.label;
+      const def = group.find((f) => f.label === label || f.alteLabels?.includes(label));
+      fields[def?.key ?? label] = a.value;
     }
   }
   return fields;

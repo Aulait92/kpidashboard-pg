@@ -36,6 +36,7 @@ import { nextStepStateOf } from "@/lib/lead-next-step-server";
 import { pastOpenAppointmentWhere } from "@/lib/lead-next-step";
 import { qualificationPoints } from "@/lib/whatsapp/qualification";
 import { terminArtKurz } from "@/lib/termin-art";
+import { feldLabel } from "@/lib/lead-fields";
 import { kalenderblatt, listenZeit, phasenPunkt, sparten, terminKurz, uhrzeit } from "@/lib/chat-ansicht";
 import { chatKopfTermin, chatNaechsterSchritt, KOPF_STATT_LEISTE, type ChatSchritt } from "@/lib/chat-naechster-schritt";
 import { ChatAvatar, ChatVerlauf, NichtZugestellt, StatusPunkt } from "@/components/chat/chat-verlauf";
@@ -298,7 +299,7 @@ export default async function BuyerChatsPage({ searchParams }: { searchParams: S
   const qPoints = qualificationPoints(active?.qualificationData);
   const formWerte = new Set(formAnswers.map((a) => a.value.trim().toLowerCase()));
   const angaben = [
-    ...formAnswers.map((a) => ({ key: `f:${a.label}`, label: a.label, value: a.value })),
+    ...formAnswers.map((a) => ({ key: `f:${a.label}`, label: feldLabel(a.label), value: a.value })),
     ...qPoints.filter((p) => p.key !== "interesse" && !formWerte.has(p.value.trim().toLowerCase())).map((p) => ({ key: `q:${p.key}`, label: p.label, value: p.value })),
   ];
   const chips = active?.lead

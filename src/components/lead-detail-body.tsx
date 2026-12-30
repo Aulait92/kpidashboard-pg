@@ -891,7 +891,8 @@ function ReadOnlyCard({
     // group-Felder, die bei diesem kind evtl. nicht in curated sind, trotzdem
     // nicht doppelt als „weitere Angabe" zeigen. Ausnahme Geburtsdatum (Ole, 22.11.2026: fehlte bei Kfz-Leads,
     // weil es nur in den PKV- und Kinderwunsch-Gruppen steht): steht es nicht schon oben, kommt es unter „Weitere Angaben“.
-    ...ALL_GROUP_KEYS.filter((k) => k !== "Geburtsdatum" || curated.some((f) => f.key === k)),
+    // Gleiches gilt für „Wer entscheidet mit?“ (steht nur in der Kindersparplan-Gruppe, kann aber auch aus anderen Funnels kommen).
+    ...ALL_GROUP_KEYS.filter((k) => (k !== "Geburtsdatum" && k !== "Wer entscheidet mit?") || curated.some((f) => f.key === k)),
   ]);
   const extra = Object.entries(fields)
     .filter(

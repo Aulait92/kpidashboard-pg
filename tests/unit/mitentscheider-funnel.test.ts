@@ -19,6 +19,10 @@ import { EXPERIMENTE } from "@/lib/experimente";
 const ALLEIN = "Ich entscheide allein";
 const PARTNER = "Mein Partner oder meine Partnerin entscheidet mit";
 const ANDERE = "Oma, Opa oder jemand anderes entscheidet mit";
+// Neue Antworten (Ole, 30.12.2026): konkret statt „Oma, Opa oder jemand anderes“
+const PARTNER_NEU = "Mein Partner oder meine Partnerin";
+const OMA_OPA = "Oma oder Opa";
+const ELTERNTEIL = "Der andere Elternteil (getrennt lebend)";
 const form = (v: string) => [
   { label: "Monatliche Sparrate (KSP)", value: "200 € im Monat" },
   { label: "Wer entscheidet mit?", value: v },
@@ -30,6 +34,17 @@ describe("Funnel-Antwort zum Mitentscheider", () => {
     expect(mitentscheiderAusFormular(form(PARTNER))).toBe("partner");
     expect(mitentscheiderAusFormular(form(ANDERE))).toBe("andere");
     expect(mitentscheiderAusFormular([{ label: "Lebenssituation", value: "Mit Partner" }])).toBeNull();
+  });
+
+  it("erkennt die neuen, konkreten Antworten", () => {
+    expect(mitentscheiderAusFormular(form(PARTNER_NEU))).toBe("partner");
+    expect(mitentscheiderAusFormular(form(OMA_OPA))).toBe("grosseltern");
+    expect(mitentscheiderAusFormular(form(ELTERNTEIL))).toBe("elternteil");
+    expect(mitentscheiderBekannt(form(OMA_OPA))).toBe("grosseltern");
+    expect(mitentscheiderBekannt(form(ELTERNTEIL))).toBe("elternteil");
+    for (const v of [PARTNER_NEU, OMA_OPA, ELTERNTEIL]) expect(partnerFrageNoetig(form(v))).toBe(false);
+    expect(mitentscheiderAusWert("mit meinem Ex-Partner")).toBe("elternteil");
+    expect(mitentscheiderAusWert("meine Oma")).toBe("grosseltern");
   });
 
   it("gilt wie eine beantwortete Partnerfrage: der Assistent fragt nicht erneut", () => {
@@ -59,6 +74,19 @@ describe("Texte an Leads", () => {
     expect(mitentscheiderSatz("du", "partner")).toBe("Wichtig: Dein Partner oder deine Partnerin sollte beim Termin mit dabei sein, damit ihr direkt gemeinsam entscheiden könnt.");
     expect(mitentscheiderSatz("sie", "andere")).toBe("Wichtig: Wer bei Ihnen mitentscheidet, sollte beim Termin mit dabei sein, damit Sie direkt gemeinsam entscheiden können.");
     expect(mitentscheiderVorschlagSatz("sie", "partner")).toBe("Wählen Sie gern eine Zeit, zu der Ihr Partner oder Ihre Partnerin auch dabei sein kann.");
+  });
+
+  it("nennt Oma oder Opa bzw. den anderen Elternteil konkret", () => {
+    expect(mitentscheiderSatz("sie", "grosseltern")).toBe("Wichtig: Oma oder Opa sollten beim Termin mit dabei sein, damit Sie direkt gemeinsam entscheiden können.");
+    expect(mitentscheiderSatz("du", "grosseltern")).toBe("Wichtig: Oma oder Opa sollten beim Termin mit dabei sein, damit ihr direkt gemeinsam entscheiden könnt.");
+    expect(mitentscheiderSatz("sie", "elternteil")).toBe("Wichtig: Der andere Elternteil sollte beim Termin mit dabei sein, damit Sie direkt gemeinsam entscheiden können.");
+    expect(mitentscheiderSatz("du", "elternteil")).toBe("Wichtig: Der andere Elternteil sollte beim Termin mit dabei sein, damit ihr direkt gemeinsam entscheiden könnt.");
+    expect(mitentscheiderSatz("sie", "grosseltern", "b")).toBe("Tipp: Sind Oma oder Opa gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.");
+    expect(mitentscheiderSatz("sie", "elternteil", "b")).toBe("Tipp: Ist der andere Elternteil gleich mit dabei, entscheiden Sie direkt gemeinsam und brauchen keinen zweiten Termin.");
+    expect(mitentscheiderVorschlagSatz("sie", "grosseltern")).toBe("Wählen Sie gern eine Zeit, zu der auch Oma oder Opa dabei sein können.");
+    expect(mitentscheiderVorschlagSatz("du", "grosseltern")).toBe("Wähl gern eine Zeit, zu der auch Oma oder Opa dabei sein können.");
+    expect(mitentscheiderVorschlagSatz("sie", "elternteil")).toBe("Wählen Sie gern eine Zeit, zu der auch der andere Elternteil dabei sein kann.");
+    expect(mitentscheiderVorschlagSatz("sie", "elternteil", "b")).toBe("Wählen Sie gern eine Zeit, zu der auch der andere Elternteil dabei sein kann, dann brauchen Sie keinen zweiten Termin.");
   });
 
   it("Fassung b nennt den Nutzen (Splittest mitentscheider_hinweis)", () => {

@@ -78,7 +78,7 @@ const SAMPLE: Record<string, string> = {
   "Wichtiger beim Geld fürs Kind (KSP)": "Sicherheit",
   "Mehr als sparen (KSP)": "Ja",
   "Erfahrung mit Geldanlage (KSP)": "Ein bisschen",
-  "Wer entscheidet mit?": "Mein Partner oder meine Partnerin entscheidet mit",
+  "Wer entscheidet mit?": "Mein Partner oder meine Partnerin",
   "Fehlende Zähne (Zahnzusatz)": "Keine",
   "Interesse (Zahnzusatz)": "Ja",
 };
