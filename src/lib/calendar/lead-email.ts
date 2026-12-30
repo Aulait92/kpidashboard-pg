@@ -8,7 +8,7 @@
 
 import { bestaetigungsBetreffKomplettcheck, bisTerminText } from "@/lib/termin-strecke-texte";
 import { vortagAngebotSatz, type AngebotErinnerung } from "@/lib/termin-zusage";
-import { vermittlerBeruf } from "@/lib/vermittler-nennung";
+import { erstinfoBezug, gross } from "@/lib/vermittler-nennung";
 import { a, anredeZeileMail as anredeZeile, asAnsprache, type Ansprache, type AnredeKontakt } from "@/lib/ansprache";
 import { ansprechpartner } from "@/lib/lead-anrede";
 import { leseMailAblauf } from "@/lib/mail/ablauf";
@@ -170,8 +170,8 @@ export function content(kind: LeadEmailKind, ev: CustomerEvent, kontakt: AnredeK
             ? [
                 a(
                   an,
-                  `Die Erstinformation zu ${person.dat} als ${vermittlerBeruf(person.dat)} findest du hier: ${url}`,
-                  `Die Erstinformation zu ${person.dat} als ${vermittlerBeruf(person.dat)} finden Sie hier: ${url}`,
+                  `${gross(erstinfoBezug(person.dat))} findest du hier: ${url}`,
+                  `${gross(erstinfoBezug(person.dat))} finden Sie hier: ${url}`,
                 ),
               ]
             : [];
@@ -390,7 +390,7 @@ async function sendLeadEmailInner(
   const who = await ansprechpartner({ customerId: appt.customerId, leadId, phone: conv?.contactPhone, name: conv?.contactName });
   const an = asAnsprache(appt.customer?.leadAddress);
   const k = await leadVersandKontext(appt.customerId, { leadId, who });
-  const person = vermittlerName(an, { name: k.vermittler.name, anrede: k.vermittler.anrede, fallback: ev.advisorName });
+  const person = vermittlerName(an, { ...k.vermittler, fallback: ev.advisorName });
   // Erstinformation als PDF-Anhang an der Terminbestätigung (§ 16 VersVermV: dauerhafter Datenträger; bucht der
   // Lead selbst, ist das oft der erste Kontakt). Nur vollständige Erstinformationen (lib/erstinformation.ts).
   // Dazu immer der Link zur Erstinformation (Ole, 17.11.2026).
@@ -462,8 +462,8 @@ async function vorbereitungFuer(
 export function erstinfoMailZeile(an: Ansprache, advisor: string): string {
   return a(
     an,
-    `Im Anhang findest du die Erstinformation zu ${advisor} als ${vermittlerBeruf(advisor)} (PDF).`,
-    `Im Anhang finden Sie die Erstinformation zu ${advisor} als ${vermittlerBeruf(advisor)} (PDF).`,
+    `Im Anhang findest du ${erstinfoBezug(advisor)} (PDF).`,
+    `Im Anhang finden Sie ${erstinfoBezug(advisor)} (PDF).`,
   );
 }
 

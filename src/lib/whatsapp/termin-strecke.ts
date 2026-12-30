@@ -364,7 +364,7 @@ export async function streckenKontext(conversationId: string, now = new Date()):
     formular,
     angaben: conv.qualificationData,
     an,
-    person: vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: advisorName }),
+    person: vermittlerName(an, { ...who.vermittler, fallback: advisorName }),
     familie: istFamilie(formular, conv.qualificationData),
     termin,
   };
@@ -2790,7 +2790,7 @@ export async function streckenKontextOhneChat(appointmentId: string, now = new D
     formular,
     angaben: lead.needData,
     an,
-    person: vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: advisorName }),
+    person: vermittlerName(an, { ...who.vermittler, fallback: advisorName }),
     familie: istFamilie(formular, lead.needData),
     termin: { id: t.id, startsAt: t.startsAt, confirmedAt: t.confirmedAt, komplettcheck: t.komplettcheck },
   };

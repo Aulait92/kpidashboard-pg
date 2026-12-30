@@ -84,7 +84,7 @@ export async function nichtErreichtImTermin(leadId: string, now = new Date()): P
     const customer = await prisma.customer.findUnique({ where: { id: t.customerId }, select: { leadAddress: true } });
     const an = asAnsprache(customer?.leadAddress);
     const who = await ansprechpartner({ customerId: t.customerId, leadId, phone: to, name: lead?.name ?? conv?.contactName ?? null });
-    const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+    const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
     const { logLeadHistory } = await import("@/lib/lead-history");
     try {
       if (!to) throw new Error("Kein verbundenes WhatsApp-Konto für diesen Kunden.");
@@ -131,7 +131,7 @@ export async function rueckrufKnopf(conversationId: string, art: "jetzt" | "15",
   const { ansprechpartner } = await import("@/lib/lead-anrede");
   const { vermittlerName } = await import("@/lib/vermittler-nennung");
   const who = await ansprechpartner({ customerId: conv.customerId, leadId: conv.leadId, phone: conv.contactPhone, name: conv.contactName });
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
   const berater = await terminBerater({ customerId: conv.customerId, leadId: conv.leadId, calendarKey: t?.calendarKey ?? null });
   const nummer = anrufnummerNorm(berater?.anrufnummer)?.anzeige ?? null;
   const um = new Date(now.getTime() + 15 * 60_000);

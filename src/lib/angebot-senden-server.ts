@@ -487,7 +487,7 @@ export async function ladeRueckruf(token: string) {
   const an = asAnsprache(lead.customer.leadAddress);
   const who = await ansprechpartner({ customerId: lead.customerId, leadId: lead.id, phone: lead.phone, name: lead.name });
   const { vermittlerName } = await import("@/lib/whatsapp/gespraech");
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
   const lt = await geschaeftszeiten(lead.customerId, lead.id);
   // Für den Kopf der Seite wie auf der Buchungsseite: der volle Name des Vermittlers bzw. die Agentur
   const vermittler = who.vermittler.name || who.advisor || who.firm;

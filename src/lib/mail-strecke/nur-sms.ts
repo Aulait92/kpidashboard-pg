@@ -8,7 +8,7 @@
 import { a, type Ansprache } from "@/lib/ansprache";
 import { ohneGedankenstriche } from "@/lib/gedankenstriche";
 import { isWorkdayKey } from "@/lib/vertrieb/spaeter";
-import type { VermittlerName } from "@/lib/vermittler-nennung";
+import { assistentVon, type VermittlerName } from "@/lib/vermittler-nennung";
 import { anfrageThema } from "@/lib/mail-strecke/texte";
 
 /** Schalter: Standard an; STRECKE_NUR_SMS=aus schaltet die SMS für Kunden ohne E-Mail-Funktionen ab. */
@@ -158,7 +158,7 @@ export function nurSmsText(o: NurSmsInput): string {
     const thema = mitThema ? anfrageThema(o.source, an) : "";
     const kern =
       o.art === "erst"
-        ? `${hallo}${a(an, "danke für deine Anfrage", "danke für Ihre Anfrage")}${thema} bei ${o.person.dat}. Termin wählen: ${o.link}`
+        ? `${hallo}${a(an, "danke für deine Anfrage", "danke für Ihre Anfrage")}${thema} bei ${assistentVon(o.person)}. Termin wählen: ${o.link}`
         : `${hallo}${a(an, `${o.person.nom} hat noch Zeit für dich. Termin wählen`, `${o.person.nom} hat noch Zeit für Sie. Termin wählen`)}: ${o.link}`;
     return ohneGedankenstriche(`${kern} ${rueckruf} ${abmelden}`);
   };

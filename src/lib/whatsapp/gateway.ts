@@ -13,6 +13,8 @@ import { linkLeadToConversation } from "@/lib/whatsapp/lead-link";
 import { profilNameErlaubt } from "@/lib/lead-name";
 import type { StatusError } from "@/lib/whatsapp/zustellfehler";
 import { waOhneMarker } from "@/lib/wa-format";
+import { expertenSatzanfang } from "@/lib/vermittler-nennung";
+import { OHNE_ANTWORT_ARTEN } from "@/lib/whatsapp/bot-stumm";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000; // 24-Stunden-Service-Fenster
 
@@ -50,6 +52,11 @@ export function inboundBody(m: InboundMessage): string | null {
   // Ohne Dateinamen: ob er gezeigt werden darf (Gesundheitsangaben), entscheidet lib/policen/server.ts danach
   if (type === "image" || type === "document") return "Dokument empfangen";
   return `[${type}]`;
+}
+
+/** Eingehende Art ohne Antwort des Assistenten (Reaktion, Sticker, Systemmeldung …), = bot-stumm.ts OHNE_ANTWORT_ARTEN. Rein. */
+export function ohneAssistentenAntwort(type: string | null | undefined): boolean {
+  return OHNE_ANTWORT_ARTEN.includes(type ?? "text");
 }
 
 /** Payload eines Knopfs (Vorlage: button.payload, interaktiv: button_reply.id), z. B. „slot:2026-11-17T09:00:00.000Z“. */
@@ -570,7 +577,9 @@ async function persistInbound(
 
   // KI-Bot anstoßen, nur wenn erlaubt (Lead-Chat bzw. Schalter für neue Kontakte). runBotTurn prüft das noch einmal.
   // Dynamischer Import bricht den Zyklus gateway <-> bot; Fehler dürfen die Ingestion nicht scheitern lassen.
-  if (botErlaubt) {
+  // Reaktionen, Sticker und Systemmeldungen (Ole, 30.12.2026, Fall Valtureon: Emoji-Reaktion löste eine Antwort aus):
+  // gespeichert, aber kein Zug des Assistenten (wie bot-stumm.ts OHNE_ANTWORT_ARTEN)
+  if (botErlaubt && !ohneAssistentenAntwort(type)) {
     try {
       const { runBotTurn } = await import("@/lib/whatsapp/bot");
       await runBotTurn(conversation.id, { hint: botHint, knopfZeit });
@@ -733,7 +742,8 @@ export async function sendWhatsAppMessage(opts: {
 
   const apiKey = decryptSecret(account.apiKeyEnc);
   // Keine Gedankenstriche an Leads (auch KI-Antworten des Assistenten)
-  opts = { ...opts, body: ohneGedankenstriche(opts.body) };
+  // „Ein Kindersparplan-Experte“ am Satzanfang groß (lib/vermittler-nennung.ts, Ole 30.12.2026)
+  opts = { ...opts, body: expertenSatzanfang(ohneGedankenstriche(opts.body)) };
   // Nie dieselbe Nachricht noch einmal (Fall Zosel, 29.11.2026): gleicher Text wie eine der letzten 3 ausgehenden im Chat
   // geht nicht raus. Nur für Assistent und App (nicht von Hand), nicht für Vorlagen (Erinnerungen) und Formulare.
   if (opts.sentBy !== "agent" && !opts.vorlage && !opts.flow && (await schonGesendet(opts.customerId, opts.to, opts.body, opts.footer ? ohneGedankenstriche(opts.footer) : null))) {

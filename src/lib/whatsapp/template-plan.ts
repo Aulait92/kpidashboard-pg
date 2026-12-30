@@ -331,7 +331,7 @@ export function exampleValuesFor(purpose: NoticePurpose, form: TemplateForm | An
   // names) die Beispiele „Herr Schmidt“/„Thomas“
   const person = names ? beraterWerte(names, f === "du" ? "du" : "sie") : null;
   const ausNamen: Record<string, string | undefined> = person
-    ? { "Vermittler (Nominativ)": person.nom, "Vermittler (Dativ)": person.dat, "Vermittler (Akkusativ)": person.dat, "Vermittler (voller Name)": person.voll }
+    ? { "Vermittler (Nominativ)": person.nom, "Vermittler (Dativ)": person.dat, "Vermittler (Akkusativ)": person.akk ?? person.dat, "Vermittler (voller Name)": person.voll }
     : {};
   return (labels ?? paramLabelsFor(purpose, f)).map((label) =>
     ausNamen[label]

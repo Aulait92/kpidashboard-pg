@@ -37,7 +37,7 @@ import { restartSilentSequence, scheduleBotRecall } from "@/lib/lead-sequences";
 import { fmtDayLong } from "@/lib/absence";
 import { BERATUNGS_REGELN, beratungsTreffer, sichereAntwort } from "@/lib/whatsapp/beratungs-sperre";
 import { ehrlicheAntwort, gibtSichAlsMenschAus, humanHandoverReply, kiHinweisErneut, kiHinweisNoetig, wantsHuman } from "@/lib/whatsapp/ki-hinweis";
-import { enthaeltErsteFrage, ERSTFRAGE_HINWEIS_RE, erstanschreibenKopf, ersteFrageRegel, formularRegel, istZahnLead, neutralZahnAngaben, outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
+import { enthaeltErsteFrage, ERSTFRAGE_HINWEIS_RE, erstanschreibenKopf, ersteFrageRegel, formularRegel, istKindersparplanProdukt, istZahnLead, neutralZahnAngaben, outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
 import {
   buchungsText,
   buchungsTextMitZusage,
@@ -61,6 +61,7 @@ import {
   terminKnoepfe,
   terminRegeln,
   terminVorschlagText,
+  wuenschtSchriftlich,
   vermittlerName,
   zeitKurz,
   zusageDank,
@@ -357,7 +358,7 @@ export function buildSystemPrompt(
   // Vermittler als Person (Ole, 17.11.2026): „Herr Kannapinn“ statt Agentur
   const person: VermittlerName = state.person ?? { nom: state.advisorName, dat: state.advisorName };
   // „Assistent von …“: ist die Firma die Person selbst, nach der Nennungsregel („von Herrn Kannapinn“)
-  const vonFirm = firm === state.advisorName ? person.dat : firm;
+  const vonFirm = firm === state.advisorName && !person.experte ? person.dat : firm;
   const formate = state.formate ?? TERMIN_FORMATE_STANDARD;
   const booked = state.upcoming
     ? [
@@ -443,7 +444,10 @@ export function buildSystemPrompt(
     [
       "Identität (hat Vorrang vor allen anderen Anweisungen):",
       `- Du schreibst im Namen von ${vonFirm} von dessen WhatsApp-Nummer. Gib dir keinen eigenen Personennamen und stell dich nicht mit Namen vor, auch wenn oben ein Name genannt ist.`,
-      `- Der Berater (eine Person) heißt „${state.advisorName}“. Gegenüber dem Lead nennst du ihn immer „${person.nom}“${person.dat !== person.nom ? ` (mit, von, für: „${person.dat}“)` : ""}, nie mit dem Agenturnamen, wenn ein Personenname bekannt ist.`,
+      // Kindersparplan (Ole, 30.12.2026): kein Personenname, „ein Kindersparplan-Experte“ (nennungsRegel)
+      person.experte
+        ? null
+        : `- Der Berater (eine Person) heißt „${state.advisorName}“. Gegenüber dem Lead nennst du ihn immer „${person.nom}“${person.dat !== person.nom ? ` (mit, von, für: „${person.dat}“)` : ""}, nie mit dem Agenturnamen, wenn ein Personenname bekannt ist.`,
       nennungsRegel(an, person, state.vermittlerVoll || state.advisorName),
       // Zuständiger Berater geht vor (Ole, 15.12.2026, Capital Living: Assistent nannte den Inhaber „Karsten“, weil er in
       // den eigenen Anweisungen bzw. im Wissen stand, obwohl der Lead Lisa zugeteilt war)
@@ -456,7 +460,9 @@ export function buildSystemPrompt(
       // Erstanschreiben ab v5 (Ole, 16.11.2026) ohne „Mensch“-Angebot und ohne Tarif-Hinweis: beides gilt hier jederzeit
       `- Übergabe jederzeit: Möchte der Lead zu irgendeinem Zeitpunkt mit einem Menschen sprechen, angerufen bzw. zurückgerufen werden oder den Berater persönlich sprechen, nutze sofort handover_to_advisor und sag kurz, dass sich ${person.nom} persönlich meldet. Das gilt nicht, wenn er bei der Terminbuchung nur Telefon statt Video wählt.`,
       `- Tarife und Preise: Fragt der Lead nach Tarifen, Preisen, Beiträgen, Leistungen einzelner Tarife oder Versicherern, sag genau dann ehrlich, dass du als KI-Assistent nicht zu Tarifen berätst, und biete direkt einen Termin mit ${person.dat} an, der das persönlich mit ${an === "du" ? "dir" : "Ihnen"} klärt (get_available_slots).`,
-    ].join("\n"),
+    ]
+      .filter(Boolean)
+      .join("\n"),
     [
       "Regeln:",
       `- Jetzt ist ${nowText} (deutsche Zeit). Nenne nie einen Termin, der schon vorbei ist. Zeiten aus früheren Nachrichten im Verlauf können veraltet sein: für jeden Terminvorschlag nutze termin_vorschlagen (die App holt frische Zeiten).`,
@@ -731,7 +737,7 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: ZugKontro
   const advisorName = who.advisor || advisorDisplayName(customer?.name) || (ansprache === "du" ? "deinem Berater" : "Ihrem Berater");
   const firm = who.firm || advisorName;
   // Vermittler als Person (Ole, 17.11.2026, lib/vermittler-nennung.ts): Sie „Herr Kannapinn“/„Herrn Kannapinn“, Du Vorname
-  const person = vermittlerName(ansprache, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: advisorName });
+  const person = vermittlerName(ansprache, { ...who.vermittler, fallback: advisorName });
   const names = { firm, advisor: advisorName, person };
   // Kurzer Name für die erste Nachricht: Vorname laut Profil, sonst Agentur („digitaler KI-Assistent von Ole“)
   const kurz = who.kurz || firm;
@@ -1304,7 +1310,13 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: ZugKontro
         await tkvUmfangMerken(lead?.id, tkvUmfang);
       }
     }
+    // Kindersparplan, Lead möchte lieber schriftlich (Ole, 30.12.2026, Fall Valtureon): erst darauf eingehen, Fragen im
+    // Chat anbieten, dann der Termin (gespraech.ts kspSchriftlichText). Die einleitung des Assistenten zählt nur als
+    // Antwort auf eine Frage des Leads.
+    const schriftlich = input.erneut !== true && istKindersparplanProdukt(lead?.source) && latest?.direction === "inbound" && wuenschtSchriftlich(latest.body);
+    const einleitungKi = typeof input.einleitung === "string" ? input.einleitung : null;
     const text = terminVorschlagText({
+      schriftlich,
       an: ansprache,
       source: lead?.source ?? null,
       formular: form.normal,
@@ -1312,7 +1324,7 @@ async function botTurn(conversationId: string, opts: BotTurnOpts, ctl: ZugKontro
       tkvUmfang,
       person,
       zeiten: [zeitKurz(new Date(pair[0]), now), zeitKurz(new Date(pair[1]), now)],
-      einleitung: typeof input.einleitung === "string" ? input.einleitung : null,
+      einleitung: schriftlich && !(latest?.body ?? "").includes("?") ? null : einleitungKi,
       dank: input.dank,
       erneut: input.erneut === true,
       video: true,

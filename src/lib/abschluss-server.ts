@@ -126,7 +126,7 @@ export async function glueckwunschStand(leadId: string, customerId: string, now 
   ]);
   const an = await anspracheOf(customerId);
   const who = await ansprechpartner({ customerId, leadId, phone: lead.phone, name: conv?.contactName ?? lead.name });
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
   const text = glueckwunschText({ an, name: anredeName(an, who.kontakt), vermittler: person.dat });
   const account = await prisma.whatsAppAccount.findUnique({ where: { customerId }, select: { status: true } });
   const moeglich = !!conv?.contactPhone && !conv.optedOutAt && account?.status === "connected";

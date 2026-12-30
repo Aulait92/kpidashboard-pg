@@ -52,7 +52,7 @@ export default async function AblaufPage({ searchParams }: { searchParams: Promi
   ]);
   const an = asAnsprache(customer?.leadAddress);
   const who = await ansprechpartner({ customerId: ctx.customerId });
-  const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || advisorDisplayName(customer?.name) || a(an, "dein Berater", "Ihr Berater") });
+  const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || advisorDisplayName(customer?.name) || a(an, "dein Berater", "Ihr Berater") });
   const montag = beispielMontag(new Date());
   const phasen = standardAblauf({ an, person, firma: who.firm, beispielTermin: montag, anrufStart: montag });
   const nachfassenAus = agent ? !agent.followUpSequencesEnabled : false;

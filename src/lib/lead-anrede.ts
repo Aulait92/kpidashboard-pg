@@ -14,6 +14,7 @@ export { firmDisplayName, personFromCustomerName, advisorPerson };
 import { formWithOverrides } from "@/lib/lead-stammdaten";
 import { anredeRohAusForm, kontaktParts, namePartsFromForm, salutationOf, type AnredeKontakt, type Salutation } from "@/lib/ansprache";
 import { erstinfoName, type ErstinfoWeb } from "@/lib/erstinformation-shared";
+import { istKindersparplanProdukt } from "@/lib/whatsapp/erstanschreiben";
 
 /** Anrede-Angaben aus einem Lead (Name, formData). */
 export function kontaktFromLead(lead: { name?: string | null; formData?: unknown; contactOverrides?: unknown } | null | undefined, fallbackName?: string | null): AnredeKontakt {
@@ -51,7 +52,7 @@ export type LeadAnsprechpartner = {
    * Vermittler als Person für den Assistenten (Ole, 17.11.2026, lib/whatsapp/gespraech.ts vermittlerName): Name des
    * zuständigen Beraters bzw. laut Anbieterangaben, Anrede (Herr/Frau) nur aus den Anbieterangaben.
    */
-  vermittler: { name: string | null; anrede: Salutation | null };
+  vermittler: { name: string | null; anrede: Salutation | null; experte?: boolean };
 };
 
 /**
@@ -67,7 +68,7 @@ export async function ansprechpartner(opts: {
   const [lead, customer, profil] = await Promise.all([
     opts.leadId
       ? prisma.lead
-          .findUnique({ where: { id: opts.leadId }, select: { name: true, formData: true, contactOverrides: true, phone: true, assignedUser: { select: { displayName: true, teamRole: true } } } })
+          .findUnique({ where: { id: opts.leadId }, select: { name: true, formData: true, contactOverrides: true, phone: true, source: true, assignedUser: { select: { displayName: true, teamRole: true } } } })
           .catch(() => null)
       : null,
     prisma.customer.findUnique({ where: { id: opts.customerId }, select: { name: true, onboarding: { select: { websiteInfo: true } } } }).catch(() => null),
@@ -95,6 +96,12 @@ export async function ansprechpartner(opts: {
   // Team (Ole, 17.11.2026): Zuständiger ohne Anzeigenamen → nie den Inhaber nennen, sondern neutral die Agentur
   // (der Inhaber selbst bleibt die Person der Anbieterangaben)
   const ohneName = !!lead?.assignedUser && !zustaendig && lead.assignedUser.teamRole !== "owner";
+  // Kindersparplan (Ole, 30.12.2026): keine Person, sondern „ein Kindersparplan-Experte“ (vermittler-nennung.ts
+  // kspExperte); „KI-Assistent von …“ mit dem Kundennamen. Die Erstinformation selbst bleibt unverändert.
+  if (istKindersparplanProdukt(lead?.source)) {
+    const firm = firmDisplayName(customer?.name);
+    return { kontakt, vermittler: { name: null, anrede: null, experte: true }, advisor: firm, firm, kurz: firm };
+  }
   // Anrede gilt nur für die Person der Anbieterangaben (anderer Berater im Team: Vor- und Nachname)
   const vermittler = ohneName
     ? { name: null, anrede: null }

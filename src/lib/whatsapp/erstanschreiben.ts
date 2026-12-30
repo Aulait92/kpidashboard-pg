@@ -43,6 +43,7 @@ import { displayProduct } from "@/lib/products";
 import { a, anredeName, type AnredeKontakt, type Ansprache } from "@/lib/ansprache";
 import type { NoticePurpose } from "@/lib/whatsapp/templates";
 import { istKfzProdukt, KFZ_FORMULAR } from "@/lib/whatsapp/produkt-fragen";
+import { istExperte } from "@/lib/vermittler-nennung";
 import { INTERESSE_LABEL_RE, interesseAusFormular } from "@/lib/interesse-formular";
 
 /**
@@ -801,7 +802,7 @@ export function ersteFrageRegel(
       `Erste Frage (stand schon in unserer ersten WhatsApp): „${frage}“ mit den Knöpfen ${knoepfe.map((k) => `„${k}“`).join(", ")}.`,
       "- Antwortet der Lead „Heute“ oder „Morgen“ (Knopf oder frei): halte das als Wunsch fest (angaben.wunsch) und mach den Terminvorschlag mit zwei freien Zeiten an diesem Tag (gibt es keine, die nächsten).",
       ksp
-        ? "- Möchte der Lead lieber schriftlich schreiben (Knopf „Lieber schriftlich“ aus einer älteren Nachricht oder frei): kein Problem, beantworte seine Fragen kurz im Chat. Die Antworten aus dem Quiz zum Kindersparplan liegen vor, frag sie nicht erneut ab. Ohne Zahlen- oder Renditeversprechen; den Sparplan selbst geht der Berater in einem kurzen Termin mit ihm durch. Ziel bleibt der Termin: schließ mit dem Terminvorschlag."
+        ? "- Möchte der Lead lieber schriftlich schreiben (Knopf „Lieber schriftlich“ aus einer älteren Nachricht oder frei): mach sofort den Terminvorschlag (termin_vorschlagen). Die App geht selbst darauf ein („Gern auch schriftlich!“), bietet an, Fragen im Chat zu beantworten, und schlägt den Termin freundlich als nächsten Schritt vor. Stellt der Lead dabei eine Frage, beantworte sie kurz in der einleitung, ohne Zahlen- oder Renditeversprechen. Die Antworten aus dem Quiz zum Kindersparplan liegen vor, frag sie nicht erneut ab. Schreibt er danach weiter Fragen, beantworte sie kurz im Chat; Ziel bleibt der Termin.\n- Sprache beim Kindersparplan: Sparplan, Sparrate, Startkapital zum 18. Geburtstag, persönliches Angebot. Nie „Schutz“, „absichern“ oder „was … kostet“ wie bei Versicherungen."
         : "- „Lieber schriftlich“: kein Problem, mach im Chat weiter: frag in einem Satz, worum es genau geht, dann der Terminvorschlag.",
     ].join("\n");
   }
@@ -946,7 +947,8 @@ export function erstGruss(an: Ansprache, kontakt?: AnredeKontakt | null): string
  */
 export function erstanschreibenKopf(o: ErstanschreibenOpts): string {
   const an = o.an;
-  const von = o.vermittler || o.name;
+  // Kindersparplan-Experte (vermittler-nennung.ts kspExperte): „KI-Assistent von [Firma]“ statt einer Person
+  const von = (!istExperte(o.vermittler) && o.vermittler) || o.name;
   const was = o.herkunft === "nachricht" ? a(an, "deine Nachricht", "Ihre Nachricht") : a(an, "deine Anfrage", "Ihre Anfrage");
   if (o.ohneLead) return `${erstGruss(an, o.kontakt)} danke für ${was}! Ich bin der digitale KI-Assistent von ${von} und helfe ${a(an, "dir", "Ihnen")} gern weiter.`;
   // v8 (Ole, 17.11.2026): „danke für Ihre Anfrage zum Privatschutz! Hier schreibt der digitale KI-Assistent von Herrn

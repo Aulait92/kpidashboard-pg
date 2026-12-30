@@ -16,7 +16,7 @@
 import { a, type Ansprache } from "@/lib/ansprache";
 import type { Variante } from "@/lib/experimente";
 import { terminArtRegel, type TerminFormate, type TerminModus } from "@/lib/termin-formate";
-import { outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
+import { istKindersparplanProdukt, outreachProdukt } from "@/lib/whatsapp/erstanschreiben";
 import { istKfzProdukt, KFZ_FORMULAR } from "@/lib/whatsapp/produkt-fragen";
 import { angabenFuerSparte, spartenDesLeads, type AngabenQuelle, type Folgefrage, type RechnerSparte } from "@/lib/preise/rechner-angaben";
 import { qualificationPoints, type QualificationKey } from "@/lib/whatsapp/qualification";
@@ -24,7 +24,7 @@ import { INTERESSE_LABEL_RE } from "@/lib/interesse-formular";
 import { alsTkvUmfang, tkvBaustein, tkvUmfangAusText, tkvUmfangVon, tkvWasKostet } from "@/lib/tkv-umfang";
 
 // Vermittler-Nennung zentral (Ole, 17.11.2026, lib/vermittler-nennung.ts): Sie „Herr/Frau Nachname“, gebeugt; Du Vorname
-import type { VermittlerName } from "@/lib/vermittler-nennung";
+import { akkVon, type VermittlerName } from "@/lib/vermittler-nennung";
 export { vermittlerName, type VermittlerName } from "@/lib/vermittler-nennung";
 
 type Form = { label: string; value: string }[];
@@ -139,7 +139,50 @@ export function terminNutzenSatz(o: { source: string | null | undefined; formula
     if (/neu/i.test(anlass) || /neues auto/i.test(qv("kfzStart"))) return `${zeigt} was die Versicherung für ${a(an, "dein", "Ihr")} neues Auto kostet ${achten}.`;
     return `${zeigt} was eine Kfz-Versicherung für ${fuer} kostet ${achten}.`;
   }
+  // Kindersparplan (Ole, 30.12.2026, Fall Valtureon): Sparplan-Sprache statt Versicherung (kein „Schutz“, kein „was …
+  // kostet“). Mit „wie …“, damit die Vortags-Erinnerung den Nebensatz übernimmt (termin-strecke-texte.ts nutzenNebensatz).
+  if (istKindersparplanProdukt(o.source)) return kspNutzenSatz(an, person, art);
   return `${zeigt} was ein passender Schutz für ${a(an, "dich", "Sie")} kostet ${achten}.`;
+}
+
+/** Kindersparplan: „In einem kurzen Videotermin zeigt Ihnen ein Kindersparplan-Experte, wie Sie mit einer passenden Sparrate Startkapital zum 18. Geburtstag aufbauen.“ */
+function kspNutzenSatz(an: Ansprache, person: VermittlerName, art: string): string {
+  return a(
+    an,
+    `${art} zeigt dir ${person.nom}, wie du mit einer passenden Sparrate Startkapital zum 18. Geburtstag aufbaust.`,
+    `${art} zeigt Ihnen ${person.nom}, wie Sie mit einer passenden Sparrate Startkapital zum 18. Geburtstag aufbauen.`,
+  );
+}
+
+/**
+ * Möchte der Lead lieber schreiben statt sprechen (Knopf „Lieber schriftlich“ aus der v12 oder frei getippt)? Rein.
+ * Nur der Wunsch, kein Terminwunsch (z. B. „schriftlich? Nein, morgen passt“ zählt nicht).
+ */
+export function wuenschtSchriftlich(text: string | null | undefined): boolean {
+  const t = (text ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+  if (!t) return false;
+  if (/\b(heute|morgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{1,2}(:\d{2})? ?uhr)\b/.test(t)) return false;
+  return /schriftlich|lieber (hier )?(im chat|per chat|schreiben|per whats ?app|per nachricht|per mail|per e-?mail)|(nur|lieber) (per )?text|kein(en)? (anruf|telefonat|termin|video)|nicht telefonieren|nicht anrufen/.test(t);
+}
+
+/**
+ * Kindersparplan, Lead möchte lieber schriftlich (Ole, 30.12.2026, Fall Valtureon): zuerst darauf eingehen, Fragen im
+ * Chat anbieten, dann der Termin als nächster Schritt (persönliches Angebot gemeinsam durchrechnen, ohne Verpflichtung).
+ * Ersetzt „Danke!“ und den Nutzensatz im ersten Terminvorschlag. `antwort` = kurze Antwort des Assistenten auf eine
+ * Frage des Leads (statt des Angebots, Fragen im Chat zu beantworten).
+ */
+export function kspSchriftlichText(an: Ansprache, person: VermittlerName, o: { video?: boolean; antwort?: string | null } = {}): string {
+  const termin = o.video === false ? "in einem kurzen Termin" : "in einem kurzen Videotermin";
+  const antwort = o.antwort?.replace(/\s+/g, " ").trim();
+  return [
+    "Gern auch schriftlich!",
+    antwort || a(an, "Deine Fragen zum Kindersparplan beantworte ich dir gern hier im Chat.", "Ihre Fragen zum Kindersparplan beantworte ich Ihnen gern hier im Chat."),
+    a(
+      an,
+      `Dein persönliches Angebot mit passender Sparrate rechnet ${person.nom} am besten ${termin} mit dir durch, ganz ohne Verpflichtung.`,
+      `Ihr persönliches Angebot mit passender Sparrate rechnet ${person.nom} am besten ${termin} mit Ihnen durch, ganz ohne Verpflichtung.`,
+    ),
+  ].join(" ");
 }
 
 const TZ = "Europe/Berlin";
@@ -211,8 +254,11 @@ export function terminVorschlagText(o: {
   partnerSatz?: string | null;
   /** Tierkranken: gewählter Umfang (Lead.tkvUmfang, lib/tkv-umfang.ts) */
   tkvUmfang?: string | null;
+  /** Kindersparplan, Lead möchte lieber schriftlich: kspSchriftlichText statt „Danke!“ und Nutzensatz */
+  schriftlich?: boolean;
 }): string {
   const frage = a(o.an, `Passt dir ${o.zeiten[0]} oder ${o.zeiten[1]}?`, `Passt Ihnen ${o.zeiten[0]} oder ${o.zeiten[1]}?`);
+  if (o.schriftlich && !o.erneut) return [kspSchriftlichText(o.an, o.person, { video: o.video, antwort: o.einleitung }), frage, o.partnerSatz].filter(Boolean).join(" ");
   const einleitung = o.einleitung?.replace(/\s+/g, " ").trim() || (o.dank === false || o.erneut ? null : "Danke!");
   const nutzen = o.erneut ? null : terminNutzenSatz({ source: o.source, formular: o.formular, angaben: o.angaben, an: o.an, person: o.person, video: o.video, kostenlos: o.kostenlos, tkvUmfang: o.tkvUmfang });
   return [einleitung, nutzen, frage, o.erneut ? null : o.partnerSatz].filter(Boolean).join(" ");
@@ -584,7 +630,8 @@ export function mitentscheiderVorschlagSatz(an: Ansprache, wer: Mitentscheider, 
         ? `${zeit} auch Oma oder Opa dabei sein können`
         : wer === "elternteil"
           ? `${zeit} auch der andere Elternteil dabei sein kann`
-          : `${zeit} ${a(an, "wer bei dir mitentscheidet", "wer bei Ihnen mitentscheidet")} auch dabei sein kann`;
+          : // Ole, 30.12.2026: statt „zu der wer bei Ihnen mitentscheidet auch dabei sein kann“
+            `${zeit} alle dabei sein können, die mitentscheiden`;
   return v === "b" ? `${basis}, ${a(an, "dann braucht ihr keinen zweiten Termin.", "dann brauchen Sie keinen zweiten Termin.")}` : `${basis}.`;
 }
 
@@ -844,16 +891,16 @@ export function abschlussText(o: {
   /** Policen-Bitte (P2: jeder Lead einmal), wenn sie noch nicht kam (lib/policen/regeln.ts policenBitteKurz/-Eng) */
   policen?: string | null;
 }): string {
-  const erst = o.einleitung ?? (o.nachFragen ? `Danke, damit sind alle wichtigen Angaben für ${o.person.dat} notiert.` : null);
+  const erst = o.einleitung ?? (o.nachFragen ? `Danke, damit sind alle wichtigen Angaben für ${akkVon(o.person)} notiert.` : null);
   const teile = [[erst, bereitlegenKurz(o.bereitlegen, o.an)].filter(Boolean).join(" "), o.policen ?? "", o.email ? emailBestaetigenFrage(o.email) : emailFrageFreiwillig(o.an)];
   return teile.filter(Boolean).join("\n\n");
 }
 
 /** Erster Satz des Abschlusses nach dem Komplettcheck: „Nein, danke“, Verträge genannt bzw. keine Antwort. */
 export function abschlussEinleitung(an: Ansprache, person: VermittlerName, art: "komplett_nein" | "vertraege" | "ohne_antwort"): string {
-  if (art === "komplett_nein") return `Alles klar, damit ist alles Wichtige für ${person.dat} notiert.`;
+  if (art === "komplett_nein") return `Alles klar, damit ist alles Wichtige für ${akkVon(person)} notiert.`;
   if (art === "vertraege") return `Danke, das schaut sich ${person.nom} im Termin mit an.`;
-  return a(an, `Damit ist alles Wichtige für ${person.dat} notiert.`, `Damit ist alles Wichtige für ${person.dat} notiert.`);
+  return a(an, `Damit ist alles Wichtige für ${akkVon(person)} notiert.`, `Damit ist alles Wichtige für ${akkVon(person)} notiert.`);
 }
 
 /** Knöpfe, die zu einer Nachricht von uns gehören (Adresse am Schluss, Komplettcheck, Ja/Nein-Angabe). Rein. */

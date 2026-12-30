@@ -191,7 +191,7 @@ async function smsErsatz(o: {
     ]);
     const an = asAnsprache(o.leadAddress);
     const who = await ansprechpartner({ customerId: t.customerId, leadId: lead?.id ?? null, phone, name: lead?.name ?? conv?.contactName ?? null });
-    const person = vermittlerName(an, { name: who.vermittler.name, anrede: who.vermittler.anrede, fallback: who.advisor || who.firm });
+    const person = vermittlerName(an, { ...who.vermittler, fallback: who.advisor || who.firm });
     const verwalten = t.manageToken ? manageUrlFor(t.manageToken) : null;
     // Angaben vollständig (Ole, 20.12.2026): Vortag und 1 Stunde nennen das Angebot (wie WhatsApp und E-Mail)
     const angebot =
