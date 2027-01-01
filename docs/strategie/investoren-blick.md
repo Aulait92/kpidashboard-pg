@@ -184,3 +184,52 @@ Anteil der vergangenen Termine mit eingetragenem Ergebnis: heute 18 %, Ziel mind
 - P: Kennzahl „erster Kontakt ohne Automatik“ je Kunde, dazu eine Erinnerung an den Vermittler, wenn ein neuer Lead nach 30 Minuten ohne Kontakt ist.
 - Q: Für Mail- und Webhook-Käufer ein Ein-Klick-Link je Lead (erreicht, Termin, kein Interesse, Reklamation), damit die Kette auch dort Ergebnisse hat.
 - Entscheidung Ole (kein Auftrag): was mit geparkten Katzen-Leads über 4 Jahre passiert (verfallen lassen, weiterer Abnehmer oder kostenlos an CL).
+
+## KW 53 (01.01.2027)
+
+**Datenlage:** Die Zahlen stammen aus der Produktion (Diagnose „investoren“, „kette“ 30 Tage, „ppl-geparkt“) und kamen am 01.01. innerhalb einer Minute. Lücken:
+- In der Monatsauswertung steht der Pay-per-Lead-Umsatz weiter auf 0. Der Umsatzstrom (8.495 €) ist separat ausgewiesen.
+- Nicht zugeordnete Bankbuchungen: 2 statt 1.
+- Für Dezember wurden keine KI-Kosten erkannt.
+- Meta Dezember steht jetzt bei 6.038 €. In KW 52 stand bis 25.12. 6.659 €; die Abgrenzung muss PG klären.
+
+| Kennzahl | KW 53 | KW 52 |
+|---|---|---|
+| Abo-Kunden | 3 (1 neu, 0 gekündigt) | 2 |
+| MRR | 2.561 € | 2.089 € |
+| Pay-per-Lead Dezember | 11 Kunden, 8.495 €, Marge 29 % | November 7 Kunden, 11.150 €, Marge 51 % |
+| Meta Dezember | 6.038 € | bis 25.12. 6.659 € |
+| CAC | 256 € | 383 € |
+| Leads 30 Tage | 786 (608 Pool, 178 eigene Formulare) | 760 |
+| Erstkontakt | 75 % | 73 % |
+| Terminquote | 6,2 %, Buchung im Median 5 Std. nach Eingang | 7 %, 0,4 Std. |
+| Erscheinen | 60 % der Termine mit Ergebnis (6 von 10) | nicht belastbar |
+| Abschlüsse | 13 (1,7 %), Storno 0 | 11 (1,4 %) |
+| Termine mit Ergebnis | ca. 32 % | 18 % |
+| Kosten je Lead, Termin, Abschluss | ca. 10 €, 108 €, 460 € (Richtwerte) | ca. 10 bis 11 € |
+| Geparkte Pool-Leads | 14 seit 02.12., alle Katze | 17 seit 15.12. |
+| Rückmeldung Mail, PDF, Webhook | 0 von 93 | 0 von 47 |
+
+### Stärken der Woche
+1. **Wachstum bei Abo und Effizienz:** Ein dritter Abo-Kunde, MRR plus 23 %, CAC von 383 auf 256 €, weiter keine Kündigung.
+2. **Ergebnisqualität steigt:** Termine mit Ergebnis von 18 auf 32 % (Ziel 35 % fast erreicht), Abschlussquote 1,7 %, kein Storno bei 13 Verträgen. Erstmals eine Erscheinensquote (60 %).
+3. **Zweites Lead-Produkt:** Kindersparplan mit eigenem Quiz-Funnel, Terminbuchung im Funnel, Antworten beim Lead und eigenem Erstanschreiben mit A/B-Test. Das senkt die Abhängigkeit von einem Produkt.
+
+### Hätte ich gern (nach Hebel, nur neuer Stand)
+1. **Marge im Pay-per-Lead:** Von 51 % auf 29 % gefallen, bei mehr Kunden (11 statt 7) und weniger Umsatz. Ein Käufer sieht hier zuerst Preisdruck oder teurere Leads. Wirkung: Die Marge trägt 90 % und mehr des Umsatzes, jeder Prozentpunkt zählt direkt im Multiple. Ohne Aufschlüsselung je Produkt (N) ist die Ursache nicht belegbar.
+2. **Finanzzahlen sauber:** Der PPL-Umsatz steht in der Monatsauswertung weiter auf 0, es gibt jetzt 2 unzugeordnete Bankbuchungen, keine KI-Kosten im Dezember und zwei verschiedene Meta-Summen für Dezember. Ein Käufer verlangt im Datenraum abgestimmte Monatszahlen. Wirkung: Ungeklärte Zahlen führen zu Abschlägen oder Garantien im Kaufvertrag.
+3. **Rechtssicherheit des Kindersparplans:** Registerprüfung abgeschaltet, Partnerliste nennt nur § 34d, die neue Ergebnisseite zeigt Beträge (Modellrechnung 4 bis 6 %). Ein Käufer aus der Versicherungs- oder Fondswelt prüft das zuerst (GewO § 34f, UWG § 5). Wirkung: Ein neues Produkt ist nur etwas wert, wenn es ohne Abmahn- oder Aufsichtsrisiko läuft.
+4. **Buchungsgeschwindigkeit:** Der Median vom Lead zum Termin stieg von 0,4 auf 5 Stunden. Das kann Feiertage widerspiegeln, sollte aber im Januar wieder sinken. Wirkung: Schnelligkeit ist das Hauptversprechen der Software.
+5. **Rückmeldung außerhalb der App:** 93 Leads per Mail, PDF oder Webhook ohne jedes Ergebnis (Vorwoche 47). Der blinde Fleck wächst mit den Pay-per-Lead-Kunden.
+
+### Kennzahl für nächste Woche
+Marge Pay-per-Lead Januar: mindestens wieder 40 %, ausgewiesen je Produkt.
+
+### Vorschläge an PG Software (nur mit JA)
+- Stand der alten Vorschläge:
+  - B, F, G, I, L, M: offen (M dringlicher, 2 Buchungen).
+  - H, J, K: teilweise.
+  - N, O, P, Q: offen.
+- R: Monatsabschluss in der Diagnose. Umsatz, Meta-Kosten und KI-Kosten je Monat werden automatisch gegen Bank und Rechnungen abgestimmt. Abweichungen erscheinen als Warnung im Admin.
+- S: Kindersparplan. Pay-per-Lead nur an Abnehmer mit § 34f- oder § 34d-Registernummer (entspricht B12 der Rechtsprüfung). Die Ergebnisseite vor dem Livegang zur Rechtsprüfung.
+- Entscheidung Ole: die drei Bugfixes vom 30.12. live bringen (PG wartet auf dich). Mein Vorschlag: alle drei.
